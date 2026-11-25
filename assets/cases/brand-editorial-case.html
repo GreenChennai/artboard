@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>新消费与杂志画册风参考案例 · 洞石香氛</title>
+<style>
+  @font-face { font-family: "NotoSerifSC"; src: url("../../fonts/source-han-serif/NotoSerifSC-VF.ttf") format("truetype"); font-weight: 100 900; }
+  @font-face { font-family: "MiSans"; src: url("../../fonts/misans/MiSans-Regular.ttf") format("truetype"); font-weight: 400; }
+  @font-face { font-family: "EBGaramond"; src: url("../../fonts/english-eb-garamond/EBGaramond-Italic.ttf") format("truetype"); font-style: italic; font-weight: 400; }
+  @font-face { font-family: "RobotoFlex"; src: url("../../fonts/english-roboto-flex/RobotoFlex-VF.ttf") format("truetype"); font-weight: 100 900; }
+
+  :root {
+    --c-bg: #F8F5EE;
+    --c-surface: #EFEAE0;
+    --c-ink: #1C1B19;
+    --c-muted: #767168;
+    --c-primary: #2F5D46;
+    --c-accent: #C85A32;
+    --c-line: rgba(28, 27, 25, 0.14);
+    --font-display: "NotoSerifSC", serif;
+    --font-body: "MiSans", sans-serif;
+    --font-italic: "EBGaramond", serif;
+    --font-meta: "RobotoFlex", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { margin: 0; background: var(--c-bg); }
+
+  .poster {
+    position: relative;
+    width: 1080px;
+    height: 1440px;
+    overflow: hidden;
+    padding: 84px;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    color: var(--c-ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    /* G01 晨雾杏仁渐变 */
+    background:
+      radial-gradient(circle at 18% 15%, rgba(255, 224, 189, 0.65), transparent 52%),
+      radial-gradient(circle at 86% 82%, rgba(235, 198, 165, 0.45), transparent 55%),
+      linear-gradient(160deg, #FDF9F3 0%, #F6EDE1 55%, #EFE3D3 100%);
+  }
+
+  .poster::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .pub-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--c-line);
+    font-family: var(--font-meta);
+    font-size: 16px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+  }
+
+  .hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 72px 0 56px;
+  }
+
+  .en-sub {
+    font-family: var(--font-italic);
+    font-style: italic;
+    font-size: 46px;
+    color: var(--c-primary);
+    margin-bottom: 16px;
+  }
+
+  .title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 132px;
+    line-height: 1.32;
+    letter-spacing: 0.03em;
+    color: var(--c-ink);
+  }
+  .title .tl { display: block; }
+  .title .hang { margin-left: -0.45em; }
+
+  .spec-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 48px;
+    padding-top: 40px;
+    border-top: 1px solid var(--c-line);
+    align-items: end;
+  }
+
+  .copy {
+    font-size: 26px;
+    line-height: 1.75;
+    color: var(--c-muted);
+  }
+
+  .meta-list {
+    display: grid;
+    gap: 16px;
+    border-left: 1px solid var(--c-line);
+    padding-left: 36px;
+  }
+
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 20px;
+    line-height: 1.5;
+  }
+  .meta-row span:first-child { color: var(--c-muted); }
+  .meta-row strong {
+    font-family: var(--font-meta);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: var(--c-ink);
+  }
+
+  .pub-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 22px;
+    border-top: 1px solid var(--c-line);
+    font-size: 18px;
+    color: var(--c-muted);
+  }
+  .tag-pill {
+    padding: 6px 18px;
+    border: 1px solid var(--c-accent);
+    color: var(--c-accent);
+    border-radius: 999px;
+    font-size: 18px;
+    letter-spacing: 0.08em;
+  }
+</style>
+</head>
+<body>
+  <main class="poster">
+    <header class="pub-header">
+      <span>ISSUE NO. 09 · AUTUMN EDITION</span>
+      <span>BOTANICAL FRAGRANCE ARCHIVE</span>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="en-sub">Quiet Cedar &amp; Damp Stone</div>
+        <h1 class="title">
+          <span class="tl hang">《雪松与苔》</span>
+          <span class="tl">秋冬室内香氛</span>
+        </h1>
+      </div>
+
+      <div class="spec-grid">
+        <p class="copy">取自冷杉针叶、潮湿青苔与微暖岩兰草。没有甜腻前调，只留雨后山林走进客厅的克制木质气息。</p>
+        <div class="meta-list">
+          <div class="meta-row"><span>前调</span><strong>佛手柑 · 冷杉叶</strong></div>
+          <div class="meta-row"><span>中调</span><strong>雪松木 · 潮湿青苔</strong></div>
+          <div class="meta-row"><span>容量</span><strong>200 ml / 6.7 fl.oz</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="pub-footer">
+      <span>上海安福路旗舰店 · 全国线上同步发售</span>
+      <span class="tag-pill">秋季限定发售</span>
+    </footer>
+  </main>
+</body>
+</html>

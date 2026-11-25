@@ -124,7 +124,7 @@ CARTO 免费 key。OSM 矢量按 **ODbL** 署名(产物右下角已内置版权�
 
 | 文档 | 内容 |
 |---|---|
-| `docs/map/ITERATION.md` | 全部迭代记录(v1 瓦片 → v7.3 通勤模型),每轮含根因与教训;开头有**旧路径 → 现路径**映射表(**本地留档,不进仓库**) |
+| `docs/map/map-rendering-research.md` | 全部迭代记录(v1 瓦片 → v7.3 通勤模型),每轮含根因与教训;开头有**旧路径 → 现路径**映射表(**本地留档,不进仓库**) |
 | `docs/map/map-rendering-research.md` | 地图渲染技术选型调研(底图源/引擎对比) |
 | `docs/map/research-traffic-algorithms.md` | 车流/跟驰/路口行为算法调研 |
 | `docs/map/research-v7-route-ants.md` | v7 寻路 + 蚂蚁线 + 走廊图全程依据(V1-V12 验收口径) |

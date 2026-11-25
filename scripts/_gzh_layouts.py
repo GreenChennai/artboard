@@ -74,6 +74,14 @@ LAYOUTS = [
         "fits": "必须有本地照片/插画;时间/地点/主办等元数据可选",
         "avoid": "零图片素材",
     },
+    {
+        "slug": "cinematic-frame",
+        "name": "电影画框",
+        "tone": "Editorial / Power",
+        "layers": "3–4",
+        "fits": "AI 底图/摄影专题/品牌专栏/深度干货;支持主标 *强调词* 双色高亮、精致内框与次条柔暗角",
+        "avoid": "需要活泼贴纸/撕纸手账风(改走 stack-cards 或 kraft-note)",
+    },
 ]
 LAYOUT_SLUGS = [x["slug"] for x in LAYOUTS]
 DEFAULT_LAYOUT = "center-band"
@@ -176,6 +184,7 @@ DEFAULT_PATTERN = {
     "stack-cards": "dots",
     "giant-caps": "glow",
     "kraft-note": "grain",
+    "cinematic-frame": "none",
     "plate-page": "none",
 }
 
@@ -471,6 +480,7 @@ def esc(s: str) -> str:
 def plain(s: str) -> str:
     """规范化原始文本;仅把 `<br>` 视为断行,保留用户输入的尖括号字面文本。"""
     text = re.sub(r"<br\s*/?>", " ", s or "", flags=re.I)
+    text = re.sub(r"\*([^*]+)\*", r"\1", text)
     return re.sub(r"\s+", " ", text).strip()
 
 
@@ -1043,6 +1053,7 @@ def break_lines(text: str, max_lines: int = 2, max_chars: int | None = None,
 
 
 def _em(text: str, tracking: float = 0.0) -> float:
+    text = re.sub(r"</?(?:em|span)(?:\s+[^>]*)?>", "", text or "", flags=re.I)
     """Estimate max line width in em, counting each visible grapheme cluster once."""
     widths = []
     invisible = {"Mn", "Me", "Cf", "Cc", "Cs", "Zl", "Zp"}
@@ -1660,6 +1671,117 @@ def _plate_page(t, d, sub=False):
 
 # ================================================================ 渲染入口
 
+
+# ================================================================ 族七:cinematic-frame(电影画框/AI底图精装版)
+
+CF_CSS = """
+.scrim { inset: 0;
+  background: linear-gradient(90deg, rgba(14,5,7,.90) 0%, rgba(14,5,7,.84) 42%,
+    rgba(14,5,7,.58) 70%, rgba(14,5,7,.18) 90%, rgba(14,5,7,.05) 100%); }
+.frame { inset: 14px; border: 2px solid var(--c-line); pointer-events: none; }
+.corner { width: 12px; height: 12px; background: var(--c-accent); opacity: .78; }
+.c-tl { left: 9px; top: 9px; }
+.c-tr { right: 9px; top: 9px; }
+.c-bl { left: 9px; bottom: 9px; }
+.c-br { right: 9px; bottom: 9px; }
+.date-badge { right: 36px; top: 34px; padding: 5px 14px;
+  background: rgba(14,5,7,.58); border: 1px solid var(--c-accent);
+  font: 600 15px/1.2 var(--font-sans); color: var(--c-accent);
+  letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+.safe { left: 62px; top: 30px; width: 718px; height: 323px;
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  text-align: left; gap: 0; }
+.kicker-row { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+.kicker { font: 600 18px/1.2 var(--font-sans); color: var(--c-accent);
+  letter-spacing: .18em; }
+.kicker-en { font: 500 13px/1.2 var(--font-sans); color: var(--c-muted);
+  letter-spacing: .18em; text-transform: uppercase; opacity: .78; }
+.t { font: 900 var(--t-size)/1.18 var(--font-display); color: var(--c-ink);
+  letter-spacing: .02em; max-width: 718px; text-shadow: 0 4px 18px rgba(0,0,0,.35); }
+.t .hl { font-style: normal; color: var(--c-accent); }
+.rule { width: 96px; height: 5px; background: var(--c-accent); margin: 18px 0 14px; }
+.sub { font: 400 20px/1.48 var(--font-sans); color: var(--c-muted);
+  letter-spacing: .04em; max-width: 660px; }
+"""
+
+CF_CSS_SUB = """
+.scrim { inset: 0;
+  background: linear-gradient(180deg, rgba(14,5,7,.62) 0%, rgba(14,5,7,.22) 28%,
+    rgba(14,5,7,.26) 64%, rgba(14,5,7,.78) 100%); }
+.vignette { inset: 0;
+  background: radial-gradient(118% 74% at 50% 50%, rgba(14,5,7,.58), transparent 80%); }
+.frame { inset: 12px; border: 1.5px solid var(--c-line); pointer-events: none; }
+.safe { left: 34px; top: 24px; width: 315px; height: 335px;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  text-align: center; gap: 0; }
+.kicker { font: 600 14px/1.2 var(--font-sans); color: var(--c-accent);
+  letter-spacing: .28em; text-indent: .28em; }
+.t { font: 900 var(--t-size)/1.12 var(--font-display); color: var(--c-ink);
+  letter-spacing: .04em; max-width: 315px; text-shadow: 0 4px 20px rgba(0,0,0,.45); }
+.t .hl, .t .l2 { font-style: normal; color: var(--c-accent); }
+"""
+
+
+def _render_hl_title(text: str, sub: bool = False) -> str:
+    """支持 *强调词* 双色高亮语法;次条两行时第二行自动走强调色。"""
+    def _fmt_seg(seg: str) -> str:
+        parts = re.split(r"\*([^*]+)\*", seg)
+        out = []
+        for idx, chunk in enumerate(parts):
+            if not chunk:
+                continue
+            if idx % 2 == 1:
+                out.append(f'<em class="hl">{esc(chunk)}</em>')
+            else:
+                out.append(esc(chunk))
+        return "".join(out)
+
+    lines = re.split(r"<br\s*/?>|\n", text)
+    if sub and len(lines) == 2 and "*" not in text:
+        return f"{esc(lines[0])}<br><span class=\"l2\">{esc(lines[1])}</span>"
+    return "<br>".join(_fmt_seg(ln) for ln in lines)
+
+
+def _cinematic_frame(t, d, sub=False):
+    raw_title = d["title"] or ""
+    clean_title = raw_title.replace("*", "")
+    if sub:
+        ttl, main_px = fit_sub_title(clean_title, 315, 28, 2, block_h=270, line_h=1.12)
+        ttl_html = _render_hl_title(ttl, sub=True)
+    else:
+        ttl, main_px = fit_title(clean_title, 718, 28, 1)
+        # 若原标题带 *强调词*,按原词保留高亮(单行直排)
+        ttl_html = _render_hl_title(raw_title if "<br" not in ttl and "\n" not in ttl else ttl, sub=False)
+    parts = []
+    if d["kicker"]:
+        if not sub and d["title_en"]:
+            parts.append(f'<div class="kicker-row" data-role="info"><span class="kicker">{esc(d["kicker"])}</span>'
+                         f'<span class="kicker-en">{esc(d["title_en"])}</span></div>')
+        else:
+            parts.append(f'<div class="kicker" data-role="info">{esc(d["kicker"])}</div>')
+    parts.append(f'<h1 class="t" data-role="info">{ttl_html}</h1>')
+    if not sub:
+        parts.append('<div class="rule" data-role="decor"></div>')
+        if d["sub"]:
+            parts.append(f'<div class="sub" data-role="info">{esc(d["sub"])}</div>')
+    # 次条严格不渲染底部脏标签卡(遵循实战规范:防评论区/头像遮挡)
+    safe = '<div class="safe" data-band="safe">' + "".join(parts) + '</div>'
+    decor = ['<div class="scrim" data-role="decor"></div>']
+    if sub:
+        decor.append('<div class="vignette" data-role="decor"></div>')
+    decor.append('<div class="frame" data-role="decor"></div>')
+    if not sub:
+        decor.extend([
+            '<div class="corner c-tl" data-role="decor"></div>',
+            '<div class="corner c-tr" data-role="decor"></div>',
+            '<div class="corner c-bl" data-role="decor"></div>',
+            '<div class="corner c-br" data-role="decor"></div>',
+        ])
+        badge = d.get("badge") or d.get("num") or d.get("footer")
+        if badge:
+            decor.append(f'<div class="date-badge" data-role="decor">{esc(badge)}</div>')
+    return "".join(decor) + safe, main_px, CF_CSS_SUB if sub else CF_CSS
+
 _RENDERERS = {
     "center-band": _center_band,
     "band-editorial": _band_editorial,
@@ -1667,6 +1789,7 @@ _RENDERERS = {
     "giant-caps": _giant_caps,
     "kraft-note": _kraft_note,
     "plate-page": _plate_page,
+    "cinematic-frame": _cinematic_frame,
 }
 
 

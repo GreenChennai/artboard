@@ -368,8 +368,8 @@ artboard/
 └── docs/                    # setup / glossary / failures / map(地图调研+术语) / samples
 ```
 
-> 仓库只收"实际性工作内容 + 必备指导文档"。`docs/adr/`、`docs/ITERATION.md`、
-> `docs/review/`、`docs/map/ITERATION.md`、`docs/map/adr/`、`docs/map/legacy-patches/`
+> 仓库只收"实际性工作内容 + 必备指导文档"。`docs/adr/`、`CHANGELOG.md`、
+> `docs/review/`、`docs/map/map-rendering-research.md`、`docs/map/adr/`、`docs/map/legacy-patches/`
 > 是本地留档，不进仓库。
 
 ## 素材与版权

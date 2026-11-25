@@ -1,6 +1,6 @@
 {
   "_comment": "generated, do not edit — 由 scripts/gen_script_index.py 重建",
-  "generated_at": "2026-10-27",
+  "generated_at": "2026-11-24",
   "scripts": [
     {
       "name": "_config.py",
@@ -22,6 +22,15 @@
       ]
     },
     {
+      "name": "_gzh_assets.py",
+      "group": "内部/维护",
+      "internal": true,
+      "purpose": "公众号封面 · 素材层(v1.27):AI 生图插画/图案 → 自动抠图 → 按版式落位 → 内联。",
+      "used_by": [
+        "docs/scripts.md"
+      ]
+    },
+    {
       "name": "_gzh_layouts.py",
       "group": "内部/维护",
       "internal": true,
@@ -36,7 +45,7 @@
       "name": "_gzh_theme.py",
       "group": "内部/维护",
       "internal": true,
-      "purpose": "公众号统一主题真相源(图文 gzh_article + 双封面 gzh_cover 共用;11 迭代 D-11-2)。",
+      "purpose": "公众号统一主题真相源(图文 gzh_article + 双封面 gzh_cover 共用;v2.0 扩容至 10 套)。",
       "used_by": [
         "SKILL.md",
         "docs/glossary.md",
@@ -44,6 +53,7 @@
         "docs/gzh-spec-summary.md",
         "docs/scripts.md",
         "references/formats/gzh-cover.md",
+        "references/gzh-cover-assets.md",
         "references/gzh-cover-layouts.md",
         "references/gzh-typography.md",
         "references/h5-interactive.md"
@@ -229,7 +239,6 @@
       "internal": false,
       "purpose": "artboard 全自动素材搜索(asset_hunt):一条命令 = 开页→搜词→筛→下→去重→关页→JSON 报告。",
       "used_by": [
-        "SKILL.md",
         "docs/glossary.md",
         "docs/scripts.md",
         "references/materials.md",
@@ -301,7 +310,6 @@
       "internal": false,
       "purpose": "artboard 素材版权复核:img 目录 ↔ CREDITS.md 逐条对账。",
       "used_by": [
-        "SKILL.md",
         "docs/scripts.md",
         "references/materials.md",
         "references/mcp-assets.md",
@@ -384,6 +392,7 @@
         "references/bilingual-typography.md",
         "references/card-layout.md",
         "references/cjk-typography-css.md",
+        "references/design-core.md",
         "references/design-review-rubric.md",
         "references/design-thinking.md",
         "references/export.md",
@@ -447,6 +456,7 @@
         "docs/gzh-cover-v2-plan.md",
         "docs/scripts.md",
         "references/cjk-typography-css.md",
+        "references/design-core.md",
         "references/guardrails.md",
         "references/gzh-cover-backgrounds.md",
         "references/pipeline.md",
@@ -523,15 +533,34 @@
       "name": "cutout.py",
       "group": "脚本",
       "internal": false,
-      "purpose": "artboard 抠图:本地 rembg + 四件套后处理(去残边/羽化/贴纸白边/软投影)。",
+      "purpose": "artboard 智能抠图引擎(v2):三级引擎(rembg / grabcut / flat) + 专业海报融合后处理。",
       "used_by": [
         "SKILL.md",
         "docs/scripts.md",
+        "references/ai-visual-assets.md",
+        "references/design-core.md",
+        "references/gzh-cover-assets.md",
         "references/image-language.md",
         "references/imaging.md",
         "references/materials.md",
         "references/pipeline.md",
-        "references/pixel-pipeline.md"
+        "references/pixel-pipeline.md",
+        "references/styles/brand-editorial.md",
+        "references/styles/new-chinese.md"
+      ]
+    },
+    {
+      "name": "design_kit.py",
+      "group": "脚本",
+      "internal": false,
+      "purpose": "artboard 设计速查与参数计算引擎(纯 stdlib, <25ms, 为 Agent 省 Token 且零手抄误差)。",
+      "used_by": [
+        "SKILL.md",
+        "docs/scripts.md",
+        "references/ai-visual-assets.md",
+        "references/china-aesthetic-system.md",
+        "references/gradient-background-system.md",
+        "references/optical-craft-and-bento.md"
       ]
     },
     {
@@ -606,7 +635,6 @@
       "internal": false,
       "purpose": "artboard 素材获取:图库 API(授权干净)+ 爬虫兜底 + 剪贴板入库 + CREDITS 登记。",
       "used_by": [
-        "SKILL.md",
         "docs/scripts.md",
         "references/materials.md",
         "references/mcp-assets.md",
@@ -679,7 +707,6 @@
       "purpose": "公众号文章排版器:Markdown → 微信公众号编辑器可直接粘贴的全内联样式 HTML。",
       "used_by": [
         "README.md",
-        "SKILL.md",
         "docs/gzh-cover-v2-plan.md",
         "docs/gzh-guide.md",
         "docs/gzh-spec-summary.md",
@@ -701,7 +728,9 @@
         "docs/gzh-cover-v2-plan.md",
         "docs/gzh-guide.md",
         "docs/scripts.md",
+        "references/china-aesthetic-system.md",
         "references/formats/gzh-cover.md",
+        "references/gzh-cover-assets.md",
         "references/gzh-cover-backgrounds.md",
         "references/gzh-cover-layouts.md",
         "references/imaging.md",
@@ -716,7 +745,6 @@
       "purpose": "Build a self-contained WeChat article preview-and-copy page.",
       "used_by": [
         "README.md",
-        "SKILL.md",
         "docs/gzh-guide.md",
         "docs/scripts.md",
         "references/wechat-article.md"
@@ -733,7 +761,9 @@
         "docs/failures.md",
         "docs/gzh-guide.md",
         "docs/scripts.md",
+        "references/ai-visual-assets.md",
         "references/depth-3d.md",
+        "references/design-core.md",
         "references/image-language.md",
         "references/imaging.md",
         "references/mcp-assets.md",
@@ -741,7 +771,10 @@
         "references/pipeline.md",
         "references/pixel-pipeline.md",
         "references/print-cmyk.md",
-        "references/print-production.md"
+        "references/print-production.md",
+        "references/styles/brand-editorial.md",
+        "references/styles/cinema-event.md",
+        "references/styles/new-chinese.md"
       ]
     },
     {
@@ -850,10 +883,12 @@
       "used_by": [
         "SKILL.md",
         "docs/scripts.md",
+        "references/china-aesthetic-system.md",
         "references/formats/a4p.md",
         "references/formats/card.md",
         "references/formats/rollup.md",
-        "references/formats/trifold.md"
+        "references/formats/trifold.md",
+        "references/optical-craft-and-bento.md"
       ]
     },
     {

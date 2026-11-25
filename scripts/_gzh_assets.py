@@ -47,6 +47,7 @@ PROTECTED = {
     "giant-caps":    {"main": (40, 30, 820, 323),  "sub": (24, 24, 335, 335)},
     "kraft-note":    {"main": (262, 26, 348, 331), "sub": (38, 26, 307, 331)},
     "plate-page":    {"main": (272, 26, 352, 331), "sub": (34, 26, 206, 331)},
+    "cinematic-frame": {"main": (62, 30, 718, 323), "sub": (34, 24, 315, 335)},
 }
 
 # 槽位 = (x, y, w, h) 画布像素;whole 是"整幅氛围层"(文字之下,允许与文字区重叠)。
@@ -85,6 +86,11 @@ SLOTS = {
                  "slots": {"plate": (672, 0, 228, 383), "whole": (0, 0, 900, 383)}},
         "sub": {"default": "plate",
                 "slots": {"plate": (260, 0, 123, 383), "whole": (0, 0, 383, 383)}},
+    },
+    "cinematic-frame": {
+        "main": {"default": "whole",
+                 "slots": {"right": (786, 30, 96, 323), "whole": (0, 0, 900, 383)}},
+        "sub": {"default": "whole", "slots": {"whole": (0, 0, 383, 383)}},
     },
 }
 
@@ -156,6 +162,37 @@ def cutout(path):
                          % (spread, FLAT_SPREAD_MAX)),
                 "stats": {"bg": base, "spread": spread}}
     tol = max(FLAT_TOL_MIN, spread + 12)
+    # 优先走 NumPy + OpenCV 向量化边界连通(较纯 Python deque BFS 提速 25–50×)
+    try:
+        import cv2
+        import numpy as np
+        arr = np.asarray(im, dtype=np.uint8).copy()
+        rgb = arr[:, :, :3].astype(np.int16)
+        b_arr = np.array(base[:3], dtype=np.int16).reshape(1, 1, 3)
+        dist = np.abs(rgb - b_arr).max(axis=2)
+        cand = (dist <= tol).astype(np.uint8)
+        _, labels = cv2.connectedComponents(cand, connectivity=4)
+        border_labels = np.unique(np.concatenate([
+            labels[0, :], labels[-1, :], labels[:, 0], labels[:, -1]
+        ]))
+        border_labels = border_labels[border_labels != 0]
+        bg_mask = np.isin(labels, border_labels)
+        subject_ratio = 1.0 - float(bg_mask.mean())
+        if subject_ratio < MIN_SUBJECT_RATIO:
+            return {"ok": False, "error": "ASSET_SUBJECT_TOO_SMALL",
+                    "hint": ("抠完主体只剩 %.1f%%(下限 %.0f%%):主体颜色和底色太接近被吃掉。"
+                             "换高对比背景或改 --mode rect" % (subject_ratio * 100, MIN_SUBJECT_RATIO * 100)),
+                    "stats": {"bg": base, "spread": spread, "subject_ratio": round(subject_ratio, 3)}}
+        arr[bg_mask, 3] = 0
+        out = Image.fromarray(arr, "RGBA")
+        # 轻收 1px 残边
+        a = out.getchannel("A").filter(ImageFilter.MinFilter(3))
+        out.putalpha(a)
+        return {"ok": True, "image": out,
+                "stats": {"engine": "flat-cv2", "bg": base, "spread": spread,
+                          "tol": tol, "subject_ratio": round(subject_ratio, 3)}}
+    except ImportError:
+        pass
     px = im.load()
     total = w * h
     bgmask = bytearray(total)

@@ -24,6 +24,7 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import glob
 import hashlib
 import json
@@ -40,21 +41,29 @@ def emit(obj: dict) -> None:
 
 
 def sha1(path: str) -> str:
+    h = hashlib.sha1()
     with open(path, "rb") as f:
-        return hashlib.sha1(f.read()).hexdigest()
+        for chunk in iter(lambda: f.read(1 << 16), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
-def diff_pixels(pa: str, pb: str) -> tuple[int, int, list[int]]:
-    """返回 (差异像素数, 最大通道差, 涉及的行号前 6 个);尺寸不同返回 (-1, 255, [])。"""
+def diff_pixels(pa: str, pb: str) -> tuple[int, int, int, list[int]]:
+    """返回 (差异像素数, 总像素数, 最大通道差, 涉及的行号前 6 个);尺寸不同返回 (-1, 0, 255, [])。"""
     import numpy as np                                     # noqa: PLC0415
     from PIL import Image                                  # noqa: PLC0415
-    a = np.asarray(Image.open(pa).convert("RGB")).astype(np.int16)
-    b = np.asarray(Image.open(pb).convert("RGB")).astype(np.int16)
+    a = np.asarray(Image.open(pa).convert("RGB"), dtype=np.int16)
+    b = np.asarray(Image.open(pb).convert("RGB"), dtype=np.int16)
     if a.shape != b.shape:
-        return -1, 255, []
+        return -1, 0, 255, []
+    total = int(a.shape[0] * a.shape[1])
     d = np.abs(a - b).max(axis=2)
-    ys, _ = np.nonzero(d > 8)
-    return int(len(ys)), int(d.max()), sorted(set(ys.tolist()))[:6]
+    mask = d > 8
+    cnt = int(mask.sum())
+    if cnt == 0:
+        return 0, total, int(d.max()), []
+    ys = np.flatnonzero(mask.any(axis=1))
+    return cnt, total, int(d.max()), ys[:6].tolist()
 
 
 def main() -> int:
@@ -72,6 +81,8 @@ def main() -> int:
                     help="差异像素占比门限(默认 0.05%%)")
     ap.add_argument("--tol-delta", type=int, default=TOL_DELTA,
                     help="单像素最大通道差门限(默认 64)")
+    ap.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 4),
+                    help="并行对比线程数(默认 CPU 核数上限 8)")
     args = ap.parse_args()
 
     new_dir = os.path.abspath(args.new)
@@ -101,29 +112,32 @@ def main() -> int:
               "hint": "基线目录空/不存在:先跑一次 --set-baseline 建基线"})
         return 2
 
-    rows, bad = [], 0
-    for p in frames:
+    def _check_one(p: str) -> tuple[dict, bool]:
         name = os.path.basename(p)
         ref = os.path.join(base_dir, name)
         if not os.path.isfile(ref):
-            rows.append({"frame": name, "state": "baseline-missing"})
-            bad += 1
-            continue
-        if sha1(ref) == sha1(p):
-            rows.append({"frame": name, "state": "identical"})
-            continue
-        cnt, mx, rows_y = diff_pixels(ref, p)
+            return {"frame": name, "state": "baseline-missing"}, True
+        if os.path.getsize(ref) == os.path.getsize(p) and sha1(ref) == sha1(p):
+            return {"frame": name, "state": "identical"}, False
+        cnt, total, mx, rows_y = diff_pixels(ref, p)
         if cnt < 0:
-            rows.append({"frame": name, "state": "size-mismatch"})
-            bad += 1
-            continue
-        ratio = cnt / float(1920 * 1080)                    # 仅用于门限;尺寸不等已在上面拦掉
+            return {"frame": name, "state": "size-mismatch"}, True
+        # 使用实际画布总像素数(修复此前硬编码 1920*1080 导致竖版/封面占比失准的 Bug)
+        ratio = cnt / float(max(1, total))
         mild = ratio <= args.tol_ratio and mx <= args.tol_delta
-        rows.append({"frame": name, "state": "minor" if mild else "diff",
-                     "pixels": cnt, "ratio": round(ratio, 6), "max_delta": mx,
-                     "rows": rows_y})
-        if not mild:
-            bad += 1
+        return ({"frame": name, "state": "minor" if mild else "diff",
+                 "pixels": cnt, "total_pixels": total,
+                 "ratio": round(ratio, 6), "max_delta": mx,
+                 "rows": rows_y}, not mild)
+
+    if len(frames) > 2 and args.workers > 1:
+        with ThreadPoolExecutor(max_workers=min(args.workers, len(frames))) as ex:
+            checked = list(ex.map(_check_one, frames))
+    else:
+        checked = [_check_one(p) for p in frames]
+
+    rows = [r for r, _ in checked]
+    bad = sum(1 for _, is_bad in checked if is_bad)
 
     ok = bad == 0
     emit({"ok": ok, "new": new_dir, "baseline": base_dir,

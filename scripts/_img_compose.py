@@ -355,3 +355,85 @@ def cmd_tone(args) -> int:
         except Exception as exc:  # noqa: BLE001
             results.append(result_item(src, None, 0, None, error=f"{type(exc).__name__}: {exc}"))
     return ok_envelope("tone", results)
+
+
+def cmd_fade_edge(args) -> int:
+    """C10:边缘渐隐羽化(让背景图/局部图无缝融进海报底色,告别生硬矩形边)。"""
+    import numpy as np
+    from PIL import Image
+    results = []
+    sides = {s.strip().lower() for s in args.sides.split(",") if s.strip()}
+    if "all" in sides:
+        sides = {"top", "bottom", "left", "right"}
+    feather = max(0.02, min(0.5, float(args.feather)))
+    power = max(0.5, min(4.0, float(args.curve)))
+    for src in input_expand(args):
+        try:
+            img = _open(src).convert("RGBA")
+            before = src.stat().st_size
+            arr = np.asarray(img, dtype=np.uint8).copy()
+            h, w = arr.shape[:2]
+            mask = np.ones((h, w), dtype=np.float32)
+            if "top" in sides:
+                n = max(1, int(h * feather))
+                ramp = (np.linspace(0.0, 1.0, n, dtype=np.float32) ** power)[:, None]
+                mask[:n, :] *= ramp
+            if "bottom" in sides:
+                n = max(1, int(h * feather))
+                ramp = (np.linspace(1.0, 0.0, n, dtype=np.float32) ** power)[:, None]
+                mask[h - n:, :] *= ramp
+            if "left" in sides:
+                n = max(1, int(w * feather))
+                ramp = (np.linspace(0.0, 1.0, n, dtype=np.float32) ** power)[None, :]
+                mask[:, :n] *= ramp
+            if "right" in sides:
+                n = max(1, int(w * feather))
+                ramp = (np.linspace(1.0, 0.0, n, dtype=np.float32) ** power)[None, :]
+                mask[:, w - n:] *= ramp
+            arr[:, :, 3] = np.clip(arr[:, :, 3].astype(np.float32) * mask, 0, 255).astype(np.uint8)
+            out_img = Image.fromarray(arr, "RGBA")
+            out = pathlib.Path(args.out) if args.out else out_path_for(src, args, "fade", "png")
+            data, meta = encode_image(out_img, "png", 95)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(data)
+            results.append(result_item(src, out, before, data, engine=meta["engine"]))
+        except SystemExit:
+            raise
+        except Exception as exc:  # noqa: BLE001
+            results.append(result_item(src, None, 0, None, error=f"{type(exc).__name__}: {exc}"))
+    return ok_envelope("fade-edge", results)
+
+
+def cmd_match_tone(args) -> int:
+    """C11:主色氛围融合(向目标海报色温和色偏靠拢,保留透明通道,用于抠图主体/多图统一)。"""
+    import numpy as np
+    from PIL import Image
+    results = []
+    target = np.array(parse_color(args.target)[:3], dtype=np.float32).reshape(1, 1, 3)
+    strength = max(0.0, min(0.85, float(args.strength)))
+    for src in input_expand(args):
+        try:
+            raw = _open(src)
+            before = src.stat().st_size
+            has_a = raw.mode in ("RGBA", "LA")
+            img = raw.convert("RGBA") if has_a else raw.convert("RGB")
+            arr = np.asarray(img, dtype=np.float32).copy()
+            rgb = arr[:, :, :3]
+            # 柔光式色偏对齐:高光保留,中间调与暗部柔和偏向目标氛围色
+            luma = (0.2126 * rgb[:, :, 0] + 0.7152 * rgb[:, :, 1] + 0.0722 * rgb[:, :, 2])[:, :, None] / 255.0
+            tint_layer = target * (0.35 + 0.65 * luma)
+            arr[:, :, :3] = np.clip(rgb * (1.0 - strength) + tint_layer * strength, 0, 255)
+            out_img = Image.fromarray(arr.astype(np.uint8), "RGBA" if has_a else "RGB")
+            fmt = "png" if has_a else (src.suffix.lstrip(".") or "png").lower()
+            fmt = {"jpg": "jpeg"}.get(fmt, fmt)
+            ext = "jpg" if fmt == "jpeg" else fmt
+            out = pathlib.Path(args.out) if args.out else out_path_for(src, args, "match", ext)
+            data, meta = encode_image(out_img, fmt, 92)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(data)
+            results.append(result_item(src, out, before, data, engine=meta["engine"]))
+        except SystemExit:
+            raise
+        except Exception as exc:  # noqa: BLE001
+            results.append(result_item(src, None, 0, None, error=f"{type(exc).__name__}: {exc}"))
+    return ok_envelope("match-tone", results)

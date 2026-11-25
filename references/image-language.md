@@ -185,7 +185,7 @@
 
 | 脚本 | 何时用 | 一行示例 |
 |---|---|---|
-| `imageops.py` | tone/blur-bg/card/watermark | `python scripts/imageops.py tone <图> --duotone` |
-| `cutout.py` | 主体分离(抠图) | `python scripts/cutout.py hero.jpg --quality high` |
+| `imageops.py` | tone/blur-bg/fade-edge/match-tone/card | `python scripts/imageops.py fade-edge <图> --sides bottom --feather 0.28` |
+| `cutout.py` | 三级智能抠图+去色溢+环境光+接触阴影 | `python scripts/cutout.py hero.jpg --defringe --rim-light '#181513' --contact-shadow --trim` |
 
 > 参数的权威说明在脚本自身 `--help`(不在此复制);全量索引见 `docs/scripts.md`。

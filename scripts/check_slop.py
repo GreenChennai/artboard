@@ -80,6 +80,8 @@ RULE_META = {
     "raw-hex": ("P1", ":root 外裸 hex > 12 个"),
     "accent-overuse": ("P1", "正文里强调色引用 > 6 次"),
     "cjk-negative-tracking": ("P1", "中文标题负字距(促销风例外)"),
+    "garish-red-yellow": ("P1", "土味高饱和纯红+纯黄撞色(建议改朱砂暗红+暖金)"),
+    "vertical-long-text": ("P1", "竖排 writing-mode 误用于长段落(>40字)"),
 }
 
 # ── 颜色/字符表(与 open-design lint-artifact.ts 同步;改这里要同步 guardrails §5) ──
@@ -552,6 +554,41 @@ def rule_cjk_negative_tracking(html: str) -> list[dict]:
     return []
 
 
+
+def rule_garish_red_yellow(html: str) -> list[dict]:
+    """检测国内大促最常见的土味纯红(#ff0000/#f00) + 纯黄(#ffff00/#ff0)高饱和撞色。"""
+    low = "\n".join(style_blocks(html)).lower()
+    has_pure_red = bool(re.search(r"#(?:ff0000|f00)\b|rgb\(\s*255\s*,\s*0\s*,\s*0\s*\)", low))
+    has_pure_yellow = bool(re.search(r"#(?:ffff00|ff0)\b|rgb\(\s*255\s*,\s*255\s*,\s*0\s*\)", low))
+    if has_pure_red and has_pure_yellow:
+        return [sev("P1", "garish-red-yellow",
+                    "同时使用了纯正红(#FF0000)与纯正黄(#FFFF00)刺眼大促撞色。",
+                    "改用 references/china-aesthetic-system.md 的「高级大促红」(#D9231E + #F2C14E)或「故宫宫墙」色板。",
+                    "#FF0000 + #FFFF00")]
+    return []
+
+
+def rule_vertical_long_text(html: str) -> list[dict]:
+    """检测竖排 writing-mode: vertical-rl 是否被误用于超过 40 字的长段落。"""
+    v_classes = set()
+    for css in style_blocks(html):
+        for m in re.finditer(r"([^{}]*)\{([^{}]*)\}", css):
+            sel, body = (m.group(1) or "").strip(), (m.group(2) or "")
+            if re.search(r"writing-mode\s*:\s*vertical-", body, re.I):
+                for cm in re.finditer(r"\.([a-zA-Z0-9_-]+)", sel):
+                    v_classes.add(cm.group(1))
+    if not v_classes:
+        return []
+    for cls in v_classes:
+        for m in re.finditer(rf'<[a-zA-Z0-9]+[^>]*class=["\'][^"\']*\b{re.escape(cls)}\b[^"\']*["\'][^>]*>(.*?)</[a-zA-Z0-9]+>', html, re.S):
+            text = re.sub(r"<[^>]+>", "", m.group(1)).strip()
+            if len(text) > 40:
+                return [sev("P1", "vertical-long-text",
+                            f"竖排容器 `.{cls}` 包含 {len(text)} 字长文本(建议 ≤12 字短标/诗句)。",
+                            "竖排仅用于短主标、副标或侧栏注脚,长段落正文改回横排。",
+                            text[:48])]
+    return []
+
 RULES = {
     "external-ref": rule_external_ref,
     "canvas-discipline": rule_canvas,
@@ -568,6 +605,8 @@ RULES = {
     "accent-overuse": rule_accent_overuse,
     "cjk-leading": rule_cjk_leading,
     "cjk-negative-tracking": rule_cjk_negative_tracking,
+    "garish-red-yellow": rule_garish_red_yellow,
+    "vertical-long-text": rule_vertical_long_text,
 }
 
 # 绝大多数规则只吃 html;唯一需要跨 <style> 汇总上下文的是 all-caps

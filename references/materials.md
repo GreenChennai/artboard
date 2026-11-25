@@ -1,6 +1,7 @@
 # artboard 素材分册(判定 · 找图 · 抠图 · 素材纪律)
 
 > 管线位置:**Step 4.5 素材处理**——选风格之后、写 HTML 之前。
+> **AI 主动生图与生图提示词协同**见 `references/ai-visual-assets.md`（氛围底图/定制插画/3D 质感优先走 AI 生图或给用户提示词卡，真实产品/真人实拍仍由用户提供）。
 
 ---
 
@@ -79,7 +80,7 @@ python $S/fetch_asset.py --query "mascot cute" --theme promo-mascot --source pix
 - **图片内容拿不准**(不知拍的是什么、有没有水印/商标/不合适元素)→ 用 VQA 解读:
   `python scripts/vqa.py <图片> --prompt "描述主体,有没有水印、logo 或不适元素?"`(本地 QORA 中文问答,离线 CPU;详见脚本头)。
 
-## 3. cutout.py 速查(抠图 + 四件套后处理)
+## 3. cutout.py 速查(三级智能引擎 + 海报融合后处理)
 
 ```bash
 S="<skill>/scripts"
@@ -90,7 +91,8 @@ python $S/cutout.py mascot.png --model isnet-anime --sticker --trim
 # 高质量(慢;嫌慢先 pip install onnxruntime-directml 再加 --dml)
 python $S/cutout.py hero.jpg --quality high --dml
 ```
-- 后处理四件套:去白底残边(1px 腐蚀+羽化,默认开)/ 贴纸白描边(`--sticker`)/ 软投影(`--shadow`)/ 透明边裁切(`--trim`)。
+- **三级智能引擎**(`--engine auto|rembg|grabcut|flat`):优先 rembg ONNX;缺席时纯色/AI 平底自动走毫秒级 `flat`,复杂照片自动降级 OpenCV `grabcut`。
+- **海报融合后处理**:边缘去色溢(`--defringe`,默认开,暗底零白边)/ 环境光边缘染色(`--rim-light #HEX`)/ 底部接触阴影(`--contact-shadow`)/ 方向软投影(`--shadow`)/ 自定义贴纸描边(`--sticker --sticker-width --sticker-color`)/ 透明边裁切(`--trim`)。
 - **模型红线:`bria-rmbg`(rembg 新版默认)商用需付费协议,脚本层硬拒绝**;允许模型白名单见脚本头注释。
 - **抠图后调色**:透明件不做全图 tone(image-language §七);需要色调用 `pixel.py <调整> --mask alpha` 局部应用(references/pixel-pipeline.md)。
 - 新模型不用开 `-a` matting(已是软 alpha);白底图残边靠默认后处理即可。

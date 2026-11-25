@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>影视与文化展演参考案例 · 长夜之后</title>
+<style>
+  @font-face { font-family: "NotoSerifSC"; src: url("../../fonts/source-han-serif/NotoSerifSC-VF.ttf") format("truetype"); font-weight: 100 900; }
+  @font-face { font-family: "NotoSansSC"; src: url("../../fonts/source-han-sans/NotoSansSC-VF.ttf") format("truetype"); font-weight: 100 900; }
+  @font-face { font-family: "RobotoFlex"; src: url("../../fonts/english-roboto-flex/RobotoFlex-VF.ttf") format("truetype"); font-weight: 100 900; }
+
+  :root {
+    --c-bg: #0D1015;
+    --c-surface: #171C24;
+    --c-ink: #F2EDE2;
+    --c-muted: #98A0AB;
+    --c-primary: #D94B38;
+    --c-accent: #E2AE52;
+    --c-line: rgba(242, 237, 226, 0.2);
+    --font-display: "NotoSerifSC", serif;
+    --font-body: "NotoSansSC", sans-serif;
+    --font-meta: "RobotoFlex", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { margin: 0; background: var(--c-bg); }
+
+  .poster {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    padding: 130px 96px 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: var(--c-ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    /* G10 暗夜琥珀 + 戏剧光束 */
+    background:
+      radial-gradient(circle at 68% 34%, rgba(232, 138, 56, 0.34), transparent 46%),
+      radial-gradient(circle at 24% 78%, rgba(124, 58, 34, 0.24), transparent 52%),
+      linear-gradient(165deg, #120F0E 0%, #1C1512 48%, #0A0B0E 100%);
+  }
+
+  /* 对角戏剧光带(主导动作) */
+  .light-slit {
+    position: absolute;
+    inset: -20%;
+    pointer-events: none;
+    background: linear-gradient(122deg, transparent 42%, rgba(242, 200, 130, 0.11) 49%, rgba(242, 200, 130, 0.02) 56%, transparent 62%);
+  }
+
+  /* 35mm 胶片颗粒 */
+  .poster::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .tagline {
+    text-align: center;
+    font-size: 28px;
+    letter-spacing: 0.28em;
+    color: var(--c-accent);
+    font-family: var(--font-display);
+  }
+
+  .center-stage {
+    text-align: center;
+    padding: 0 20px;
+  }
+
+  .en-title {
+    font-family: var(--font-meta);
+    font-size: 20px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+    margin-bottom: 34px;
+  }
+
+  .title {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 168px;
+    line-height: 1.32;
+    letter-spacing: 0.14em;
+    color: var(--c-ink);
+    margin-bottom: 36px;
+  }
+
+  .subtitle {
+    font-size: 32px;
+    line-height: 1.7;
+    color: var(--c-muted);
+    letter-spacing: 0.12em;
+  }
+
+  .billing {
+    border-top: 1px solid var(--c-line);
+    padding-top: 32px;
+    text-align: center;
+  }
+
+  .credits {
+    font-size: 18px;
+    line-height: 1.9;
+    letter-spacing: 0.08em;
+    color: var(--c-muted);
+    margin-bottom: 24px;
+  }
+
+  .release {
+    font-family: var(--font-meta);
+    font-size: 28px;
+    letter-spacing: 0.2em;
+    color: var(--c-ink);
+    font-weight: 600;
+  }
+  .release span { color: var(--c-primary); margin: 0 12px; }
+</style>
+</head>
+<body>
+  <main class="poster">
+    <div class="light-slit" data-allow-overflow></div>
+
+    <header class="tagline">每一盏未熄的灯，都在等一场天亮</header>
+
+    <section class="center-stage">
+      <div class="en-title">AFTER THE LONG NIGHT · ORIGINAL STAGE PLAY</div>
+      <h1 class="title">长夜之后</h1>
+      <p class="subtitle">2026 城市剧场年度特别展演</p>
+    </section>
+
+    <footer class="billing">
+      <p class="credits">
+        出品方 城市当代剧场 / 编剧 沈砚 / 导演 陆明川 / 舞美设计 顾言<br>
+        灯光设计 林深 / 声音设计 程屿 / 演出地点 上海文化广场主剧场
+      </p>
+      <div class="release">2026.11.14 <span>—</span> 11.29</div>
+    </footer>
+  </main>
+</body>
+</html>

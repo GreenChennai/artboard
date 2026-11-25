@@ -17,7 +17,7 @@ import _img_probe as probe  # noqa: E402
 
 PIPELINE_ALLOWED = {"resize", "fit", "pad", "crop", "expand", "rotate", "trim",
                     "smartcrop", "convert", "compress", "optimize", "strip-meta",
-                    "card", "watermark", "stitch", "blur-bg", "tone"}
+                    "card", "watermark", "stitch", "blur-bg", "tone", "fade-edge", "match-tone"}
 
 HELP_MAP = {
     "素材能不能用": "probe",
@@ -38,6 +38,8 @@ HELP_MAP = {
     "纵向拼接": "stitch --direction v",
     "多稿对比选一版": "montage --grid 2x2 --gap 24 --bg '#e8e8e6' --label",
     "统一多图色调": "tone --duotone/--saturation/--temp",
+    "背景图无缝融底(无生硬矩形边)": "fade-edge --sides bottom --feather 0.28",
+    "抠图主体融入海报色温(保留透明)": "match-tone --target '#1a1410' --strength 0.25",
     "素材库疑似有重复图": "dedupe --threshold 6",
     "模糊铺底转竖版": "blur-bg --aspect 3:4",
     "缩小长图": "resize --max-edge N",
@@ -201,6 +203,17 @@ def _add_compose(sub) -> None:
     g.add_argument("--temp", type=int, default=0)
     g.add_argument("--autocontrast", type=int); g.add_argument("--equalize", action="store_true")
     g.add_argument("--gamma", type=float, default=1)
+    _add_global(g)
+
+    g = sub.add_parser("fade-edge", help="C10 边缘渐隐羽化(背景图无缝融入海报底色)")
+    g.add_argument("--sides", default="bottom", help="top,bottom,left,right 或 all")
+    g.add_argument("--feather", type=float, default=0.25, help="羽化占比 0.02-0.5(默认 0.25)")
+    g.add_argument("--curve", type=float, default=1.4, help="衰减曲线幂次(默认 1.4,越大越柔和)")
+    _add_global(g)
+
+    g = sub.add_parser("match-tone", help="C11 氛围色调融合(保留透明通道)")
+    g.add_argument("--target", required=True, help="目标海报主色/氛围色 #RRGGBB")
+    g.add_argument("--strength", type=float, default=0.25, help="融合强度 0-0.85(默认 0.25)")
     _add_global(g)
 
 
@@ -484,7 +497,7 @@ def build_parser() -> argparse.ArgumentParser:
                      ("optimize", encode.cmd_optimize), ("strip-meta", encode.cmd_strip_meta),
                      ("card", compose.cmd_card), ("watermark", compose.cmd_watermark),
                      ("stitch", compose.cmd_stitch), ("montage", compose.cmd_montage),
-                     ("tone", compose.cmd_tone),
+                     ("tone", compose.cmd_tone), ("fade-edge", compose.cmd_fade_edge), ("match-tone", compose.cmd_match_tone),
                      ("probe", probe.cmd_probe), ("palette", probe.cmd_palette),
                      ("contrast-check", probe.cmd_contrast_check),
                      ("dpi-check", probe.cmd_dpi_check),

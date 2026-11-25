@@ -88,4 +88,4 @@ SUMO 式 `flows`:按 (路线, 间隔/数量) 定义车流;入口检查间距—�
    曲桥仅在缺口 >2px 时使用(规划期已验证走廊连续,缺口罕见)。
 4. **蚂蚁线**与车流解耦(装饰层,维持现状)。
 
-> ADR:v7 拓扑与行为模型选型见 `docs/map/adr/ADR-0008-corridor-graph-idm.md`。
+> ADR:v7 拓扑与行为模型选型见 `docs/map/research-v7-route-ants.md`。

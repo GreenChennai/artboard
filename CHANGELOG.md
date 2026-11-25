@@ -1,3 +1,30 @@
+## v2.0.0 (2026-11-25)
+
+### 核心架构与审美体系重塑
+- **统一设计内核与四大中枢架构**：重构 `SKILL.md` 为四大中枢路由，新增 `references/design-core.md`（四层视觉架构、70→95 分 7 大审美跃迁技法、全仓口径裁决表），消除跨分册割裂与历史口径冲突。
+- **中国本土化与国际化双轨并行**：
+  - 新增 `references/china-aesthetic-system.md`（12 组中国高审美本土色板、竖排/印章/框字/悬挂标点技法、国内 6 大平台法则）；
+  - 新增 `references/international-design-system.md`（拉丁微排版 7 法则、中英文参数对照、双语 3 大排法）；
+  - 视觉主力风格由 4 套扩容至 **8 套**：新增 `new-chinese`、`brand-editorial`、`cinema-event`、`swiss-editorial` 风格分册及 4 套全过 `check_slop.py --strict` 的 HTML 参考案例。
+- **纯文字海报背景与大师级渐变系统**：新增 `references/gradient-background-system.md` 与 24 套防发灰 Mesh/流光/宣纸渐变配方（G01–G24，绑定过 WCAG 对比度文字 tokens + `bg-grain` 颗粒）及 6 种纯字构图骨架。
+- **平面设计专业补全**：新增 `references/optical-craft-and-bento.md`（7 条光学修正微细节、Bento Grid 便当盒信息图、社媒多页套图 Carousel 连贯规范）。
+
+### AI 视觉素材协同与位图/抠图引擎升级
+- **AI 主动生图与提示词工程**：新增 `references/ai-visual-assets.md`，建立双轨机制（有生图能力主动生图并自动抠图融版；无生图能力输出即拷即用结构化提示词卡）。
+- **抠图与位图融版升级**：`scripts/cutout.py` 升级为三级智能引擎（`rembg` / `flat` / `grabcut`），新增边缘去色溢（`--defringe`）、环境光边缘染色（`--rim-light`）、底部接触阴影（`--contact-shadow`）与自定义贴纸边；`scripts/imageops.py` 新增 `fade-edge`（边缘渐隐融底）与 `match-tone`（保留透明通道的氛围色温对齐）。
+
+### 公众号双封面深度重塑
+- `scripts/_gzh_layouts.py` 新增第 7 族 `cinematic-frame`（电影画框 / AI 底图精装版），支持主标 `*强调词*` 双色高亮、左侧 5 段压暗、14px 精致内框四角标、右上半透明深底 `YYYY.MM` 角标、次条柔和径向暗角护字（禁脏底色带）。
+- `scripts/_gzh_theme.py` 扩容至 10 套统一主题（新增 `cinnabar` / `celadon` / `aurora` / `coral`）。
+- 同步迭代 `formats/gzh-cover.md`、`gzh-cover-layouts.md`、`gzh-cover-backgrounds.md`。
+
+### 性能、Token 优化与仓库健康修复
+- **Python 审阅性能提速**：向量化 `inspect_ref.py`（3.1×+，6.2MP 仅 0.6s）、优化 `_img_probe.py`（消除 `_sharpness` 重复计算，2.7×+）、优化 `check_overflow.py` 离线等待与 `WeakMap` 缓存、向量化 `_gzh_assets.py` 平底抠图、多线程加速 `check_px_baseline.py` 并修复硬编码 `1920*1080` 分母 Bug。
+- **高收益 Token 工程脚本**：新增零依赖极速工具 `scripts/design_kit.py`（`gradient` / `palette` / `ai-prompt` / `optical` / `size`），将 24 套渐变 CSS、12 套色板与提示词卡表单交由脚本按需直出。
+- **质量与瘦身**：升级 `check_slop.py` 新增 `garish-red-yellow` 与 `vertical-long-text` 规则；清理 `assets/icons-cache/tabler/` 585 个重复 SVG 并让 `fetch_svg.py` 复用内置图标；修复原有 4 处悬空引用并同步 `registry.json`，全仓 `selfcheck.py` 达成 0 FAIL / 0 WARN。
+
+---
+
 # Changelog
 
 ## v1.27.1 (未发布) — 次条方图:块高预算逐族给,眉题在卡片上不再隐形

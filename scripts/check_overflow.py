@@ -185,8 +185,10 @@ DETECT_JS = r"""
     const p = m[1].split(/[, ]+/).map(Number);
     return p.length > 3 ? p[3] : 1;
   };
+  const _styleCache = new WeakMap();
+  const CS = (el) => { let s = _styleCache.get(el); if (!s) { s = getComputedStyle(el); _styleCache.set(el, s); } return s; };
   const painted = (el) => {
-    const s = getComputedStyle(el);
+    const s = CS(el);
     if (alphaOf(s.backgroundColor) > 0.02) return true;
     const bw = [s.borderTopWidth, s.borderRightWidth, s.borderBottomWidth, s.borderLeftWidth]
       .map(v => parseFloat(v) || 0);
@@ -208,7 +210,7 @@ DETECT_JS = r"""
   // 是行盒(line box < 字体 content area)的正常现象,不构成本册要治的"文字突破底层边框"。
   for (const el of document.querySelectorAll('body *')) {
     if (skip(el)) continue;
-    const s = getComputedStyle(el);
+    const s = CS(el);
     if (s.display === 'inline') continue;
     if (!painted(el)) continue;
     if (seamed(s) && !CHECK_CLAMPED) continue;
@@ -237,7 +239,7 @@ DETECT_JS = r"""
       a = a.parentElement;
     }
     if (!a || skip(a)) continue;
-    const sA = getComputedStyle(a);
+    const sA = CS(a);
     const bt = parseFloat(sA.borderTopWidth) || 0, br = parseFloat(sA.borderRightWidth) || 0;
     const bb = parseFloat(sA.borderBottomWidth) || 0, bl = parseFloat(sA.borderLeftWidth) || 0;
     const ar = R(a);
@@ -343,7 +345,7 @@ DETECT_JS = r"""
       if (scanned++ > 2000) break;
       if (isCanvas(el) || !hasDirectText(el)) continue;
       if (el.closest('[data-allow-overflow], [data-allow-overlap]')) continue;
-      const s = getComputedStyle(el);
+      const s = CS(el);
       if (s.display === 'none' || s.visibility === 'hidden') continue;
       if (parseFloat(s.opacity) < 0.05) continue;
       const r = R(el);
@@ -548,12 +550,11 @@ def main() -> int:
                 page.emulate_media(reduced_motion="reduce")
                 for name, url in plan:
                     page.goto(url, wait_until="load", timeout=30000)
-                    try:
-                        page.wait_for_load_state("networkidle", timeout=3000)
-                    except Exception:  # noqa: BLE001
-                        pass
-                    page.evaluate("() => document.fonts ? document.fonts.ready : true")
-                    page.wait_for_timeout(500)      # 字体落位后再量,防假报
+                    # 离线渲染页无需空等 3s networkidle + 500ms 死等:等字体就绪 + 双帧 rAF 落位即可
+                    page.evaluate("""() => new Promise(resolve => {
+                        const ready = document.fonts ? document.fonts.ready : Promise.resolve();
+                        ready.then(() => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                    })""")
                     res = page.evaluate(DETECT_JS, {
                         "tol": args.tol, "all": args.all, "safe": safe,
                         "overlap": args.overlap,

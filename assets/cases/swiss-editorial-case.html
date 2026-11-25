@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Swiss Editorial Reference Case · Design Systems Summit</title>
+<style>
+  @font-face { font-family: "RobotoFlex"; src: url("../../fonts/english-roboto-flex/RobotoFlex-VF.ttf") format("truetype"); font-weight: 100 900; }
+  @font-face { font-family: "NotoSansSC"; src: url("../../fonts/source-han-sans/NotoSansSC-VF.ttf") format("truetype"); font-weight: 100 900; }
+
+  :root {
+    --c-bg: #F4F5F7;
+    --c-surface: #E9ECF0;
+    --c-ink: #111317;
+    --c-muted: #5E6673;
+    --c-primary: #E03A26;
+    --c-line: rgba(17, 19, 23, 0.16);
+    --font-display: "RobotoFlex", sans-serif;
+    --font-cjk: "NotoSansSC", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { margin: 0; background: var(--c-bg); }
+
+  .poster {
+    position: relative;
+    width: 1080px;
+    height: 1440px;
+    overflow: hidden;
+    padding: 72px;
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    color: var(--c-ink);
+    font-family: var(--font-display);
+    font-feature-settings: "kern" 1, "liga" 1;
+    -webkit-font-smoothing: antialiased;
+    /* G17 瑞士冷纸渐变 */
+    background:
+      radial-gradient(circle at 85% 15%, rgba(214, 222, 232, 0.60), transparent 52%),
+      linear-gradient(180deg, #F6F7F9 0%, #ECEFF3 100%);
+  }
+
+  .row-meta {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding-bottom: 24px;
+    border-bottom: 2px solid var(--c-ink);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .row-meta span:nth-child(2) { text-align: center; color: var(--c-muted); }
+  .row-meta span:nth-child(3) { text-align: right; color: var(--c-primary); }
+
+  .hero-block {
+    padding: 56px 0 48px;
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .en-h1 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 136px;
+    line-height: 0.94;
+    letter-spacing: -0.035em;
+    color: var(--c-ink);
+    margin-bottom: 28px;
+  }
+
+  .zh-sub {
+    font-family: var(--font-cjk);
+    font-weight: 700;
+    font-size: 36px;
+    line-height: 1.4;
+    color: var(--c-muted);
+  }
+
+  .mid-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    padding: 56px 0;
+    align-items: end;
+  }
+
+  /* 唯一几何视觉锚点:精确对齐瑞士栅格的信号红圆 */
+  .geo-anchor {
+    position: relative;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: var(--c-primary);
+    display: flex;
+    align-items: flex-end;
+    padding: 36px;
+    color: #FFFFFF;
+    font-size: 72px;
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .details {
+    display: grid;
+    gap: 28px;
+    border-left: 1px solid var(--c-line);
+    padding-left: 40px;
+  }
+
+  .details p {
+    font-size: 24px;
+    line-height: 1.55;
+    color: var(--c-ink);
+    max-width: 42ch;
+  }
+
+  .details .zh-note {
+    font-family: var(--font-cjk);
+    font-size: 22px;
+    line-height: 1.7;
+    color: var(--c-muted);
+  }
+
+  .footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    padding-top: 24px;
+    border-top: 2px solid var(--c-ink);
+    font-size: 18px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .footer span:nth-child(2) { text-align: center; color: var(--c-muted); }
+  .footer span:nth-child(3) { text-align: right; }
+</style>
+</head>
+<body>
+  <main class="poster">
+    <header class="row-meta">
+      <span>ZÜRICH · SHANGHAI</span>
+      <span>ANNUAL DESIGN FORUM</span>
+      <span>NO. 04 / 2026</span>
+    </header>
+
+    <section class="hero-block">
+      <h1 class="en-h1">FORM<br>FOLLOWS<br>CLARITY.</h1>
+      <p class="zh-sub">形式服从清晰 · 2026 国际排版与视觉系统论坛</p>
+    </section>
+
+    <section class="mid-grid">
+      <div class="geo-anchor">04</div>
+      <div class="details">
+        <p>Two days of keynote talks, typography critiques, and grid workshops uniting Swiss editorial rigor with modern CJK craft.</p>
+        <p class="zh-note">聚焦瑞士国际网格、中英双语视觉系统与 AI 时代的确定性平面工程，共设 12 场主题演讲与工作坊。</p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>OCT 18 – 19, 2026</span>
+      <span>WEST BUND ART CENTER</span>
+      <span>TICKETS OPEN</span>
+    </footer>
+  </main>
+</body>
+</html>

@@ -13,7 +13,7 @@ import plan
 import sources
 import capabilities
 
-SERVER_INFO={'name':'artboard-mcp','version':'2.2.0'}
+SERVER_INFO={'name':'artboard-mcp','version':'2.2.1'}
 LEGACY=['2024-11-05','2025-11-25']
 MODERN='2026-07-28'
 PREFIX='io.modelcontextprotocol/'

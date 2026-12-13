@@ -1,4 +1,4 @@
-# Artboard 2.2.0 本机设置
+# Artboard 2.2.1 本机设置
 
 将技能目录放入 Agent 的技能加载路径后，在技能根目录使用同一个 Python 3.10+ 环境完成初始化。
 
@@ -29,7 +29,7 @@ printf 'bridge_port=0\nproxy_enabled=false\n' | python scripts/configure.py impo
 
 环境变量 `ARTBOARD_KILN_CLI`、`ARTBOARD_CHROMIUM`、`ARTBOARD_FFMPEG`、`ARTBOARD_STUDIO` 优先于本地配置生效。按需运行以下命令安装或拉取对应组件：
 
-- `python scripts/setup_kiln.py`：下载 Kiln 引擎
+- `python scripts/setup_kiln.py`：从 [Kiln 仓库发行页](https://github.com/GreenChennai/Kiln/releases) 下载并校验 Kiln v0.16.0 引擎
 - `python scripts/setup_ffmpeg.py`：安装 FFmpeg
 - `python scripts/fetch_font.py`：按需下载商用字体
 - `python scripts/fetch_model.py vqa`：拉取本地视觉质检模型

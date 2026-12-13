@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="assets/readme/hero-banner.png" alt="artboard v2.2.0 · 平面视觉与动态排版工作室" width="100%">
+  <img src="assets/readme/hero-banner.png" alt="artboard v2.2.1 · 平面视觉与动态排版工作室" width="100%">
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-ACL--1.0-1f2328" alt="License: ACL-1.0"></a>
-  <img src="https://img.shields.io/badge/version-2.2.0-d6402c" alt="version 2.2.0">
-  <a href="https://github.com/GreenChennai/Kiln"><img src="https://img.shields.io/badge/Kiln-v0.16.0-0088cc" alt="Kiln v0.16.0"></a>
+  <img src="https://img.shields.io/badge/version-2.2.1-d6402c" alt="version 2.2.1">
+  <a href="https://github.com/GreenChennai/Kiln/releases"><img src="https://img.shields.io/badge/Kiln-v0.16.0-0088cc" alt="Kiln v0.16.0"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-1f2328" alt="python 3.10+">
 </p>
 
@@ -26,29 +26,29 @@
 
 ## 成品展示
 
-### v2.2 图生图协同 · 二次元二创海报与实体物料（Gemini 角色企划）
+### v2.2.1 图生图协同 · 原创二次元主视觉与实体周边（Gemini 角色企划）
 
-基于角色设定图做 AI 图生图创作专属姿态与插画，结合 `references/styles/acg-doujin.md` 五层 Z 轴穿插排版、`references/formats/acg-merch.md` 与 `scripts/acg_craft.py` × Kiln v0.16 渲染：
+基于角色设定图做 AI 图生图创作专属姿态与插画，结合 `references/styles/acg-doujin.md` IP 原生母题推导与无黑框触感排版、`references/formats/acg-merch.md` 与 `scripts/acg_craft.py` × [Kiln v0.16.0](https://github.com/GreenChennai/Kiln/releases) 渲染：
 
 <table>
   <tr>
-    <td width="50%" align="center"><img src="assets/readme/v22-acg-kv.png" alt="星光双子 · Gemini 二次元主视觉海报" width="100%"></td>
-    <td width="50%" align="center"><img src="assets/readme/v22-acg-doujin.png" alt="双子星闪 · Gemini Y2K 波普同人海报" width="100%"></td>
+    <td width="50%" align="center"><img src="assets/readme/v22-acg-kv.png" alt="双子星象馆特展 · 原创建筑展陈主视觉海报" width="100%"></td>
+    <td width="50%" align="center"><img src="assets/readme/v22-acg-doujin.png" alt="星辉亚克力砖 · 光学透卡与磨砂磁带主视觉" width="100%"></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>《星光双子》</b> · 图生图主视觉 + 五层 Z 轴穿插海报（1080×1440）</sub></td>
-    <td align="center"><sub><b>《双子星闪》</b> · Y2K 潮流拼贴与复古窗口宣发海报（1080×1440）</sub></td>
+    <td align="center"><sub><b>《双子星象馆特展》</b> · 天文台拱窗 + 星盘轨道 + 双瞳光谱主视觉（1080×1440）</sub></td>
+    <td align="center"><sub><b>《星辉亚克力砖》</b> · 12mm 光学折光亚克力砖 + 磨砂迷你磁带（1080×1440）</sub></td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="assets/readme/v22-acg-laser-ticket.png" alt="Gemini 1:3 流光镭射票与专色印前展示" width="100%"><br>
-  <sub><b>《星光纪念票》</b> · 70×210mm 1:3 流光镭射票（正反双面 · 虹彩细闪 · 红/黑专色印前示意）</sub>
+  <img src="assets/readme/v22-acg-laser-ticket.png" alt="星轨登车票 1:3 双面流光镭射票与真实专色分版" width="100%"><br>
+  <sub><b>《星轨登车票》</b> · 70×210mm 1:3 双面流光镭射票（半圆模切撕裂口 · 1:1 真实像素级红/黑专色分版）</sub>
 </p>
 
 <p align="center">
-  <img src="assets/readme/v22-acg-badges.png" alt="Gemini 58mm 马口铁吧唧三层工艺展示" width="100%"><br>
-  <sub><b>《星光双子徽章》</b> · 58mm 双闪银葱马口铁双款展示（Q 版与半身特写 · 后/中/前三层工艺拆解）</sub>
+  <img src="assets/readme/v22-acg-badges.png" alt="星象收藏背卡 58mm 双闪马口铁吧唧三联套组" width="100%"><br>
+  <sub><b>《星象背卡吧唧套组》</b> · 58mm 双闪银葱马口铁三联陈列（带飞机孔实体收藏背卡 · 单色柔线星象纹饰）</sub>
 </p>
 
 ### 经典精选 · 电影、印刷、商业广告与社媒信息图
@@ -149,6 +149,7 @@ artboard/
 
 ```bash
 pip install -r requirements.txt
+python scripts/setup_kiln.py              # 自动从 GreenChennai/Kiln 发行页部署 Kiln v0.16.0
 python scripts/configure.py detect
 python scripts/preflight.py
 python scripts/export.py --source docs/samples/slop-good/clean-poster.html --output out.jpg --width 1080 --height 1440 --scale 1

@@ -1,10 +1,10 @@
 ---
 name: artboard
 description: Use when the user asks for a finished poster, banner, KV, cover, infographic or motion graphic, or says 做海报、出图、改稿、照图复刻、小红书封面、公众号图文、展览、印刷、易拉宝、名片、PPT 页面、矢量工程文件、批量换尺寸、抠图融版、地图、营销 H5、动态海报、口播卡、片头转场、GIF、MP4、审片、逐帧返修。Not for application UI or general video editing.
-version: 2.2.0
+version: 2.2.1
 ---
 
-# Artboard 2.2.0
+# Artboard 2.2.1
 
 交付能修改、能重导的作品。用真实文字排版，让每张画面有一个阅读起点。保留用户文案、事实和已确认的品牌元素；先确定看什么，再决定用什么技法。只读本次命中的分册，避免通读目录。
 

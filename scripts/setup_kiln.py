@@ -3,7 +3,7 @@
 优先级:
   1. 已配置(config.json: kiln_cli_exe / env ARTBOARD_KILN_CLI)→ 直接可用
   2. 仓库内自动探测:<工作区>/Kiln/target/release/kiln-cli.exe(或 dist/Kiln-noGUI-CLI.exe)
-  3. --from <url> 手动下载(默认指向 artboard 发行页的 kiln-cli 资产)
+  3. --from <url> 手动下载(默认重定向至 Kiln 独立仓库发行页: https://github.com/GreenChennai/Kiln/releases)
   4. 上游构建:克隆独立仓库 Kiln → cargo build -p vb_kiln --release --bin kiln-cli
 
 用法:
@@ -44,13 +44,13 @@ CANDIDATES = [
 SELF_CHECK = ["--help"]
 
 # ── 发行同步(改版本时三处同改:URL / SHA256 / BASELINE)────────────────────
-KILN_VERSION = "0.15.0"
-RELEASE_URL = ("https://github.com/GreenChennai/artboard/releases/download/"
-               "kiln-cli-v" + KILN_VERSION + "/Kiln-noGUI-CLI.exe")
+KILN_VERSION = "0.16.0"
+RELEASE_URL = ("https://github.com/GreenChennai/Kiln/releases/download/"
+               "v" + KILN_VERSION + "/Kiln-noGUI-CLI.exe")
 # 正式版才承诺 sha256(GB 镜像「可复现但无 sha256」是另一条路,见文档头注)
-RELEASE_SHA256 = "14aeea5e76606c347b68dcdbc3a04874fb258f86d7443f3c9c32a863fca2c0cf"
+RELEASE_SHA256 = "945d3c65d9da8c00779bc9f096e108eb3099ab390fe202e19397ae7dff257cbc"
 # 已知基线:低于它 export.py 的参数面/语义对不上(KILN_TOO_OLD 判定用)
-BASELINE = (0, 15, 0)
+BASELINE = (0, 16, 0)
 
 
 def probe() -> str:
@@ -91,7 +91,7 @@ def main() -> int:
             pass
     ap = argparse.ArgumentParser(description="Kiln 引擎部署 / 升级")
     ap.add_argument("--from", dest="from_url", default=RELEASE_URL,
-                    help="从 URL 下载 Kiln-noGUI-CLI.exe(默认 artboard 发行页最新资产)")
+                    help="从 URL 下载 Kiln-noGUI-CLI.exe(默认 Kiln 仓库发行页最新资产)")
     ap.add_argument("--exe", dest="exe", default="",
                     help="指向已手动下载的 Kiln-noGUI-CLI.exe(跳过下载,写 config 并自检)")
     ap.add_argument("--sha256", dest="sha256", default="",
@@ -150,7 +150,7 @@ def main() -> int:
         print("    1) 克隆上游并构建:git clone https://github.com/GreenChennai/Kiln")
         print("       cd Kiln && cargo build -p vb_kiln --release --bin kiln-cli")
         print("       产物:target/release/kiln-cli.exe(复制到 dist/Kiln-noGUI-CLI.exe)")
-        print("    2) 从 artboard 发行页下载 Kiln-noGUI-CLI.exe 后:")
+        print("    2) 从 Kiln 仓库发行页(https://github.com/GreenChennai/Kiln/releases)下载 Kiln-noGUI-CLI.exe 后:")
         print("       python setup_kiln.py --force --from <exe 直链>")
         return 1
 

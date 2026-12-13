@@ -1,4 +1,4 @@
-# Artboard MCP 2.2.0
+# Artboard MCP 2.2.1
 
 本地 stdio MCP 服务（基于技能目录与 Python 3.10+ 运行）。常用自检命令（从技能根目录执行）：
 

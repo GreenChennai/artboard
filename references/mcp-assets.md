@@ -1,4 +1,4 @@
-# 本机 MCP 与素材 Bridge（2.2.0）
+# 本机 MCP 与素材 Bridge（2.2.1）
 
 通过 `python -I -B mcp/artboard-mcp/src/artboard_mcp/server.py` 启动本地 stdio 服务（支持 MCP `2024-11-05`、`2025-11-25` 及 `2026-07-28`）。
 

@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="assets/readme/hero-banner.png" alt="artboard v2.2.0 · Graphic Design & Motion Studio" width="100%">
+  <img src="assets/readme/hero-banner.png" alt="artboard v2.2.1 · Graphic Design & Motion Studio" width="100%">
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-ACL--1.0-1f2328" alt="License: ACL-1.0"></a>
-  <img src="https://img.shields.io/badge/version-2.2.0-d6402c" alt="version 2.2.0">
-  <a href="https://github.com/GreenChennai/Kiln"><img src="https://img.shields.io/badge/Kiln-v0.16.0-0088cc" alt="Kiln v0.16.0"></a>
+  <img src="https://img.shields.io/badge/version-2.2.1-d6402c" alt="version 2.2.1">
+  <a href="https://github.com/GreenChennai/Kiln/releases"><img src="https://img.shields.io/badge/Kiln-v0.16.0-0088cc" alt="Kiln v0.16.0"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-1f2328" alt="python 3.10+">
 </p>
 
@@ -26,29 +26,29 @@ Entry routing and all ten hard rules live in [SKILL.md](SKILL.md).
 
 ## Showcase
 
-### v2.2 Img2Img Collaboration · ACG Posters & Collectible Prints (Gemini-chan)
+### v2.2.1 Img2Img Collaboration · Original ACG Visuals & Collectible Goods (Gemini-chan)
 
-Using character design sheets as image-to-image references for bespoke illustrations, composed with `references/styles/acg-doujin.md` 5-layer Z-interleaving, `references/formats/acg-merch.md`, and `scripts/acg_craft.py` × Kiln v0.16:
+Using character design sheets as image-to-image references for bespoke illustrations, composed with `references/styles/acg-doujin.md` IP-native motif design & tactile borderless craft, `references/formats/acg-merch.md`, and `scripts/acg_craft.py` × [Kiln v0.16.0](https://github.com/GreenChennai/Kiln/releases):
 
 <table>
   <tr>
-    <td width="50%" align="center"><img src="assets/readme/v22-acg-kv.png" alt="Starlight Gemini · 5-Layer ACG Key Visual Poster" width="100%"></td>
-    <td width="50%" align="center"><img src="assets/readme/v22-acg-doujin.png" alt="Gemini Spark · Y2K Pop Editorial Poster" width="100%"></td>
+    <td width="50%" align="center"><img src="assets/readme/v22-acg-kv.png" alt="Twin Star Observatory · Original Exhibition Key Visual" width="100%"></td>
+    <td width="50%" align="center"><img src="assets/readme/v22-acg-doujin.png" alt="Starlight Prism Acrylic Slab & Frosted Mini-Cassette" width="100%"></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>Starlight Gemini</b> · Img2Img Key Visual + 5-Layer Z-Interleaving Poster (1080×1440)</sub></td>
-    <td align="center"><sub><b>Gemini Spark</b> · Y2K Collage &amp; Retro-OS Event Poster (1080×1440)</sub></td>
+    <td align="center"><sub><b>Twin Star Observatory</b> · Arch Aperture + Astrolabe Orbits + Spectrum Spec (1080×1440)</sub></td>
+    <td align="center"><sub><b>Starlight Prism Acrylic</b> · 12mm Optical Bevel Acrylic Slab &amp; Frosted Cassette (1080×1440)</sub></td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="assets/readme/v22-acg-laser-ticket.png" alt="Gemini 1:3 Holographic Laser Ticket with Spot Plates" width="100%"><br>
-  <sub><b>Starlight Gemini Ticket</b> · 70×210mm 1:3 Holographic Laser Ticket (front/back &amp; Red-Foil / Black-White-Ink spot plates)</sub>
+  <img src="assets/readme/v22-acg-laser-ticket.png" alt="Astral Express 1:3 Holographic Boarding Pass & 1:1 Alpha Spot Plates" width="100%"><br>
+  <sub><b>Astral Express Boarding Pass</b> · 70×210mm 1:3 Holographic Laser Ticket (tear-notches &amp; 1:1 pixel-matched Red-Foil / Black-White-Ink spot plates)</sub>
 </p>
 
 <p align="center">
-  <img src="assets/readme/v22-acg-badges.png" alt="Gemini 58mm Holographic Tinplate Can Badges & 3-Layer Breakdown" width="100%"><br>
-  <sub><b>Starlight Gemini Badges</b> · 58mm Holographic Tinplate Set (Chibi + Bust Art &amp; 3-Layer Back / Mid / Front Breakdown)</sub>
+  <img src="assets/readme/v22-acg-badges.png" alt="Celestial Collector Backing Cards & 58mm Holographic Tinplate Badge Trio" width="100%"><br>
+  <sub><b>Celestial Collector Badge Trio</b> · 58mm Double-Glitter Tinplate Badges on Die-Cut Backing Cards (monochrome pastel filigree)</sub>
 </p>
 
 ### Selected Classics · Film, Print, Commercial & Social Infographics
@@ -149,6 +149,7 @@ artboard/
 
 ```bash
 pip install -r requirements.txt
+python scripts/setup_kiln.py              # Downloads Kiln v0.16.0 from GreenChennai/Kiln Releases
 python scripts/configure.py detect
 python scripts/preflight.py
 python scripts/export.py --source docs/samples/slop-good/clean-poster.html --output out.jpg --width 1080 --height 1440 --scale 1

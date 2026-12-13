@@ -1,3 +1,9 @@
+## v2.2.1 (2026-12-13)
+
+- **Kiln 引擎发行解耦与下载重定向**：移除原 `artboard` 仓库中的全部历史 Kiln 发行资产与 `kiln-cli-v*` 标签；`scripts/setup_kiln.py` 默认下载源、SHA-256 与基线统一升级并重定向至独立仓库发行页 [`GreenChennai/Kiln` v0.16.0](https://github.com/GreenChennai/Kiln/releases/tag/v0.16.0)。
+- **二次元设计体系升级（反抄袭与 IP 原生母题推导）**：重写 `references/styles/acg-doujin.md` 与 `references/formats/acg-merch.md`，沉淀「70/20/10 亮彩控制、无黑框触感材质、IP 原生母题 4 步推导法、真实 Alpha 通道像素级红/黑专色分版、单色柔线吧唧与收藏背卡工艺」为可复用设计语法。
+- **README 视觉全面精修**：重绘 4 组 100% 原创 Gemini 角色企划样张（双子星象馆特展主视觉、12mm 光学折光亚克力砖与磨砂磁带、星轨登车票 1:3 镭射票与 1:1 专色分版、带飞机孔实体收藏背卡吧唧套组），并接入纯代码 4K 60fps MV《world.execute(me);》动态片段与 Bilibili 完整成片链接。
+
 ## v2.2.0 (2026-12-12)
 
 - 配置与预检共用工具发现；快速设置支持自动识别、批量粘贴、脱敏预览与显式清除。

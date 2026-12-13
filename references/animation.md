@@ -1,4 +1,4 @@
-# Artboard 动效分册（2.2.0）
+# Artboard 动效分册（2.2.1）
 
 > 确定性采样优先：`--duration` 指定片长，`--sampling loop` 保证循环首尾连续不重复首帧，`--sampling hold` 在多帧末帧定格终点，两者均从第 0 帧采样。时间轴、镜头与音效见 `references/video-motion.md`，导出细则见 `references/export.md`。
 

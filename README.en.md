@@ -26,29 +26,29 @@ Entry routing and all ten hard rules live in [SKILL.md](SKILL.md).
 
 ## Showcase
 
-### v2.2 ACG Merchandise, Fanart Key Visuals & Doujin Releases
+### v2.2 ACG Fanart Posters & Merch Craft (Gemini-chan Showcase)
 
-Text-free AI character art × precision HTML/CSS typography & OKLCH holographic/metallic craft × Kiln v0.16 rendering:
+Built with the new `references/styles/acg-doujin.md` 5-layer Z-interleaving workflow, `references/formats/acg-merch.md` print specs, and `scripts/acg_craft.py` (white-garment-safe anime matting, double die-cut sticker outlines, sunburst/halftone SVG generators & holographic glitter overlays) × Kiln v0.16:
 
 <table>
   <tr>
-    <td width="50%" align="center"><img src="assets/readme/v22-acg-kv.png" alt="Astral Frontier · Anime Game Fanart Key Visual" width="100%"></td>
-    <td width="50%" align="center"><img src="assets/readme/v22-acg-doujin.png" alt="COMIC SPARK · Doujin Booth & Merch Release Poster" width="100%"></td>
+    <td width="50%" align="center"><img src="assets/readme/v22-acg-kv.png" alt="Starlight Gemini · 5-Layer ACG Character Dossier Poster" width="100%"></td>
+    <td width="50%" align="center"><img src="assets/readme/v22-acg-doujin.png" alt="Gemini Spark · Y2K Doujin Booth & Merch Poster" width="100%"></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>Astral Frontier</b> · Anime Game Fanart KV (1080×1440)</sub></td>
-    <td align="center"><sub><b>COMIC SPARK</b> · Doujin Circle & Merch Lineup Poster (1080×1440)</sub></td>
+    <td align="center"><sub><b>Starlight Gemini</b> · 5-Layer Z-Interleaving Character Dossier (1080×1440)</sub></td>
+    <td align="center"><sub><b>Gemini Merch House</b> · Y2K Scrapbook &amp; OS Doujin Poster (1080×1440)</sub></td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="assets/readme/v22-acg-laser-ticket.png" alt="Starlight Observatory · Collectible Holographic Laser Ticket" width="100%"><br>
-  <sub><b>Starlight Observatory</b> · Collectible Holographic Laser Ticket (OKLCH iridescent foil · die-cut notches · vector barcode)</sub>
+  <img src="assets/readme/v22-acg-laser-ticket.png" alt="Gemini 1:3 Holographic Laser Ticket with Spot Plates" width="100%"><br>
+  <sub><b>Starlight Gemini Ticket</b> · 70×210mm 1:3 Holographic Laser Ticket (front/back &amp; Red-Foil / Black-White-Ink spot plates)</sub>
 </p>
 
 <p align="center">
-  <img src="assets/readme/v22-acg-badges.png" alt="Twin Starlight · 58mm Holographic Tinplate Can Badge Set" width="100%"><br>
-  <sub><b>Twin Starlight</b> · 58mm Holographic Tinplate Can Badges & Foil Backing Card Catalog</sub>
+  <img src="assets/readme/v22-acg-badges.png" alt="Gemini 58mm Holographic Tinplate Can Badges & 3-Layer Breakdown" width="100%"><br>
+  <sub><b>Starlight Gemini Can Badges</b> · 58mm Holographic Tinplate Set (3-layer Back / Mid / Front breakdown &amp; 3D domed specular render)</sub>
 </p>
 
 ### Selected Classics · Film, Print, Commercial & Social Infographics
@@ -125,14 +125,14 @@ artboard/
 │   ├── video-motion.md          #   Deterministic code motion, procedural SFX & loudness mastering
 │   ├── map-studio.md            #   City maps, road networks, 2.5D/3D maps & map animation
 │   ├── wechat-article.md        #   WeChat dual covers, inline articles & 320px narrow-screen gates
-│   ├── styles/ · formats/       #   8 flagship styles, 123 style directions & 40+ deliverable sizes
+│   ├── styles/ · formats/       #   9 core styles (incl. ACG doujin/merch), 123 directions & 40+ formats
 │   └── ...                      #   Typography, color, 43 effects, revision protocol, prompt reverse
 ├── components/                  # Component registry (TOKENS.md + 3-tier progressive INDEX)
-├── scripts/                     # 107 automation scripts (full index in docs/scripts.md)
+├── scripts/                     # 108 automation scripts (full index in docs/scripts.md)
 │   ├── configure.py · preflight.py · setup_kiln.py
 │   ├── scaffold.py · compose.py · export.py · ai_export.py
 │   ├── check_slop.py · check_overflow.py · check_design.py · check_motion.py
-│   ├── imageops.py · gzh_cover.py · gzh_article.py · shader_fx.py
+│   ├── acg_craft.py · imageops.py · gzh_cover.py · gzh_article.py · shader_fx.py
 │   └── map_tiles.py · svg_map.py · render_3d_vec.py · sfx_synth.py · contact_sheet.py
 ├── fonts/                       # 36 open-source / commercial-free CJK & Latin font families
 ├── assets/                      # Offline assets (vendor, icons, illustrations, cases, map, readme)
@@ -160,7 +160,7 @@ Place `artboard/` in your agent skills directory and describe what you need in n
 
 | Area | Coverage |
 |---|---|
-| Styles & Systems | 8 core style guides + 123 style directions ([styles-catalog.md](references/styles-catalog.md)), DESIGN.md specs, and image prompt reverse-engineering |
+| Styles & Systems | 9 core style guides (incl. ACG doujin/merch) + 123 style directions ([styles-catalog.md](references/styles-catalog.md)), DESIGN.md specs, and image prompt reverse-engineering |
 | Visual Effects | 43 CSS effects ([effects.md](references/effects.md)), dual-lane modern CSS craft ([modern-css-craft.md](references/modern-css-craft.md)), and 11 WebGPU shader backdrops |
 | Deliverables | 40+ formats: social, ACG merch/fanart, e-commerce, print (A4/trifold/roll-up), slides, and H5 ([material-catalog.md](references/material-catalog.md)) |
 | Typography | 36 open-source / commercial-free CJK & Latin font families ([fonts/README.md](fonts/README.md)) with true-weight faux-bold guards |
@@ -180,17 +180,17 @@ The catalog includes **36 font families** (including Taobao Maicai, 5 Alimama fa
 
 ---
 
-## Motion & Review Loop
+## Code-Only Motion & 4K 60fps MV (`world.execute(me);`)
 
 <p align="center">
-  <img src="assets/readme/motion-demo.gif" alt="v2.2 two-scene deterministic motion demo" width="76%">
+  <img src="assets/readme/motion-demo.gif" alt="world.execute(me); 4K 60fps code-only MV highlight montage" width="76%">
 </p>
 
 <p align="center">
-  <img src="assets/readme/motion-contact-sheet.png" alt="v2.2 two-scene motion contact sheet (0.0s–6.0s, every 1.2s)" width="100%">
+  <img src="assets/readme/motion-contact-sheet.png" alt="world.execute(me); 4K 60fps code-only MV six-scene storyboard" width="100%">
 </p>
 
-Animations evaluate deterministically from `t=0` (`__ab.seek`, `render(t)`, or CSS/WAAPI) with Kiln v0.16 shot caching and `draft/final` profiles. After delivery, run `tools/review-station/review_station.py` to inspect frame-by-frame, pick elements, and save structured review notes as JSON for the next agent revision pass.
+Both the animated clip and 6-scene storyboard above come from the real **`world.execute(me);`** pure-code MV (`3840×2160` @ 60fps, 3m32s / 12,715 frames). Animations evaluate deterministically from `t=0` (`__ab.seek`, `render(t)`, or CSS/WAAPI) with Kiln v0.16 shot caching and `draft/final` profiles. After delivery, run `tools/review-station/review_station.py` to inspect frame-by-frame, pick elements, and save structured review notes as JSON for the next agent revision pass.
 
 ```bash
 python scripts/check_motion.py docs/samples/v22/scene/src/index.html

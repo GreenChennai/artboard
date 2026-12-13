@@ -3,10 +3,11 @@
 > 由 `scripts/gen_script_index.py` 生成 @ 2026-12-13;**不要手改**。
 > 权威参数 = 各脚本 `--help`;少数无 argparse 的脚本(junction/preflight/export_local 等)打印模块说明与用法;分册末尾「本册用到的脚本」是就近索引。
 
-## 脚本(77个)
+## 脚本(78个)
 
 | 脚本 | 用途(=docstring 首行) | 被哪些文档提到 |
 |---|---|---|
+| acg_craft.py | 二次元二创海报与谷子周边图像处理工具箱（抠图 / 双层贴纸描边 / 残影 / 装饰 SVG / 镭射与专色版）。 | README.md、docs/scripts.md、references/formats/acg-merch.md、references/styles/acg-doujin.md |
 | add_font.py | artboard 字体登记:把 fonts/<目录> 注册进字体总目录 fonts/README.md。 | docs/scripts.md、fonts/README.md、references/brand-system.md |
 | ai_export.py | 矢量批量交付：默认 SVG + PDF，重复 --source 生成多画板 AI。 | README.md、docs/scripts.md、references/depth-3d.md、references/export.md、references/formats/ppt.md、references/print-production.md… |
 | ai_fidelity.py | PNG ↔ 可编辑 AI/PDF 相似度门禁。 | docs/glossary.md、docs/scripts.md、references/export.md、references/vector-export.md |

@@ -1,3 +1,56 @@
+## v2.2.0 (2026-12-12)
+
+- 配置与预检共用工具发现；快速设置支持自动识别、批量粘贴、脱敏预览与显式清除。
+- 新增 `scripts/compose.py`：支持纯字、分栏、满版跨比例重排、本地图片焦点裁切与实际行盒测量，生成可编辑源工程。
+- 动效引擎升级：支持分轨关键帧、镜头、换场、节拍标记与事件去重；新增 `--sampling loop / hold`，区分片长（`--duration`）、页面等待预算（`--max-wait-budget`）与进程超时（`--timeout`）。
+- 导出流程改为先暂存再核验，修复 JPG 编码错配、正文缺失与进程迟退误判；未通过核验的结果另存预览，不覆盖已有成品。
+- 修复缺 FFmpeg 误将 GIF 写为 MP4、WebCodecs 中途漏字幕、半帧与末帧精度、短动作误报冻结、404 帧号误报丢资源等问题。
+- 脚手架写入前校验联接与硬链接；CLI 构图与 MCP 共用相对路径简报；配置读写统一兼容 UTF-8 BOM。
+- 本机 MCP 统一工具注册与工作区路径校验，联网与 Bridge 分别授权，默认不覆盖已有成品。
+- 矢量批量入口统一交付核验，支持 AI 多画板逐页复核与参考图同尺寸保真比对。
+- 新增九格式导出回归脚本 `scripts/verify_v22.py`。
+
+## v2.1.0 (2026-12-11)
+
+### 前端工艺 BUG 修复(9 项)
+- [P0] `cjk-typography-css.md`:容器 `word-break` 改 `normal + line-break: strict + overflow-wrap: break-word`,keep-all 仅限带 `<wbr>` 的标题;新机检 `keepall-container`(P1)。
+- [P0] 伪粗体:scaffold `.poster` 默认 `font-synthesis: none`;`fonts/README.md` 新增「真字重」列;新机检 `faux-bold`(P1)。
+- [P1] `backdrop-filter` 统一为条件式口径(浏览器车道位图可用;自研车道/矢量/模式 W 禁用),写入 `design-core.md §四` 裁决表(另增 keep-all / 伪粗两行)。
+- [P1] `text-autospace` 标注 Edge/Chrome 158 不支持,首选 U+2005。
+- [P1] 渐变灰色死区首选 `in oklch`;新机检 `gradient-gray-zone`(P1)。24 套 G01–G24 逐套实测:跨色相 >90° 的相邻色标均有一端近灰(chroma<0.08),无需改动。
+- [P1] `optical-craft-and-bento.md §一.8` 引入 `text-box` 光学居中。
+- [P1] 新工具 `scripts/typeset.py`(fit / space / punct,默认 dry-run,幂等)。
+- [P2] scaffold 模板:排版基线、派生 tokens(`--c-line/--c-surface/--shadow-tint`)、`--ab-*` 桥接;修复 VF 文件名被 `-Thin` 误判为 200 字重。
+- [P2] 新册 `references/modern-css-craft.md`(引擎能力矩阵)+ SKILL.md 路由。
+
+### 字体库 28 → 36 款
+- 新增淘宝买菜体、阿里妈妈数黑/方圆(VF)/东方大楷/灵动(仅拉丁/数字VF,无汉字)/刀隶、钉钉进步体、抖音美好体;阿里系 7 款内置 Referer;全部 `in_repo: false`。
+
+### M1 返修
+- [P0] `typeset.py punct` 不再把 `……` 扩成 `…………`(幂等);`space` 不跨块级/断行/跳过子树插空格。
+- [P1] `alimama-agile` 更正为仅拉丁/数字(0 汉字);`check_slop` 不再把它当中文字体。
+- [P1] `design_kit.py tokens --style` 支持 8 套风格 slug。
+- [Minor] `check_design` 的 `text_contrast_min` 报全部文字最低值;`gradient-gray-zone` 仅豁免 `in oklch/lch/hsl/hwb`;`cjk-typography-css.md` 补 `&thinsp;` 兜底;SKILL 标题 v2.1。
+
+### 去 AI 味 · 参考 · 生图 · 素材(新增)
+- `check_slop.py` 新规则:`svg-fake-illustration`(P1)、`eyebrow-allcaps` / `template-punct` / `raw-bw`(P2);新增 `<!-- slop-waive: id | 理由 -->`(理由 ≥12 字,P0 不可豁免)。
+- 新脚本:`design_ledger.py`、`ref_card.py`、`polish_slice.py`、`capabilities.py`、`gen_image.py`(无能力 → `MANUAL_PROMPT_CARD`)、`extract_parts.py`、`procedural_svg.py`(9 种)、`glyph.py`、`offline_pack.py`。
+- 新册:`design-md-spec.md`、`prompt-reverse.md`;`design-review-rubric.md §六`(6 轴自评 + 盲审);`replicate.md` 三车道;`design-core.md §三·五` 媒介清单。
+
+### 架构 v2.1
+- `design_kit.py tokens`:风格 + 5 轴向量 → 统一 `:root`(`--c-*` 真相源 + `--ab-*` 桥接)。
+- 新工具 `scripts/check_design.py`:8 项渲染后量化审美指标(焦点/缩略图/留白/对齐/字号阶/压图对比/色彩/重心),输出 score + issues。
+
+### 纯代码元素与动态视频引擎
+- 确定性 seek 出片链路:`check_motion.py` → `contact_sheet.py` → `sfx_synth.py` → `render_video_seek.py` → `mux_video.py`;`assets/js/motion_lib.js` + `assets/vendor/artboard-clock.js` 从 t=0 逐帧驱动;弹簧缓动 `design_kit.py ease spring`;细则见 `video-motion.md §十四`。
+- [P1] 未设 `READY` 的页面不再空等 15s 超时(`check_motion` / GIF 渲染直接按时长收口)。
+- [P1] `--ffmpeg` 指向不存在的路径时报 `NO_FFMPEG` 并以退出码 1 退出,不再静默降级。
+- [P1] `mux_video.py`:源音频 `input_i > 0` 时先加前置衰减,再以 `measure_loudnorm(..., pre_filter=...)` 复测,避免 loudnorm 两遍测量失真。
+
+### 中英双语 README 重绘
+- `README.md` / `README.en.md` 重写:准确描述「AI 视觉素材协同(有能力自动调用 / 无能力输出双语提示词卡回传) × 纯代码确定性版骨与动效」架构;License 统一为 ACL-1.0。
+- 新增 `assets/readme/`:`hero-banner.png`、`showcase-grid.png`(4 张 v2.1.0 现做海报)、`motion-demo.gif`、`motion-contact-sheet.png`、`fonts-v21-specimen.png`、`workflow-architecture.svg`。
+
 ## v2.0.0 (2026-11-25)
 
 ### 核心架构与审美体系重塑

@@ -256,5 +256,8 @@
 |---|---|---|
 | `add_font.py` | 品牌字体入库 | `python scripts/add_font.py --help` |
 | `fetch_font.py` | 字体按需下载 | `python scripts/fetch_font.py` |
+| `design_ledger.py` | 同品牌多张物料登记指纹、防撞脸 | `python scripts/design_ledger.py check final.html` |
+
+> 定稿后要把系统锁成可移植文件:见 `design-md-spec.md`(DESIGN.md 规范)。
 
 > 参数的权威说明在脚本自身 `--help`(不在此复制);全量索引见 `docs/scripts.md`。

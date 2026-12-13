@@ -1,4 +1,6 @@
-# artboard 动效分册(M2:CSS 动画 → GIF/MP4)
+# Artboard 动效分册（2.2.0）
+
+> 确定性采样优先：`--duration` 指定片长，`--sampling loop` 保证循环首尾连续不重复首帧，`--sampling hold` 在多帧末帧定格终点，两者均从第 0 帧采样。时间轴、镜头与音效见 `references/video-motion.md`，导出细则见 `references/export.md`。
 
 > 理论核:迪士尼十二法则(Frank Thomas & Ollie Johnston《The Illusion of Life》)+
 > Material Design 3 缓动/时长 token(m3.material.io,styles/motion),按「海报动图 / 视频场景卡」语境重写。
@@ -457,6 +459,13 @@ python scripts/export.py --source <proj>/src --output <proj>/export/scene.mp4 \
       场景卡会在视频里被成片播放,光敏风险随播放时长放大)
 - [ ] 需要静态版的卡,已另出 index_static.html → PNG(不是直接导动画卡的 PNG)
 - [ ] **减弱动效(06-A)**:同一 HTML 若还会以网页形式出现,必须带 `prefers-reduced-motion: reduce` 分支(降级为淡入淡出;纯导出产物不受此设置影响,依据 Apple HIG《Motion》)
+
+## 十四、确定性 seek 动效(v2.1)
+
+模式 P/S 的 HTML 也可走 `assets/vendor/artboard-clock.js` 的五全局契约
+(`DUR`/`render(t)`/`__ab.seek(t)`/`READY`/`EV`/`TEXTS(t)`)与声明式时间轴 `__ab.timeline()`,
+缓动/样条一律取 `assets/js/motion_lib.js`(`ABMotion`)。细则与完整流水线见 `video-motion.md` §十四;
+真弹簧 `linear()` 用 `python scripts/design_kit.py ease spring <m> <k> <c> --format css` 生成。
 
 ## 本册用到的脚本
 

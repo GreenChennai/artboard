@@ -25,6 +25,12 @@ CSS 算出来是"数学居中"，但人眼看是"歪的"——资深平面设计
    - 浅底细边框用暗墨色 `rgba(ink, 0.10–0.16)`；深底细边框用纯白微透 `rgba(255,255,255,0.12–0.18)`，且顶部高光边可略亮 `0.22` 模拟真实受光面。
 7. **文字与图标基线对齐**：
    - 小图标与中文同行时，图标大小设为字号的 `1.05em–1.15em`，并用 `vertical-align: -0.15em` 或 `flex + align-items: center`，避免图标飘在字上方。
+8. **文字盒光学居中（`text-box`）**：
+   - **纯拉丁/数字**(价格、编号、英文标签、按钮)→ `text-box: trim-both cap alphabetic`,上下 padding 写成相等即视觉居中(实测 40px/1.6 标签盒高 64 → 34.4px)。
+   - **纯中文标签** → 不 trim(`text-box-edge: ideographic` 引擎不支持;用 `cap` 字形会顶出盒子),`line-height: 1` + 上下等 padding。
+   - **中英混排** → 以中文为准,不 trim。
+   - **大标题首行贴网格线** → `text-box-trim: trim-start` 去掉顶部行距。
+   - 一律包 `@supports (text-box: trim-both cap alphabetic)`;位图双车道(浏览器道与 Kiln v0.16 自研道)均已支持(见 `modern-css-craft.md`)。
 
 ---
 

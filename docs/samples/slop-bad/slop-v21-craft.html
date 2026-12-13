@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>slop-bad · v2.1 工艺反例(伪粗 / 灰渐变 / 容器 keep-all)</title>
+<style>
+@font-face { font-family: 'SmileySans'; src: url('fonts/smiley-sans/SmileySans-Oblique.ttf') format('truetype'); font-weight: normal; }
+:root { --c-ink: #16130f; --c-bg: #faf7f2; --font-display: 'SmileySans'; }
+.poster { width: 1080px; height: 1440px; position: relative; overflow: hidden; word-break: keep-all; background: var(--c-bg); }
+h1 { font-family: var(--font-display); font-size: 96px; line-height: 1.3; color: var(--c-ink); }
+.band { height: 200px; background: linear-gradient(90deg, #f5c400, #1a4fd6); }
+</style>
+</head>
+<body>
+  <div class="poster">
+    <h1>设计感</h1>
+    <div class="band"></div>
+    <p>这是一段没有任何标点而且很长的中文正文用来演示容器上的保持全部会把整段当成一个词从而撑破容器</p>
+  </div>
+</body>
+</html>

@@ -429,7 +429,7 @@ text-shadow 不支持渐变——伪元素垫层:
 
 ## 附:导出适配注意
 
-1. `backdrop-filter` 在无头 Chromium 可用,但玻璃层背后必须有实际色块,纯白底上等于隐身。
+1. `backdrop-filter`:位图交付双车道(浏览器道 + Kiln v0.16 自研道)均可用(原生矢量 SVG/EPS/旧 `dom` 与模式 W 禁用,口径见 `design-core.md §四`);玻璃层背后必须有实际色块,纯白底上等于隐身。引擎能力全表见 `modern-css-craft.md`。
 2. `mix-blend-mode` 叠层导出稳定;**避免 `filter: blur()` 直接包文字**(会糊)。
 3. 细密纹理(halftone 12px 以下)在 scale=1 长图上可能出现摩尔纹——长图用 ≥14px 网距或 scale=2。
 4. 所有特效层一律 `pointer-events:none`(虽然没有交互,保持习惯)。

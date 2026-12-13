@@ -45,7 +45,7 @@
 | 原子混搭 | 分册章节按单关注点组织,可跨风格借用单个原子(如"瑞士版式+Y2K 配色") |
 | 版权风险- | 爬虫来源素材的强制文件名前缀,交付时必须提醒更换(materials.md) |
 | vision_mode | auto=Agent 视觉优先;local=强制本地 VQA/OCR(ADR 0003) |
-| Kiln | 渲染导出引擎(v1.9 起):VellumBench 原生单文件,九格式 PNG/JPG/GIF/MP4/SVG/PDF/EPS/AI/PPTX;动画逐帧求值;中文真文本(CID) |
+| Kiln | 独立渲染导出引擎(v0.16 起从 VellumBench 拆分为独立仓库,artboard 与 VellumBench 共同绑定为下游):原生单文件,九格式 PNG/JPG/GIF/MP4/SVG/PDF/EPS/AI/PPTX;动画确定性逐帧求值;中文真文本(CID) |
 | settle | (WPI 时代概念,v1.9 起消亡)导出前的稳定化等待;Kiln 原生渲染无外部等待 |
 | 孤字 | 段落末行仅 1 个汉字——排版硬禁(typography-rules.md) |
 | tabular-nums | 等宽数字;数据列必须使用以垂直对齐 |
@@ -136,7 +136,7 @@
 | 转正 | 用户选定某变体后,将其提升为项目基线 index.html,其余归档;改稿仍走定点改,不为选方向回炉 4 稿(multi-draft.md) |
 | 混搭选择 | 用户选择"X 的构图 + Y 的配色"时,以其中一版为基线套另一版的差异区(multi-draft.md) |
 | 体积预算 | 新能力(如伪3D)允许占用的额外体积上限:目标 ≤10MB/硬上限 ≤200MB;伪3D 执行轮实测增量 ≈23KB(ADR-0020) |
-| Kiln 双车道 | Kiln 导出双车道:`--engine auto`(默认)浏览器在位走系统 Edge/Chrome 高保真道,缺席回退 `--engine native` 自研道;伪3D 原语多数只在浏览器道成立,自研道失效是**静默**的(depth-3d.md §六) |
+| Kiln 双车道 | Kiln 导出双车道:`--engine auto`(默认)浏览器在位走系统 Edge/Chrome 高保真道,缺席或 `--engine native` 走纯 Rust 自研道;v0.16 起自研光栅道已原生覆盖现代 CSS 工艺与伪3D/单元素 3D 原语,未覆盖项(JS/WebGPU/外部 `url(#id)`)显式告警不再静默丢弃(`modern-css-craft.md`、`depth-3d.md §六`) |
 | 症状词 | 「不够高级/太平/差点意思」这类说不出要什么的模糊表述;改稿先译成维度诊断再动手,不硬猜(revision-protocol.md §2) |
 | 三方向 | 说不清时的生成兜底:同一 brief 出保守正确/激进表达/折中巧思三个可区分方向;生成期归本条,改稿期呈现归 revision-protocol §5,批量出稿归 multi-draft(design-thinking.md §六) |
 | 软提示四行 | 写进 design-prompt.txt 的固定四行:【人格】三词/【参照】一个视觉参照/【主导动作】一句话/【反参照】不要什么;人格三词禁用评价词(高级/大气/好看不可执行)(design-thinking.md §七) |

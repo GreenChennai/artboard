@@ -37,6 +37,9 @@ def run_case(fmt: str, engine: str, webgpu: bool, should_pass: bool,
         exporter.find_kiln = lambda: "mock-kiln"
         exporter._supports = lambda *_args, **_kwargs: True
 
+        from PIL import Image
+        matching = io.BytesIO()
+        Image.new('RGB', (64, 64), 'red').save(matching, 'PNG')
         staged_paths = []
         fallback_calls = []
 
@@ -45,7 +48,7 @@ def run_case(fmt: str, engine: str, webgpu: bool, should_pass: bool,
             staged_paths.append(staged.parent == final_path.parent
                                 and staged.name.startswith(".artboard-stage-")
                                 and not staged.is_symlink())
-            Path(args.output).write_bytes(b"rendered-output")
+            Path(args.output).write_bytes(matching.getvalue())
             metadata = {"format": fmt, "engine": engine, "webgpu": webgpu}
             if engine_fallback is not None:
                 metadata["engine_fallback"] = engine_fallback
@@ -58,7 +61,9 @@ def run_case(fmt: str, engine: str, webgpu: bool, should_pass: bool,
 
         exporter.export_via_kiln = fake_export
         exporter.run_playwright_fallback = fake_fallback
-        sys.argv = ["export.py", "--source", "unused.html", "--output", str(final_path),
+        source = Path(directory) / 'index.html'
+        source.write_text('<body style="background:red">', encoding='utf8')
+        sys.argv = ["export.py", "--source", str(source), "--width", "64", "--height", "64", "--output", str(final_path),
                     "--format", fmt, "--webgpu"]
         output = io.StringIO()
         try:
@@ -77,7 +82,7 @@ def run_case(fmt: str, engine: str, webgpu: bool, should_pass: bool,
         stage_was_private = bool(staged_paths) and all(staged_paths)
         preserved_on_failure = (code != 0 and actual == b"existing-output"
                                 and not staging_dirs and stage_was_private)
-        committed_on_success = (code == 0 and actual == b"rendered-output"
+        committed_on_success = (code == 0 and actual == matching.getvalue()
                                  and not staging_dirs and stage_was_private
                                  and payload.get("path") == str(final_path.resolve()))
         if engine_fallback:
@@ -140,13 +145,13 @@ def _png_chunk(kind: bytes, body: bytes) -> bytes:
     return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", crc)
 
 
-def _transparent_varied_png() -> bytes:
+def _varied_png(alpha=0) -> bytes:
     width = height = 64
     rows = bytearray()
     for y in range(height):
         rows.append(0)
         for x in range(width):
-            rows.extend(((x * 4) & 255, (y * 4) & 255, ((x + y) * 2) & 255, 0))
+            rows.extend(((x * 4) & 255, (y * 4) & 255, ((x + y) * 2) & 255, alpha))
     ihdr = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
     return (b"\x89PNG\r\n\x1a\n" + _png_chunk(b"IHDR", ihdr)
             + _png_chunk(b"IDAT", zlib.compress(rows)) + _png_chunk(b"IEND", b""))
@@ -157,7 +162,7 @@ def fully_transparent_shader_png_is_rejected_atomically() -> bool:
         out = Path(directory) / "cover.png"
         out.write_bytes(b"existing-output")
         previous_run = shader_fx._run_export_with_timeout
-        transparent = _transparent_varied_png()
+        transparent = _varied_png()
 
         def fake_run(command, **_kwargs):
             Path(command[command.index("--output") + 1]).write_bytes(transparent)
@@ -472,8 +477,8 @@ def root_exit_with_pipe_descendant_is_cleaned() -> bool:
     def alive(pid: int) -> bool:
         if os.name == "nt":
             check = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/FO", "CSV", "/NH"],
-                                   capture_output=True, text=True, timeout=5)
-            return f'"{pid}"' in check.stdout
+                                   capture_output=True, timeout=5, check=True)
+            return f'"{pid}"'.encode('ascii') in check.stdout
         try:
             os.kill(pid, 0)
             return True

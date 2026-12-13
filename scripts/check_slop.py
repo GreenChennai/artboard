@@ -82,6 +82,13 @@ RULE_META = {
     "cjk-negative-tracking": ("P1", "中文标题负字距(促销风例外)"),
     "garish-red-yellow": ("P1", "土味高饱和纯红+纯黄撞色(建议改朱砂暗红+暖金)"),
     "vertical-long-text": ("P1", "竖排 writing-mode 误用于长段落(>40字)"),
+    "keepall-container": ("P1", "word-break:keep-all 挂在容器/正文上(中文正文会溢出)"),
+    "faux-bold": ("P1", "单字重字体被请求 ≥600 字重 → 浏览器伪粗体"),
+    "gradient-gray-zone": ("P1", "跨色相渐变 sRGB 中点彩度塌陷(灰色死区)"),
+    "svg-fake-illustration": ("P1", "内联 SVG 手绘插画冒充视觉(>120px、≥3 形状、无 text、无 data-kind)"),
+    "eyebrow-allcaps": ("P2", "眉题式小号全大写宽字距标签(uppercase + ≥0.12em + ≤14px)"),
+    "template-punct": ("P2", "中点拼接元信息(A · B · C)模板标点"),
+    "raw-bw": ("P2", ":root 外纯黑/纯白 #000/#fff(color-mix 内除外)"),
 }
 
 # ── 颜色/字符表(与 open-design lint-artifact.ts 同步;改这里要同步 guardrails §5) ──
@@ -156,7 +163,8 @@ ACCENT_VAR_RE = re.compile(r"var\(\s*--[A-Za-z0-9_-]*accent[A-Za-z0-9_-]*\s*[,)]
 CJK_RE = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]")
 CJK_FONT_RE = re.compile(
     r"思源|Noto\s+(?:Sans|Serif)\s+SC|PingFang|Hiragino|Microsoft\s+YaHei|微软雅黑|"
-    r"SimSun|宋体|SimHei|黑体|霞鹜|LXGW|Source\s+Han|阿里|Alibaba|方正|汉仪|站酷",
+    r"SimSun|宋体|SimHei|黑体|霞鹜|LXGW|Source\s+Han|阿里(?!妈妈灵动)|Alibaba|方正|汉仪|站酷|"
+    r"Alimama(?!(?:\s|-)?Agile)|TaoBao|Taobao|淘宝|DingTalk|钉钉|Douyin|抖音",
     re.I)
 TOKEN_SCOPE_RE = re.compile(r"(?::root|html|\[data-theme[^\]]*\])\s*\{[^}]*\}", re.I)
 FONT_SIZE_RE = re.compile(r"font-size\s*:\s*([\d.]+)\s*(px|em|rem)?", re.I)
@@ -191,6 +199,11 @@ def parse_ignores(raw: str) -> tuple[set, str]:
         for tok in re.split(r"[,\s]+", m.group(1).strip()):
             if tok:
                 ids.add(tok.lower())
+    # <!-- slop-waive: rule-id | 理由(≥12 字) --> :带理由的单规则豁免,P0 不可豁免
+    for m in re.finditer(r"<!--\s*slop-waive\s*:\s*([a-z0-9-]+)\s*\|\s*([\s\S]*?)-->", raw, re.I):
+        rid, reason = m.group(1).lower(), m.group(2).strip()
+        if len(reason) >= 12 and RULE_META.get(rid, ("P0",))[0] != "P0":
+            ids.add(rid)
     if "all" in ids:
         ids.add("*")
     body = re.sub(r"<!--[\s\S]*?-->", "", raw)
@@ -589,6 +602,270 @@ def rule_vertical_long_text(html: str) -> list[dict]:
                             text[:48])]
     return []
 
+# ------------------------------------------------------------------ v2.1 新规则
+
+KEEPALL_CONTAINER_SEL_RE = re.compile(r"(?:^|[\s,>+~])(?:html|body|\*|\.poster|p)(?=$|[\s,:.{>+~\[])", re.I)
+
+
+def rule_keepall_container(html: str) -> list[dict]:
+    """keep-all 作用在 html/body/*/.poster/p,或作用元素含 ≥16 连续汉字且无断点。"""
+    for css in style_blocks(html):
+        for m in re.finditer(r"([^{}]*)\{([^{}]*)\}", css):
+            sel, body = (m.group(1) or "").strip(), (m.group(2) or "")
+            if not sel or sel.startswith("@") or not re.search(r"word-break\s*:\s*keep-all", body, re.I):
+                continue
+            if KEEPALL_CONTAINER_SEL_RE.search(sel):
+                return [sev("P1", "keepall-container",
+                            f"`{clip(sel, 50)}` 是容器/正文却写了 keep-all —— 连续汉字被当成一个词,会撑破容器。",
+                            "容器改 `word-break: normal; line-break: strict; overflow-wrap: break-word;`;"
+                            "keep-all 只留给配了 `<wbr>` 的标题(`.t-keep`)。", f"{sel} {{ {body.strip()} }}")]
+            for cls in re.findall(r"\.([A-Za-z0-9_-]+)", sel)[:6]:
+                pat = r'class\s*=\s*"[^"]*\b' + re.escape(cls) + r'\b[^"]*"[^>]*>([\s\S]*?)</'
+                for em in re.finditer(pat, html, re.I):
+                    inner = em.group(1) or ""
+                    if "<wbr" in inner.lower():
+                        continue
+                    text = re.sub(r"<[^>]+>", "", inner)
+                    if re.search(r"[㐀-鿿]{16,}", text):
+                        return [sev("P1", "keepall-container",
+                                    f"`.{cls}` 用 keep-all 且含 ≥16 个无断点连续汉字 —— 只能整段不断,必溢出。",
+                                    "在语义断点插 `<wbr>`,或改回 `word-break: normal`。", text[:40])]
+    return []
+
+
+FONT_FACE_RE = re.compile(r"@font-face\s*\{([^}]*)\}", re.I)
+WEIGHT_KW = {"normal": 400, "bold": 700, "lighter": 300, "bolder": 700}
+BOLD_DEFAULT_SEL_RE = re.compile(r"(?:^|[\s,>+~])(?:h[1-6]|strong|b|th)(?=$|[\s,:.\[>+~])", re.I)
+
+
+def _first_family(val: str) -> str:
+    # _resolve_var 只替换 `var(--x` 前缀,会残留右括号 → 一并剥掉
+    return val.split(",")[0].strip().strip("'\") ").lower()
+
+
+def _weight_num(val: str) -> list[int]:
+    out = []
+    for t in val.split():
+        t = t.strip().lower()
+        if t in WEIGHT_KW:
+            out.append(WEIGHT_KW[t])
+        elif t.isdigit():
+            out.append(int(t))
+    return out
+
+
+def rule_faux_bold(html: str, css_all: str, tokens: dict) -> list[dict]:
+    if re.search(r"font-synthesis\s*:\s*(?:none|style)\b", css_all, re.I):
+        return []
+    faces: dict = {}
+    for fm in FONT_FACE_RE.finditer(css_all):
+        blk = fm.group(1)
+        fam = re.search(r"font-family\s*:\s*([^;]+)", blk, re.I)
+        if not fam:
+            continue
+        wm = re.search(r"font-weight\s*:\s*([^;]+)", blk, re.I)
+        ws = _weight_num(wm.group(1)) if wm else [400]
+        faces.setdefault(_first_family(fam.group(1)), []).append(max(ws or [400]))
+    if not faces:
+        return []
+    rest = FONT_FACE_RE.sub("", css_all)
+    base_family = ""
+    rules = list(re.finditer(r"([^{}]*)\{([^{}]*)\}", rest))
+    for m in rules:
+        sel, body = (m.group(1) or "").strip(), (m.group(2) or "")
+        if re.search(r"(?:^|[\s,])(?:body|\.poster|html)\b", sel, re.I):
+            fam = re.search(r"font-family\s*:\s*([^;]+)", body, re.I)
+            if fam:
+                base_family = _first_family(_resolve_var(fam.group(1), tokens))
+    for m in rules:
+        sel, body = (m.group(1) or "").strip(), (m.group(2) or "")
+        if not sel or sel.startswith("@") or sel.startswith(":root"):
+            continue
+        fam = re.search(r"font-family\s*:\s*([^;]+)", body, re.I)
+        family = _first_family(_resolve_var(fam.group(1), tokens)) if fam else base_family
+        if family not in faces:
+            continue
+        wm = re.search(r"font-weight\s*:\s*([^;]+)", body, re.I)
+        if wm:
+            ws = _weight_num(_resolve_var(wm.group(1), tokens))
+            req = max(ws) if ws else 0
+        else:
+            req = 700 if BOLD_DEFAULT_SEL_RE.search(sel) else 0
+        if req >= 600 and max(faces[family]) < 600:
+            return [sev("P1", "faux-bold",
+                        f"`{clip(sel, 50)}` 向字体 `{family}`(真字重最高 {max(faces[family])})请求 {req} —— 浏览器会合成伪粗体,笔画糊。",
+                        "三选一:换有真粗体的字体;删掉 bold(`font-weight: 400`);或 `.poster { font-synthesis: none; }`。",
+                        f"{sel} {{ {body.strip()} }}")]
+    return []
+
+
+GRADIENT_RE = re.compile(r"(?:repeating-)?(?:linear|radial|conic)-gradient\(", re.I)
+COLOR_STOP_RE = re.compile(r"(#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\))\s*([\d.]+%)?")
+
+
+def _parse_color(s: str):
+    s = s.strip().lower()
+    if s.startswith("#"):
+        h = s[1:]
+        if len(h) in (3, 4):
+            h = "".join(c * 2 for c in h[:3])
+        h = h[:6]
+        if len(h) != 6:
+            return None
+        return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    nums = re.findall(r"[\d.]+%?", s)
+    if len(nums) < 3:
+        return None
+    out = []
+    for n in nums[:3]:
+        out.append(float(n[:-1]) / 100 if n.endswith("%") else float(n) / 255)
+    return tuple(out)
+
+
+def _oklch(rgb):
+    """sRGB(0–1)→ OKLCH(Björn Ottosson 矩阵,纯 stdlib)。"""
+    import math
+    lin = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
+    r, g, b = lin
+    l_ = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b
+    m_ = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b
+    s_ = 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b
+    l_, m_, s_ = (math.copysign(abs(v) ** (1 / 3), v) for v in (l_, m_, s_))
+    L = 0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_
+    A = 1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_
+    B = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_
+    return L, math.hypot(A, B), math.degrees(math.atan2(B, A)) % 360
+
+
+def _gradient_args(css: str):
+    for m in GRADIENT_RE.finditer(css):
+        i, depth = m.end(), 1
+        while i < len(css) and depth:
+            depth += {"(": 1, ")": -1}.get(css[i], 0)
+            i += 1
+        yield css[m.end():i - 1]
+
+
+def rule_gradient_gray_zone(html: str, css_all: str, tokens: dict) -> list[dict]:
+    body_css = css_all + "\n" + "\n".join(im.group(2) for im in INLINE_STYLE_RE.finditer(html))
+    for args in _gradient_args(body_css):
+        args = _resolve_var(_resolve_var(args, tokens), tokens)
+        first = args.split(",")[0]
+        # 仅极坐标色彩空间(走色相环)能避开灰色死区;in oklab / in srgb 等直角空间仍需检测
+        if re.search(r"\bin\s+(?:oklch|lch|hsl|hwb)\b", first, re.I):
+            continue
+        stops = [(m.group(1), m.group(2)) for m in COLOR_STOP_RE.finditer(args)]
+        for (c1, p1), (c2, p2) in zip(stops, stops[1:]):
+            if p1 and p2 and p1 == p2:
+                continue            # 硬切条纹
+            a, b = _parse_color(c1), _parse_color(c2)
+            if not a or not b:
+                continue
+            L1, C1, H1 = _oklch(a)
+            L2, C2, H2 = _oklch(b)
+            dh = abs(H1 - H2)
+            dh = min(dh, 360 - dh)
+            if min(C1, C2) < 0.08 or dh < 100:
+                continue
+            mid = tuple((x + y) / 2 for x, y in zip(a, b))
+            Cm = _oklch(mid)[1]
+            if Cm < 0.55 * min(C1, C2):
+                pct = round(Cm / min(C1, C2) * 100)
+                return [sev("P1", "gradient-gray-zone",
+                            f"`{c1} → {c2}` 色相差 {dh:.0f}°,sRGB 中点彩度掉到 {pct}% —— 灰色死区。",
+                            "首参加 `in oklch`(如 `linear-gradient(90deg in oklch, …)`);不想经过绿/某色相时用 "
+                            "`in oklch longer hue`,或插一个高纯度中间色标。`in oklab` 解决不了。", args)]
+    return []
+
+
+SVG_RE = re.compile(r"<svg\b([^>]*)>([\s\S]*?)</svg>", re.I)
+SVG_OK_KINDS = {"chart", "map", "diagram", "logo", "procedural", "ornament"}
+
+
+def _svg_size(attrs: str) -> float:
+    dims = []
+    for k in ("width", "height"):
+        m = re.search(rf"\b{k}\s*=\s*[\"']?([\d.]+)(px)?[\"'\s>]", attrs + " ", re.I)
+        if m:
+            dims.append(float(m.group(1)))
+    if not dims:
+        vb = re.search(r"viewBox\s*=\s*[\"']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)", attrs, re.I)
+        if vb:
+            dims = [float(vb.group(1)), float(vb.group(2))]
+    return max(dims) if dims else 0.0
+
+
+def rule_svg_fake_illustration(html: str) -> list[dict]:
+    for m in SVG_RE.finditer(html):
+        attrs, inner = m.group(1), m.group(2)
+        kind = re.search(r"data-kind\s*=\s*[\"']([a-z-]+)", attrs, re.I)
+        if kind and kind.group(1).lower() in SVG_OK_KINDS:
+            continue
+        if re.search(r"<text\b", inner, re.I):
+            continue
+        shapes = len(re.findall(r"<(?:path|circle|ellipse|polygon)\b", inner, re.I))
+        if shapes >= 3 and _svg_size(attrs) > 120:
+            return [sev("P1", "svg-fake-illustration",
+                        f"内联 SVG 约 {_svg_size(attrs):.0f}px、{shapes} 个形状且无文字 —— 像 AI 手绘插画冒充主视觉。",
+                        "换真实照片 / AI 生图位图 / 大字排版;确属图表、地图、示意、logo、程序化纹理或装饰,"
+                        "给 <svg> 加 `data-kind=\"chart|map|diagram|logo|procedural|ornament\"`。",
+                        f"<svg{attrs}>")]
+    return []
+
+
+def _px(val: str) -> float | None:
+    m = re.match(r"\s*([\d.]+)px", val or "")
+    return float(m.group(1)) if m else None
+
+
+def _em(val: str) -> float | None:
+    m = re.match(r"\s*([\d.]+)em", val or "")
+    return float(m.group(1)) if m else None
+
+
+def rule_eyebrow_allcaps(html: str) -> list[dict]:
+    decls = [(mm.group(1).strip(), mm.group(2)) for css in style_blocks(html)
+             for mm in re.finditer(r"([^{}]+)\{([^{}]*)\}", css)]
+    decls += [("[style]", im.group(2)) for im in INLINE_STYLE_RE.finditer(html)]
+    for sel, body in decls:
+        if not re.search(r"text-transform\s*:\s*uppercase", body, re.I):
+            continue
+        ls = re.search(r"letter-spacing\s*:\s*([^;]+)", body, re.I)
+        fs = re.search(r"font-size\s*:\s*([^;]+)", body, re.I)
+        lv, fv = _em(ls.group(1)) if ls else None, _px(fs.group(1)) if fs else None
+        if lv is not None and lv >= 0.12 and fv is not None and fv <= 14:
+            return [sev("P2", "eyebrow-allcaps",
+                        f"`{clip(sel, 60)}` 是 {fv:.0f}px 全大写 + {lv}em 宽字距的眉题标签 —— 2026 年最常见的机器味。",
+                        "删掉眉题,或改为正文字体小一号、句首大写、不加字距;确需保留的品牌字标加 slop-waive。",
+                        f"{sel} {{ {body.strip()} }}")]
+    return []
+
+
+def rule_template_punct(html: str) -> list[dict]:
+    body = re.sub(r"<(style|script)[\s\S]*?</\1>", "", html, flags=re.I)
+    for seg in re.split(r"<[^>]+>", body):
+        if len(re.findall(r"\s[·•]\s", seg)) >= 2:
+            return [sev("P2", "template-punct",
+                        "元信息用中点串成 `A · B · C` —— 模板化标点。",
+                        "改用换行、分栏或细线分隔;一处署名/图注里的单个中点可以保留。", seg.strip())]
+    return []
+
+
+def rule_raw_bw(html: str) -> list[dict]:
+    css = TOKEN_SCOPE_RE.sub("", "\n".join(style_blocks(html)))
+    css += "\n" + "\n".join(im.group(2) for im in INLINE_STYLE_RE.finditer(html))
+    css = re.sub(r"color-mix\([^()]*(?:\([^()]*\)[^()]*)*\)", "", css, flags=re.I)
+    # mask / mask-image 里的黑白只是透明度遮罩,不是可见颜色
+    css = re.sub(r"(?:-webkit-)?mask(?:-image)?\s*:[^;}]*", "", css, flags=re.I)
+    hits = re.findall(r"#(?:000(?:000)?|fff(?:fff)?)(?![0-9a-fA-F])", css, re.I)
+    if hits:
+        return [sev("P2", "raw-bw",
+                    f":root 之外有 {len(hits)} 处纯黑/纯白。",
+                    "向主色相微调(如 `#1F1A17` 墨黑 / `#FAF7F0` 暖白),收进 :root token;派生用 color-mix()。",
+                    " ".join(hits[:6]))]
+    return []
+
+
 RULES = {
     "external-ref": rule_external_ref,
     "canvas-discipline": rule_canvas,
@@ -607,12 +884,21 @@ RULES = {
     "cjk-negative-tracking": rule_cjk_negative_tracking,
     "garish-red-yellow": rule_garish_red_yellow,
     "vertical-long-text": rule_vertical_long_text,
+    "keepall-container": rule_keepall_container,
+    "faux-bold": rule_faux_bold,
+    "gradient-gray-zone": rule_gradient_gray_zone,
+    "svg-fake-illustration": rule_svg_fake_illustration,
+    "eyebrow-allcaps": rule_eyebrow_allcaps,
+    "template-punct": rule_template_punct,
+    "raw-bw": rule_raw_bw,
 }
 
-# 绝大多数规则只吃 html;唯一需要跨 <style> 汇总上下文的是 all-caps
-# (要 :root 的 token 表来换算 letter-spacing)。
+# 需要跨 <style> 汇总上下文(token 表 / 全量 CSS)的规则。
+_CTX_RULES = (rule_all_caps, rule_faux_bold, rule_gradient_gray_zone)
+
+
 def _call(fn, html: str, css_all: str, tokens: dict) -> list:
-    if fn is rule_all_caps:
+    if fn in _CTX_RULES:
         return fn(html, css_all, tokens)
     return fn(html)
 
@@ -740,7 +1026,8 @@ def main() -> int:
             print(f"  … 其余 {len(findings) - 25} 条见 JSON", file=sys.stderr)
         print("\n  规则与判据见 references/guardrails.md §5(去 AI 味)与"
               "\n    references/cjk-typography-css.md(中文行高/字距);"
-              "\n    确实要保留的例外:<!-- slop-ignore: 规则id --> 并在交付报告里说明理由",
+              "\n    确实要保留的例外(推荐):<!-- slop-waive: 规则id | 理由(≥12 字) -->"
+              "\n      (仅 P1/P2 可豁免;旧写法 <!-- slop-ignore: 规则id --> 仍兼容,需在交付报告里说明理由)",
               file=sys.stderr)
     return 1 if blocking else 0
 

@@ -11,7 +11,7 @@ python "<skill>/scripts/preflight.py"
 ```
 
 - 输出 JSON + 清单。**有 FATAL → 停止**,把 hint 转告用户。
-- `ffmpeg` 缺失 + 任务包含 MP4 → **先问用户要 ffmpeg.exe 路径**,拿到后设环境变量 `ARTBOARD_FFMPEG` 再继续(用户不提供:MP4 明确告知做不了;**GIF 不受影响**——由 Kiln 内置量化器直出,不需要 ffmpeg/Pillow;`export.py` 只在 `--cmyk` 时用到 Pillow,见 `scripts/export.py:276`)。
+- 运行 `python scripts/configure.py detect` 核对依赖（MP4 需 FFmpeg 与 FFprobe），详见 `docs/setup.md`。
 - 字体/vendor 缺失 WARN:静态任务可继续,动图/图表任务先补齐。
 
 ## Step 1 需求追问与路由(细则见 intake.md)
@@ -92,7 +92,7 @@ B 复刻/C 换风格只核 用途+尺寸 两字段;仅用户明说「直接做/�
 python "<skill>/scripts/scaffold.py" <slug> --size <预设> --fonts <款1,款2>
 ```
 
-- scaffold 生成 `artboard-studio/<slug>/{src,export}`,复制字体/vendor,产出画布骨架。
+- 默认骨架通过目录联接引用本机字体和 vendor，`--embed-fonts` 复制便携资源；指定 `--brief brief.json` 可从简报起稿，或直接使用 `python scripts/compose.py --brief brief.json --output draft`。
 
 > **触发多稿时**(已过 `multi-draft.md §1` 闸门):同一项目 scaffold 只建 1 次,以 `index.html`
 > 为母版复制 `draft-a…d.html`,只改差异区(`:root` tokens / 骨架类 / 主视觉层),内容与文案共享;
@@ -127,11 +127,7 @@ python "<skill>/scripts/export.py" --source "<project>/src" \
   --output "<project>/export/<slug>.png" --width <画布宽> --scale 2 --height <画布高>
 ```
 
-- 尺寸/倍率表见 `export.md`;失败(error 字段)→ 按 hint 处理 → 兜底:
-```bash
-python "<skill>/scripts/export_fallback.py" --source "<project>/src/index.html" \
-  --output "<project>/export/<slug>.png" --width <画布宽> --scale 2
-```
+- 尺寸、倍率与错误码见 `references/export.md`；确认导出通过（`pass:true` 且 `blocking:[]`）后再进入交付复核。
 
 > **触发多稿时**:4 稿 Demo 一律 `--scale 1` 各导一张(`demo-a…d.png`,可并行),再用
 > `imageops.py montage` 拼一张 2×2 联络表;仅用户选定转正后才以 scale 2 出成品
@@ -195,7 +191,7 @@ python scripts/make_bats.py <项目> --embed
 - 默认出 PNG + PDF 到 `../export/`;`--formats` 可改;
 - HTML 含 `@keyframes` 且 ffmpeg 在 → 自动追加 GIF / MP4;
 - `project.json` 标 `"print": true` → 追加 `--cmyk`(CMYK PDF + TIFF);
-- `--embed` 让 bat 自带兜底:主引擎失败自动改调 `export_fallback.py`(仅 PNG);
+- `--embed` 只为兼容旧命令保留，回退由正式入口统一处理；
 - bat 内写死当前 Python 与 export.py 的绝对路径(双击时 PATH 里通常没有 python)。
 
 补充:`scaffold.py` 建项目时还会投放 **`导出.py`**(双击导出**全部** HTML),
@@ -228,13 +224,9 @@ python scripts/make_bats.py <项目> --embed
 
 ## 动效规范(M2 已启用)
 
-- 一切动画必须**无缝循环**,单循环 2–6 秒;**导出总长由 `--max-wait` 定**(帧数 = `--fps` × `--max-wait`,不再是"录制秒数")。
-- 帧率 `--fps` 是普通整数(**默认 25**,`scripts/export.py:197` 无 `choices`)——`{10, 20, 25, 50}` 只是引擎/播放器**建议值,不再是硬约束**;循环时长须能被帧间隔整除(如 25fps 下循环 2.0s / 2.4s / 3.2s)。
-- 只用 `transform` / `opacity` / `background-position`(可被逐帧采样的属性);**禁用依赖交互/滚动/音频的动画**。
-- 动效模式库、缓动 token、无缝循环写法、导出自检 → **references/animation.md**(M2 已启用)。
-- **静态版要确定性只能用有限动画**:静态导出(PNG/JPG)= 快进到有限动画的终态;`infinite` 的静态相位不确定(实测 2026-10-07)。要 `infinite` 就另出一版有限静态图。
-- **GIF/MP4 的捕获起点在 CSS 时间轴 ≈1.0s 处**(实测 2026-10-07:200–400px 0.9–1.0s / 1080×1920 1.0–1.25s):从 0s 起播的入场前约 1s 会被截,请给 ≥1s 前置静置;**动图主体靠循环表达**。
-- 导出:`--format GIF --fps 25 --max-wait 6`(GIF 由 Kiln 内置量化器直出,不依赖 ffmpeg/Pillow);MP4 需 ffmpeg。
+- 循环海报选 `--sampling loop`，一次性场景选 `--sampling hold`。新工程从 0 采样；旧工程没有策略时保留原入口语义。静态稿另选固定相位。
+- `--duration` 指定片长，`--max-wait` 仅为片长旧别名。`--max-wait-budget` 是等待预算，`--timeout` 限制引擎进程树，显式值须为有限正数。主入口 `--fps` 为 1 至 60 的整数。
+- 动效制作参考 `references/animation.md`、`references/video-motion.md`。先用 `check_motion.py` 和 `contact_sheet.py` 看关键帧，再走正式导出；例：`--format GIF --fps 10 --duration 3 --sampling loop`。
 
 ## 本册用到的脚本
 
@@ -243,7 +235,7 @@ python scripts/make_bats.py <项目> --embed
 | `preflight.py` | 开工预检 | `python scripts/preflight.py` |
 | `scaffold.py` | 建项目 | `python scripts/scaffold.py <slug> --size xhs` |
 | `export.py` | 导出主路径 | `python scripts/export.py --source … --output … --width 1080 --height 1440` |
-| `export_fallback.py` | 导出兜底(仅 PNG) | `python scripts/export_fallback.py --source <项目>/src/index.html --output <项目>/export/out.png` |
+| `export_fallback.py` | PNG/JPG 编码草稿，不替代正式交付 | `python scripts/export_fallback.py --source <项目>/src/index.html --output <项目>/export/out.png` |
 | `check_overflow.py` | 机检门禁(几何) | `python scripts/check_overflow.py <proj>/src --safe-area auto` |
 | `check_slop.py` | 机检门禁(AI 味/铁律/中文行高) | `python scripts/check_slop.py <proj>/src` |
 

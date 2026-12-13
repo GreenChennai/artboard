@@ -7,9 +7,8 @@ requests>=2.31
 
 
 # 说明:
-# - v1.9 起导出主路径为 Kiln 原生引擎(单文件,零 Python 依赖),本清单仅供
-#   兜底路径(export_fallback.py)与机检(check_overflow.py)使用 playwright
-# - Pillow 用于 CMYK 打印交付、公众号封面合并等纯像素工序
+# 2.2 正式交付需要 Playwright、Pillow、NumPy；PDF/AI 核验还需要 pypdfium2。
+numpy>=1.26
 # - requests 用于地图模块取瓦片/OSM(fetch_osm_data / map_tiles / probe_tiles);
 #   WGS-84 ↔ GCJ-02 已是本地实现(scripts/_map_mercator.py),**不需要** eviltransform
 
@@ -19,5 +18,4 @@ requests>=2.31
 # zxing-cpp   >=2.2   qr.py 本地识别
 # ---- 位图工序可选增强(references/imaging.md,缺则自动降级)----
 # smartcrop   >=0.5   imageops.py smartcrop(智能裁切;MIT)
-# numpy       >=1.26  imageops.py probe/histogram 统计加速
 # opencv-python-headless >=4.9  imageops.py probe 清晰度 / smartcrop 降级

@@ -1,237 +1,170 @@
-"""artboard-mcp · stdio 服务(轻量 JSON-RPC 2.0,不依赖 mcp SDK;可选装亦可)。
-
-Tools ×5(mcp-assets.md §工具契约):
-  assets_plan        判定要不要配图(plan.py 判定表)
-  assets_search      多源搜索(sources.py → fetch_asset.py)
-  assets_fetch_page  经浏览器 Bridge 采集当前页/画板(bridge.py)
-  assets_download    下载落盘 + CREDITS 登记(sources.py → fetch_asset.py)
-  assets_dedupe      pHash 查重(dedupe.py → _img_probe.py)
-
-传输:stdin/stdout 每行一条 JSON-RPC 2.0;支持 initialize / tools/list / tools/call / ping。
-直调(调试/CI,不走协议):python server.py call <tool> '<json-args>' —— 同一套实现。
-所有返回为单行 JSON;失败路径也吐 JSON(exit 1)。
-"""
-
-from __future__ import annotations
-
+"""本机 stdio 工具注册表。只分派已声明的参数和受信任的业务函数。"""
+import contextlib
+import io
 import json
+import math
 import os
-import re
+from pathlib import Path
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import bridge  # noqa: E402
-import dedupe as dedupe_mod  # noqa: E402
-import plan as plan_mod  # noqa: E402
-import sources  # noqa: E402
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import workspace as ws
+import plan
+import sources
+import capabilities
 
-SERVER_INFO = {"name": "artboard-mcp", "version": "0.1.0"}
-
-TOOLS = [
-    {"name": "assets_plan",
-     "description": "判定任务要不要配图(materials.md §0 判定表);结果写入 project.json.image_plan",
-     "inputSchema": {"type": "object",
-                     "properties": {"brief": {"type": "string"}, "category": {"type": "string"},
-                                    "style": {"type": "string"},
-                                    "need": {"type": "string", "enum": ["", "yes", "no"]}},
-                     "required": ["brief"]}},
-    {"name": "assets_search",
-     "description": "多源图片搜索(默认干净 API 优先);每项必带 source/license/risk",
-     "inputSchema": {"type": "object",
-                     "properties": {"query": {"type": "string"},
-                                    "sources": {"type": "array", "items": {"type": "string"}},
-                                    "orientation": {"type": "string"},
-                                    "limit": {"type": "integer", "maximum": 50},
-                                    "image_type": {"type": "string"}},
-                     "required": ["query"]}},
-    {"name": "assets_fetch_page",
-     "description": "经浏览器素材 Bridge 采集当前页/画板(仅白名单域名,需扩展显式授权连接;"
-                    "返回项强制 risk=true,默认过滤 <120px 小图标)",
-     "inputSchema": {"type": "object",
-                     "properties": {"url": {"type": "string"}, "scroll": {"type": "boolean"},
-                                    "pages": {"type": "integer", "maximum": 5},
-                                    "limit": {"type": "integer", "maximum": 50},
-                                    "min_px": {"type": "integer",
-                                               "description": "最小宽高 px,默认 120;0=不过滤"}}}},
-    {"name": "assets_download",
-     "description": "下载候选落盘到 <studio>/materials/<theme>/ 并登记 CREDITS(≤20 张/次)",
-     "inputSchema": {"type": "object",
-                     "properties": {"items": {"type": "array"}, "theme": {"type": "string"}},
-                     "required": ["theme"]}},
-    {"name": "assets_cookie",
-     "description": "自动抓取白名单站点的登录 Cookie 并写入本机 config.json 对应 *_cookie 键"
-                    "(取代手动抓取;Cookie 仅 localhost 传输、只落本机)",
-     "inputSchema": {"type": "object",
-                     "properties": {"site": {"type": "string",
-                                             "enum": ["huaban", "iconfont", "pinterest"]}},
-                     "required": ["site"]}},
-    {"name": "assets_dedupe",
-     "description": "pHash 查重(汉明距离 ≤ threshold 视为同图;只报告不删图)",
-     "inputSchema": {"type": "object",
-                     "properties": {"dir": {"type": "string"}, "files": {"type": "array"},
-                                    "threshold": {"type": "integer"}},
-                     "description": "dir 与 files 二选一"}},
-]
+SERVER_INFO={'name':'artboard-mcp','version':'2.2.0'}
+LEGACY=['2024-11-05','2025-11-25']
+MODERN='2026-07-28'
+PREFIX='io.modelcontextprotocol/'
+VERSION=PREFIX+'protocolVersion'
+CAPS=PREFIX+'clientCapabilities'
+TEXT={'type':'string','maxLength':5000}
+BOOL={'type':'boolean'}
 
 
-def call_tool(name: str, args: dict) -> dict:
-    if name == "assets_plan":
-        return {"ok": True, **plan_mod.plan(args.get("brief", ""),
-                                            args.get("category", ""),
-                                            args.get("style", ""),
-                                            args.get("need", ""))}
-    if name == "assets_search":
-        return sources.search(args.get("query", ""), args.get("sources"),
-                              args.get("orientation", ""), min(int(args.get("limit", 6)), 50),
-                              args.get("image_type", "photo"))
-    if name == "assets_fetch_page":
-        out = bridge.fetch_page(url=args.get("url", ""),
-                                scroll=bool(args.get("scroll", True)),
-                                limit=min(int(args.get("limit", 50)), 50),
-                                pages=int(args.get("pages", 1)))
-        # Bridge 采集 = 登录态站点,授权一律不确定:强制 risk(安全纪律 6,不得绕过)。
-        # 注意:fetch_page 透传扩展应答(无 ok 键),只要带 items 就必须后处理。
-        if "items" in out:
-            min_px = int(args.get("min_px", 120))  # 过滤站点图标/按钮(可用 0 关闭)
-            fixed = []
-            for it in out.get("items", []):
-                it["risk"] = True
-                it["source"] = it.get("source") or "bridge"
-                it["page_url"] = it.get("page_url") or it.get("link") or ""
-                # 缩略图→原图升级(已知 CDN;与 fetch_asset 的 pinterest 736x→originals 同模式):
-                # 花瓣 gd-hbimg* 的 _fw240webp/_sq75webp 是 Resize 标记,剥掉即原图
-                # (2026-09-27 实测:auth_key 不锁 Resize;原图 130KB vs 缩略 11KB)
-                u = it.get("url") or ""
-                upgraded = False
-                if "gd-hbimg" in u and "huaban.com" in u:
-                    it["url"] = re.sub(r"_(?:fw|sq)\d+webp", "", u)
-                    if it.get("thumbnail"):
-                        it["thumbnail"] = re.sub(r"_(?:fw|sq)\d+webp", "", it["thumbnail"])
-                    upgraded = True  # 花瓣缩略图天生小(sq75 头像/fw240 卡片),尺寸过滤不适用
-                w, h = int(it.get("w") or 0), int(it.get("h") or 0)
-                if (not upgraded) and min_px > 0 and (w or h) and (w < min_px or h < min_px):
-                    continue
-                fixed.append(it)
-            out["items"] = fixed[: int(args.get("limit", 50))]
-            out["ok"] = bool(out["items"]) or out.get("error") is None
-            out["filtered_small"] = f"(已过滤 <{min_px}px 小图标)" if min_px > 0 else None
-        return out
-    if name == "assets_download":
-        return sources.download(args.get("items") or [], args.get("theme", ""))
-    if name == "assets_cookie":
-        r = bridge.fetch_cookie(args.get("site", ""))
-        if r.get("ok"):
-            key = args.get("site", "") + "_cookie"
-            w = _write_config_key(key, r["cookie"])
-            r["written_to"] = w if w else None
-            r["hint"] = f"{key} 已更新;fetch_asset 的 {site_key_note(args.get('site', ''))} 通道即刻可用"
-        return r
-    if name == "assets_dedupe":
-        target = args.get("dir") or args.get("files") or []
-        return dedupe_mod.dedupe(target, int(args.get("threshold", 6)))
-    return {"ok": False, "error": "UNKNOWN_TOOL", "hint": f"可用:{[t['name'] for t in TOOLS]}"}
+def obj(props, *required):
+    return dict(type='object',properties=props,additionalProperties=False,required=list(required))
 
 
-COOKIE_SITES = {"huaban": "花瓣登录态(huaban_cookie)", "iconfont": "图标库接口(iconfont_cookie)",
-                "pinterest": "Pinterest 抓取(pinterest_cookie)"}
+def arr(item,maximum,minimum=1):
+    return dict(type='array',items=item,maxItems=maximum,minItems=minimum)
 
 
-def site_key_note(site: str) -> str:
-    return COOKIE_SITES.get(site, site)
+def integer(lo,hi):
+    return dict(type='integer',minimum=lo,maximum=hi)
 
 
-def _write_config_key(key: str, value: str) -> str:
-    """合并写 skill config.json 单键(文件本就 gitignored;Cookie 只落本机)。"""
-    skill = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
-        os.path.dirname(os.path.abspath(__file__))))))
-    path = os.path.join(skill, "config.json")
-    data = {}
+def valid(value,schema):
+    t=schema['type']
+    if t=='object':
+        props=schema['properties']
+        return (isinstance(value,dict) and set(schema['required'])<=value.keys()<=props.keys()
+                and all(valid(v,props[k]) for k,v in value.items()))
+    if t=='array':
+        return (isinstance(value,list) and schema['minItems']<=len(value)<=schema['maxItems']
+                and all(valid(x,schema['items']) for x in value))
+    if t=='string':
+        return isinstance(value,str) and len(value)<=schema['maxLength'] and ('enum' not in schema or value in schema['enum'])
+    if t=='boolean': return type(value) is bool
+    return (type(value) in ((int,) if t=='integer' else (int,float)) and
+            schema['minimum']<=value<=schema['maximum'] and math.isfinite(value))
+
+
+def machine():
+    data=capabilities.detect()
+    return dict(ok=True,bins=data['bins'],libs=data['libs'],workspace=bool(os.environ.get('ARTBOARD_MCP_ROOT')),
+                network=os.environ.get('ARTBOARD_MCP_NETWORK')=='1',render_scope=['compose','loop','scene'])
+
+
+def cookie(site):
+    return dict(ok=False,error='LOCAL_SETTINGS_ONLY',hint='请在本机配置编辑器中管理授权；MCP 不读取、保存或返回登录凭据。')
+
+
+brief=obj({**dict.fromkeys(('title','body','source','subtitle','kicker','image','brand','style','layout'),TEXT),
+           'width':integer(300,4096),'height':integer(300,4096),'focus':arr(dict(type='number',minimum=0,maximum=1),2,2),
+           'mask':BOOL,'texture':BOOL,'require_photo':BOOL},'title')
+item=obj({**dict.fromkeys(('id','url','page_url','source','author','license','thumbnail','title'),TEXT),'risk':BOOL},'url')
+REGISTRY={
+    'assets_plan':('判定是否配图，不联网',obj(dict(brief=TEXT,category=TEXT,style=TEXT,need=dict(TEXT,enum=['','yes','no'])),'brief'),lambda **kw: dict(ok=True,**plan.plan(**kw))),
+    'assets_search':('授权后检索公开图库',obj(dict(query=TEXT,sources=arr(TEXT,4),orientation=TEXT,limit=integer(1,50),image_type=TEXT),'query'),sources.public_search),
+    'assets_fetch_page':('经已连接的本机 Bridge 采集候选',obj(dict(url=TEXT,scroll=BOOL,pages=integer(1,5),limit=integer(1,50),min_px=integer(0,8192))),sources.collect),
+    'assets_download':('许可图床下载到新素材主题并登记来源',obj(dict(theme=TEXT,items=arr(item,20)),'theme','items'),sources.download),
+    'assets_cookie':('仅提供本机授权迁移指引',obj(dict(site=dict(TEXT,enum=['huaban','iconfont','pinterest'])),'site'),cookie),
+    'assets_dedupe':('工作区内图片查重，只报告',obj(dict(dir=TEXT,files=arr(TEXT,256),threshold=integer(0,64))),ws.images),
+    'artboard_capabilities':('脱敏探测本机依赖',obj({}),machine),
+    'artboard_compose':('在工作区新建可编辑版式',obj(dict(brief=brief,output=TEXT),'brief','output'),ws.new_project),
+    'artboard_check_design':('检查可重建的平面工程',obj(dict(project=TEXT),'project'),ws.inspect_project),
+    'artboard_check_motion':('检查内置动效样例的本地副本',obj(dict(project=TEXT),'project'),lambda project: ws.inspect_project(project,motion=True)),
+    'artboard_export':('导出至工程 export 目录，output 只填文件名',obj(dict(project=TEXT,output=TEXT,overwrite=BOOL),'project','output'),ws.export_project),
+}
+TOOLS=[dict(name=k,description=d,inputSchema=s) for k,(d,s,_) in REGISTRY.items()]
+
+
+def call_tool(name,args):
+    if not isinstance(name,str) or name not in REGISTRY: return dict(ok=False,error='UNKNOWN_TOOL')
+    _,schema,fn=REGISTRY[name]
+    if not valid(args,schema): return dict(ok=False,error='INVALID_PARAMS')
     try:
-        with open(path, encoding="utf-8") as f:
-            data = json.load(f)
-    except Exception:  # noqa: BLE001 — 无 config 则新建
-        data = {}
-    data[key] = value
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-        f.write(chr(10))
-    return path
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            return fn(**args)
+    except ws.Refused as e: return dict(ok=False,error=str(e))
+    except Exception: return dict(ok=False,error='TOOL_FAILED')
 
 
-# ---------------- JSON-RPC 2.0(stdio,每行一条) ----------------
-
-def handle(msg: dict) -> dict | None:
-    method = msg.get("method", "")
-    mid = msg.get("id")
-    if method == "initialize":
-        return {"jsonrpc": "2.0", "id": mid,
-                "result": {"protocolVersion": msg.get("params", {}).get(
-                    "protocolVersion", "2024-11-05"),
-                    "capabilities": {"tools": {}}, "serverInfo": SERVER_INFO}}
-    if method == "ping":
-        return {"jsonrpc": "2.0", "id": mid, "result": {}}
-    if method == "tools/list":
-        return {"jsonrpc": "2.0", "id": mid, "result": {"tools": TOOLS}}
-    if method == "tools/call":
-        params = msg.get("params", {})
-        out = call_tool(params.get("name", ""), params.get("arguments") or {})
-        if not out.get("ok", True) and mid is not None:
-            return {"jsonrpc": "2.0", "id": mid,
-                    "result": {"content": [{"type": "text", "text": json.dumps(out, ensure_ascii=False)}],
-                               "isError": True}}
-        return {"jsonrpc": "2.0", "id": mid,
-                "result": {"content": [{"type": "text", "text": json.dumps(out, ensure_ascii=False)}]}}
-    if method.startswith("notifications/"):
-        return None  # 通知不回包
-    if mid is not None:
-        return {"jsonrpc": "2.0", "id": mid,
-                "error": {"code": -32601, "message": f"method 未知: {method}"}}
-    return None
+def error(mid,code,text,**fields):
+    return dict(jsonrpc='2.0',id=mid,error=dict(code=code,message=text,**fields))
 
 
-def serve_stdio() -> int:
-    for raw in sys.stdin:
-        raw = raw.strip()
-        if not raw:
-            continue
+def handle(msg,session=None):
+    if session is None: session={}
+    if not isinstance(msg,dict) or msg.get('jsonrpc')!='2.0' or not isinstance(msg.get('method'),str):
+        return error(None,-32600,'请求格式无效')
+    if 'id' not in msg: return None
+    mid=msg['id'];method=msg['method'];params=msg.get('params',{})
+    if type(mid) not in (int,str): return error(None,-32600,'请求编号无效')
+    if not isinstance(params,dict) or not isinstance(params.get('_meta',{}),dict): return error(mid,-32602,'参数无效')
+    meta=params.get('_meta',{})
+    modern=VERSION in meta or CAPS in meta or method=='server/discover'
+    if modern:
+        if meta.get(VERSION)!=MODERN:
+            import re
+            v=meta.get(VERSION)
+            requested=v if isinstance(v,str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}',v) else ''
+            return error(mid,-32022,'不支持的协议版本',data={'requested':requested,'supported':[MODERN,*reversed(LEGACY)]})
+        if not isinstance(meta.get(CAPS),dict): return error(mid,-32602,'缺少客户端能力声明')
+        session['modern']=True
+    elif method=='initialize': session['modern']=False
+    elif session.get('modern'): return error(mid,-32602,'缺少逐请求元数据')
+    if method=='initialize' and not modern:
+        version=params.get('protocolVersion',LEGACY[0])
+        result=dict(protocolVersion=version if version in LEGACY else LEGACY[-1],capabilities={'tools':{}},serverInfo=SERVER_INFO)
+    elif method=='server/discover': result=dict(supportedVersions=[MODERN,*reversed(LEGACY)],capabilities={'tools':{}})
+    elif method=='ping' and not modern: result={}
+    elif method=='tools/list': result=dict(tools=TOOLS)
+    elif method=='tools/call':
+        out=call_tool(params.get('name'),params.get('arguments',{}))
+        if out.get('error') in ('UNKNOWN_TOOL','INVALID_PARAMS'): return error(mid,-32602,out['error'])
+        result=dict(content=[dict(type='text',text=json.dumps(out,ensure_ascii=False,allow_nan=False))],
+                    isError=not out.get('ok') or out.get('pass') is False)
+    else: return error(mid,-32601,'未知方法')
+    if modern: result.update(resultType='complete',_meta={PREFIX+'serverInfo':SERVER_INFO})
+    return dict(jsonrpc='2.0',id=mid,result=result)
+
+
+def serve_stdio():
+    session={};stream=sys.stdin.buffer;limit=1024*1024
+    while raw:=stream.readline(limit+1):
         try:
-            msg = json.loads(raw)
-        except ValueError:
-            print(json.dumps({"jsonrpc": "2.0", "id": None,
-                              "error": {"code": -32700, "message": "JSON 解析失败"}}),
-                  flush=True)
-            continue
-        resp = handle(msg)
-        if resp is not None:
-            print(json.dumps(resp, ensure_ascii=False), flush=True)
+            if len(raw)>limit:
+                while raw and not raw.endswith(b'\n'): raw=stream.readline(limit+1)
+                raise ValueError()
+            response=handle(json.loads(raw.decode('utf8')),session)
+            if response is None: continue
+            line=json.dumps(response,allow_nan=False)
+        except (ValueError,UnicodeError,RecursionError): line=json.dumps(error(None,-32700,'JSON 解析失败'))
+        except Exception: line=json.dumps(error(None,-32603,'处理失败'))
+        print(line,flush=True)
     return 0
 
 
-def main(argv=None) -> int:
-    if argv is None:
-        argv = sys.argv[1:]
-    if not argv:  # 无参 = stdio 协议模式
-        return serve_stdio()
-    if argv[0] == "call":  # 直调:call <tool> <json-args>
-        try:
-            out = call_tool(argv[1], json.loads(argv[2] if len(argv) > 2 else "{}"))
-        except IndexError:
-            print(json.dumps({"ok": False, "error": "USAGE",
-                              "hint": 'call <tool> <json-args>'}, ensure_ascii=False))
-            return 2
-        print(json.dumps(out, ensure_ascii=False))
-        return 0 if out.get("ok", True) else 1
-    if argv[0] == "tools":
-        print(json.dumps({"ok": True, "tools": [t["name"] for t in TOOLS]}, ensure_ascii=False))
+def main(argv=None):
+    argv=sys.argv[1:] if argv is None else argv
+    if not argv: return serve_stdio()
+    if argv==['docs']:
+        print('| 工具 | 用途 | 参数（* 必填） |\n|---|---|---|')
+        for t in TOOLS:
+            s=t['inputSchema']; names=', '.join(k+('*' if k in s['required'] else '') for k in s['properties'])
+            print(f"| `{t['name']}` | {t['description']} | {names} |")
         return 0
-    print(json.dumps({"ok": False, "error": "USAGE",
-                      "hint": "无参=stdio 协议;call <tool> <json>;tools"}, ensure_ascii=False))
-    return 2
+    if argv==['tools']: data=dict(ok=True,tools=list(REGISTRY))
+    elif argv[0]=='call' and len(argv) in (2,3):
+        try: data=call_tool(argv[1],json.loads(argv[2]) if len(argv)>2 else {})
+        except (ValueError,RecursionError): data=dict(ok=False,error='INVALID_PARAMS')
+    else: data=dict(ok=False,error='USAGE')
+    print(json.dumps(data,ensure_ascii=False));return 0 if data.get('ok') and data.get('pass') is not False else 1
 
 
-if __name__ == "__main__":
-    try:
-        sys.stdout.reconfigure(encoding="utf-8")
-    except Exception:
-        pass
+if __name__=='__main__':
+    sys.stdout.reconfigure(encoding='utf8')
     sys.exit(main())

@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>沿江行走 / 夜航</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#071c26;color:white;font:600 16px Arial,'Microsoft YaHei',sans-serif}
+main{width:640px;height:400px;position:relative;overflow:hidden}img{position:absolute;width:760px;left:-60px;top:-125px;opacity:.78}
+article{position:absolute;inset:0;padding:36px 42px;background:linear-gradient(90deg,#04141ee8,transparent 95%)}
+h1{font-size:78px;line-height:1.1;margin:65px 0 10px}b{color:#6df8cd}footer{position:absolute;bottom:34px;left:42px;right:42px;border-top:1px solid #ffffff9e;padding-top:12px;font-size:13px}i{position:absolute;top:-3px;left:0;width:72px;height:5px;background:#6df8cd}
+</style><main><img src="map.png" alt=""><article><b>FIELD NOTES &nbsp; / &nbsp; 04</b><h1>沿江行走</h1>Night passage<footer><i></i>珠江新城 &nbsp; GUANGZHOU</footer></article></main>
+<script src="motion_lib.js"></script><script src="artboard-clock.js"></script><script>
+__ab.timeline({dur:3,sampling:'loop',bpm:120,marks:{turn:'beat:3'},items:[
+ {sel:'img',keys:[[0,{scale:1,x:0}],[1.5,{scale:1.12,x:-25}],[3,{scale:1,x:0}]]},
+ {sel:'i',keys:[[0,{x:0}],[1.5,{x:484}],[3,{x:0}]]},
+ {sel:'b',at:'@turn',sfx:'click',keys:[[0,{opacity:1}],[.1,{opacity:.7}],[.4,{opacity:1}]]}
+]});
+</script></html>

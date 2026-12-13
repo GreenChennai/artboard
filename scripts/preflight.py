@@ -22,7 +22,7 @@ from _config import cfg, cfg_raw, config_error, near_workspace  # noqa: E402
 from _paths import find_chrome, find_edge  # noqa: E402
 
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_KILN = near_workspace(os.path.join("VellumBench", "dist", "Kiln-noGUI-CLI.exe"))  # v1.9 兜底探测
+DEFAULT_KILN = near_workspace(os.path.join("Kiln", "target", "release", "kiln-cli.exe"))  # 独立 Kiln 仓库兜底探测
 DEFAULT_VQA = near_workspace("VQA")
 
 FONT_EXTS = (".ttf", ".otf", ".woff", ".woff2", ".ttc", ".otc")
@@ -63,14 +63,10 @@ def main() -> int:
             "当前所有配置按默认值运行,排查结果不可信")
 
     # 1. Kiln(v1.9 起的唯一导出引擎,与 export.py 的选用顺序一致)
-    cli = cfg("kiln_cli_exe")
-    has_cli = bool(cli and os.path.isfile(cli))
-    if not has_cli and os.path.isfile(DEFAULT_KILN):
-        cli, has_cli = DEFAULT_KILN, True
-    if not has_cli:
-        dev = near_workspace(os.path.join("VellumBench", "target", "release", "kiln-cli.exe"))
-        if os.path.isfile(dev):
-            cli, has_cli = dev, True
+    from _runtime import discover
+    runtime = discover({} if cfg_err else None)
+    cli = runtime['kiln_cli_exe']['path']
+    has_cli = runtime['kiln_cli_exe']['available']
     if has_cli:
         add("Kiln", "PASS", f"CLI 单文件 {cli}")
     else:
@@ -79,37 +75,39 @@ def main() -> int:
             "Kiln-noGUI-CLI.exe;或仅用 export_fallback.py 兜底(需 playwright)")
 
     # 2. 系统浏览器(主路径与兜底都依赖;含用户级安装的 Chrome)
-    edge = find_edge()
-    chrome = find_chrome()
-    if edge or chrome:
-        add("浏览器内核", "PASS", f"{'Edge' if edge else ''}{'+' if edge and chrome else ''}"
-            f"{'Chrome' if chrome else ''}")
+    if runtime['chromium']['available']:
+        add("浏览器内核", "PASS", runtime['chromium']['path'])
     else:
         add("浏览器内核", "FATAL", "未找到 Edge/Chrome", "安装 Microsoft Edge 后重试")
 
-    # 3. playwright(兜底路径依赖;主路径由 WPI 依赖)
-    try:
-        import playwright  # noqa: F401
-        add("playwright", "PASS", "可导入")
-    except ImportError:
-        add("playwright", "WARN", "未安装",
-            "pip install playwright —— WPI 不可用时的兜底导出需要它")
+    # 3. 主入口解码和内容核验依赖；文档类缺项不阻止位图创作。
+    optional = ('pypdfium2', 'requests', 'qrcode')
+    for module in ('playwright', 'PIL', 'numpy', *optional):
+        try:
+            __import__(module)
+            add(module, 'PASS', '可导入')
+        except (ImportError, OSError):
+            add(module, 'WARN' if module in optional else 'FATAL',
+                '不能加载', '在当前解释器运行 python -m pip install -r requirements.txt')
 
     # 4. ffmpeg(动图)
     # WPI 已于 artboard v1.9 退役,不再从 WPI 检出目录兜底探测;
     # 只认配置/环境变量/PATH,变量名统一 ARTBOARD_FFMPEG
     # (WPI_FFMPEG 仅为旧环境兼容保留)
-    ffmpeg = (cfg("ffmpeg")
-              or os.environ.get("ARTBOARD_FFMPEG")
-              or os.environ.get("WPI_FFMPEG")     # 兼容旧环境变量名
-              or shutil.which("ffmpeg")
-              or None)
+    ffmpeg = runtime['ffmpeg']['path'] if runtime['ffmpeg']['available'] else None
     if ffmpeg:
         add("ffmpeg", "PASS", str(ffmpeg))
     else:
         add("ffmpeg", "WARN", "未找到",
             "GIF 将用 Pillow 回退(质量略降)、MP4 不可用。"
             "提供 ffmpeg.exe 路径后设置环境变量 ARTBOARD_FFMPEG")
+
+    from _delivery import find_probe
+    probe = find_probe(ffmpeg)
+    add('ffprobe', 'PASS' if probe else 'WARN', probe or '缺少 MP4 核验工具')
+    gs = os.environ.get('ARTBOARD_GS', '')
+    gs_ok = os.path.isabs(gs) and os.path.isfile(gs)
+    add('EPS 核验', 'PASS' if gs_ok else 'WARN', '已指定解码器' if gs_ok else '含文字的 EPS 需指定 ARTBOARD_GS')
 
     # 5. 字体库
     fonts_dir = os.path.join(SKILL_DIR, "fonts")
@@ -166,7 +164,7 @@ def main() -> int:
     _pa_on = str(cfg_raw("proxy_enabled", False)).strip().lower() in ("1", "true", "yes", "on")
     _pa_addr = cfg("proxy")
     add("代理", "PASS",
-        ("开 → " + (_pa_addr or "未填地址(等于直连)")) if _pa_on else "关(默认,全部直连)",
+        ("开 → " + ("已配置（地址隐藏）" if _pa_addr else "未填地址(等于直连)")) if _pa_on else "关(默认,全部直连)",
         None if _pa_on or _pa_addr else
         "国内网络拉取海外素材/模型失败时:config.json 填 proxy 并把 proxy_enabled 设为 true")
 
@@ -181,9 +179,7 @@ def main() -> int:
     add("MCP/Bridge 通道", "PASS",
         ("已启用" if mcp_on else "未启用(默认)")
         + (f";Bridge 固定端口 {fixed_port}" if fixed_port else ";Bridge 随机端口"),
-        None if mcp_on else
-        "如需经 MCP/浏览器 Bridge 取登录态站点素材,把 config.json 的 mcp_enabled 设为 true"
-        "(安全边界见 references/mcp-assets.md)")
+        '此项只表示本机设置；宿主仍需明确授权工作区、联网与 Bridge，见 references/mcp-assets.md')
 
     # 7.4 视觉模式(Agent 视觉优先 vs 本地模型强制)
     vmode = cfg("vision_mode", "auto")
@@ -231,17 +227,13 @@ def main() -> int:
     def has(name):
         return any(r["check"] == name and r["level"] == "PASS" for r in results)
     caps = []
-    caps.append(("静态海报", not fatal))
-    try:
-        import PIL  # noqa: F401
-        _has_pillow = True
-    except ImportError:
-        _has_pillow = False
-    caps.append(("动图 GIF", not fatal and (has("ffmpeg") or _has_pillow)))  # Pillow 回退可用
-    caps.append(("MP4 视频", has("ffmpeg")))
+    caps.append(('静态海报', not fatal and (has_cli or runtime['kiln_cli_exe']['source']=='auto')))
+    caps.append(('动图 GIF', not fatal and has_cli))
+    caps.append(('MP4 视频', not fatal and has_cli and has('ffmpeg') and has('ffprobe')))
+    caps.append(('PDF/AI 核验', not fatal and has_cli and has(optional[0])))
     caps.append(("抠图/贴纸", has("rembg(抠图)")))
     caps.append(("授权图库", has("图库 key")))
-    caps.append(("二维码", True))
+    caps.append(('二维码', has('qrcode')))
     caps.append(("VQA 看图", has("VQA")))
     line = " · ".join(f"{'✓' if ok else '✗'}{name}" for name, ok in caps)
     print(f"  能力: {line}")

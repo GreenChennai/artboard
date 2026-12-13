@@ -1,4 +1,4 @@
-"""artboard 兜底导出:独立 Playwright → 静态 PNG。
+"""artboard 兜底导出:独立 Playwright → 静态 PNG/JPG 草稿。
 
 仅在主路径(export.py / WPI)不可用时使用。支持:整页/锁定高度、1-4 倍分辨率、透明底。
 不依赖 WPI;需要 playwright 包 + 系统 Edge/Chrome。
@@ -16,7 +16,9 @@ import urllib.parse
 SCRIPTS = os.path.dirname(os.path.abspath(__file__))
 if SCRIPTS not in sys.path:
     sys.path.insert(0, SCRIPTS)
-from _paths import pick_channel  # noqa: E402
+from _runtime import tool
+from pathlib import Path
+import tempfile
 
 
 def emit(obj: dict) -> None:
@@ -45,12 +47,18 @@ def main() -> int:
     p.add_argument("--source", required=True)
     p.add_argument("--output", required=True)
     p.add_argument("--width", type=int, default=1080)
-    p.add_argument("--scale", type=int, default=1, choices=[1, 2, 4])
+    p.add_argument("--scale", type=int, default=1, choices=[1, 2, 4, 8])
+    p.add_argument('--jpeg-quality', type=int, default=92)
     p.add_argument("--height", type=int, default=0, help=">0 时锁定高度")
     p.add_argument("--transparent", action="store_true")
     args = p.parse_args()
 
-    channel = pick_channel()
+    ext = Path(args.output).suffix.lower()
+    if ext not in ('.png','.jpg','.jpeg') or not 1 <= args.jpeg_quality <= 100:
+        emit({'ok':False,'error':'INVALID_FORMAT_OR_QUALITY'})
+        return 2
+    jpg = ext != '.png'
+    channel = tool('chromium')
     if not channel:
         emit({"ok": False, "error": "NO_BROWSER",
               "hint": "未找到 Edge/Chrome(含用户级安装),无法渲染"})
@@ -89,7 +97,7 @@ def main() -> int:
     vp_height = args.height if args.height > 0 else 1440
 
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel=channel, headless=True)
+        browser = pw.chromium.launch(executable_path=channel, headless=True)
         try:
             ctx = browser.new_context(
                 viewport={"width": args.width, "height": vp_height},
@@ -105,23 +113,18 @@ def main() -> int:
             page.evaluate("() => document.fonts ? document.fonts.ready : true")
             page.wait_for_timeout(400)
 
-            if args.height > 0:
-                page.set_viewport_size(
-                    {"width": args.width, "height": args.height})
-                page.wait_for_timeout(200)
-                image = page.screenshot(omit_background=args.transparent)
-            else:
-                image = page.screenshot(
-                    full_page=True, omit_background=args.transparent)
-            if not image or len(image) < 1024:
-                emit({"ok": False, "error": "EMPTY_SCREENSHOT",
-                      "detail": f"{len(image) if image else 0} bytes",
-                      "hint": "截图过小,疑似空白页或 404;检查 --source 与 index.html"})
-                return 1
-            with open(args.output, "wb") as f:
-                f.write(image)
-            emit({"ok": True, "path": os.path.abspath(args.output),
-                  "engine": f"fallback:{channel}", "scale": args.scale})
+            page.wait_for_function('window.READY !== false', timeout=15000)
+            image = page.screenshot(full_page=not args.height, omit_background=args.transparent and not jpg,
+                                    **({'type':'jpeg','quality':args.jpeg_quality} if jpg else {'type':'png'}))
+            from _delivery import validate_output
+            fmt = 'JPG' if jpg else 'PNG'
+            with tempfile.TemporaryDirectory(dir=out_dir) as stage:
+                tmp = Path(stage)/Path(args.output).name
+                tmp.write_bytes(image)
+                validate_output(tmp,fmt,args.width,args.height,args.scale)
+                os.replace(tmp,args.output)
+            emit({'ok':True,'pass':False,'scope':'encoded-draft','format':fmt,'path':os.path.abspath(args.output),
+                  'engine':'fallback:playwright','scale':args.scale})
             return 0
         except Exception as exc:  # noqa: BLE001
             emit({"ok": False, "error": type(exc).__name__, "detail": str(exc)})

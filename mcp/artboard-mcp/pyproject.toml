@@ -1,7 +1,7 @@
 [project]
 name = "artboard-mcp"
-version = "0.1.0"
-description = "artboard 取图通道薄壳:MCP 工具面(判定表/搜索/Bridge 采集/下载/查重),逻辑全部复用 artboard scripts/"
+version = "2.2.0"
+description = "Artboard 本机 stdio：授权素材、构图、审阅与导出"
 requires-python = ">=3.10"
 dependencies = ["Pillow>=9.0"]
 

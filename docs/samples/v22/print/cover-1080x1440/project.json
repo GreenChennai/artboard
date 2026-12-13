@@ -1,0 +1,33 @@
+{
+  "width": 1080,
+  "height": 1440,
+  "scale": 1,
+  "layout": "cover",
+  "style": "swiss-editorial",
+  "title_size": 167,
+  "lines": [
+    "沿江行走"
+  ],
+  "focus_visible": true,
+  "crop": [
+    0,
+    0,
+    1080,
+    1440,
+    -851.0344827586209,
+    0,
+    0.6896551724137931
+  ],
+  "focus": [
+    0.73,
+    0.46
+  ],
+  "margin": 70,
+  "grid": [
+    70,
+    749,
+    940,
+    482
+  ],
+  "created_by": "artboard.compose"
+}

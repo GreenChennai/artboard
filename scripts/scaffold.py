@@ -85,6 +85,21 @@ FONT_ALIASES = {
     "新黑": "yshi-new-hei",
     "黑糖话梅": "black-sugar-plum",
     "漓雨手书": "liyu-shoushu",
+    "淘宝买菜体": "taobao-maicai",
+    "阿里妈妈数黑体": "alimama-shuheiti",
+    "数黑": "alimama-shuheiti",
+    "阿里妈妈方圆体": "alimama-fangyuanti",
+    "方圆体": "alimama-fangyuanti",
+    "阿里妈妈东方大楷": "alimama-dongfangdakai",
+    "东方大楷": "alimama-dongfangdakai",
+    "阿里妈妈灵动体": "alimama-agile",
+    "灵动体": "alimama-agile",
+    "钉钉进步体": "dingtalk-jinbuti",
+    "进步体": "dingtalk-jinbuti",
+    "阿里妈妈刀隶体": "alimama-daoliti",
+    "刀隶体": "alimama-daoliti",
+    "抖音美好体": "douyin-sans",
+    "douyin sans": "douyin-sans",
     "roboto flex": "english-roboto-flex",
     "shantell sans": "english-shantell",
     "eb garamond": "english-eb-garamond",
@@ -148,7 +163,9 @@ def font_face_block(family: str, files: list[str], url_base: str = "fonts/") -> 
         url = url_base + f
         fmt = ("truetype" if f.lower().endswith((".ttf", ".ttc"))
                else "opentype" if f.lower().endswith(".otf") else "woff2")
-        if any(k in f for k in VF_HINT):
+        # 可变字体优先判定:文件名含 VF(如 AlimamaAgileVF-Thin / HowlingEqHiSans-VF /
+        # RobotoFlex-VF)一律全范围,不得被 -Thin 等关键字误判为单字重 200。
+        if any(k in f for k in VF_HINT) or "VF" in f:
             weight = "100 900"
         else:
             weight = next((w for k, w in WEIGHT_BY_FILE.items() if k in f), "normal")
@@ -158,6 +175,38 @@ def font_face_block(family: str, files: list[str], url_base: str = "fonts/") -> 
     return "\n".join(blocks)
 
 
+def check_targets(project, embed, copies):
+    """写入前检查所有目标；只读联接只允许精确指向技能资产根。"""
+    import stat
+    from pathlib import Path
+    root = Path(project).absolute()
+    src = root / 'src'
+    dirs = [*reversed(root.parents), root, src, root / 'export']
+    files = [root / 'project.json', src / 'index.html', src / '导出.py']
+    assets = {src / 'fonts': Path(FONTS_DIR), src / 'vendor': Path(VENDOR_DIR)}
+    dirs.extend(assets)
+    for _, relative in copies:
+        dest = src / relative
+        if '..' in dest.parts or src not in dest.parents:
+            raise ValueError('非法资源目标')
+        dirs.append(dest.parent)
+        files.append(dest)
+    for path in dict.fromkeys(dirs + files):
+        try:
+            s = path.lstat()
+        except FileNotFoundError:
+            continue
+        if stat.S_ISLNK(s.st_mode) or getattr(s, 'st_file_attributes', 0) & 0x400:
+            if not embed and path in assets and path.resolve(strict=True) == assets[path].resolve(strict=True):
+                continue
+            raise ValueError('写入路径含联接')
+        if path in files:
+            if not stat.S_ISREG(s.st_mode) or s.st_nlink != 1:
+                raise ValueError('不是独立文件')
+        elif not stat.S_ISDIR(s.st_mode):
+            raise ValueError('不是普通目录')
+
+
 def main() -> int:
     for stream in (sys.stdout, sys.stderr):
         try:
@@ -165,7 +214,8 @@ def main() -> int:
         except Exception:
             pass
     p = argparse.ArgumentParser()
-    p.add_argument("slug")
+    p.add_argument('slug')
+    p.add_argument('--brief',help='从离线简报生成版式，不覆盖已有工程')
     p.add_argument("--size", default="xhs", choices=list(SIZES))
     p.add_argument("--fonts", default="source-han-sans",
                    help="逗号分隔的 fonts/ 目录名(如 source-han-sans);"
@@ -196,19 +246,25 @@ def main() -> int:
         return 1
 
     proj = os.path.join(STUDIO, slug)
+    if args.brief:
+        try:
+            check_targets(proj, True, [])
+        except (ValueError, OSError):
+            print(json.dumps({'ok': False, 'error': 'UNSAFE_TARGET'}))
+            return 1
+        from compose import compose, load_brief
+        brief=load_brief(args.brief)
+        brief.setdefault('width',SIZES[args.size]['w']); brief.setdefault('height',SIZES[args.size]['h'])
+        try: print(json.dumps(compose(brief,proj),ensure_ascii=False))
+        except ValueError as e:
+            print(json.dumps({'ok':False,'error':str(e)})); return 1
+        return 0
     if os.path.exists(proj) and not args.force:
         print(json.dumps({"ok": False, "error": "EXISTS", "path": proj,
                           "hint": "换 slug 或 --force"}, ensure_ascii=False))
         return 1
-    os.makedirs(os.path.join(proj, "src"), exist_ok=True)
-    os.makedirs(os.path.join(proj, "export"), exist_ok=True)
-
-    # --embed-fonts:把字体拷进项目(自包含,迁移友好);默认绝对路径引用 Skill
-    # 字体库,批量制作时省空间。打包交付用 scripts/pack.py 收集。
     embed = args.embed_fonts
-    if embed:
-        os.makedirs(os.path.join(proj, "src", "fonts"), exist_ok=True)
-        os.makedirs(os.path.join(proj, "src", "vendor"), exist_ok=True)
+    copies = []
 
     faces, font_vars = [], []
     font_dirs, unresolved = [], []
@@ -238,17 +294,28 @@ def main() -> int:
         return 1
 
     if embed:
-        # 自包含:解析后的字体目录真拷贝进项目(迁移不依赖 Skill 字体库)
         for fam_dir in font_dirs:
             src_dir = os.path.join(FONTS_DIR, fam_dir)
-            for f in os.listdir(src_dir):
-                if f.lower().endswith(FONT_EXTS):
-                    shutil.copy2(os.path.join(src_dir, f),
-                                 os.path.join(proj, "src", "fonts", f))
-        for js in ("echarts.min.js", "gsap.min.js"):
+            copies.extend((os.path.join(src_dir, f), os.path.join('fonts', fam_dir, f))
+                          for f in os.listdir(src_dir) if f.lower().endswith(FONT_EXTS))
+        copies.append((os.path.join(SKILL_DIR,'assets','js','motion_lib.js'), 'vendor/motion_lib.js'))
+        for js in ('echarts.min.js', 'gsap.min.js', 'artboard-clock.js'):
             src = os.path.join(VENDOR_DIR, js)
             if os.path.isfile(src):
-                shutil.copy2(src, os.path.join(proj, "src", "vendor", js))
+                copies.append((src, os.path.join('vendor', js)))
+    try:
+        check_targets(proj, embed, copies)
+    except (ValueError, OSError):
+        print(json.dumps({'ok': False, 'error': 'UNSAFE_TARGET'}))
+        return 1
+    for folder in ('src', 'export'):
+        os.makedirs(os.path.join(proj, folder), exist_ok=True)
+    if embed:
+        os.makedirs(os.path.join(proj, 'src', 'fonts'), exist_ok=True)
+        for source, relative in copies:
+            target = os.path.join(proj, 'src', relative)
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            shutil.copy2(source, target)
     else:
         # 瘦身影子:src/fonts 与 src/vendor 建为指向 Skill 资产库的 NTFS 目录联接。
         # 相对引用 "fonts/…" 经 OS 穿透到 Skill 库——http 静态服务与 file:// 双通。
@@ -256,8 +323,6 @@ def main() -> int:
         for link_name, target in (("fonts", FONTS_DIR), ("vendor", VENDOR_DIR)):
             link = os.path.join(proj, "src", link_name)
             detail = ""
-            if os.path.lexists(link) and not os.path.isdir(link):
-                os.remove(link)
             if not os.path.lexists(link):
                 from junction import create_junction
                 try:
@@ -287,7 +352,7 @@ def main() -> int:
     with open(os.path.join(proj, "src", "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
 
-    # skill_dir:投放出去的 src/导出.py 靠它 import _config 读 config.json
+    # skill_dir 仅保留旧元数据兼容性，导出器不从项目声明选择执行器。
     # scale:导出倍率,预设自带(--scale 覆盖)——导出.py/导出-*.bat 读它决定成品尺寸与
     # 印刷 DPI,漏写会回落 2(名片/长图/OG 卡本该是 1),故必须显式落进 project.json。
     scale = args.scale if args.scale else size.get("scale", 2)
@@ -306,7 +371,8 @@ def main() -> int:
     if os.path.isfile(exporter):
         dst = os.path.join(proj, "src", "导出.py")
         try:
-            shutil.copy2(exporter, dst)
+            from _delivery import install_exporter
+            if not os.path.exists(dst): install_exporter(proj)
             deployed = dst
         except OSError as exc:
             print(f"△ 一键导出器投放失败: {exc}", file=sys.stderr)
@@ -333,7 +399,16 @@ html, body {{ margin: 0; background: #ffffff; }}
   position: relative;
   {canvas}
   overflow: hidden;
+  /* 排版基线(v2.1):禁伪粗/伪斜;容器不写 keep-all(cjk-typography-css.md §四) */
+  font-synthesis: none;
+  line-break: strict;
+  overflow-wrap: break-word;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  print-color-adjust: exact;
 }}
+@supports (text-spacing-trim: space-first) {{ .poster {{ text-spacing-trim: space-first; }} }}
 
 /* ===== Design tokens(按风格分册填写) ===== */
 :root {{
@@ -345,6 +420,13 @@ html, body {{ margin: 0; background: #ffffff; }}
   --pad: 40px;           /* 卡片内边距 */
   --gap: 24px;           /* 卡片间距 */
   --radius: 20px;        /* 统一圆角(不要 8/12/16 混用) */
+  /* 派生 tokens:改一个底色,线/面/阴影自动跟随 */
+  --c-line:    color-mix(in oklch, var(--c-ink) 14%, transparent);
+  --c-surface: color-mix(in oklch, var(--c-bg), #fff 40%);
+  --shadow-tint: oklch(from var(--c-bg) calc(l - .5) calc(c + .02) h / .16);  /* 有色阴影 */
+  /* 组件册桥接:components/ 用 --ab-*,统一指向 --c-* */
+  --ab-ink: var(--c-ink); --ab-bg: var(--c-bg); --ab-accent: var(--c-accent);
+  --ab-surface: var(--c-surface); --ab-line: var(--c-line);
   /* 统一光源 tokens(depth-3d.md §一;标题做伪3D/厚度时取消注释并按风格调值):
   --light-deg: 135deg; --light-soft: .35; --light-blur: 24px; --extrude: 8px; */
 {font_vars}
@@ -356,6 +438,9 @@ html, body {{ margin: 0; background: #ffffff; }}
    text-wrap:balance 只做匀称,不认语义,不得单用。 */
 .tl     {{ display: block; }}          /* 一行一块:断行=换色=动画 stagger 三合一 */
 .t-keep {{ word-break: keep-all; text-wrap: balance; }}
+/* 标题自适应字号:<h1 data-fit="width" data-fit-min="48" data-fit-max="160">…</h1>
+   (width|box;可选 data-fit-step)定稿后跑 python scripts/typeset.py fit index.html --write
+   烘焙为行内 font-size;导出前先 typeset.py punct/space --write。 */
 
 /* ===== 卡片工具(card-layout.md)=====================================
    铁律:文字容器禁写死 height;要下限用 min-height;文案长度不可控必须夹住。
@@ -363,7 +448,7 @@ html, body {{ margin: 0; background: #ffffff; }}
 .card {{
   padding: var(--pad);
   border-radius: var(--radius);
-  background: #ffffff;
+  background: var(--c-surface);
   min-height: 0;                       /* 需要时改成具体下限,如 120px */
   display: flex; flex-direction: column; gap: 12px;
 }}

@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>从清晨到夜航</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#13242a;color:#131b22;font:700 15px Arial,'Microsoft YaHei',sans-serif}
+section{position:absolute;top:0;left:0;width:640px;height:360px;background:#f9faf8;overflow:hidden}
+#night{background:#082330;color:#fff}aside{position:absolute;left:284px;width:356px;height:360px;overflow:hidden}img{width:400px;height:400px;object-fit:cover}
+b,h1,small{position:absolute;left:38px}b{top:32px}h1{top:95px;margin:0;font-size:60px;line-height:1.1}small{bottom:32px;font-size:14px}i{position:absolute;left:38px;width:56px;top:188px;height:7px;background:#e14d2a}#night i{background:#56e5b9}
+</style>
+<section id="day"><aside><img src="day.png" alt=""></aside><b>FIELD / 01</b><h1>晨行</h1><i></i><small>广州 · 珠江</small></section>
+<section id="night"><aside><img src="night.png" alt=""></aside><b>FIELD / 02</b><h1>夜航</h1><i></i><small>沿江行走</small></section>
+<script src="motion_lib.js"></script><script src="artboard-clock.js"></script><script>
+__ab.timeline({dur:6,bpm:120,sampling:'hold',marks:{cut:'beat:6'},scenes:[
+ {sel:'#day',at:0,until:'@cut',fade:.5,camera:{sel:'#day img',keys:[[0,{scale:1}],[3.5,{scale:1.18}]]},items:[{sel:'#day i',at:.5,from:{x:0},to:{x:104},sfx:'click'}]},
+ {sel:'#night',at:'@cut',wipe:true,fade:.5,sfx:'whoosh',camera:{sel:'#night img',keys:[[0,{x:-38}],[2.5,{x:0}]]},items:[{sel:'#night i',at:1,from:{x:0},to:{x:108},sfx:'ding'}]}
+]});
+</script></html>

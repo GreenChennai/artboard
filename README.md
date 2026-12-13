@@ -1,461 +1,253 @@
 <p align="center">
-  <img src="./docs/readme/hero-preview.png" width="100%" alt="artboard · HTML 海报工作室">
-</p>
-
-<h1 align="center">artboard</h1>
-
-<p align="center">
-  <samp>AI Agent Skill · 让模型像设计师一样工作</samp><br>
-  <samp>写 HTML/CSS → Kiln 原生引擎渲染 → PNG/JPG/GIF/MP4/SVG/PDF/EPS/AI/PPTX</samp>
+  <img src="assets/readme/hero-banner.png" alt="artboard v2.2.0 · 平面视觉与动态排版工作室" width="100%">
 </p>
 
 <p align="center">
-  <a href="#-成品样例"><img alt="samples" src="https://img.shields.io/badge/%E6%88%90%E5%93%81%E6%A0%B7%E4%BE%8B-15%20%E5%BC%A0-1f6feb"></a>
-  <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-ACL--1.0-8b5cf6"></a>
-  <img alt="engine" src="https://img.shields.io/badge/Kiln-v0.15.0-00a88f">
-  <img alt="python" src="https://img.shields.io/badge/python-3.10%2B-3776ab">
-  <img alt="selfcheck" src="https://img.shields.io/badge/selfcheck-12%20pass-2da44e">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-ACL--1.0-1f2328" alt="License: ACL-1.0"></a>
+  <img src="https://img.shields.io/badge/version-2.2.0-d6402c" alt="version 2.2.0">
+  <a href="https://github.com/GreenChennai/Kiln"><img src="https://img.shields.io/badge/Kiln-v0.16.0-0088cc" alt="Kiln v0.16.0"></a>
+  <img src="https://img.shields.io/badge/python-3.10%2B-1f2328" alt="python 3.10+">
 </p>
+
+<p align="center"><b>简体中文</b> · <a href="README.en.md">English</a></p>
+
+# artboard
+
+面向 AI Agent 的平面视觉、周边品宣与动态排版技能。用标准 **HTML/CSS** 编写版骨与动效，由独立渲染引擎 **[Kiln](https://github.com/GreenChennai/Kiln) v0.16** 确定性直出 **PNG / JPG / GIF / MP4 / SVG / PDF / EPS / AI / PPTX** 九种格式。
+
+它把一张商业成品拆为两条解耦轨道：
+
+- **代码版骨与动效**：文字、网格、设计令牌、矢量图形与时间轴动画全部代码化；同一源文件每次导出结果一致，可机检、可 diff、可定点秒级改稿。
+- **视觉素材协同**：角色插画、主视觉与摄影底图由 AI 生图或授权图库提供；环境具备生图能力时自动调用，不具备时输出中英双语提示词卡，回传后无缝合成。
+
+入口路由与十条硬铁律见 [SKILL.md](SKILL.md)。
 
 ---
 
-不调 AI 生图。AI 生图的三件事它做不了：**文字要糊、配色看运气、改一个字重跑一次**。
-artboard 反着来——设计 token 锁住配色，HTML 承载文字，Kiln 单文件引擎把同一份源码
-渲染成九种格式。改稿是定点改 HTML，秒级重导，结果可复现。
+## 成品展示
 
-| | AI 生图 | artboard |
-|---|---|---|
-| 文字 | 概率性糊字、错字 | HTML 渲染，永远锐利可编辑 |
-| 配色 | 每次随机 | design token 锁定，改一处全局生效 |
-| 迭代 | 改一字重跑全图 | 定点改 HTML，秒级重导 |
-| 素材 | AI 幻觉 | 真实摄影（Pexels 授权 / 用户提供） |
-| 交付 | 一张位图 | 位图 + 矢量 + 视频 + 工程文件 |
+### v2.2 二次元周边 · 二创主视觉与同人品宣
 
-## 成品样例
+AI 无字原画 × HTML/CSS 精密排版与 OKLCH 虹彩/金属工艺层 × Kiln v0.16 渲染：
+
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="assets/readme/v22-acg-kv.png" alt="星轨边界 · 二次元游戏二创主视觉海报" width="100%"></td>
+    <td width="50%" align="center"><img src="assets/readme/v22-acg-doujin.png" alt="COMIC SPARK · 同人展新刊与限定谷子品宣海报" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>《星轨边界》</b> · 二次元游戏二创主视觉 KV（1080×1440）</sub></td>
+    <td align="center"><sub><b>《COMIC SPARK》</b> · 同人展新刊与谷子贩售品宣（1080×1440）</sub></td>
+  </tr>
+</table>
 
 <p align="center">
-  <img src="./docs/readme/pipeline-preview.png" width="100%" alt="artboard 工作流水线">
+  <img src="assets/readme/v22-acg-laser-ticket.png" alt="星渊观测者 · 实体感双面星幻流光镭射票" width="100%"><br>
+  <sub><b>《星渊观测者》</b> · 实体感流光镭射票展示（OKLCH 虹彩渐变 · 模切圆弧撕裂口 · 矢量条码）</sub>
 </p>
 
-每张都是本技能端到端产出：Pexels 授权摄影 + 开源字体 + 手写 CSS 排版，
-机检通过后由 Kiln 导出。同一版式内尺寸严格一致，换的是题材与气质。
+<p align="center">
+  <img src="assets/readme/v22-acg-badges.png" alt="双子星辉 · 58mm 马口铁双闪银葱吧唧套组" width="100%"><br>
+  <sub><b>《双子星辉》</b> · 58mm 马口铁双闪银葱吧唧与局部烫银背卡套组（品宣规格卡）</sub>
+</p>
 
-### 小红书封面 · 1080×1440（3:4）
+### 经典精选 · 电影、印刷、商业广告与社媒信息图
 
-| | |
-|---|---|
-| ![一周午餐盒](docs/samples/xhs-cover.png) | ![秋日野餐清单](docs/samples/xhs-morning.jpg) |
-| *一周午餐盒* — 暖底手账 | *秋日野餐* — 清单式攻略 |
-| ![存钱拆法](docs/samples/xhs-coffee.jpg) | ![i 人聚会自救](docs/samples/xhs-desk.jpg) |
-| *月薪 6000* — 存钱数据卡 | *i 人聚会自救* — 气泡话术 |
+保留自 v2.0.0 精选样张，涵盖剧集/电影海报、A4 双面印刷、品牌 KV、PPT 封面与小红书图文：
 
-### A4 海报 · 正反面（210×297mm，300dpi）
+<table>
+  <tr>
+    <td width="33%" align="center"><img src="docs/samples/film-longnight.jpg" alt="长夜将至 · 悬疑电影海报" width="100%"></td>
+    <td width="33%" align="center"><img src="docs/samples/movie-poster.png" alt="开票的人 · 剧集主视觉" width="100%"></td>
+    <td width="33%" align="center"><img src="docs/samples/ad-icedcoffee.jpg" alt="冰博客拿铁 · 品牌饮品广告" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>《长夜将至》</b> · 电影海报（9:16）</sub></td>
+    <td align="center"><sub><b>《开票的人》</b> · 剧集主视觉（9:16）</sub></td>
+    <td align="center"><sub><b>《冰博客拿铁》</b> · 商业饮品广告（9:16）</sub></td>
+  </tr>
+</table>
 
-| | |
-|---|---|
-| ![音乐会正面](docs/samples/a4-concert-front.jpg) | ![音乐会反面](docs/samples/a4-concert-back.jpg) |
-| *城市之声室内乐* — 正面主视觉 | *曲目单 + 导赏* — 反面信息 |
-| ![旧书市集正面](docs/samples/a4-books-front.jpg) | ![旧书市集反面](docs/samples/a4-books-back.jpg) |
-| *旧书市集* — 正面主视觉 | *逛集指南* — 反面导览 |
+<table>
+  <tr>
+    <td width="25%" align="center"><img src="docs/samples/a4-concert-front.jpg" alt="城市之声室内乐 · A4 正面" width="100%"></td>
+    <td width="25%" align="center"><img src="docs/samples/a4-concert-back.jpg" alt="城市之声室内乐 · A4 反面" width="100%"></td>
+    <td width="25%" align="center"><img src="docs/samples/xhs-coffee.jpg" alt="月薪 6000 · 小红书数据卡" width="100%"></td>
+    <td width="25%" align="center"><img src="docs/samples/xhs-morning.jpg" alt="秋日野餐 · 小红书清单攻略" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>城市之声</b> · A4 印刷正面</sub></td>
+    <td align="center"><sub><b>曲目与导赏</b> · A4 印刷反面</sub></td>
+    <td align="center"><sub><b>月薪 6000</b> · 小红书数据卡</sub></td>
+    <td align="center"><sub><b>秋日野餐</b> · 图文攻略</sub></td>
+  </tr>
+</table>
 
-### 电影 / 广告海报 · 1080×1920（9:16）
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/samples/kv-memberday.jpg" alt="88 会员日 · 品牌主视觉 KV" width="100%"></td>
+    <td width="50%" align="center"><img src="docs/samples/slide-cover.jpg" alt="城市通勤图鉴 · 汇报封面" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>《88 会员日》</b> · 活动主视觉 KV（16:9）</sub></td>
+    <td align="center"><sub><b>《城市通勤图鉴》</b> · 汇报 PPT 封面（16:9）</sub></td>
+  </tr>
+</table>
 
-| | |
-|---|---|
-| ![开票的人](docs/samples/movie-poster.png) | ![长夜将至](docs/samples/film-longnight.jpg) |
-| *开票的人* — 剧情片 | *长夜将至* — 悬疑片 |
-| ![屿](docs/samples/ad-perfume.jpg) | ![冰博客拿铁](docs/samples/ad-icedcoffee.jpg) |
-| *屿* — 木质调香水 | *冰博客拿铁* — 饮品广告 |
+---
 
-### PPT 页 / KV · 1920×1080（16:9）
+## v2.2 核心特性
 
-| | |
-|---|---|
-| ![汇报封面](docs/samples/slide-cover.jpg) | ![会员日 KV](docs/samples/kv-memberday.jpg) |
-| *城市通勤图鉴* — 汇报封面 | *88 会员日* — 活动主视觉 |
+- **[独立引擎 Kiln v0.16](https://github.com/GreenChennai/Kiln)**：双车道全面补齐——浏览器高保真道与纯 Rust 自研光栅道均原生支持 `oklch`/`color-mix`、`backdrop-filter`、`clip-path`（含 `path()`/`shape()`）、渐变 `mask`、`box-shadow`、`conic-gradient`、`mix-blend-mode`、`squircle` 与 3D 透视；PDF/AI 默认启用 `dom-v2`（11 页对拍 min SSIM `0.978`）。
+- **[快速设置与体检](docs/setup.md)**：`scripts/configure.py` 自动识别工作目录、独立 `Kiln` 构建产物、浏览器与 FFmpeg，支持批量粘贴导入与预览确认。
+- **[简报跨比例构图](docs/samples/v22/print/overview.png)**：`scripts/compose.py` 从结构化简报一键生成纯字、分栏、满版跨比例可编辑工程。
+- **[确定性动效与审片闭环](references/video-motion.md)**：`--duration` + `--sampling loop|hold` 确定性逐帧出片，支持镜头缓存、`draft/final` 档位与 `tools/review-station` 逐帧审片台。
+- **[自动交付核验与本地 MCP](references/export.md)**：导出先暂存并核验编码、尺寸与文字完整度再原子替换；可选[本地 MCP](references/mcp-assets.md)接入工作区。
 
-### 长图 · 2400 宽
+---
 
-| |
-|---|
-| ![数据长图](docs/samples/data-longform.png) |
-| *城市咖啡图鉴* — 数据长图 |
+## 架构与目录结构
 
-> 渲染引擎：[GreenChennai/VellumBench](https://github.com/GreenChennai/VellumBench) 的
-> Kiln 导出核心（Rust，自研），**当前基线 v0.15.0**。五用例固定基准以浏览器渲染为基线
-> 平均 **97.76/100**，22 案例可编辑 PDF 对拍 **98.63/100**、文本一致率 100%。
+<p align="center">
+  <img src="assets/readme/architecture-overview.png" alt="artboard v2.2 架构与目录全景" width="100%">
+</p>
 
-## 工作流水线
+```text
+artboard/
+├── SKILL.md                     # Agent 唯一入口：流水线、路由表与十条硬铁律
+├── config.example.json          # 本地工具路径 / API Key / 代理配置模板
+├── requirements.txt             # Python 依赖（Playwright / Pillow / NumPy / pypdfium2 等）
+├── references/                  # 83 份设计知识分册（按需加载）
+│   ├── design-core.md           #   统一审美内核与全仓口径裁决表
+│   ├── modern-css-craft.md      #   浏览器道 + Kiln v0.16 自研道双车道能力矩阵
+│   ├── depth-3d.md              #   伪 3D / 透视 / 蒙版与导出安全矩阵
+│   ├── vector-export.md         #   SVG / PDF / EPS / AI（dom-v2）/ PPTX 交付规范
+│   ├── video-motion.md          #   确定性代码成片、程序化拟音与响度母带
+│   ├── map-studio.md            #   城市地图、路网、区位图与 2.5D/3D 地图动画
+│   ├── wechat-article.md        #   公众号双封面、正文排版与 320px 窄屏机检
+│   ├── styles/ · formats/       #   8 套主力风格、123 风格速查与 40+ 物料规格
+│   └── ...                      #   排版、配色、特效 43 式、审片、改稿协议、图片反推等
+├── components/                  # 组件注册体系（TOKENS.md + 三层渐进披露 INDEX）
+├── scripts/                     # 107 个自动化脚本（全量索引见 docs/scripts.md）
+│   ├── configure.py · preflight.py · setup_kiln.py
+│   ├── scaffold.py · compose.py · export.py · ai_export.py
+│   ├── check_slop.py · check_overflow.py · check_design.py · check_motion.py
+│   ├── imageops.py · gzh_cover.py · gzh_article.py · shader_fx.py
+│   └── map_tiles.py · svg_map.py · render_3d_vec.py · sfx_synth.py · contact_sheet.py
+├── fonts/                       # 36 款开源/免费商用中英文字体族清单与按需下载
+├── assets/                      # 离线本地资产（vendor / icons / illustrations / cases / map / readme）
+├── vendor/shaders/              # WebGPU 11 效果本地运行时（MIT，SHA256 锁定）
+├── tools/                       # review-station（审片台）· config-editor（配置器）· asset-bridge（MV3）
+├── mcp/artboard-mcp/            # 可选本地工作区 MCP Server
+├── docs/                        # setup / glossary / upstream-issues / scripts / samples
+└── tests/                       # 51 项端到端交付、动效、配置与 MCP 自动化测试
+```
 
-- **开工先追问**：内置 **Brief Gate 九字段检查单**（用途/尺寸/风格/配色/素材/必含文案/交付格式…，
-  三态标注），缺 ≥1 强制补齐一轮，拒绝拿到文案就盲做；
-- **单文件原生导出**：Kiln 引擎九格式零浏览器依赖，浏览器在位时走 Edge/Chrome 高保真车道，
-  缺席自动降级自研引擎并在结果里声明；导出进程带**进程树墙钟看门狗**，卡住会强杀并如实报错
-  （不再"卡十几分钟且杀不掉"）；
-- **两道机检门禁，每次重导前都跑**（零 token）：
-  - `check_slop.py` —— 纯静态 <0.3s，15 条规则（10 P0 + 5 P1）扫 AI 味七宗罪
-    （默认 indigo、紫蓝渐变、emoji 当图标、编造指标、填充文案…）+ 铁律 1/2 + 中文行高字距，
-    每条带可执行修法，支持 `<!-- slop-ignore: 规则id -->` 显式豁免；
-  - `check_overflow.py` —— 几何：文字越出容器、内容进字幕带、元素互相重叠，3–5 秒；
-- **说不清也能改**：「不够高级 / 太乱 / 做减法」走改稿协议——五维诊断 + 减法阶梯，定点修改不重跑；
-- **多稿同出（可选）**：用户说「多稿 4」才触发，4 方向 + 2×2 联络表，默认永远单稿；
-- **动图**：CSS `@keyframes` 逐帧求值直出 GIF/MP4，双模式——海报循环（P）/ 视频场景卡（S）；
-- **交付后审阅（审片台）**：动效/视频卡交付后起 `tools/review-station/` 逐帧审，
-  元素拾取 + 意见落盘成 JSON——**意见文件就是给 Agent 的接口**，下一轮读它定点改；
-- **四条分支**（各有独立铁律与机检，按触发词自动路由）：
-  - **子技能 · 地图** —— 城市地图/路网/区位图/2.5D 与 3D 城市/地图动画播放器；
-  - **模式 W · 公众号图文** —— 交付可直接粘进微信编辑器的 HTML 长图文，内联样式 +
-    内联 SVG/SMIL 动效，双机检（白名单门禁 + 320px 窄屏门禁）守口，经 135 编辑器中转发布；
-  - **模式 H · H5 交互页** —— 移动端落地页/邀请函/长滚动叙事，交付可运行页面（不适用固定画布铁律）；
-  - **矢量交付** —— SVG/EPS/AI 可编辑 PDF/PPTX，Kiln 同一管线直出，中文是真文字节点不是转曲。
+---
 
 ## 快速开始
 
-把 `artboard/` 放进 Agent Skill 目录（如 `.agents/skills/`），然后直接对话：
-
-```text
-「给山雾茶町做一张 88 会员日的咖啡促销方图，产品图我有」
-「按这张图复刻内容，换成我们的品牌色」
-「做一份三折页，A4 横，正面背面都要」
-「这张 GIF 动图，循环 3 秒」
-「多稿 4，出 4 版让我选」
-「这版不够高级，但我说不出哪里不对——帮我诊断」
+```bash
+pip install -r requirements.txt
+python scripts/configure.py detect
+python scripts/preflight.py
+python scripts/export.py --source docs/samples/slop-good/clean-poster.html --output out.jpg --width 1080 --height 1440 --scale 1
 ```
 
-**1 · 拿两把免费图库 Key**（各 5 分钟）
+将 `artboard/` 放入 Agent 技能目录后直接用自然语言描述需求即可（如「做一张二次元角色纪念镭射票」或「做一张 A4 双面音乐会海报，另出可编辑 AI 文件」）。
 
-| 平台 | 步骤 |
+## 能力一览
+
+| 方向 | 覆盖范围 |
 |---|---|
-| [Pexels](https://www.pexels.com/zh-cn/) | 注册 → 验证邮箱 → 补基础信息 → 悬停右上角「…」→「图片和视频 API」→ 填名称与用途 → 即刻发放 |
-| [Pixabay](https://pixabay.com/) | 注册 → 验证邮箱 → 打开 [api/docs](https://pixabay.com/api/docs/) → 找「Your API key」→ 复制 |
+| 风格与设计体系 | 8 套主力风格分册 + 123 风格方向速查（[styles-catalog.md](references/styles-catalog.md)）、DESIGN.md 规范与图片反推 |
+| 视觉特效与工艺 | 视觉特效 43 式（[effects.md](references/effects.md)）、现代 CSS 双车道工艺（[modern-css-craft.md](references/modern-css-craft.md)）、WebGPU 11 款着色器底纹 |
+| 物料与规格 | 40+ 规格：社媒、二次元周边/品宣、电商、A4/三折页/易拉宝印刷、PPT 与 H5（[material-catalog.md](references/material-catalog.md)） |
+| 字体库 | 36 款开源中英文字体族（[fonts/README.md](fonts/README.md)），真字重防伪粗体 |
+| 动效与审片 | 纯代码逐帧确定性成片、程序化拟音与响度母带、`tools/review-station` 逐帧审片台 |
+| 矢量工程 | SVG / PDF / EPS / AI（默认 `dom-v2` 保留 CID 中文真文本）/ PPTX，支持逆向导入 HTML |
+| 公众号与地图 | 公众号双封面/正文排版与 320px 白名单机检；城市地图、路网、区位图与 3D 地图动画 |
 
-**2 · 填配置**
+---
 
-双击 `tools\config-editor\artboard-config-editor.exe`（纯 tkinter，已编译 exe），
-逐项填写后保存，即改即生效。界面顶部会显示**实际写入路径**，请确认是
-`<技能根>\config.json`；路径不对就跑 `artboard-config-editor.exe --locate` 排障。
+## 字体
 
-**3 · 部署运行环境**（`artboard\scripts\` 下）
+<p align="center">
+  <img src="assets/readme/fonts-v21-specimen.png" alt="新增 8 款免费商用字体样本" width="100%">
+</p>
 
-```bat
-pip install -r ..\requirements.txt   :: 兜底导出与机检(playwright) + 像素工序(Pillow)
-python setup_kiln.py                 :: Kiln 渲染引擎(自动探测;可 --from 直链,--force 升级)
-python setup_ffmpeg.py               :: FFmpeg(可选:MP4 + 高质量 GIF)
-python fetch_model.py vqa            :: 本地 VQA 模型(可选:离线看图问答)
-```
+字体库共收录 **36 款**中英文字体族（含淘宝买菜体、阿里妈妈系列 5 款、钉钉进步体、抖音美好体等），按需通过 `python scripts/fetch_font.py` 拉取；完整授权与真字重表见 [fonts/README.md](fonts/README.md)（注：阿里妈妈灵动体仅含拉丁字母与数字）。
 
-> Kiln 也可以从上游自行构建：`git clone https://github.com/GreenChennai/VellumBench`
-> → `cargo build -p vb_kiln --release --bin kiln-cli`。
-> 浏览器车道需要系统 Edge/Chrome；探测存疑时设环境变量 `VB_BROWSER_PATH` 指定可执行文件。
+---
 
-**4 · 体检**
+## 代码动效与审片
 
-```bat
-python scripts\preflight.py
-```
+<p align="center">
+  <img src="assets/readme/motion-demo.gif" alt="v2.2 双镜头确定性动效示例" width="76%">
+</p>
 
-打印环境自检报告：就绪几项、待补几项、每项怎么补。全部 ✓ 即可开工。
+<p align="center">
+  <img src="assets/readme/motion-contact-sheet.png" alt="v2.2 双镜头动效审片联络表（0.0s–6.0s，每 1.2s 抽帧）" width="100%">
+</p>
 
-## 交付后审阅（审片台）
-
-动效 / 视频卡 / 长动效交付之后，用户说"审片 / 挑问题 / 哪里不对劲"时起审片台：
+动效通过确定性时钟从 `t=0` 逐帧求值（支持 `__ab.seek`、`render(t)` 及 CSS/WAAPI），配合 Kiln v0.16 镜头缓存与 `draft/final` 档位大幅缩短渲染耗时；交付后可启动 `tools/review-station/review_station.py` 逐帧拾取元素并将审片意见落盘为 JSON 回传 Agent 定点修改。
 
 ```bash
-python tools/review-station/review_station.py --root <项目>    # 算好 URL 并打开浏览器
+python scripts/check_motion.py docs/samples/v22/scene/src/index.html
+python scripts/contact_sheet.py docs/samples/v22/scene/src/index.html --out sheet.png
+python scripts/export.py --source docs/samples/v22/scene/src/index.html --output film.mp4 --duration 6 --fps 25 --sampling hold
 ```
 
-- **逐帧看**：按 `SEEK(t)` 与成片同源取帧，不是录屏回放；
-- **元素拾取**：在成片上点元素，自动带出坐标与标签写建议；
-- **意见落盘成 JSON**（`审片意见.json`）——**这个文件就是给 Agent 的接口**，
-  下一轮直接读它定点改，不用用户再口头复述一遍；
-- **裁片段**交出去：按 `[t0,t1]` 从成片直出 mp4，已带 `-bf 0`（关 B 帧，避免部分播放器首帧黑）
-  与偶数尺寸 pad（yuv420p 硬要求）；
-- 三道门禁：`check_review_ui.py`（控件/DOM 契约）、`check_review_cache.py`（缓存隔离）、
-  `check_px_baseline.py`（像素基线回归）。
+---
 
-口径与通用铁律见 [`references/review-loop.md`](references/review-loop.md)，
-工具 HTTP 契约见 [`tools/review-station/README.md`](tools/review-station/README.md)。
+## 质量控制与矢量交付
 
-> 审片台是**交付之后**的闭环，不属七步流水线；静态海报不需要它。
-
-## 品类与尺寸
-
-| 品类 | 预设 | CSS 画布(px) | 导出 |
-|---|---|---|---|
-| 小红书 3:4 | `xhs` | 1080×1440 | 2x = 2160×2880 |
-| 长图 / KV / 方图 / 竖屏 | `long` `kv` `square` `vertical` | 2400×auto 等 | 1–2x |
-| 名片 90×54mm | `card` | 1063×638 | 1x = 300dpi |
-| A4 海报 | `a4p` | 1240×1754 | 2x = 300dpi |
-| 三折页(双面) | `trifold` | 1754×1240 | 2x = 300dpi + 合 PDF |
-| 易拉宝 80×200cm | `rollup` | 2362×5906 | 2x = 150dpi |
-| PPT 页 16:9 | `slide` | 1280×720 | 2x = 2560×1440 |
-| 公众号双封面 | `gzh_cover.py` | Artboard 内部默认 900×383 + 383×383,非官方规格 | 2x(默认出一张合一图) |
-
-> 完整 40+ 物料尺寸(社媒/电商/印刷/办公/广告)见
-> [material-catalog.md](references/material-catalog.md)；视觉风格有 123 风格方向速查
-> ([styles-catalog.md](references/styles-catalog.md))，视觉特效 43 式
-> ([effects.md](references/effects.md))，字体库 28 款开源中英文字体族
-> ([fonts/README.md](fonts/README.md))。
-
-## 配置
-
-环境统一在根目录 `config.json`(复制 `config.example.json`,已被 gitignore)：
-
-| 键 | 说明 |
+| 机检脚本 | 核验内容 |
 |---|---|
-| `kiln_cli_exe` | Kiln 引擎 exe 路径(未配置则自动探测) |
-| `studio_dir` | 海报项目与素材库落盘目录 |
-| `pexels_key` / `pixabay_key` | 免费图库 API key |
-| `*_cookie` | 素材站 Cookie:装 [tools/asset-bridge](tools/asset-bridge/)(MV3)后由 MCP 自动抓写(`assets_cookie` tool / `python -m artboard_mcp cookie --site iconfont`),也可在扩展 popup 手动抓 |
-| `proxy` | 本地代理(访问境外源用) |
-| `ffmpeg` | 可选,启用 MP4 与高质量 GIF |
-| `vision_mode` | `auto`(Agent 视觉优先)/ `local`(强制本地 VQA/OCR) |
-
-优先级：环境变量 > config.json > 默认值。改完即生效。
-
-## 矢量交付与工程文件
-
-默认流水线出 PNG/JPG 成品图；要设计软件可编辑的工程文件时，Kiln 同一渲染管线直出矢量：
+| `check_slop.py` | 反 AI 味、十条硬铁律、中文行高、伪粗体、`keep-all` 滥用与渐变灰区（纯静态） |
+| `check_overflow.py` | 文字越框、安全区越界与元素重叠 |
+| `check_design.py` | 焦点、缩略图、留白、对齐、字号阶、压图对比、色彩与重心 8 项量化指标 |
+| `check_motion.py` | 动效确定性驱动与时长契约 |
 
 ```bash
-python scripts/ai_export.py <项目目录>                      # 一键:SVG + PDF
-python scripts/ai_export.py <项目目录> --eps --ai --pptx    # 追加 EPS / Ai / PPTX
+python scripts/ai_export.py docs/samples/slop-good/clean-poster.html --outdir export             # SVG + PDF（默认 dom-v2）
+python scripts/ai_export.py docs/samples/slop-good/clean-poster.html --outdir export --ai --pptx # 可编辑 AI / PPTX
 ```
 
-| 产物 | 说明 |
-|---|---|
-| `*.svg` | 全矢量 + **真实文字节点**(非转曲)，浏览器/Figma/AI 通吃 |
-| `*.pdf` | CIDFontType2 子集嵌入 + Identity-H，**中文可选中复制可检索**，OCG 图层 |
-| `*.ai` | PDF 兼容流 + Illustrator 头，Illustrator 直接打开 |
-| `*.pptx` | 真文本 shape，汇报/二次编辑 |
+原生 SVG / EPS 矢量直出前请查阅[矢量交付的五条禁令](references/vector-export.md)（PDF / AI 默认 `dom-v2` 路线已原生支持或按需透明栅格化）；配置键详见 [docs/setup.md](docs/setup.md)（优先级：环境变量 > `config.json` > 自动探测 > 默认值），全量脚本参数见 [docs/scripts.md](docs/scripts.md) 与各脚本 `--help`。
 
-**矢量安全清单五条禁令**：硬切透明渐变、`mix-blend-mode`、渐变字、`conic-gradient`、
-渐变 alpha-stop 压圆角——产物含矢量交付时源 HTML 应避免，细则见
-[vector-export.md](references/vector-export.md)。
-
-**逆向**：外部矢量稿导回规范化 HTML，继续在 artboard 里迭代：
-
-```bash
-Kiln-noGUI-CLI.exe import --source poster.pdf --output <项目目录>   # PDF/AI:需 pdfium.dll
-Kiln-noGUI-CLI.exe import --source poster.svg --output <项目目录>   # SVG:纯 Rust,零外部依赖
-```
-
-## 脚本一览
-
-**主线**：预检 → 建项目 → 写 HTML → 导出
-
-```bash
-python scripts/preflight.py                                    # 环境自检报告
-python scripts/scaffold.py <slug> --size xhs --fonts 思源黑体,霞鹜文楷
-python scripts/export.py --source src --output out.png \
-    --width 1080 --scale 2 --height 1440                       # 导出(主路径,九格式)
-python scripts/export.py --source src --output out.gif \
-    --format GIF --fps 25 --max-wait 6                         # 动画时长 = max-wait
-python scripts/export.py --source src --output out.mp4 \
-    --format MP4 --fps 25 --max-wait 12 --timeout 1800         # 重页面:调大墙钟上限
-python scripts/export_fallback.py --source src/index.html \
-    --output out.png --width 1080 --scale 2                    # 兜底(仅 PNG)
-python scripts/check_slop.py src                                # 机检①:AI 味/铁律/中文行高(纯静态)
-python scripts/check_overflow.py src                           # 机检②:越框 / 安全区 / 重叠
-python scripts/check_overflow.py src --safe-area 9x16 --overlap
-```
-
-> **三个时间量别混**:`--max-wait` 是**动画总时长**(透传给引擎 `--duration`);
-> `--timeout` 是整棵进程树(含浏览器)的**墙钟上限**,撞了会强杀并报
-> `KILN_CLI_TIMEOUT`;引擎自己的 settle/截图预算(`--max-wait-budget`)默认**不下发** ——
-> 给了会把所有阶段收口到该值,重页面会静默降级成自研引擎的废图。
-> 引擎行为异常先查 [`docs/upstream-issues.md`](docs/upstream-issues.md)。
-
-**位图工序(从图到图)**：唯一入口 `imageops.py`，`--help` 列全，`help-map` 给场景映射。
-
-```bash
-python scripts/imageops.py probe --in "materials/*.jpg"        # 体检(尺寸·DPI·alpha·主色)
-python scripts/imageops.py fit --in a.jpg --presets xhs        # 裁到 1080×1440
-python scripts/imageops.py compress --in a.jpg --target 500KB  # 压到目标体积
-python scripts/imageops.py exif-fix <目录>                      # 整目录旋正
-python scripts/imageops.py montage a.png b.png c.png d.png \
-    --grid 2x2 --gap 24 --label                                # 多稿联络表
-```
-
-**公众号双封面与正文排版**
-
-```bash
-python scripts/gzh_cover.py new <slug> --title "标题" --theme ink --layout band-editorial --bg-recipe dots-grid
-python scripts/gzh_cover.py export <slug>                      # 默认只出一张合一图(长封面在左 + 方形在右)
-python scripts/gzh_cover.py export <slug> --split              # 需要单张素材时才分三张
-python scripts/gzh_article.py convert 文章.md --out a.html --preview --cover-layout auto --cover-fx auto --cover-kicker "栏目" --cover-sub "主封面副题" --cover-sub-title "次条标题" # 正文 + 分层双封面 + 预览复制页
-python scripts/gzh_article.py check a.html                        # 公众号兼容性自检
-python scripts/gzh_preview_copy.py a.html                          # 已有 HTML 的复制页
-```
-
-**模式 W(公众号图文)机检** —— 交付能被粘进微信编辑器的 HTML 前必跑
-
-```bash
-python scripts/check_wechat_svg.py "…/公众号文章合集/2026-09-22" --exclude "_旧版"
-# 查: 微信 SVG AttributeName 白名单 / 禁用标签(*Gradient·filter·clipPath·mask·use)
-#     / id 与 url(#) / 会被剥离的 CSS(@keyframes·@media·animation:) / 标签配平
-#     / span leaf 兼容层 / animateTransform 覆盖静态 transform 的陷阱
-# 退出码 0 = 可交付 ; 1 = 有 FATAL 禁止交付
-
-python scripts/check_mobile_width.py "…/公众号文章合集/2026-09-22" --widths 300,320,360,375,414
-# 手机窄屏「横向溢出」机检。桌面预览完全正常、真机顶出屏幕右边的那类 bug 靠它抓。
-# ⚠️ 必须压到 320px 才可靠: 同一文件在 375/414px 可能全部 0 溢出, 只有 320px 才复现。
-
-python scripts/upload_imgchr.py out/*.jpg --cookie "PHPSESSID=…" --urls-out urls.json --key-prefix p
-# 图床上传(imgchr / 路过图床, Chevereto 内核)拿直链, 免去在微信编辑器里逐张插图。
-# ⚠️ 图床是公开的 —— 含人脸的照片请评估后再传, 或改用自家备案域名/CDN。
-```
-
-> 分册:`references/wechat-article.md`(微信白名单、HTML 写法、SMIL 编舞、
-> 实战问题清单、无目视验收手法、封面与素材处理、135 编辑器中转发布法)
-
-**双击即出图 / 矢量 / 素材 / 维护**
-
-> 全量脚本清单是**生成物**:见 [`docs/scripts.md`](docs/scripts.md)
-> (由 `python scripts/gen_script_index.py` 重建;权威参数 = 各脚本 `--help`,
-> 少数无 argparse 的维护脚本打印模块说明)。
-> 分册末尾的「本册用到的脚本」是就近索引;SKILL.md 只保留主线 5 条。
-
-## 地图模块(城市地图 / 路网 / 区位图 / 3D 城市 / 地图动画)
-
-Agent 侧的触发词、能力矩阵与实测命令见 **[`references/map-studio.md`](references/map-studio.md)**。
-五条主命令(技能根执行;首跑联网,之后走 `work/` 缓存离线可复跑):
-
-```bash
-python scripts/map_tiles.py --lat 23.1291 --lon 113.2644 --zoom 12 --width 1600 --height 1200 \
-    --style amap --points assets/map/points.guangzhou.json --out work/tmp/flat-gz-z12.png
-python scripts/fetch_osm_data.py --bbox 23.1055,113.3120,23.1300,113.3350 --out work/geo/cbd-gz
-python scripts/svg_map.py --base work/geo/cbd-gz --bbox 23.1055,113.3120,23.1300,113.3350 \
-    --width 1600 --theme all --points assets/map/points.cbd.json --out work/tmp/svg-cbd.svg
-python scripts/render_3d_vec.py --center 23.1145,113.3255 --camera-zoom 14.6 --pitch 63 --bearing -28 \
-    --theme assets/map/themes/dark-tech.json --base work/geo/cbd-gz --out work/tmp/v3d.png
-python scripts/build_player.py && python scripts/test_v7.py     # 动画播放器 + V1-V12 验收
-```
-
-- 底图:高德 XYZ 瓦片(GCJ-02),坐标入口一律 WGS-84,转换是**本地实现**(`scripts/_map_mercator.py`);
-- 浏览器:渲染走 `VB_BROWSER_PATH` > `_paths` 的 Chrome/Edge > Playwright 自带 chromium;
-- 合规:高德瓦片直连仅限内部演示/设计样张,商用请注册 key;OSM 矢量按 ODbL 署名;
-  公开出版地图需审图号(不在本技能范围)。
-
-## 目录结构
-
-```
-artboard/
-├── SKILL.md                 # Agent 入口:流水线 + 铁律
-├── config.example.json      # 复制为 config.json
-├── references/              # 设计知识分册(按需读取,SKILL.md 是唯一路由表)
-│   ├── intake.md            #   开工五问追问
-│   ├── guardrails.md        #   设计护栏 + 反 AI 味自检 12 条
-│   ├── pipeline.md          #   流水线细则 + 动效规范
-│   ├── revision-protocol.md #   改稿决策(模糊愿望 → 五维诊断 → 减法阶梯)
-│   ├── multi-draft.md       #   多稿同出协议(备选模式,默认单稿)
-│   ├── review-loop.md       #   交付后审阅:意见文件即 Agent 接口 + 交互层铁律
-│   ├── map-studio.md        #   地图子技能:触发词 / 能力矩阵 / 实测命令(城市地图·路网·3D)
-│   ├── styles-catalog.md    #   123 风格方向速查
-│   ├── styles/ formats/     #   视觉风格分册 / 印刷品类规范
-│   └── …                    #   构图/排版/色彩/数据可视化/印刷/矢量化/审片台等 55+ 分册
-├── components/              # 组件注册体系:registry/<category>/INDEX.md(索引) + <id>.md(正文)
-│                            #   三层渐进披露:SKILL 路由摘要 → 类目 INDEX → 组件文件
-├── scripts/                 # preflight / scaffold / export / check_overflow / imageops …
-│                            #   地图:map_tiles / fetch_osm_data / svg_map / svg_iso /
-│                            #        render_3d(_vec) / build_player / compute_route / test_v7
-├── fonts/                   # 28 款开源中英文字体族(按需下载)
-├── assets/                  # vendor(ECharts/GSAP/MapLibre) · 图标 · 插画 · 参考案例
-│   ├── map/                 #   地图:成品样张(samples) · 主题 JSON · 网点 · 播放器 demo
-│   └── …
-├── tools/                   # asset-bridge(MV3 素材 Bridge) · config-editor(exe) · review-station(审片台)
-├── work/                    # 地图运行期产物(瓦片缓存/OSM 底料/临时渲染页),已 gitignore
-└── docs/                    # setup / glossary / failures / map(地图调研+术语) / samples
-```
-
-> 仓库只收"实际性工作内容 + 必备指导文档"。`docs/adr/`、`CHANGELOG.md`、
-> `docs/review/`、`docs/map/map-rendering-research.md`、`docs/map/adr/`、`docs/map/legacy-patches/`
-> 是本地留档，不进仓库。
+---
 
 ## 素材与版权
 
-| 层级 | 来源 | 授权 |
-|---|---|---|
-| 1 | [Pexels](https://www.pexels.com/) / [Pixabay](https://pixabay.com/) API | 免费商用免署名 |
-| 2 | 爬虫(必应/百度/图标库/Pinterest/花瓣) | **不确定** → 自动加 `版权风险-` 前缀，交付时提醒更换 |
+- Pexels / Pixabay API 素材可免费商用；爬虫来源自动附加 `版权风险-` 前缀，任何环节不得移除，交付时提醒替换。
+- 产品实拍图须由用户提供；AI 生图授权遵循所调用服务的协议条款。
 
-- 产品实拍图**只能用户提供**——真实产品是品牌资产，图库没有也不该编；
-- 爬虫素材的 `版权风险-` 前缀任何环节不得移除；
-- Cookie 只存本机 config.json(已被 gitignore)，无任何上传。
-
-## 开源组件与视觉来源
-
-Artboard 的组件与风格 token 参考了以下开源项目。我们提取的是**视觉规则与数值配方**,不建立运行时依赖;
-落地时统一重写为 Artboard 自建的 `--ab-*` token(见 `components/registry/TOKENS.md`),不复制上游组件代码。
-
-| 项目 | 链接 | 用途 | 状态 |
-| :--- | :--- | :--- | :--- |
-| Han Design | [you-want/han-design](https://github.com/you-want/han-design) | 新中式主题 token、印章/卷轴的视觉语义 | 使用中 |
-| Shuimo UI | [shuimo-design/shuimo-ui](https://github.com/shuimo-design/shuimo-ui) | 水墨墨色层级映射 | 使用中 |
-| CYBERCORE CSS | [sebyx07/cybercore-css](https://github.com/sebyx07/cybercore-css) | 赛博静态光效/边框/扫描线配方 | 使用中 |
-| Frostglass | [xvhuan/frostglass](https://github.com/xvhuan/frostglass) | 玻璃拟态模糊与半透明层数值 | 使用中 |
-| Puxel | [lumpenspace/puxel](https://github.com/lumpenspace/puxel) | 硬偏移阴影、像素边框规则 | 使用中 |
-| Cult UI | [nolly-studio/cult-ui](https://github.com/nolly-studio/cult-ui) | 极简克制的组件视觉基线 | 使用中 |
-| Zhui | [zhui-team/zhui](https://github.com/zhui-team/zhui) | 国风克制小元素(角标/分隔线)的尺度 | 使用中 |
-| Game Boy CSS Framework | [keinan21/gameboy-css-framework](https://github.com/keinan21/gameboy-css-framework) | 4 色受限色板与像素级间距 | 使用中 |
-| Pxlkit | [joangeldelarosa/pxlkit](https://github.com/joangeldelarosa/pxlkit) | 图标像素对齐的一致性 | 备用 |
-| Y2K UI Lib | [cjlaserna/y2k-ui-lib](https://github.com/cjlaserna/y2k-ui-lib) | 粗海军蓝描边、粉彩填充、窗口结构配方 | 使用中 |
-| Astryx | [facebook/astryx](https://github.com/facebook/astryx) | 多主题 token 的组织方式(Y2K 为其主题之一) | 备用 |
-| Oat UI | [knadh/oat](https://github.com/knadh/oat) | 零依赖语义化结构、耐久布局 | 使用中 |
-| Nothing CN | [JassinAlSafe/NothingCN](https://github.com/JassinAlSafe/NothingCN) | 减法组件尺度与克制间距 | 使用中 |
-| Neumorphism UI | [nregret/Neumorphism-UI](https://github.com/nregret/Neumorphism-UI) | sm/md/lg 三层深度体系与凸起/凹陷双态 | 使用中 |
-| Neumorphic React | [mrturck/neumorphic-react](https://github.com/mrturck/neumorphic-react) | 柔光阴影的数值配方 | 备用 |
-| Liquid Glass Vue | [mianbeishiwole/Liquid-Glass-Vue](https://github.com/mianbeishiwole/Liquid-Glass-Vue) | 玻璃层次深度与光泽折射的叠放顺序 | 使用中 |
-| Magic UI | [magicuidesign/magicui](https://github.com/magicuidesign/magicui) | 静态 Hero 光晕与网格层叠 | 备用 |
-| Galaxy (Uiverse) | [uiverse-io/galaxy](https://github.com/uiverse-io/galaxy) | 单个 CSS 效果的兜底检索源 | 备用 |
-
-维护规则:
-
-- 每次走完 `components/registry/PIPELINE.md` 的组件接入流程,同步更新此表;
-- “状态”只允许两值:`使用中` / `备用`;
-- 只列 Artboard **实际吸收或参考过**的库;不列传递依赖,不列仅“听说过”的库;
-- 许可证要求署名时,保留链接即满足基本归属;需要更正式致谢时另建 `ACKNOWLEDGEMENTS.md`,区分 Attribution 与 Thanks;
-- 本表与 `components/registry/` 实际内容不一致时,以 registry 为准并修正本表。
+---
 
 ## 致谢
 
-设计方法论与规则参考来源(具体使用范围见下表)；直接集成的软件组件另列如下：
+### 渲染与编辑生态
+- [GreenChennai/Kiln](https://github.com/GreenChennai/Kiln) · [GreenChennai/VellumBench](https://github.com/GreenChennai/VellumBench)
 
-| 来源 | 许可 | 借鉴内容 |
-|---|---|---|
-| [baoyu-skills](https://github.com/JimLiu/baoyu-skills) | MIT | 风格×布局×配色枚举 |
-| [diagram-design](https://github.com/cathrynlavery/diagram-design) | MIT | 编辑纪律 / 删减哲学 |
-| [stylekit](https://github.com/AnxForever/stylekit) | MIT | 风格 schema / 反 AI 味自检 |
-| [html-anything](https://github.com/nexu-io/html-anything) | Apache-2.0 | 物料分区范式 |
-| [esther-design-system](https://github.com/esthersjw/esther-design-system) | CC BY-NC-SA | 暖底 / 去 AI 味思想(重写) |
-| [super-prototyping](https://github.com/ReScienceLab/super-prototyping) | Apache-2.0 | 复刻证据链方法论 |
-| [rembg](https://github.com/danielgatis/rembg) | MIT | 本地抠图引擎 |
-| [open-design](https://github.com/open-design) | Apache-2.0 | 成品 HTML linter 规则集(AI 味七宗罪判定)→ `check_slop.py` |
-| [hyperframes](https://github.com/) | Apache-2.0 | 动效确定性三件套(帧网格/settle 链)与 GIF/MP4 编码期望参数 |
+### GitHub 开源项目与代码参考
+- 方法论、反 AI 味与工作流：[JimLiu/baoyu-skills](https://github.com/JimLiu/baoyu-skills) · [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) · [AnxForever/stylekit](https://github.com/AnxForever/stylekit) · [nexu-io/html-anything](https://github.com/nexu-io/html-anything) · [esthersjw/esther-design-system](https://github.com/esthersjw/esther-design-system) · [ReScienceLab/super-prototyping](https://github.com/ReScienceLab/super-prototyping) · [danielgatis/rembg](https://github.com/danielgatis/rembg) · [open-design](https://github.com/open-design) · Hyperframes · [LunarXuan/image-prompt-reverse](https://github.com/LunarXuan/image-prompt-reverse) · [nutlope/hallmark](https://github.com/nutlope/hallmark) · [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) · [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) · [alchaincyf/huashu-design](https://github.com/alchaincyf/huashu-design)
+- 组件与视觉规范参考：[you-want/han-design](https://github.com/you-want/han-design) · [shuimo-design/shuimo-ui](https://github.com/shuimo-design/shuimo-ui) · [sebyx07/cybercore-css](https://github.com/sebyx07/cybercore-css) · [xvhuan/frostglass](https://github.com/xvhuan/frostglass) · [lumpenspace/puxel](https://github.com/lumpenspace/puxel) · [nolly-studio/cult-ui](https://github.com/nolly-studio/cult-ui) · [zhui-team/zhui](https://github.com/zhui-team/zhui) · [keinan21/gameboy-css-framework](https://github.com/keinan21/gameboy-css-framework) · [joangeldelarosa/pxlkit](https://github.com/joangeldelarosa/pxlkit) · [cjlaserna/y2k-ui-lib](https://github.com/cjlaserna/y2k-ui-lib) · [facebook/astryx](https://github.com/facebook/astryx) · [knadh/oat](https://github.com/knadh/oat) · [JassinAlSafe/NothingCN](https://github.com/JassinAlSafe/NothingCN) · [nregret/Neumorphism-UI](https://github.com/nregret/Neumorphism-UI) · [mrturck/neumorphic-react](https://github.com/mrturck/neumorphic-react) · [mianbeishiwole/Liquid-Glass-Vue](https://github.com/mianbeishiwole/Liquid-Glass-Vue) · [magicuidesign/magicui](https://github.com/magicuidesign/magicui) · [uiverse-io/galaxy](https://github.com/uiverse-io/galaxy)
 
-### 直接集成的第三方运行时
+### 直接集成运行时与开源资产
+- [shader-effects-inc/shaders](https://github.com/shader-effects-inc/shaders)（MIT，直接打包于 `vendor/shaders/`）· [Apache ECharts](https://github.com/apache/echarts) · [GSAP](https://github.com/greensock/GSAP) · [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) · [Tabler Icons](https://github.com/tabler/tabler-icons)（MIT）· [Open Doodles](https://www.opendoodles.com/)（CC0）· [Pexels](https://www.pexels.com/) · [Pixabay](https://pixabay.com/) · [OpenStreetMap](https://www.openstreetmap.org/)（ODbL）
 
-| 来源 | 许可 | 使用方式 |
-|---|---|---|
-| [shader-effects-inc/shaders](https://github.com/shader-effects-inc/shaders) | MIT | 公众号封面 WebGPU 底纹运行时：`vendor/shaders/`（`upstream.js` 上游 bundle + `runtime.js` 适配层），11 个效果入口与接入见 `references/shader-fx.md`。 |
+### 开源与免费商用字体（36 款）
+- **中文（26 款）**：思源黑体 / 思源宋体（Noto CJK）· 得意黑（Smiley Sans）· 霞鹜文楷（LXGW WenKai）· 站酷快乐体（ZCOOL KuaiLe）· MiSans · 阿里巴巴普惠体 3.0 · HarmonyOS Sans SC · 芝士奶盖乌龙宋 · 寒蝉拙楷 · 耀圆体 · 纳挼崩音黑 · 繁梅黑体 / 繁梅明体 · 嗷呜等高体 · 不寐仿宋 · YShi新黑 · 黑糖话梅 · 漓雨手书 · 淘宝买菜体 · 阿里妈妈数黑体 · 阿里妈妈方圆体 · 阿里妈妈东方大楷 · 阿里妈妈灵动体 · 阿里妈妈刀隶体 · 钉钉进步体 · 抖音美好体
+- **英文（10 款）**：Roboto Flex · Shantell Sans · EB Garamond · Rozha One · Sigmar · Chewy · Ranchers · Frijole · Trochut · Miss Fajardose
 
-`vendor/shaders/` 在打包与封面导出时固定校验 `runtime.js`、`upstream.js` 与 MIT LICENSE 的 SHA256（缺失 `SHADER_VENDOR_INCOMPLETE`、被改 `SHADER_VENDOR_HASH_MISMATCH`、两套 vendor 混用 `SHADER_VENDOR_ROOT_CONFLICT`）；`pack.py` 只从 Skill 授权 vendor 树或项目内真实目录收集，树内不允许嵌套联接；`src/fonts`→字体根、`src/vendor`→vendor 根之外一律 fail closed。
+---
 
-WebGPU 静态/动画导出通过 [GreenChennai/VellumBench](https://github.com/GreenChennai/VellumBench) 的显式 `--webgpu` lane；adapter 或首帧失败时不静默降级。
+## 更新记录与许可
 
-字体：思源黑体/宋体(Noto CJK) · 得意黑(Smiley Sans) · 霞鹜文楷(LXGW WenKai) ·
-站酷快乐体(ZCOOL KuaiLe) · MiSans(小米) · 阿里巴巴普惠体 3.0 · HarmonyOS Sans(华为)。
+完整更新记录见 [CHANGELOG.md](CHANGELOG.md)。
 
-图标：[Tabler Icons](https://github.com/tabler/tabler-icons)(MIT) ·
-插画：[Open Doodles](https://www.opendoodles.com/)(CC0)。
-
-渲染引擎:[GreenChennai/VellumBench](https://github.com/GreenChennai/VellumBench) — Kiln 导出核心(Rust，自研)。
-
-## License
-
-**ACL-1.0(Artboard 社区开源协议)** — 传染性开源，详见 [LICENSE](LICENSE)：
-
-- ✅ 免费使用 / 学习 / 修改 / 分发；**产出物(海报、图、PDF 等)归使用者，可自由商用、闭源、售卖**
-- 🔁 传染：复制或衍生(含打包进其他项目、包装成在线服务)必须整体按 ACL-1.0 开源
-- 🚫 禁止转售软件本体；部署/定制/咨询等服务费与产出物收入不受限
-- 📦 捆绑的字体/图标/vendor 库各随其原始授权
+软件本体采用 **ACL-1.0（Artboard 社区开源协议）**，以 [LICENSE](LICENSE) 原文为准：
+- 可免费使用、学习、修改、分发；衍生项目（含打包与在线服务）须整体按 ACL-1.0 开源；禁止转售软件本体。
+- **使用 artboard 创作的产出物（海报、周边、PDF、视频等）归使用者所有，可自由商用，无开源义务。**
+- 捆绑或引用的字体、图标与第三方库各随其原始许可。

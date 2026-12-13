@@ -7,6 +7,14 @@
 
 ---
 
+## 离线动效快速入口
+
+参考样片：`docs/samples/v22/loop/src/index.html`（循环）与 `docs/samples/v22/scene/src/index.html`（章节定格）。按顺序引入 `motion_lib.js`、`artboard-clock.js`，并在 `project.json` 声明 `width`、`height`、`duration`、`fps`、`sampling`（与 `timeline` 的 `dur`、`sampling` 保持同步）。`loop` 采样不重复首帧，`hold` 在末帧定格终点。
+
+用 `marks:{cut:'beat:6'}`、`at:'@cut'` 标切点，`keys:[[0,{x:0}],[1,{x:80}]]` 为轨道内相对秒数；镜头用 `scenes[].camera`，换场用 `wipe`、`fade`、`until`，组错峰用 `group`（拍）或 `stagger`（秒）。不同属性分轨，确保任意时刻往返 seek 的画面与 `EV` 事件一致。
+
+校验与出片流程：运行 `python scripts/check_motion.py docs/samples/v22/scene/src/index.html` 取 `events` 数组交给 `sfx_synth.py --cues`，再用 `mux_video.py` 合轨；`python scripts/contact_sheet.py docs/samples/v22/scene/src/index.html --out sheet.png` 用于快速审阅过场与末帧。正式交付经 `export.py`（`--duration` 指定片长，`--max-wait-budget` 控制页面等待预算）。
+
 ## 〇、第一原则:视频动效服务"节奏",不是"炫技"
 
 > 观众注意力以**秒**计。片头超过 5 秒 = 直接掉完播率(短视频实操共识)。
@@ -228,11 +236,75 @@ Beat 2 (4–5s): 数据条三根 + 依次升起 48px 错峰入场 + 左对齐占
 > 所以前置静置 ≥2.0s 是**留余量**、不是浪费;抽帧验证仍以"入场在片/出场发生/首尾静置干净"
 > 三点为准,不逐帧比对时刻。
 
+## 十四、纯代码电影级视频流水线(v2.1;确定性 seek,从精确第 0 帧起)
+
+### 1. 五全局确定性契约
+
+| 全局 | 含义 |
+|---|---|
+| `window.DUR` | 片长(秒),渲染器/质检缺省读它 |
+| `window.render(t)` | 纯函数:给定 t 画出该帧(Canvas/DOM 均可);`artboard-clock.js` 自动注册 |
+| `window.__ab.seek(t)` | 冻结实时钟,同步推进 CSS/WAAPI(`document.getAnimations()`)、GSAP `globalTimeline` 与 `render(t)` |
+| `window.READY` | 置 `false` 期间渲染器等待(字体/图片/WebGL 就绪后置 `true`) |
+| `window.EV` | 音效打点 `[{t, sfx, gain}]`,`sfx_synth.py --cues` 直接消费 |
+| `window.TEXTS(t)` | 当前帧可见文字 `{id,text,x,y,w,h}`;缺省由 clock 内置采集器提供 |
+
+> 与 Kiln 导出不同:seek 渲染**没有 ~1.0s 起播偏移**,前置静置不再需要。
+
+### 2. 声明式时间轴 DSL
+
+```html
+<script src="assets/js/motion_lib.js"></script>      <!-- window.ABMotion -->
+<script src="assets/vendor/artboard-clock.js"></script>
+<script>
+window.DUR = 3;
+__ab.timeline({ dur: 3, bpm: 120, items: [
+  { sel: '#title', at: 0, dur: .8, ease: 'spring', from: {y: 60, scale: .9}, to: {y: 0, scale: 1}, sfx: 'whoosh', gain: -6 },
+  { sel: '.chip',  at: 'after:#title+0.1', dur: .5, stagger: .08, sfx: 'pop' },
+  { sel: '#cta',   at: 'beat:4', dur: .6, out: { at: 'end-0.6', dur: .4 } },
+]});
+</script>
+```
+
+`at` 支持:秒数 / `beat:N` / `after:<sel>±s` / `end-s`。同元素多条轨道时,后一条在其起点前不生效。
+弹簧缓动勿手搓:`python scripts/design_kit.py ease spring 1 180 18 --format css`。
+
+### 3. 导演铁律(吸收 lemo-opuscar DIRECTOR.md)
+
+- **声音优先**:先定节拍与打点,画面跟声音走;画面/音效/字幕**同一条时间轴**驱动。
+- 一支片至少 **4 种镜头语言**(推/拉/摇/切/跟/特写),至少 **2 处真实静默呼吸**(≥0.4s 无新动作)。
+- 用 **J-cut / L-cut**(声音先于/晚于画面切换),不要声画同切。
+- 中文动态字体预设:`douyin-sans`(冲击标题)、`alimama-shuheiti`(信息标题)。
+- 【硬】严禁带配音的「PPT 整页淡入淡出」——每屏必须有主次动作与节奏层次。
+
+### 4. 绿幕分件 → Canvas 2D 骨骼/剪纸动画
+
+`extract_parts.py` 把 AI 生成的绿幕分件表切成透明部件 → 在 `render(t)` 里按关节层级
+(`ctx.translate/rotate`)用 `ABMotion.track` 关键帧驱动 → 走同一条 seek 流水线出片。
+
+### 5. 完整流水线
+
+```bash
+python scripts/check_motion.py  src/index.html --step 0.2
+python scripts/contact_sheet.py src/index.html --out sheet.png --strip-start 0 --strip-end 1.2
+python scripts/sfx_synth.py     --cues ev.json --dur 3 --out mix.wav
+python scripts/render_video_seek.py src/index.html --format mp4 --fps 30 --out v.mp4
+python scripts/mux_video.py     --video v.mp4 --audio mix.wav --out film.mp4 --grain 2
+```
+
+阅读门禁:每条字幕连续清晰停留 `>= max(1.5, 汉字/4.5 + 拉丁字符/15 + 1.2)` 秒。
+
 ## 本册用到的脚本
 
 | 脚本 | 何时用 | 一行示例 |
 |---|---|---|
 | `beat_sheet.py` | BPM→帧 卡点表 | `python scripts/beat_sheet.py --bpm 120 --fps 25` |
 | `export.py` | 动效件 MP4 导出 | `python scripts/export.py … --format MP4 --max-wait 6.5` |
+| `render_video_seek.py` | 确定性逐帧 seek 出片 | `python scripts/render_video_seek.py page.html --format mp4 --fps 30` |
+| `check_motion.py` | 动效质检门禁 | `python scripts/check_motion.py page.html --step 0.2` |
+| `contact_sheet.py` | 审片接触表/动作条 | `python scripts/contact_sheet.py page.html --out sheet.png` |
+| `sfx_synth.py` | 程序化拟音 | `python scripts/sfx_synth.py --cues ev.json --dur 3` |
+| `mux_video.py` | 音画混录 + 响度母带 | `python scripts/mux_video.py --video v.mp4 --audio mix.wav` |
+| `design_kit.py` | 弹簧 linear() 缓动 | `python scripts/design_kit.py ease spring 1 180 18` |
 
 > 参数的权威说明在脚本自身 `--help`(不在此复制);全量索引见 `docs/scripts.md`。

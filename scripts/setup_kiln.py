@@ -2,9 +2,9 @@
 
 优先级:
   1. 已配置(config.json: kiln_cli_exe / env ARTBOARD_KILN_CLI)→ 直接可用
-  2. 仓库内自动探测:<工作区>/VellumBench/dist/Kiln-noGUI-CLI.exe
+  2. 仓库内自动探测:<工作区>/Kiln/target/release/kiln-cli.exe(或 dist/Kiln-noGUI-CLI.exe)
   3. --from <url> 手动下载(默认指向 artboard 发行页的 kiln-cli 资产)
-  4. 上游构建:克隆 VellumBench → cargo build -p vb_kiln --release --bin kiln-cli
+  4. 上游构建:克隆独立仓库 Kiln → cargo build -p vb_kiln --release --bin kiln-cli
 
 用法:
   python setup_kiln.py                # 探测 + 写 config.json + 自检
@@ -34,6 +34,8 @@ if _SCRIPTS not in sys.path:
 from _config import cfg, write_config, near_workspace  # noqa: E402
 
 CANDIDATES = [
+    near_workspace(os.path.join("Kiln", "target", "release", "kiln-cli.exe")),
+    near_workspace(os.path.join("Kiln", "dist", "Kiln-noGUI-CLI.exe")),
     near_workspace(os.path.join("VellumBench", "dist", "Kiln-noGUI-CLI.exe")),
     near_workspace(os.path.join("VellumBench", "target", "release", "kiln-cli.exe")),
     near_workspace(os.path.join("artboard-tools", "Kiln-noGUI-CLI.exe")),
@@ -52,13 +54,8 @@ BASELINE = (0, 15, 0)
 
 
 def probe() -> str:
-    cli = cfg("kiln_cli_exe")
-    if cli and os.path.isfile(cli):
-        return cli
-    for c in CANDIDATES:
-        if c and os.path.isfile(c):
-            return c
-    return ""
+    from _runtime import tool
+    return tool('kiln_cli_exe')
 
 
 def sha256_of(path: str) -> str:
@@ -150,8 +147,8 @@ def main() -> int:
 
     if not found:
         print("[X] 未找到 Kiln 引擎。任选其一:")
-        print("    1) 克隆上游并构建:git clone https://github.com/GreenChennai/VellumBench")
-        print("       cd VellumBench && cargo build -p vb_kiln --release --bin kiln-cli")
+        print("    1) 克隆上游并构建:git clone https://github.com/GreenChennai/Kiln")
+        print("       cd Kiln && cargo build -p vb_kiln --release --bin kiln-cli")
         print("       产物:target/release/kiln-cli.exe(复制到 dist/Kiln-noGUI-CLI.exe)")
         print("    2) 从 artboard 发行页下载 Kiln-noGUI-CLI.exe 后:")
         print("       python setup_kiln.py --force --from <exe 直链>")

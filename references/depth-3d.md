@@ -87,7 +87,7 @@
 
 - **层数 ≤2**(一前一亮);层数多了糊。理由:每层都在复制字形,3 层以上边缘互相干扰,小字号直接糊死;
 - 与渐变字配合:前层用渐变(`title-fx.md §二`)→ 金属挤出;
-- **真 3D 版**(preserve-3d + translateZ)见 §六 矩阵:仅浏览器道成立。
+- **真 3D 版**(嵌套多子层 `preserve-3d` + `translateZ`)见 §六 矩阵:单元素 `translateZ` 位图双道可用,多子层 3D 穿插优先浏览器道。
 
 ### 手法 3 · 透视变换(真实景深)
 
@@ -99,7 +99,7 @@
 ```
 
 - **角度克制**:单轴 ≤15°。理由:超过 20° 中文笔画透视变形严重,可读性崩;
-- 静态海报适合"招牌斜俯视";**导出前必读 §六 矩阵**(仅浏览器道成立)。
+- 静态海报适合"招牌斜俯视";位图双车道(浏览器道与 Kiln v0.16 自研道)均已支持,**矢量导出前仍必读 §六 矩阵**。
 
 ### 手法 4 · 等距 / 等轴测(几何/科技风首选)
 
@@ -160,12 +160,12 @@
 |---|---|---|---|
 | 长阴影堆叠 | `text-shadow:1px 1px 0 c,…` | ✅ | 通用/复古/波普 |
 | 分层克隆 | `::before{transform:translate(4px,4px)}` | ✅ | 通用/金属 |
-| 透视变换 | `perspective + rotateX/Y` | ⚠️ 仅浏览器道(§六) | 科技/招牌 |
+| 透视变换 | `perspective + rotateX/Y` | ✅ 双道(§六) | 科技/招牌 |
 | 等距 | 严格等比 `text-shadow` 束 | ✅ | 科技/机甲/几何 |
 | 块状挤出 | 1px 步进 + `-webkit-text-stroke` | ✅ | 新野兽派/漫画 |
 | 内凹浮雕 | 双反向 `text-shadow` / `inset box-shadow` | ✅(元素级 inset 矢量需核) | 奢品/黑金/大理石 |
 
-> 表中 ✅ 指**浏览器道位图导出**(Kiln auto 默认道)。所有 text-shadow / stroke / mask 类在 Kiln 自研道与矢量输出下会**静默丢失**——交付前必读 §六 矩阵。
+> 表中 ✅ 指位图导出(浏览器道与 Kiln v0.16 自研光栅道均已覆盖)。原生矢量直出(SVG/EPS/旧 `dom`)仍会丢弃 `text-shadow`/描边/蒙版/3D 并显式告警——交付前必读 §六 矩阵。
 
 ---
 
@@ -249,7 +249,7 @@
 > 1. **前景遮挡块必须是不透明实体**,被遮主体留 30%–40% 露出量最有戏。理由:全遮 = 主体消失,露太多 = 没有遮挡感;
 > 2. **不要遮脸 / 遮关键信息**(产品主体的品牌标识不能被盖)。理由:遮挡服务空间叙事,不能牺牲信息;
 > 3. `clip-path` 与铁律 1 的 `overflow:hidden` 共用无冲突(一个管内层裁切、一个管外层画布);
-> 4. **导出安全见 §六**:`inset` 双道安全;`circle/ellipse/polygon` 与 `mask` 仅浏览器道,自研道 / 矢量输出会静默失效——失效形态是"色块变完整矩形/实心块",比崩溃更危险,因为不容易被发现;
+> 4. **导出安全见 §六**:`clip-path`(`inset`/`circle`/`ellipse`/`polygon`/`path()`/`shape()`)与渐变 `mask-image` 在位图导出下双道安全(浏览器道与 Kiln v0.16 自研道均原生支持);原生矢量输出(SVG/EPS/旧 `dom`)不支持上述蒙版与异形裁切,导出时会显式上抛强类型告警;
 > 5. **只做一层遮挡关系**,不要三层套娃。理由:每层遮挡都要求观众做一次前后判断,超过一层读起来累,违反"层级 ≤3"。
 
 ---
@@ -270,29 +270,30 @@
 
 ---
 
-## 六、导出安全与 Kiln 支持矩阵(2026-09-21 实测)
+## 六、导出安全与 Kiln 支持矩阵(Kiln v0.16.0 实测)
 
-> artboard 渲染走 Kiln **双车道**:`--engine auto`(默认)浏览器在位走**系统 Edge/Chrome 高保真道**;缺席时回退 **Kiln 自研道**(`--engine native`,自研布局引擎)。两道能力差距极大,伪3D 原语**多数只在浏览器道成立**,且自研道的失效是**静默的**(不报错、不告警)。
+> 现代 CSS 全量能力矩阵(`text-box` / `oklch` / `squircle` / `shape()` / `mask` / `backdrop-filter` / `box-shadow` / `conic-gradient`)见 `references/modern-css-craft.md`;本节聚焦伪3D 与空间原语。
 
-**实测方法**:`scaffold.py` 冒烟项目 + 7 个单能力样例,`export.py`(浏览器道)与 Kiln CLI `--engine native`(自研道)各导一次;真 3D 两项另配"无 3D 属性"对照图做像素差与色块 bbox 比对;矢量用 `ai_export.py --svg --pdf` 并解析 SVG 源码。
+> artboard 渲染走独立 **Kiln** 引擎**双车道**:`--engine auto`(默认)浏览器在位走**系统 Edge/Chrome 高保真道**;缺席或显式 `--engine native` 走 **Kiln 纯 Rust 自研光栅道**。自 Kiln v0.16.0 起,自研道已补齐下列伪3D 与空间原语(像素级单测覆盖 `crates/vb_kiln/tests/native_modern_css.rs`),且对于真正无法原生表达的特性(如 `mask: url(#id)` 或原生矢量路线丢弃)会通过 `warnings` + `degraded:true` 显式告警,不再静默丢失。
 
-| # | 能力 | 浏览器道(auto 默认) | Kiln 自研道(native) | SVG/PDF 矢量 | 判定 |
+**实测方法**:`scaffold.py` 冒烟项目 + 像素级自动化用例(`native_modern_css.rs`),分别在浏览器道与 `--engine native` 自研道导出核验像素与 bbox,矢量对照 `ai_export.py` 与 `dom-v2`。
+
+| # | 能力 | 浏览器道(auto 默认) | Kiln v0.16 自研道(native) | 原生 SVG/EPS 矢量 | 判定 |
 |---|---|---|---|---|---|
-| 1 | `text-shadow` 多层挤出 | ✅ 厚度带 6 层完整 + 落地投影 | ❌ 整体丢失(白字平贴底色) | ❌ 只剩纯色 `<text>` | 位图默认道可用;自研道/矢量禁用 |
-| 2 | `-webkit-text-stroke` + `paint-order` | ✅ 描边垫底不吃笔画(对照组无 paint-order 笔画被吃) | ❌ 描边丢失 | ❌ 无 stroke 属性 | 同上 |
-| 3 | `clip-path: inset` | ✅ | ✅(与浏览器道逐像素一致) | ❌ 退回完整矩形 | **双道安全的唯一裁切值** |
-| 3b | `clip-path: circle/ellipse/polygon` | ✅ 四形全对 | ❌ 色块整体裁没(蓝像素=0,只剩文字) | ❌ 退回完整矩形 | 仅浏览器道 |
-| 4 | `mask-image` 渐变切片 | ✅ 切片/渐隐正确 | ❌ 被忽略 → 实心色块 | ❌ 变实心块 | 仅浏览器道 |
-| 5 | `perspective` + `rotateX/Y` | ✅ 真透视(卡片成梯形,bbox 外扩) | ❌ 静默平贴(与无 3D 对照 bbox 全等) | ❌ | 真3D:浏览器道**可用**,自研道**禁用** |
-| 6 | `preserve-3d` + `translateZ` | ✅ 前层放大 / 后层缩小被盖 | ❌ 静默平贴(bbox 全等) | ❌ | 同上 |
+| 1 | `text-shadow` 多层挤出 | ✅ 厚度带完整 + 落地投影 | ✅ 多层阴影与高斯模糊 | ❌ 只剩纯色 `<text>` | 位图双道可用;原生矢量禁用 |
+| 2 | `-webkit-text-stroke` + `paint-order` | ✅ 描边垫底不吃笔画 | ✅ 支持 `stroke fill` 顺序 | ❌ 无 stroke 属性 | 同上 |
+| 3 | `clip-path: inset` | ✅ | ✅ | ❌ 退回完整矩形 | 位图双道安全 |
+| 3b | `clip-path: circle/ellipse/polygon/path()/shape()` | ✅ 全形准确 | ✅ 已修非原点坐标并补齐 `path()`/`shape()` | ❌ 退回完整矩形并告警 | 位图双道可用;原生矢量禁用 |
+| 4 | `mask-image` / `mask-composite` 渐变切片 | ✅ 切片/渐隐正确 | ✅ 线性/径向/重复渐变蒙版 | ❌ 变实心块并告警 | 位图双道可用(`mask: url(#id)` 仍限浏览器道) |
+| 5 | `perspective` + `rotateX/Y/Z` + `translateZ` | ✅ 真透视梯形 | ✅ 4×4→3×3 投影单应双线性采样 | ❌ 丢弃并告警 | 单元素真 3D 位图双道可用 |
+| 6 | 嵌套多子层 `preserve-3d` 深度交错排序 | ✅ 浏览器 3D 场景合成 | ⚠️ 单元素 `perspective`/`translateZ` 可用;复杂多子层交叉穿插优先浏览器道 | ❌ 丢弃并告警 | 嵌套 3D 场景优先浏览器道 |
 
-**真 3D 结论**(判据 5/6):浏览器道真 3D 成立,可用于位图交付;Kiln 自研道**不支持且静默忽略**;按铁律 10"未验证不默认"的同一逻辑,真 3D 仅在确认走浏览器道交付时使用。
+**真 3D 结论**(判据 5/6):单元素 CSS 3D(`perspective` + `rotateX/Y` + `translateZ`)现已在浏览器道与 Kiln v0.16 自研光栅道均成立;若需要多层子节点在 3D 空间内互相穿插(`preserve-3d` 深度排序),仍优先走浏览器道并配降级方案。
 
 **降级方案**:
 
 ```css
-/* 真想做纵深层,又怕回退自研道:用分层克隆(手法 2)代替 preserve-3d,
-   效果近似;真 3D 属性包在 @supports 里,自研道不认时自动走伪元素方案 */
+/* 复杂嵌套 3D 场景在旧引擎或矢量路线的渐进降级:用伪元素分层克隆保底 */
 .layer{ position:relative; }
 .layer::before{ content:attr(data-text); position:absolute; left:6px; top:6px; z-index:-1; }
 @supports (transform-style: preserve-3d){
@@ -302,10 +303,10 @@
 
 **默认姿势与纪律**:
 
-1. 能用 `text-shadow` / 伪元素分层实现的,**绝不用真 3D**——不是因为好看,是因为自研道回退时损失最小;
-2. **用了伪3D 的图,导出后必须 Read 成品图确认**(Step 6.1 既有动作,此处为强制点):自研道回退时白字挤出会变"浅底白字"几乎不可见,只有看图能发现;
-3. 矢量交付(SVG/PDF/EPS/AI)时:伪3D 层一律先栅格化(位图层进矢量稿)或放弃;`clip-path` 只留 `inset`;`vector-export.md §4` 五条禁令继续适用;
-4. 浏览器缺席(自研道)环境做伪3D任务 = 白做,开工前 `preflight.py` 先确认导出道。
+1. 能用 `text-shadow` / 伪元素分层实现的,优先用轻量方案——既清晰可控,也便于矢量/降级维护;
+2. **用了伪3D 的图,导出后必须 Read 成品图确认**(Step 6.1 既有动作,此处为强制点),并核对结果 JSON 的 `degraded` 与 `warnings`;
+3. 矢量交付(SVG/EPS/旧 `--vector dom`)时:伪3D 层一律先栅格化或放弃;`vector-export.md §4` 矢量安全清单继续适用;PDF/AI 默认 `dom-v2` 路线会自动将局部复杂滤镜/蒙版按需透明栅格化并保留真文本;
+4. 需要嵌套 `preserve-3d` / JS 动效 / WebGPU 时,开工前用 `preflight.py` 确认浏览器车道就位。
 
 ---
 
@@ -328,7 +329,7 @@
 |---|---|---|---|---|
 | **① CSS 配方** | `text-shadow` 挤出 / 伪元素分层 / `clip-path` / `box-shadow` | 无 | **≈0**(本册分册 + 案例 + scaffold 注释合计约 20KB 文本) | ✅ 默认 |
 | **② 内联 SVG** | 等距块 / 立方 / 路径挤出 | 无 | **≈0**(markup 内联,几 KB) | ✅ 默认 |
-| **③ 真 3D** | `perspective`+`transform`(纯 CSS) | 无 | **0**(就是几行 CSS) | ⚠️ 仅浏览器道 |
+| **③ 真 3D** | `perspective`+`transform`(纯 CSS) | 无 | **0**(就是几行 CSS) | ✅ 位图双道(嵌套 `preserve-3d` 优先浏览器道) |
 | ③' | WebGL 引擎(three.js 等 vendored) | 可选 | `three.min.js` ≈ 0.6–1.2MB(未引入) | ⛔ 仅按需 |
 
 **体积红线**:
@@ -343,7 +344,7 @@
 
 > 一句话:伪3D **几乎不占空间**——它是几 KB 的 CSS,不是 200MB 的引擎;真正会变重的只有"位图深度图批量化"这一种非常规用法。
 
-> **X1 边界提示(此能力不做)**:真 3D 引擎(WebGL/three.js 场景)**不在 artboard 范围**——定位是 HTML/CSS 平面设计,Kiln 自研道与矢量道均不支持,越界且不可交付;确需真 3D 产物走专门 3D 工具链,本技能只按上表③的纯 CSS transform 提供浏览器道轻量方案。
+> **X1 边界提示(此能力不做)**:真 3D 引擎(WebGL/three.js 场景)**不在 artboard 范围**——定位是 HTML/CSS 平面设计,矢量道不支持、依赖体积重且不可编辑;确需真 3D 产物走专门 3D 工具链,本技能只按上表③的纯 CSS transform 提供双道轻量透视方案。
 
 ---
 

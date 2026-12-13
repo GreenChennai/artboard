@@ -1,6 +1,8 @@
 # 本地环境与密钥——绝不提交
 config.json
-mcp/artboard-mcp/.bridge-session.json  # 含一次性会话 token(运行态,绝不入库)
+# 本机配置写入锁及旧 Bridge 运行状态
+config.json.lock
+mcp/artboard-mcp/.bridge-session.json
 assets/icons-cache/  # 按需缓存,可随时重建(不算库存)
 
 __pycache__/
@@ -40,3 +42,6 @@ docs/review/
 docs/map/ITERATION.md
 docs/map/adr/
 docs/map/legacy-patches/
+
+# design_ledger.py 本地台账(运行态,不入库)
+.artboard/

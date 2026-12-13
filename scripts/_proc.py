@@ -34,13 +34,15 @@ class Result:
     `stdout` / `stderr` 已是 **str**(utf-8,errors="replace"),调用方不必再 decode。
     """
 
-    __slots__ = ("returncode", "stdout", "stderr", "timed_out", "cmd", "seconds")
+    __slots__ = ("returncode", "stdout", "stderr", "timed_out", "cmd", "seconds",
+                 "deadline_expired", "late_child", "cleaned")
 
     def __init__(self, returncode, stdout, stderr, timed_out, cmd, seconds):
         self.returncode = returncode
         self.stdout = stdout
         self.stderr = stderr
-        self.timed_out = timed_out
+        self.timed_out = self.deadline_expired = timed_out
+        self.late_child = self.cleaned = False
         self.cmd = cmd
         self.seconds = seconds
 
@@ -326,11 +328,11 @@ def run(cmd, timeout: float = 300.0, cwd=None, env=None, stdin_null: bool = True
         thread.start()
 
     t0 = time.monotonic()
-    timed_out = False
+    timed_out = expired = cleaned = False
     try:
         rc = proc.wait(timeout=timeout)
     except subprocess.TimeoutExpired:
-        timed_out = True
+        timed_out = expired = True
         if job is not None:
             job.terminate()
         elif process_group is not None:
@@ -354,7 +356,7 @@ def run(cmd, timeout: float = 300.0, cwd=None, env=None, stdin_null: bool = True
             # membership persists across reparenting, so any remaining member is orphaned.
             if not job.wait_empty(timeout=0.5):
                 timed_out = True
-                job.terminate()
+                cleaned = job.terminate() and job.wait_empty(timeout=2.0)
                 if proc.poll() is None:
                     try:
                         rc = proc.wait(timeout=5)
@@ -390,5 +392,10 @@ def run(cmd, timeout: float = 300.0, cwd=None, env=None, stdin_null: bool = True
         thread.join(max(0, join_deadline - time.monotonic()))
     out = b"".join(c for tag, c in sink if tag == "out")
     err = b"".join(c for tag, c in sink if tag == "err")
-    return Result(rc, out.decode(_ENC, errors="replace"),
-                  err.decode(_ENC, errors="replace"), timed_out, cmd, seconds)
+    # 旧调用者仍从 timed_out 保守拒收；新调用者必须同时核实协议、清理和产物。
+    result = Result(rc, out.decode(_ENC, errors="replace"),
+                    err.decode(_ENC, errors="replace"), timed_out, cmd, seconds)
+    result.deadline_expired = expired
+    result.late_child = timed_out and not expired
+    result.cleaned = cleaned and not any(t.is_alive() for t in threads)
+    return result

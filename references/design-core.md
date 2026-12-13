@@ -5,6 +5,10 @@
 
 ---
 
+## 构图落地（compose.py）
+
+先在缩略图上回答「第一眼读到什么，下一眼到哪里」。文字即主角选 `type`，图文各自有完整信息选 `split`，有足够留白的主图选 `cover`。用 `python scripts/compose.py --brief brief.json --output draft` 起稿，核对 `project.json` 的实际断行、字号、焦点与裁切，再定点精修；示例对照见 `docs/samples/v22/print/overview.png`。竖版换到横版时先调整图文相邻关系，再调字级，同时确保人物主体、产品边缘与署名完整；遮罩只服务局部可读性，暗部细节丢失时减弱遮罩或改分栏。
+
 ## 一、为什么多数 AI 做的设计只能拿 70 分？
 
 70 分设计 = **没有硬伤，但毫无记忆点**（居中排版 + 均质卡片 + 规整无衬线 + 僵硬贴图 + 纯色平底）。
@@ -46,6 +50,17 @@
 7. **克制的局部高饱和点睛（90/10 Color Punch）**
    - 90% 画面走低饱和高级灰/暖纸/墨黑，把唯一高饱和强调色（如朱砂红 `#C83226`、松石青 `#1D7A74`、鎏金 `#C9A054`）精准锁死在 **1 个核心价格/印章/核心词** 上。
 
+### 三·五、媒介清单(Medium Inventory):动手前先给每块分配媒介
+
+| 画面成分 | 首选媒介 | 禁止 |
+|---|---|---|
+| 中文/英文文字、标题、数据、UI、网格 | HTML/CSS 真文本(`typeset.py`) | 让生图模型画字 |
+| 照片级主视觉、产品、人物 | 用户真图 → `cutout.py`;无图 → AI 位图(`gen_image.py`) | 手绘 SVG 插画冒充 |
+| 插画、角色、贴纸组 | AI 图集 → `extract_parts.py` 拆件 | 3 个以上形状的内联 SVG 拼凑(机检 `svg-fake-illustration`) |
+| 纹理、底纹、几何装饰 | 程序化 SVG(`procedural_svg.py`,`data-kind="procedural"`) | 随手画的无规律路径 |
+| 大字造型、字形拆解 | `glyph.py` 字形轮廓 SVG | 手描字形 |
+| 3D 质感 | AI 位图或 `depth-3d.md` CSS 伪 3D | — |
+
 ---
 
 ## 四、全仓统一口径裁决表(消除跨分册冲突)
@@ -58,6 +73,9 @@
 | **中文标题行高** | **中文多行标题硬下限 `1.3`（推荐 `1.3–1.45`）**；单行超大展示字可 `1.1–1.2`；中文正文 `1.65–1.8` | 统一 `guardrails.md` 与 `cjk-typography-css.md` 口径，与 `check_slop.py` 机检一致 |
 | **抠图引擎策略** | **三级自动降级**：`rembg`（首选）→ `flat`（AI 纯色底/白底毫秒级）→ `grabcut`（无 rembg 时照片兜底）；严禁商用付费的 `bria-rmbg` | 保证离线/无 rembg 环境下也能高质量出图 |
 | **本土化审美优先** | 中文任务默认优先匹配 `references/china-aesthetic-system.md` 的色板、字体搭档与中式构图，不盲目套用西方 SaaS 卡片模板 | 贴合国内商业投放与社交传播审美习惯 |
+| **backdrop-filter** | 位图交付(浏览器道与 Kiln v0.16 自研光栅道均可用,背后须有实色/图);原生矢量交付(SVG/EPS/PPTX/旧 `--vector dom`)、模式 W → 禁用,改「预模糊背景图 + 半透明色块」;PDF/AI 默认 `dom-v2` 路线需结合渲染对照与告警核验 | Edge/Chrome 158 与 Kiln v0.16 自研道均已像素实测正常;统一 `title-fx.md` 与 `effects.md` |
+| **word-break: keep-all** | 容器(`html/body/*/.poster/p`)**禁用**,用 `normal + line-break: strict + overflow-wrap: break-word`;keep-all 只给带 `<wbr>` 的标题(`.t-keep`) | keep-all 把连续汉字当一个词,正文溢出;机检 `keepall-container` |
+| **伪粗体** | `.poster` 默认 `font-synthesis: none`;单字重字体不写 bold,`h1–h6/strong/b/th` 显式 `font-weight` | 浏览器合成粗体笔画糊(实测 +43% 暗像素);机检 `faux-bold` |
 | **动效与 H5 边界** | 静态海报/动图遵守固定画布铁律 1；仅模式 H（H5）允许滚动；仅模式 W（公众号）走微信内联白名单 | 各分支各安其位，不互相污染 |
 
 ---

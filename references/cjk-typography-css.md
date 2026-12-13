@@ -14,7 +14,7 @@
 | 句读点不出现在行首 | ✅ 会(`line-break` 默认 `auto` 已含禁则) | 用 `line-break: strict` 收紧 |
 | 全角标点行尾挤压为半角 | ❌ 不会(永远占 1em) | `text-spacing-trim` |
 | 连续两标点 2em → 1.5em | ❌ 不会 | `text-spacing-trim` |
-| 中西文之间 1/4 em 空隙 | ❌ 不会(要手写空格) | `text-autospace` 或手写 `&thinsp;` |
+| 中西文之间 1/4 em 空隙 | ❌ 不会(要手写空格) | 文本内写 U+2005(`typeset.py space` 自动插);`text-autospace` 在 Edge/Chrome 158 **实测不支持**,仅作渐进增强;手写兜底可用 `&thinsp;` |
 | 中文标题按语义断行 | ❌ 不会(按任意字符断) | 手动 `<span class="tl">` + `<wbr>` |
 | 破折号/省略号不拆行 | ⚠️ 部分 | `white-space: nowrap` 包裹 |
 | 汉字不拉长压扁 | ✅ 默认不会(除非你写了 `transform`) | 别写 `transform: scaleX()` |
@@ -92,9 +92,24 @@ CJK 已经在固定 em 网格上,`letter-spacing:-0.02em` 只会**挤压字形**
 
 ---
 
-## 三、中西文 / 数字间距:`text-autospace`
+## 三、中西文 / 数字间距:首选 U+2005,`text-autospace` 仅作渐进增强
 
-自动在中日韩文字与拉丁字母、数字之间插入 1/4 em 间距(即 `guardrails.md:46` 要的那个 1/4 空格)。
+> ⚠️ **实测(2026-11,Edge 158.0.4370 / Chrome 158.0.8127,Kiln 浏览器车道与 fallback 一致)**:
+> `@supports (text-autospace: ideograph-alpha)` **为假**——写了也静默无效。
+
+**首选:把间距写进文本,用 U+2005(四分之一 em 空格)**。实测 40px 思源黑「中A」:
+
+| 插入字符 | 增宽 | 合 em |
+|---|---|---|
+| U+2009 thin space(`&thinsp;`) | +8px | 0.20em |
+| **U+2005 四分之一 em 空格** | **+10px** | **0.25em ✅ 正好是 guardrails 要的 1/4** |
+| 普通空格 U+0020 | +13.3px | 0.33em |
+
+自动插入:`python scripts/typeset.py space <html> --write`(跳过 style/script/code/pre/title 与 `data-typeset-skip`,已有空白不重复加)。
+
+下面的 `text-autospace` 仅作**将来引擎支持后自动生效的渐进增强**;**与 U+2005 二选一,不要同时开**(会双倍间距)。
+
+原说明:`text-autospace` 会自动在中日韩文字与拉丁字母、数字之间插入 1/4 em 间距(即 `guardrails.md:46` 要的那个 1/4 空格)。
 
 ```css
 .poster {
@@ -128,7 +143,7 @@ CJK 已经在固定 em 网格上,`letter-spacing:-0.02em` 只会**挤压字形**
 
 ```css
 .poster {
-  word-break: keep-all;        /* 1. 中文不在任意字符处断(由 line-break 决定断点) */
+  word-break: normal;          /* 1. 容器必须 normal!keep-all 只给带 <wbr> 的标题(.t-keep) */
   line-break: strict;          /* 2. 严守禁则:句读点/收尾引号不落行首 */
   overflow-wrap: break-word;   /* 3. 西文长词兜底,防溢出 */
   text-wrap: pretty;           /* 4. 避免末行孤字(见下) */
@@ -137,7 +152,9 @@ CJK 已经在固定 em 网格上,`letter-spacing:-0.02em` 只会**挤压字形**
 
 | 属性 | 为什么 |
 |---|---|
-| `word-break: keep-all` | 默认 `normal` 会让**西文单词**断行;中文里主要防的是英文词被劈开。中文本身靠 `line-break` 断 |
+| `word-break: normal` | `normal` **本来就不劈英文单词**(劈词的是 `break-all`);`keep-all` 会把连续汉字当成一个「词」→ 正文溢出。**容器禁用 keep-all**,只在配了 `<wbr>` 的标题(`.t-keep`)上用。机检 `keepall-container`(P1) |
+
+> **实测**(300px 宽盒、20px、同一句中文):`normal` 3 行 / scrollWidth 300 ✅;`keep-all`(无标点)**1 行 / 620 ❌ 溢出一倍多**;`keep-all`(带逗号)3 行但只能在标点处断、行尾参差;`normal` + `extraordinarily` 英文词**未被劈开**。
 | `line-break: strict` | 收紧禁则。`auto` 会在某些情况下放松(比如允许逗号落行首),`strict` 不放 |
 | `overflow-wrap: break-word` | 最后一道防线:URL、长英文词不溢出画布 |
 | `text-wrap: pretty` | 优化末行,减少孤字;`balance` 只匀称不认语义,**标题不许单用**(见 §五) |
@@ -277,8 +294,8 @@ CSS 帮不了语义 —— 标题必须**手动给断点**。
   --cjk-safe: 1;
 }
 .poster{
-  /* ① 断行与禁则(免费,必开) */
-  word-break: keep-all;
+  /* ① 断行与禁则(免费,必开);容器不写 keep-all(§四) */
+  word-break: normal;
   line-break: strict;
   overflow-wrap: break-word;
 
@@ -313,7 +330,8 @@ CSS 帮不了语义 —— 标题必须**手动给断点**。
   <span class="tl">新手摄影</span>
   <span class="tl">6 个避雷点</span>
 </h1>
-<p class="body">共计&thinsp;24&thinsp;帧,覆盖 <span class="nowrap">9–13 日</span>。</p>
+<p class="body">共计 24 帧,覆盖 <span class="nowrap">9–13 日</span>。</p>
+<!-- 上面的空格是 U+2005;手写麻烦就跑 typeset.py space --write -->
 ```
 
 ---
@@ -322,9 +340,9 @@ CSS 帮不了语义 —— 标题必须**手动给断点**。
 
 1. **中文标题行高 ≥1.3、正文 1.7–1.8?**(§1.1;大字号无豁免) 机检 `check_slop.py`
 2. **中文没有负字距、大写 ≥0.06em 字距?**(§1.2/§1.3) 机检 `check_slop.py`
-3. `word-break: keep-all` + `line-break: strict` 都写了?
+3. 容器(`.poster`/`body`/`p`)**没有** `keep-all`;keep-all 只在带 `<wbr>` 的标题上;`line-break: strict` 写了?(机检 `keepall-container`)
 4. 导出的 PNG 上,**没有**句读点/收尾引号落在行首?(肉眼,不是看代码)
-5. 中西文之间有间距(`text-autospace` 生效,或手写了 `&thinsp;`)?**没有双倍间距?**
+5. 中西文之间有间距?主方案:`python scripts/typeset.py space --write` 插入 `U+2005`(四分之一全角空格);手动备选:`&thinsp;`。**不要依赖 `text-autospace`** —— Edge/Chrome 158 不支持;**禁止双倍间距**(U+2005 与 `&thinsp;`/`text-autospace` 不得叠加)。
 6. 标题是**手动断行**的?每行独立成意?没有词被劈开?
 7. 正文末行不是孤字?
 8. 破折号用 `——`、省略号用 `……`,且包了 `nowrap`?

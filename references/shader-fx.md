@@ -16,7 +16,7 @@
 | 135 图文正文 | 用 `gzh_article.py convert --preview` 生成通用内联正文和预览复制页；shader 画面作为独立素材，不把文章变成 canvas，也不仿制 135 私有 DOM |
 | 照片/产品主体 | 不用 shader 代替真实素材 |
 
-**运行边界：**官方 runtime 是 WebGPU-only。导出必须使用支持 `--webgpu` 的 VellumBench/Kiln；不支持的 Kiln 或没有 adapter 时明确失败，不静默切回自写 WebGL、原生渲染或 CSS 渐变。不要在 Artboard 项目里复制/重写 shader 算法。
+**运行边界：**官方 runtime 是 WebGPU-only。导出必须使用支持 `--webgpu` 的独立 Kiln CLI；不支持的 Kiln 或没有 adapter 时明确失败，不静默切回自写 WebGL、原生渲染或 CSS 渐变。不要在 Artboard 项目里复制/重写 shader 算法。
 
 ## 2. 组件与效果入口
 
@@ -60,7 +60,7 @@
 
 - `data-freeze="true"`：等上游 `onReady`（首帧已渲染）后调用 `ShaderInstance.pause()`；暂停保留最后一帧。`data-freeze-at` 不再使用，不要依赖猜测秒数。
 - 静态底图的时间属性设为 `speed:0`、固定 `seed`；两张公众号封面使用相同 `data-fx` 和相同参数，画布尺寸可以不同。
-- VellumBench/Kiln `--webgpu` 明确选择浏览器 GPU 路径；无 adapter、首帧失败、旧版 CLI 不支持该参数都返回错误，不允许悄悄出一张空白/降级图。
+- Kiln `--webgpu` 明确选择浏览器 GPU 路径；无 adapter、首帧失败、旧版 CLI 不支持该参数都返回错误，不允许悄悄出一张空白/降级图。
 
 ### 视频卡
 
@@ -74,8 +74,8 @@
 # 枚举本地 vendored upstream effect registry 的 11 个 Artboard slug
 python scripts/shader_fx.py --list
 
-# 先设置为支持 --webgpu 的 VellumBench/Kiln 构建产物，再强制导出静态 PNG
-$env:ARTBOARD_KILN_CLI = "D:\path\to\VellumBench\target\release\kiln-cli.exe"
+# 先设置为支持 --webgpu 的独立 Kiln 构建产物，再强制导出静态 PNG
+$env:ARTBOARD_KILN_CLI = "D:\path\to\Kiln\target\release\kiln-cli.exe"
 python scripts/shader_fx.py --bake aurora --out "$env:TEMP\aurora.png" `
   --width 900 --height 383 --kiln "$env:ARTBOARD_KILN_CLI"
 
@@ -87,14 +87,14 @@ python scripts/gzh_cover.py new article.md --layout band-editorial --fx halftone
 python scripts/gzh_cover.py export article.md --layout band-editorial --fx halftone --outdir output
 ```
 
-`shader_fx.py --bake` 走 `scripts/export.py --webgpu`。`export.py` 检查 Kiln `--help` 是否包含 `--webgpu`，并按格式验证成功 JSON：PNG 必须是 `engine="browser"`；GIF 必须是 `browser-anim`；MP4 接受 `browser-anim` 或 `browser-anim-webcodecs`；三者都必须 `webgpu=true`。否则返回 `KILN_WEBGPU_UNSUPPORTED` 或 `KILN_WEBGPU_UNVERIFIED`。可用 `--kiln` 显式指定 VellumBench 构建产物，避免误用旧安装版。
+`shader_fx.py --bake` 走 `scripts/export.py --webgpu`。`export.py` 检查 Kiln `--help` 是否包含 `--webgpu`，并按格式验证成功 JSON：PNG 必须是 `engine="browser"`；GIF 必须是 `browser-anim`；MP4 接受 `browser-anim` 或 `browser-anim-webcodecs`；三者都必须 `webgpu=true`。否则返回 `KILN_WEBGPU_UNSUPPORTED` 或 `KILN_WEBGPU_UNVERIFIED`。可用 `--kiln` 显式指定独立 Kiln 构建产物，避免误用旧安装版。
 
 ## 5. 构建、许可与排障
 
 - 静态 PNG 会完整解码并验像素；RGBA 全透明、色彩/亮度变化不足或损坏图像都会拒绝，原有输出保持不变。
 - Artboard 使用的上游代码为 `vendor/shaders/upstream.js`；更新它时，从固定/审阅过的 `shader-effects-inc/shaders` source 构建并校验 commit、版本和 MIT notice。`vendor/shaders/runtime.js` 只保留 effect slug、主题 props、previous-sibling backdrop composition、freeze/readiness adapter。
 - `vendor/shaders/LICENSES/shaders-LICENSE` 保留完整 MIT License。README「直接集成与许可」须注明这是上游组件的直接 bundle，而不是“设计借鉴”。
-- `KILN_WEBGPU_UNSUPPORTED`：当前 CLI 太旧；更新 VellumBench/Kiln 并将 `ARTBOARD_KILN_CLI` 指向新构建。
+- `KILN_WEBGPU_UNSUPPORTED`：当前 CLI 太旧；更新独立仓库 Kiln 并将 `ARTBOARD_KILN_CLI` 指向新构建。
 - adapter 不可用：检查 WebGPU/GPU 驱动；任务保持失败，不应改用旧 renderer 冒充成功。
 - `KILN_WEBGPU_UNVERIFIED`、`data-webgpu-status=failed` 或首帧超时：检查浏览器控制台及 `data-webgpu-error`，确认本地 upstream bundle/组件 props；不要删掉门禁。
 - 纹理太抢主体：先降主题参数、透明度或换一个上游效果；不改写组件算法。对于滤镜，确认 `requiresChild` 触发的前序底图 sibling 已加入且顺序正确，不要传不存在的 `child` prop。
@@ -105,4 +105,4 @@ python scripts/gzh_cover.py export article.md --layout band-editorial --fx halft
 - [ ] 静态导出报告 `webgpu=true`，canvas 首帧 ready 后 pause；未走降级路径。
 - [ ] 双封面同效果、同 seed/speed/props；标题和正文仍独立可读。
 - [ ] 视频导出不 freeze，并能在 WebGPU lane 取到首帧。
-- [ ] README 署名、VellumBench/Kiln `--webgpu` 与 Artboard 文档同步。
+- [ ] README 署名、Kiln `--webgpu` 与 Artboard 文档同步。

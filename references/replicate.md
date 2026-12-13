@@ -120,6 +120,16 @@ python scripts/compare.py ref/reference.png export/o.png --region 0,0,1,0.25 -o 
   R1b 普查仍要做(量出原图用色才知道往哪个方向换)。
 - 参考图分辨率太低导致文字不可辨:逐字抄录改为「按上下文推断」并在交付时列出推断清单。
 
+## 三车道分流(v2.1):先判断每一块该用哪条路
+
+| 画面成分 | 车道 | 工具 |
+|---|---|---|
+| 文字、网格、色块、数据、图标 | **Token 车道**:量数 → `:root` tokens → HTML/CSS | `ref_card.py measure` + `design_kit.py tokens` |
+| 无字主视觉、氛围底、插画、3D 质感 | **生图车道**:反推提示词 → AI 生图 | `references/prompt-reverse.md` + `gen_image.py` |
+| 用户给的真实产品/人物照片 | **素材车道**:抠图 → 调色融版 | `cutout.py` + `imageops.py match-tone` |
+
+一张参考图通常三车道并用:版骨走 Token、画魂走生图、实物走素材。交付前 `ref_card.py compare ref.png out.png --out board.png` 并排验收。
+
 ## 本册用到的脚本
 
 | 脚本 | 何时用 | 一行示例 |

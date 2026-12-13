@@ -1,0 +1,16 @@
+{
+  "title": "沿江行走",
+  "subtitle": "A walk along the river",
+  "kicker": "城市观察   /   FIELD NOTES",
+  "body": "穿过桥下的阴影，\n在楼群之间重新遇见江面。",
+  "source": "珠江新城    /    广州",
+  "layout": "split",
+  "width": 1920,
+  "height": 1080,
+  "focus": [
+    0.73,
+    0.46
+  ],
+  "style": "swiss-editorial",
+  "image": "src/visual.png"
+}

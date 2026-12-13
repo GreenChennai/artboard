@@ -1,7 +1,7 @@
 """PNG ↔ 可编辑 AI/PDF 相似度门禁。
 
 AI 是 PDF 兼容流，使用 pypdfium2 将第一页栅格化后与参考 PNG 按
-MAD 评分。默认单页最低 97 分；多画板可重复 --reference/--page 对拍。
+MAD 评分。默认单页最低 97 分；多画板每次通过 --page 指定一页，参考图必须同尺寸。
 """
 from __future__ import annotations
 
@@ -14,15 +14,14 @@ from PIL import Image, ImageChops
 def score(reference: Path, ai: Path, page: int = 0) -> tuple[float, float, tuple[int, int]]:
     import pypdfium2 as pdfium
 
-    ref = Image.open(reference).convert("RGB")
-    doc = pdfium.PdfDocument(str(ai))
-    if page >= len(doc):
-        raise ValueError(f"AI 画板不存在: page={page}, pages={len(doc)}")
-    rendered = doc[page].render(scale=1.0).to_pil().convert("RGB")
+    with Image.open(reference) as image:
+        ref = image.convert('RGB')
+    with pdfium.PdfDocument(str(ai)) as doc:
+        if not 0 <= page < len(doc):
+            raise ValueError(f'AI 画板不存在: page={page}, pages={len(doc)}')
+        rendered = doc[page].render(scale=1.0).to_pil().convert('RGB')
     if ref.size != rendered.size:
-        # 尺寸必须一致；这里只允许裁剪多出的底部空白，避免“缩放作弊”。
-        w, h = min(ref.width, rendered.width), min(ref.height, rendered.height)
-        ref, rendered = ref.crop((0, 0, w, h)), rendered.crop((0, 0, w, h))
+        raise ValueError(f'参考图尺寸不一致: {ref.size} != {rendered.size}')
     diff = ImageChops.difference(ref, rendered)
     hist = diff.histogram()
     mad = sum((i % 256) * n for i, n in enumerate(hist)) / (ref.width * ref.height * 3)

@@ -208,7 +208,7 @@ class BridgeHub:
                     target = self.pending.pop(0) if self.pending else None
                 else:
                     mtype = msg.get("type")
-                    if mtype in ("collect", "download", "open", "close_tab", "cookie",
+                    if mtype in ("collect", "download", "open", "close_tab",
                                  "fetchfile"):
                         if self.ext is not None:
                             self.pending.append(sock)  # 挂起等扩展回执(FIFO)
@@ -244,8 +244,8 @@ class BridgeHub:
 
 _HUB: BridgeHub | None = None
 _HUB_LOCK = threading.Lock()
-SESSION_FILE = os.path.join(os.path.dirname(os.path.dirname(
-    os.path.dirname(os.path.abspath(__file__)))), ".bridge-session.json")
+SESSION_FILE = os.path.join(os.environ.get('LOCALAPPDATA') or os.path.expanduser('~/.local/state'),
+                            'artboard', 'runtime', '.bridge-session.json')
 
 
 def write_session() -> dict:
@@ -254,8 +254,14 @@ def write_session() -> dict:
         return {}
     info = {"port": _HUB.port, "token": _HUB.token, "ttl": _HUB.token_ttl,
             "started": time.time(), "pid": os.getpid()}
-    with open(SESSION_FILE, "w", encoding="utf-8") as f:
-        json.dump(info, f)
+    import tempfile
+    folder = os.path.dirname(SESSION_FILE)
+    os.makedirs(folder, mode=0o700, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=folder) as staging:
+        tmp = os.path.join(staging, 'session')
+        with os.fdopen(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'w', encoding='utf8') as f:
+            json.dump(info, f)
+        os.replace(tmp, SESSION_FILE)
     return info
 
 
@@ -352,38 +358,6 @@ def fetch_file(url: str, tab_id: int | None = None, port: int | None = None,
         return out
     except OSError as exc:
         return {"type": "file", "error": f"BRIDGE_UNREACHABLE: {exc}"[:120]}
-
-
-SITE_URLS = {"huaban": "https://huaban.com/", "iconfont": "https://www.iconfont.cn/",
-             "pinterest": "https://www.pinterest.com/"}
-
-
-def fetch_cookie(site: str) -> dict:
-    """Cookie 自动抓取(0927 迭代 D7):扩展 chrome.cookies → localhost 回传 → 调用方写 config。
-    白名单在扩展侧强制;Cookie 只落本机,从不上传。"""
-    url = SITE_URLS.get(site)
-    if not url:
-        return {"ok": False, "error": "UNKNOWN_SITE",
-                "hint": f"可用站点:{sorted(SITE_URLS)}"}
-    info = read_session()
-    if not info:
-        return {"ok": False, "error": "BRIDGE_NOT_STARTED", "hint": "先启动 bridge.py --serve"}
-    try:
-        cli = BridgeClient(info["port"], info["token"])
-        ready = cli.handshake(role="client")
-        if ready.get("type") != "ready":
-            return {"ok": False, "error": "BRIDGE_AUTH", "hint": "token 校验失败"}
-        out = cli.call({"type": "cookie", "url": url}, timeout=20)
-        cli.close()
-    except OSError as exc:
-        return {"ok": False, "error": "BRIDGE_UNREACHABLE", "hint": str(exc)[:120]}
-    if out.get("type") != "cookies":
-        return {"ok": False, "error": out.get("error") or "NO_RESPONSE"}
-    if not out.get("cookie"):
-        return {"ok": False, "error": "NO_COOKIES",
-                "hint": f"{url} 没采到 Cookie(先在该站登录并保持标签页)"}
-    return {"ok": True, "site": site, "url": url, "count": out.get("count", 0),
-            "cookie": out["cookie"]}
 
 
 def get_hub(port: int = 0, token_ttl: int = 900, token: str | None = None) -> BridgeHub:

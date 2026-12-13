@@ -45,7 +45,7 @@
 - **光晕模糊字**:复制层 `filter:blur(14px)` + 高饱和色垫底,清晰层叠上(氛围感 KV):
   `.glow::before { content:attr(data-text); position:absolute; inset:0; z-index:-1; filter:blur(14px); color:#ff2d95; }`
 - **下拉模糊投影**:`text-shadow:0 12px 28px rgba(0,0,0,.35)`;异形/透明字用 `filter:drop-shadow(...)`。
-- 【硬】**毛玻璃标题条 backdrop-filter 在旧无头/截图管线不渲染**(Chromium bug 40895818)——导出场景一律用「预模糊背景图 + 半透明色块」替代,禁用 backdrop-filter。
+- 【硬】**毛玻璃标题条 backdrop-filter 按交付形态裁决**(口径见 `design-core.md §四`):位图交付(PNG/JPG/GIF/MP4,含浏览器道与 Kiln v0.16 自研光栅道)→ **可用**(均已像素实测正常),玻璃层背后必须有实色或图;原生矢量交付(SVG/EPS/PPTX/旧 `dom`)、模式 W(公众号)→ 禁用,改「预模糊背景图 + 半透明色块」。
 
 ## 四、重组/拆分(黄海式错位)
 
@@ -71,7 +71,7 @@ h1 span:nth-child(3)   { font-size:1.3em; transform:rotate(6deg); color:var(--c-
 
 ## 六、导出安全总则(无头截图)
 
-1. **禁 backdrop-filter**(不渲染),改预模糊图+色块;
+1. **backdrop-filter 按交付形态裁决**:位图交付(浏览器道与 Kiln v0.16 自研道)可用;原生矢量/模式 W 禁用,改预模糊图+色块(能力矩阵见 `modern-css-craft.md`);
 2. **透明填充字禁 text-shadow**,一律 drop-shadow 或伪元素分层;
 3. glitch/flicker 类:把"抖动瞬间"**写死为默认态**(伪元素直接给偏移与 clip-path,不写动画);
 4. PDF/打印需 `print-color-adjust:exact`;

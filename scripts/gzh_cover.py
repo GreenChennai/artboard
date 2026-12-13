@@ -510,11 +510,13 @@ def resolve_project(slug_or_dir: str) -> str:
 
 
 def check_kiln() -> tuple[str, str]:
-    """与 export.py 相同的引擎发现逻辑(配置 → 兜底探测)。"""
+    """与 export.py 相同的引擎发现逻辑(配置 → 独立 Kiln 仓库 → 旧版兜底探测)。"""
     cli = cfg("kiln_cli_exe")
     if cli and os.path.isfile(cli):
         return "cli", cli
-    for cand in (near_workspace(os.path.join("VellumBench", "dist", "Kiln-noGUI-CLI.exe")),
+    for cand in (near_workspace(os.path.join("Kiln", "target", "release", "kiln-cli.exe")),
+                 near_workspace(os.path.join("Kiln", "dist", "Kiln-noGUI-CLI.exe")),
+                 near_workspace(os.path.join("VellumBench", "dist", "Kiln-noGUI-CLI.exe")),
                  near_workspace(os.path.join("VellumBench", "target", "release", "kiln-cli.exe"))):
         if cand and os.path.isfile(cand):
             return "cli", cand
@@ -1669,7 +1671,9 @@ def find_kiln_for_img() -> str:
     cli = cfg("kiln_cli_exe")
     if cli and os.path.isfile(cli):
         return cli
-    for cand in (near_workspace(os.path.join("VellumBench", "dist", "Kiln-noGUI-CLI.exe")),
+    for cand in (near_workspace(os.path.join("Kiln", "target", "release", "kiln-cli.exe")),
+                 near_workspace(os.path.join("Kiln", "dist", "Kiln-noGUI-CLI.exe")),
+                 near_workspace(os.path.join("VellumBench", "dist", "Kiln-noGUI-CLI.exe")),
                  near_workspace(os.path.join("VellumBench", "target", "release", "kiln-cli.exe"))):
         if cand and os.path.isfile(cand):
             return cand

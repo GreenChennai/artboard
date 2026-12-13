@@ -93,15 +93,8 @@ def hub_token() -> str:
 
 def _write_config(key: str, value) -> None:
     """合并写 config.json 的单个键(不动其他键;该文件本就 gitignored)。"""
-    path = os.path.join(SKILL, "config.json")
-    data = {}
-    if os.path.isfile(path):
-        with open(path, encoding="utf-8") as f:
-            data = json.load(f)
-    data[key] = value
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-        f.write("\n")
+    from _config import write_config
+    write_config({key: value}, os.path.join(SKILL, 'config.json'))
 
 
 def _hub_alive(token: str) -> bool:

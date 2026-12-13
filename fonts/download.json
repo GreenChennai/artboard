@@ -200,6 +200,64 @@
     "license": "OFL 1.1(可爱手写)",
     "url": "https://raw.githubusercontent.com/lxgw/BlackSugarPlumCandy/main/TTF/BlackSugarPlumCandy-Bold.ttf"
   },
+  "taobao-maicai": {
+    "in_repo": false,
+    "files": ["TaoBaoMaiCaiTi-Regular.ttf"],
+    "license": "免费商用(阿里巴巴字体授权)",
+    "url": "https://fonts.alibabadesign.com/TaoBaoMaiCaiTi/TaoBaoMaiCaiTi-Regular/TaoBaoMaiCaiTi-Regular.ttf",
+    "headers": {"Referer": "https://www.alibabafonts.com/"}
+  },
+  "alimama-shuheiti": {
+    "in_repo": false,
+    "files": ["AlimamaShuHeiTi-Bold.ttf"],
+    "license": "免费商用(阿里妈妈字体授权)",
+    "url": "https://fonts.alibabadesign.com/AlimamaShuHeiTi/AlimamaShuHeiTi-Bold/AlimamaShuHeiTi-Bold.ttf",
+    "headers": {"Referer": "https://www.alibabafonts.com/"}
+  },
+  "alimama-fangyuanti": {
+    "in_repo": false,
+    "files": ["AlimamaFangYuanTiVF-Thin.ttf"],
+    "license": "免费商用(阿里妈妈字体授权)",
+    "role": "可变字体 wght 200–700 / BEVL 1–100",
+    "url": "https://fonts.alibabadesign.com/AlimamaFangYuanTiVF/AlimamaFangYuanTiVF-Thin/AlimamaFangYuanTiVF-Thin.ttf",
+    "headers": {"Referer": "https://www.alibabafonts.com/"}
+  },
+  "alimama-dongfangdakai": {
+    "in_repo": false,
+    "files": ["AlimamaDongFangDaKai-Regular.ttf"],
+    "license": "免费商用(阿里妈妈字体授权)",
+    "url": "https://fonts.alibabadesign.com/AlimamaDongFangDaKai/AlimamaDongFangDaKai-Regular/AlimamaDongFangDaKai-Regular.ttf",
+    "headers": {"Referer": "https://www.alibabafonts.com/"}
+  },
+  "alimama-agile": {
+    "in_repo": false,
+    "files": ["AlimamaAgileVF-Thin.ttf"],
+    "license": "免费商用(阿里妈妈字体授权)",
+    "role": "中英数可变字体 wght 100–700 / wdth 75–125 / slnt 0–12 / SRIF 0–1",
+    "category": "中英数",
+    "url": "https://fonts.alibabadesign.com/AlimamaAgileVF/AlimamaAgileVF-Thin/AlimamaAgileVF-Thin.ttf",
+    "headers": {"Referer": "https://www.alibabafonts.com/"}
+  },
+  "dingtalk-jinbuti": {
+    "in_repo": false,
+    "files": ["DingTalkJinBuTi-Regular.ttf"],
+    "license": "免费商用(钉钉字体授权)",
+    "url": "https://fonts.alibabadesign.com/DingTalkJinBuTi/DingTalkJinBuTi-Regular/DingTalkJinBuTi-Regular.ttf",
+    "headers": {"Referer": "https://www.alibabafonts.com/"}
+  },
+  "alimama-daoliti": {
+    "in_repo": false,
+    "files": ["AlimamaDaoLiTi-Regular.ttf"],
+    "license": "免费商用(阿里妈妈字体授权)",
+    "url": "https://fonts.alibabadesign.com/AlimamaDaoLiTi/AlimamaDaoLiTi-Regular/AlimamaDaoLiTi-Regular.ttf",
+    "headers": {"Referer": "https://www.alibabafonts.com/"}
+  },
+  "douyin-sans": {
+    "in_repo": false,
+    "files": ["DouyinSansBold.ttf"],
+    "license": "SIL OFL 1.1",
+    "url": "https://raw.githubusercontent.com/bytedance/fonts/main/DouyinSans/DouyinSansBold.ttf"
+  },
   "liyu-shoushu": {
     "in_repo": false,
     "files": [

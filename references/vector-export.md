@@ -1,11 +1,8 @@
-# artboard 矢量交付手册(v1.9:Kiln 原生直出 SVG / PDF(CID 中文真文本)/ EPS / AI / PPTX)
+# artboard 2.2 矢量交付手册
 
-> 把 HTML 海报直出为设计软件可编辑的矢量产物。九格式同源:一次渲染,
-> SVG/PPTX 真文本、PDF CID 中文真文本(可选中复制)、EPS/AI(PDF 兼容流)。
-> 引擎:**Kiln**(VellumBench 原生,零浏览器/poppler 依赖)。
-> **触发规则:正常 artboard 流水线没有这一步——仅当用户明确要"工程文件/
-> 矢量文件/SVG/EPS/AI 可编辑"时才运行**(一键入口 scripts/ai_export.py)。
-> 绘制侧(怎么画:几何构成 / 图标语言 / 插画语言)见 `vector-drawing.md`;本册只管导出与交付安全。
+> 从同一份 HTML 按格式分别导出（Kiln DOM 路线与交付核验需本机浏览器）。
+> **触发规则：正常 artboard 流水线没有这一步——仅当用户明确要求“工程文件 / 矢量文件 / SVG / EPS / AI 可编辑”时才运行**（一键入口 `scripts/ai_export.py`）。
+> 绘制侧（几何构成 / 图标语言 / 插画语言）见 `vector-drawing.md`；本册专注导出与交付质量。
 
 ## 0. 快速上手
 
@@ -13,11 +10,11 @@
 # 一键:项目目录 → SVG + PDF(默认产物)
 python scripts/ai_export.py <项目目录>
 
-# 追加其他格式
+# 只出所选的三种格式
 python scripts/ai_export.py <项目目录> --eps --ai --pptx
 
 # 双面 A4：一个 AI 文件内两个画板（按参数顺序排列）
-python scripts/ai_export.py --source front/index.html --source back/index.html --ai
+python scripts/ai_export.py --source front/index.html --source back/index.html --width 794 --height 1123 --ai
 
 # 对照参考 PNG，未达到 97 分直接失败
 python scripts/ai_export.py poster --ai --reference poster.png --similarity 97
@@ -26,10 +23,18 @@ python scripts/ai_export.py poster --ai --reference poster.png --similarity 97
 python scripts/to_vector.py --source <项目>/src --outdir <项目>/export --formats svg,pdf,eps
 ```
 
-引擎定位:config.json `kiln_cli_exe` → 环境变量 `ARTBOARD_KILN_CLI` →
-`<工作区>/VellumBench/dist/Kiln-noGUI-CLI.exe`。没有引擎?跑 `scripts/setup_kiln.py`。
+引擎优先级：环境变量 `ARTBOARD_KILN_CLI` > 本机 `kiln_cli_exe` > 自动发现（可用 `python scripts/configure.py detect` 查看）。
 
-## 1. 格式能力矩阵(v1.9)
+两种入口均先暂存并核验产物后再发布。未指定格式时默认导出 SVG 与 PDF，指定时仅导出所选项；多源模式仅支持 `--ai`（按页核对画布与正文）。传入 `--reference` 时会用 `ai_fidelity.py` 将 PDF/AI 首页与同尺寸 PNG 比对，未达阈值则中止替换；其余页可用 `ai_fidelity.py --page <索引>` 逐页复查。
+
+### Kiln 0.16 矢量路线（`dom-v2` 默认启用）
+
+- Kiln 0.16 起，`--vector auto`（默认）导出 **PDF / AI 已自动走 `dom-v2`**，无需额外传参；如需显式对比或回退旧路线，传 `--vector dom` 即可（仅作用于 PDF/AI）。单文件示例：`python scripts/export.py --source poster.html --output poster.ai --width 1080 --height 1440`；批量或多画板使用 `ai_export.py` 同理。
+- `dom` 保留为显式兼容路线；`dom-v2` 失败不会静默退回打印版。普通 SVG 输出为矢量，局部 mask/filter 可转透明图；背景滤镜、复杂字体和混合效果需检查告警与渲染对照。
+- 使用本地 TTF 时，方圆体中文标题用 `font-weight: 200` 至 `700`，圆角用 `font-variation-settings: 'BEVL' 70`；灵动体只排拉丁文字与数字。Kiln 的本地静态服务针对已确认有异常 STAT 记录的方圆体版本，仅在内存中修正字体响应；直接打开 HTML、内联 data URL 或其他服务器不经过此修正。出现字体加载告警时同步核对实际渲染字形。
+- 顶层 `data-layer` 指定共享图层，`data-group` 指定组件名；AI 采用 PDF 兼容流，最终交付前建议在 Illustrator 中复核图层分组、字体与可编辑性。
+
+## 1. 格式能力矩阵（以实际文件为准）
 
 | 格式 | 文本 | 图层 | 中文 | 适用 |
 |---|---|---|---|---|
@@ -44,8 +49,8 @@ AI 路线保留 CID 真文本、避免 Type3/逐元素剪切蒙版；`@property`
 
 ## 2. 文本保真与验收
 
-- 中文 PDF/AI 为 CID 真文本：可选中、可复制、可在 Illustrator 整句改字；EPS 中文仍可能轮廓化。
-- 矢量产物由 Kiln 原生直出；保真度走上游 `bench/fidelity.py` 验收。
+- PDF/AI 保留 CID 真文本，交付前建议在 Illustrator 或目标软件中复核字体、图层与混合效果。
+- EPS 中文可能转曲，文本渲染核验需配置 `ARTBOARD_GS` 指向 Ghostscript；含位图或外部背景图时优先使用 AI/PDF。
 
 ## 3. 逆向重维护(kiln-cli import)
 
@@ -63,10 +68,10 @@ Kiln-noGUI-CLI.exe import --source poster.svg --output <项目目录>   # SVG:�
   精确映射;其余自由路径以包围盒矩形近似并给警告;渐变取中点色;
   filter/mask/clipPath 跳过
 
-## 4. 矢量安全清单(五条禁令)
+## 4. 矢量安全清单(原生矢量直出五条禁令)
 
-以下 CSS 原语在 Kiln 原生渲染下无法忠实转矢量(要么丢弃要么脏色),
-**目标产物含矢量交付时,源 HTML 应避免**:
+以下 CSS 原语在 Kiln **原生矢量直出**(SVG / EPS / 旧 `--vector dom`)下无法忠实转矢量(要么丢弃要么脏色),
+**目标产物含 SVG / EPS 或旧 `--vector dom` 时,源 HTML 应避免**(位图双车道与 PDF/AI 默认 `dom-v2` 路线均已支持或按需透明栅格化):
 
 ① 硬切透明渐变(`linear-gradient` 带 transparent 端点)——矢量端变实色,渐变断裂
 ② mix-blend-mode —— PDF/EPS 无对应混合语义,整层脏色
@@ -89,7 +94,7 @@ Kiln-noGUI-CLI.exe import --source poster.svg --output <项目目录>   # SVG:�
 | 脚本 | 何时用 | 一行示例 |
 |---|---|---|
 | `ai_export.py` | 矢量/工程文件导出 | `python scripts/ai_export.py <项目>/src --svg` |
-| `to_vector.py` | 位图转矢量草稿 | `python scripts/to_vector.py --help` |
+| `to_vector.py` | 指定格式清单的兼容入口 | `python scripts/to_vector.py --help` |
 | `ai_fidelity.py` | 矢量保真对拍 | `python scripts/ai_fidelity.py --help` |
 
 > 参数的权威说明在脚本自身 `--help`(不在此复制);全量索引见 `docs/scripts.md`。

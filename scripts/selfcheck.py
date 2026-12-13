@@ -97,6 +97,17 @@ JSONFAIL_CASES = (
     ("check_h5.py", ["__nope__.html"]),              # 无 HTML → USAGE JSON
     ("check_slop.py", ["___nonexistent___.html"]),   # 无 HTML → NO_HTML JSON
     ("check_slop.py", ["--only", "PX"]),             # 非法级别 → 用法 JSON
+    ("check_design.py", ["___nonexistent___.png"]),  # 无成图 → NOT_FOUND JSON
+    ("typeset.py", ["space", "___nonexistent___.html"]),  # 无 HTML → NOT_FOUND JSON
+    ("typeset.py", ["fit", "___nonexistent___.html"]),
+    ("design_ledger.py", ["check", "___nonexistent___.html"]),   # v2.1 → NOT_FOUND JSON
+    ("ref_card.py", ["measure", "___nonexistent___.png"]),
+    ("polish_slice.py", ["___nonexistent___.png"]),
+    ("gen_image.py", []),                                          # 缺 --prompt → NO_PROMPT JSON
+    ("extract_parts.py", ["___nonexistent___.png"]),
+    ("procedural_svg.py", ["___bogus___"]),                        # → UNKNOWN_PATTERN JSON
+    ("glyph.py", ["extract", "--font", "___nonexistent___", "--text", "x"]),
+    ("offline_pack.py", ["___nonexistent___.html"]),
     ("check_review_ui.py", ["--tool", "___nonexistent___"]),   # 工具目录缺 → JSON
     ("check_review_cache.py", []),                              # 缺 --url → USAGE JSON
     ("check_review_cache.py", ["--url", "file:///x.html"]),     # file:// → NEED_HTTP JSON
@@ -104,6 +115,12 @@ JSONFAIL_CASES = (
                               "--baseline", "___nonexistent___"]),  # 无出图目录 → JSON
     ("doctor.py", ["___nonexistent_dir___", "--json"]),  # 目录不存在 → JSON;且 --json 不得混人类行
     ("gzh_cover.py", ["merge", "___nonexistent___"]),    # 项目不存在 → JSON
+    # v2.1 M3 动效流水线
+    ("render_video_seek.py", ["___nonexistent___.html"]),   # → NOT_FOUND JSON
+    ("sfx_synth.py", []),                                    # → USAGE JSON
+    ("mux_video.py", []),                                    # → USAGE JSON
+    ("check_motion.py", ["___nonexistent___.html"]),        # → NOT_FOUND JSON
+    ("contact_sheet.py", ["___nonexistent___.html"]),       # → NOT_FOUND JSON
 )
 
 
@@ -330,11 +347,10 @@ def _count_style_directions(text: str) -> int:
 
 
 def _count_vector_bans(text: str) -> int:
-    m = re.search(r"五条禁令:(.*?)(?:\n\n|\Z)", text, re.S)
-    if m:
-        return len(re.findall(r"[①②③④⑤⑥]", m.group(1)))
-    m = re.search(r"\*\*五条禁令\*\*", text)
-    return 5 if m else 0
+    section = re.search(r'^## [^\n]*五条禁令[^\n]*\n(.*?)(?=^## |\Z)', text, re.M | re.S)
+    if not section:
+        return -1
+    return len(re.findall(r'^[①②③④⑤⑥⑦⑧⑨⑩]', section.group(1), re.M))
 
 
 def _count_fonts(text: str) -> int:
@@ -379,6 +395,8 @@ def check_nums(rep: Report) -> None:
             rep.add("nums", "FAIL", f"{name}:无法从 {src_path} 取到真相值")
             continue
         bad = []
+        if src_fn is _count_vector_bans and expect != 5:
+            bad.append('清单与五条禁令的条数不一致')
         for mfile, pat in mirrors:
             mfull = os.path.join(ROOT, mfile)
             if not os.path.isfile(mfull):
@@ -419,7 +437,7 @@ def cfg_keys_read() -> dict[str, set[str]]:
             if not isinstance(node, ast.Call) or not node.args:
                 continue
             fname = getattr(node.func, "id", None) or getattr(node.func, "attr", None)
-            if fname not in ("cfg", "cfg_raw"):
+            if fname not in ("cfg", "cfg_raw", "tool"):
                 continue
             a0 = node.args[0]
             if isinstance(a0, ast.Constant) and isinstance(a0.value, str):

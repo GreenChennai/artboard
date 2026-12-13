@@ -96,6 +96,12 @@
 |---|---|---|
 | `cutout.py` | 抠出 AI 生图主体并做去色溢/环境光/接触阴影 | `python scripts/cutout.py src/img/hero.png --defringe --rim-light '#121316' --contact-shadow --trim` |
 | `imageops.py` | 氛围图渐隐融底、色温统一、对比度验收 | `python scripts/imageops.py fade-edge src/img/bg.png --sides top --feather 0.3` |
+| `capabilities.py` | 开工先探测本机生图能力,给出推荐素材路线(6 级) | `python scripts/capabilities.py` |
+| `gen_image.py` | 统一生图入口;无能力时 exit 0 输出 `MANUAL_PROMPT_CARD` | `python scripts/gen_image.py --prompt "…" --aspect 3:4 --out src/img/hero.png` |
+| `extract_parts.py` | AI 图集/贴纸板拆成逐件透明 PNG + index.json | `python scripts/extract_parts.py sheet.png --bg-color auto --outline 6` |
+
+### v2.1 素材链路
+`capabilities.py` → `gen_image.py`(或用户回传位图)→ `cutout.py` / `extract_parts.py` → `imageops.py match-tone` → 上版。参考图复刻先读 `prompt-reverse.md`。媒介分配见 `design-core.md §三·五`。
 
 ### 一键生成提示词卡（省 Token，免手写模板）
 ```bash

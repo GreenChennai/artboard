@@ -6,6 +6,7 @@
   ai-prompt  无生图能力时的「即拷即用结构化 AI 生图提示词卡」标准生成器
   optical    光学圆角同心公式 + 比例字号阶梯 + 有色阴影计算器
   size       常用物料画布尺寸、scale 2 导出像素与安全边距速查
+  tokens     风格(8 套风格 slug / 色板名 / G01–G24)+ 5 轴向量 → 统一 :root(--c-* + --ab-*)
 
 用法示例:
   python scripts/design_kit.py gradient --list
@@ -306,6 +307,134 @@ def cmd_size(args) -> int:
     return 0
 
 
+AB_BRIDGE = {"--ab-ink": "--c-ink", "--ab-bg": "--c-bg", "--ab-paper": "--c-bg",
+             "--ab-accent": "--c-accent", "--ab-primary": "--c-primary",
+             "--ab-muted": "--c-muted", "--ab-surface": "--c-surface", "--ab-line": "--c-line",
+             "--ab-stroke": "--c-line", "--ab-radius": "--radius",
+             "--ab-font-display": "--font-display", "--ab-font-body": "--font-body"}
+
+
+def _clamp01(v: float) -> float:
+    return max(0.0, min(1.0, v))
+
+
+# references/styles/*.md 的 8 套风格 slug(取各文档浅色版 --c-* 基准色)
+STYLE_SLUGS: dict[str, dict] = {
+    "new-chinese": {"bg": "#F6F1E7", "surface": "#ECE4D4", "ink": "#1F1A17", "muted": "#6A6055", "primary": "#244F4B", "accent": "#A92B23"},
+    "brand-editorial": {"bg": "#F8F5EE", "surface": "#EFEAE0", "ink": "#1C1B19", "muted": "#767168", "primary": "#2F5D46", "accent": "#C85A32"},
+    "cinema-event": {"bg": "#0D1015", "surface": "#171C24", "ink": "#F2EDE2", "muted": "#98A0AB", "primary": "#D94B38", "accent": "#E2AE52"},
+    "swiss-editorial": {"bg": "#F4F5F7", "surface": "#E9ECF0", "ink": "#111317", "muted": "#5E6673", "primary": "#E03A26", "accent": "#1B45D6"},
+    "tech-kv": {"bg": "#0E0B1E", "surface": None, "ink": "#F2EEFF", "muted": "#8F89A8", "primary": "#7C5CFF", "accent": "#2EE6A8"},
+    "ecommerce-promo": {"bg": "#FFF5F0", "surface": None, "ink": "#2A0A0A", "muted": "#A07068", "primary": "#E0231C", "accent": "#FFC300"},
+    "data-longform": {"bg": "#F4F6FA", "surface": None, "ink": "#101A2E", "muted": "#6B7688", "primary": "#1F4E9C", "accent": "#E8B93C"},
+    "xhs-cover": {"bg": "#FDF3E7", "surface": None, "ink": "#3A2C1E", "muted": "#8A7A66", "primary": "#C96F2E", "accent": "#E05A33"},
+}
+
+
+def cmd_tokens(args) -> int:
+    """风格(色板名 / 风格 slug / 渐变 G 编号)+ 5 轴向量 → 统一 :root(--c-* 真相源 + --ab-* 桥接)。"""
+    key = (args.style or "").strip()
+    if key.lower() in STYLE_SLUGS:
+        base = dict(STYLE_SLUGS[key.lower()])
+    elif key in PALETTES:
+        p = PALETTES[key]
+        base = {"bg": p["bg"], "surface": p["surface"], "ink": p["ink"],
+                "primary": p["primary"], "accent": p["accent"], "muted": None}
+    elif key.upper() in GRADIENTS:
+        g = GRADIENTS[key.upper()]
+        import re as _re
+        _hx = _re.findall(r"#[0-9A-Fa-f]{6}\b", g["bg"])
+        base = {"bg": _hx[-1] if _hx else None, "surface": None, "ink": g["ink"], "primary": g["accent"],
+                "accent": g["accent"], "muted": g["muted"]}
+    else:
+        emit({"ok": False, "error": "UNKNOWN_STYLE",
+              "hint": f"--style 取风格 slug({', '.join(STYLE_SLUGS)})、色板名({', '.join(PALETTES)})或渐变编号 G01–G24"})
+        return 2
+    d, c, w, e, f = (_clamp01(v) for v in (args.density, args.contrast, args.warmth,
+                                            args.energy, args.formality))
+    ratio = round(1.2 + c * 0.45, 3)                 # 字号阶倍率 1.20 → 1.65
+    hero_ratio = round(2 + c * 6, 1)                 # 主次比 2× → 8×
+    pad = round(64 - d * 40)                         # 密度高 → 内边距小
+    gap = round(40 - d * 24)
+    radius = round(4 + (1 - f) * 20)                 # 正式 → 小圆角
+    dur = round(900 - e * 600)                       # 动效时长 900 → 300ms
+    warm_h = round(70 - w * 40)                      # 阴影色相 暖 30° ↔ 冷 70°+
+    t = {
+        "--c-ink": base["ink"],
+        "--c-bg": base["bg"] or "#faf7f2",
+        "--c-primary": base["primary"],
+        "--c-accent": base["accent"],
+        "--c-muted": base["muted"] or "color-mix(in oklch, var(--c-ink) 55%, var(--c-bg))",
+        "--c-surface": base["surface"] or "color-mix(in oklch, var(--c-bg), #fff 40%)",
+        "--c-line": f"color-mix(in oklch, var(--c-ink) {round(10 + c * 10)}%, transparent)",
+        "--shadow-tint": f"oklch(from var(--c-bg) calc(l - .5) calc(c + .02) {warm_h if w != 0.5 else 'h'} / .16)",
+        "--fs-base": "24px", "--fs-ratio": str(ratio),
+        **{f"--fs-{i}": f"calc(var(--fs-base) * {round(ratio ** i, 3)})" for i in range(1, 6)},
+        "--fs-hero-ratio": str(hero_ratio),
+        "--pad": f"{pad}px", "--gap": f"{gap}px", "--radius": f"{radius}px",
+        "--dur": f"{dur}ms", "--ease": "cubic-bezier(.2,.8,.2,1)" if e < .5 else "cubic-bezier(.34,1.56,.64,1)",
+    }
+    t.update({k: f"var({v})" for k, v in AB_BRIDGE.items()})
+    vec = {"density": d, "contrast": c, "warmth": w, "energy": e, "formality": f}
+    if args.format == "css":
+        print(":root {\n" + "\n".join(f"  {k}: {v};" for k, v in t.items()) + "\n}")
+        return 0
+    emit({"ok": True, "cmd": "tokens", "style": key, "vector": vec, "tokens": t})
+    return 0
+
+
+def _spring_curve(mass: float, stiffness: float, damping: float,
+                  eps: float = 1e-3, dt: float = 1 / 2000, t_max: float = 10.0):
+    """阻尼谐振子 m·x'' + c·x' + k·(x-1) = 0,x0=0,v0=0;半隐式欧拉积分。
+    返回 (ts, xs, settle_s):settle 为此后 |x-1|<eps 且 |v|<eps 恒成立的最早时刻。"""
+    x, v, t = 0.0, 0.0, 0.0
+    ts, xs = [0.0], [0.0]
+    settle = None
+    while t < t_max:
+        a = (-stiffness * (x - 1.0) - damping * v) / mass
+        v += a * dt
+        x += v * dt
+        t += dt
+        ts.append(t)
+        xs.append(x)
+        if abs(x - 1.0) < eps and abs(v) < eps:
+            if settle is None:
+                settle = t
+        else:
+            settle = None
+    return ts, xs, (settle if settle is not None else t_max)
+
+
+def cmd_ease(args) -> int:
+    if args.kind != "spring":
+        emit({"ok": False, "error": "UNKNOWN_EASE", "hint": "目前支持: spring <mass> <stiffness> <damping>"})
+        return 2
+    m, k, c = args.mass, args.stiffness, args.damping
+    if m <= 0 or k <= 0 or c < 0:
+        emit({"ok": False, "error": "BAD_PARAMS", "hint": "mass>0, stiffness>0, damping>=0"})
+        return 2
+    n = max(4, min(256, args.samples))
+    ts, xs, settle = _spring_curve(m, k, c)
+    dt = ts[1] - ts[0]
+    pts = []
+    for i in range(n + 1):
+        tt = settle * i / n
+        j = min(len(xs) - 1, int(round(tt / dt)))
+        pts.append(round(xs[j], 4))
+    pts[0], pts[-1] = 0.0, 1.0
+    css = "linear(" + ", ".join(f"{p:g}" for p in pts) + ")"
+    zeta = c / (2 * (k * m) ** 0.5)
+    overshoot = round(max(xs) - 1.0, 4)
+    dur_ms = round(settle * 1000)
+    if args.format == "css":
+        print(f"animation-timing-function: {css};\nanimation-duration: {dur_ms}ms;")
+        return 0
+    emit({"ok": True, "cmd": "ease", "kind": "spring", "mass": m, "stiffness": k, "damping": c,
+          "damping_ratio": round(zeta, 4), "overshoot": overshoot, "duration_ms": dur_ms,
+          "samples": n, "linear": css, "points": pts})
+    return 0
+
+
 def main() -> int:
     for stream in (sys.stdout, sys.stderr):
         try:
@@ -351,6 +480,24 @@ def main() -> int:
     g5.add_argument("preset", nargs="?", help="预设名(xhs/square/kv/9x16/gzh-main/a4p/slide/long)")
     g5.add_argument("--list", action="store_true", help="列出全部常用尺寸")
     g5.set_defaults(func=cmd_size)
+
+    g6 = sub.add_parser("tokens", help="风格 + 5 轴向量 → 统一 :root tokens(--c-* + --ab-* 桥接)")
+    g6.add_argument("--style", required=True,
+                    help="风格 slug(new-chinese/brand-editorial/cinema-event/swiss-editorial/tech-kv/"
+                         "ecommerce-promo/data-longform/xhs-cover)、色板名(如 朱砂宫墙)或渐变编号 G01–G24")
+    for ax in ("density", "contrast", "warmth", "energy", "formality"):
+        g6.add_argument(f"--{ax}", type=float, default=0.5, help=f"{ax} 轴 0–1(默认 0.5)")
+    g6.add_argument("--format", choices=["css", "json"], default="json")
+    g6.set_defaults(func=cmd_tokens)
+
+    g7 = sub.add_parser("ease", help="物理弹簧 → CSS linear() 缓动 + 自然稳定时长(阻尼谐振子数值积分)")
+    g7.add_argument("kind", choices=["spring"], help="曲线类型")
+    g7.add_argument("mass", type=float, help="质量(如 1)")
+    g7.add_argument("stiffness", type=float, help="刚度(如 180)")
+    g7.add_argument("damping", type=float, help="阻尼(如 18)")
+    g7.add_argument("--samples", type=int, default=32, help="linear() 采样点数(默认 32)")
+    g7.add_argument("--format", choices=["css", "json"], default="json")
+    g7.set_defaults(func=cmd_ease)
 
     args = p.parse_args()
     return args.func(args)

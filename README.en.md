@@ -13,7 +13,7 @@
 
 # artboard
 
-A graphic design, merchandise, and motion typesetting skill for AI agents. Layouts and animations are authored in standard **HTML/CSS**, then exported deterministically by the standalone **[Kiln](https://github.com/GreenChennai/Kiln) v0.16** engine to **PNG / JPG / GIF / MP4 / SVG / PDF / EPS / AI / PPTX**.
+A graphic design and code-driven motion video/GIF skill for AI agents. Layouts and animations are authored in standard **HTML/CSS**, then exported deterministically by the standalone **[Kiln](https://github.com/GreenChennai/Kiln) v0.16** engine to **PNG / JPG / GIF / MP4 / SVG / PDF / EPS / AI / PPTX**.
 
 Every deliverable is split into two clean, decoupled tracks:
 
@@ -26,18 +26,18 @@ Entry routing and all ten hard rules live in [SKILL.md](SKILL.md).
 
 ## Showcase
 
-### v2.2 ACG Fanart Posters & Merch Craft (Gemini-chan Showcase)
+### v2.2 Img2Img Collaboration · ACG Posters & Collectible Prints (Gemini-chan)
 
-Built with the new `references/styles/acg-doujin.md` 5-layer Z-interleaving workflow, `references/formats/acg-merch.md` print specs, and `scripts/acg_craft.py` (white-garment-safe anime matting, double die-cut sticker outlines, sunburst/halftone SVG generators & holographic glitter overlays) × Kiln v0.16:
+Using character design sheets as image-to-image references for bespoke illustrations, composed with `references/styles/acg-doujin.md` 5-layer Z-interleaving, `references/formats/acg-merch.md`, and `scripts/acg_craft.py` × Kiln v0.16:
 
 <table>
   <tr>
-    <td width="50%" align="center"><img src="assets/readme/v22-acg-kv.png" alt="Starlight Gemini · 5-Layer ACG Character Dossier Poster" width="100%"></td>
-    <td width="50%" align="center"><img src="assets/readme/v22-acg-doujin.png" alt="Gemini Spark · Y2K Doujin Booth & Merch Poster" width="100%"></td>
+    <td width="50%" align="center"><img src="assets/readme/v22-acg-kv.png" alt="Starlight Gemini · 5-Layer ACG Key Visual Poster" width="100%"></td>
+    <td width="50%" align="center"><img src="assets/readme/v22-acg-doujin.png" alt="Gemini Spark · Y2K Pop Editorial Poster" width="100%"></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>Starlight Gemini</b> · 5-Layer Z-Interleaving Character Dossier (1080×1440)</sub></td>
-    <td align="center"><sub><b>Gemini Merch House</b> · Y2K Scrapbook &amp; OS Doujin Poster (1080×1440)</sub></td>
+    <td align="center"><sub><b>Starlight Gemini</b> · Img2Img Key Visual + 5-Layer Z-Interleaving Poster (1080×1440)</sub></td>
+    <td align="center"><sub><b>Gemini Spark</b> · Y2K Collage &amp; Retro-OS Event Poster (1080×1440)</sub></td>
   </tr>
 </table>
 
@@ -48,7 +48,7 @@ Built with the new `references/styles/acg-doujin.md` 5-layer Z-interleaving work
 
 <p align="center">
   <img src="assets/readme/v22-acg-badges.png" alt="Gemini 58mm Holographic Tinplate Can Badges & 3-Layer Breakdown" width="100%"><br>
-  <sub><b>Starlight Gemini Can Badges</b> · 58mm Holographic Tinplate Set (3-layer Back / Mid / Front breakdown &amp; 3D domed specular render)</sub>
+  <sub><b>Starlight Gemini Badges</b> · 58mm Holographic Tinplate Set (Chibi + Bust Art &amp; 3-Layer Back / Mid / Front Breakdown)</sub>
 </p>
 
 ### Selected Classics · Film, Print, Commercial & Social Infographics
@@ -190,7 +190,7 @@ The catalog includes **36 font families** (including Taobao Maicai, 5 Alimama fa
   <img src="assets/readme/motion-contact-sheet.png" alt="world.execute(me); 4K 60fps code-only MV six-scene storyboard" width="100%">
 </p>
 
-Both the animated clip and 6-scene storyboard above come from the real **`world.execute(me);`** pure-code MV (`3840×2160` @ 60fps, 3m32s / 12,715 frames). Animations evaluate deterministically from `t=0` (`__ab.seek`, `render(t)`, or CSS/WAAPI) with Kiln v0.16 shot caching and `draft/final` profiles. After delivery, run `tools/review-station/review_station.py` to inspect frame-by-frame, pick elements, and save structured review notes as JSON for the next agent revision pass.
+Both the animated clip and 6-scene storyboard above come from the real **`world.execute(me);`** pure-code MV (`3840×2160` @ 60fps, 3m32s / 12,715 frames) — **[▶ Watch the full 4K 60fps video on Bilibili (BV1bMHk6WEgR)](https://www.bilibili.com/video/BV1bMHk6WEgR)**. Animations evaluate deterministically from `t=0` (`__ab.seek`, `render(t)`, or CSS/WAAPI) with Kiln v0.16 shot caching and `draft/final` profiles. After delivery, run `tools/review-station/review_station.py` to inspect frame-by-frame, pick elements, and save structured review notes as JSON for the next agent revision pass.
 
 ```bash
 python scripts/check_motion.py docs/samples/v22/scene/src/index.html

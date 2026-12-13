@@ -13,7 +13,7 @@
 
 # artboard
 
-面向 AI Agent 的平面视觉、周边品宣与动态排版技能。用标准 **HTML/CSS** 编写版骨与动效，由独立渲染引擎 **[Kiln](https://github.com/GreenChennai/Kiln) v0.16** 确定性直出 **PNG / JPG / GIF / MP4 / SVG / PDF / EPS / AI / PPTX** 九种格式。
+面向 AI Agent 的平面设计与代码动态视频/动态图制作技能。用标准 **HTML/CSS** 编写版骨与动效，由独立渲染引擎 **[Kiln](https://github.com/GreenChennai/Kiln) v0.16** 确定性直出 **PNG / JPG / GIF / MP4 / SVG / PDF / EPS / AI / PPTX** 九种格式。
 
 它把一张商业成品拆为两条解耦轨道：
 
@@ -26,29 +26,29 @@
 
 ## 成品展示
 
-### v2.2 二次元二创海报与谷子周边（Gemini 角色企划）
+### v2.2 图生图协同 · 二次元二创海报与实体物料（Gemini 角色企划）
 
-遵循 `references/styles/acg-doujin.md` 五层 Z 轴穿插工艺与 `references/formats/acg-merch.md` 实体周边制版规范，配合 `scripts/acg_craft.py`（动漫白底保白衣抠图 / 双层模切贴纸 / 偏心放射光芒与网点 SVG / 细闪镭射贴图）× Kiln v0.16 渲染：
+基于角色设定图做 AI 图生图创作专属姿态与插画，结合 `references/styles/acg-doujin.md` 五层 Z 轴穿插排版、`references/formats/acg-merch.md` 与 `scripts/acg_craft.py` × Kiln v0.16 渲染：
 
 <table>
   <tr>
-    <td width="50%" align="center"><img src="assets/readme/v22-acg-kv.png" alt="星光双子 · Gemini 二次元角色档案海报" width="100%"></td>
-    <td width="50%" align="center"><img src="assets/readme/v22-acg-doujin.png" alt="双子谷子屋 · Gemini 同人展品宣海报" width="100%"></td>
+    <td width="50%" align="center"><img src="assets/readme/v22-acg-kv.png" alt="星光双子 · Gemini 二次元主视觉海报" width="100%"></td>
+    <td width="50%" align="center"><img src="assets/readme/v22-acg-doujin.png" alt="双子星闪 · Gemini Y2K 波普同人海报" width="100%"></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>《星光双子》</b> · 五层 Z 轴穿插角色档案海报（1080×1440）</sub></td>
-    <td align="center"><sub><b>《双子谷子屋》</b> · Y2K 手账与复古窗口同人品宣海报（1080×1440）</sub></td>
+    <td align="center"><sub><b>《星光双子》</b> · 图生图主视觉 + 五层 Z 轴穿插海报（1080×1440）</sub></td>
+    <td align="center"><sub><b>《双子星闪》</b> · Y2K 潮流拼贴与复古窗口宣发海报（1080×1440）</sub></td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="assets/readme/v22-acg-laser-ticket.png" alt="Gemini 1:3 流光镭射票正反面与工厂红黑专色版" width="100%"><br>
-  <sub><b>《星光双子票》</b> · 70×210mm 1:3 流光镭射票（正反双面 · 破框立绘 · 工厂红版烫银/黑版白墨专色示意）</sub>
+  <img src="assets/readme/v22-acg-laser-ticket.png" alt="Gemini 1:3 流光镭射票与专色印前展示" width="100%"><br>
+  <sub><b>《星光纪念票》</b> · 70×210mm 1:3 流光镭射票（正反双面 · 虹彩细闪 · 红/黑专色印前示意）</sub>
 </p>
 
 <p align="center">
-  <img src="assets/readme/v22-acg-badges.png" alt="Gemini 58mm 马口铁吧唧三层工艺与 3D 实体展示" width="100%"><br>
-  <sub><b>《双子星辉吧唧》</b> · 58mm 双闪银葱马口铁勋章（后/中/前三层拆解 · 外环贴纸花环与弧形糖果字标）</sub>
+  <img src="assets/readme/v22-acg-badges.png" alt="Gemini 58mm 马口铁吧唧三层工艺展示" width="100%"><br>
+  <sub><b>《星光双子徽章》</b> · 58mm 双闪银葱马口铁双款展示（Q 版与半身特写 · 后/中/前三层工艺拆解）</sub>
 </p>
 
 ### 经典精选 · 电影、印刷、商业广告与社媒信息图
@@ -190,7 +190,7 @@ python scripts/export.py --source docs/samples/slop-good/clean-poster.html --out
   <img src="assets/readme/motion-contact-sheet.png" alt="world.execute(me); 纯代码 MV 六幕关键分镜展示卡" width="100%">
 </p>
 
-以上动态片段与 6 幕分镜均取自实拍工程 **《world.execute(me);》**（4K `3840×2160` @ 60fps，全片 3 分 32 秒 / 12,715 帧纯代码驱动渲染）。动效通过确定性时钟从 `t=0` 逐帧求值（支持 `__ab.seek`、`render(t)` 及 CSS/WAAPI），配合 Kiln v0.16 镜头缓存与 `draft/final` 档位大幅缩短渲染耗时；交付后可启动 `tools/review-station/review_station.py` 逐帧拾取元素并将审片意见落盘为 JSON 回传 Agent 定点修改。
+以上动态片段与 6 幕分镜均取自实拍工程 **《world.execute(me);》**（4K `3840×2160` @ 60fps，全片 3 分 32 秒 / 12,715 帧纯代码驱动渲染）—— **[▶ 在 Bilibili 观看完整 4K 60fps 成片（BV1bMHk6WEgR）](https://www.bilibili.com/video/BV1bMHk6WEgR)**。动效通过确定性时钟从 `t=0` 逐帧求值（支持 `__ab.seek`、`render(t)` 及 CSS/WAAPI），配合 Kiln v0.16 镜头缓存与 `draft/final` 档位大幅缩短渲染耗时；交付后可启动 `tools/review-station/review_station.py` 逐帧拾取元素并将审片意见落盘为 JSON 回传 Agent 定点修改。
 
 ```bash
 python scripts/check_motion.py docs/samples/v22/scene/src/index.html

@@ -26,29 +26,29 @@
 
 ## 成品展示
 
-### v2.2 二次元周边 · 二创主视觉与同人品宣
+### v2.2 二次元二创海报与谷子周边（Gemini 角色企划）
 
-AI 无字原画 × HTML/CSS 精密排版与 OKLCH 虹彩/金属工艺层 × Kiln v0.16 渲染：
+遵循 `references/styles/acg-doujin.md` 五层 Z 轴穿插工艺与 `references/formats/acg-merch.md` 实体周边制版规范，配合 `scripts/acg_craft.py`（动漫白底保白衣抠图 / 双层模切贴纸 / 偏心放射光芒与网点 SVG / 细闪镭射贴图）× Kiln v0.16 渲染：
 
 <table>
   <tr>
-    <td width="50%" align="center"><img src="assets/readme/v22-acg-kv.png" alt="星轨边界 · 二次元游戏二创主视觉海报" width="100%"></td>
-    <td width="50%" align="center"><img src="assets/readme/v22-acg-doujin.png" alt="COMIC SPARK · 同人展新刊与限定谷子品宣海报" width="100%"></td>
+    <td width="50%" align="center"><img src="assets/readme/v22-acg-kv.png" alt="星光双子 · Gemini 二次元角色档案海报" width="100%"></td>
+    <td width="50%" align="center"><img src="assets/readme/v22-acg-doujin.png" alt="双子谷子屋 · Gemini 同人展品宣海报" width="100%"></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>《星轨边界》</b> · 二次元游戏二创主视觉 KV（1080×1440）</sub></td>
-    <td align="center"><sub><b>《COMIC SPARK》</b> · 同人展新刊与谷子贩售品宣（1080×1440）</sub></td>
+    <td align="center"><sub><b>《星光双子》</b> · 五层 Z 轴穿插角色档案海报（1080×1440）</sub></td>
+    <td align="center"><sub><b>《双子谷子屋》</b> · Y2K 手账与复古窗口同人品宣海报（1080×1440）</sub></td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="assets/readme/v22-acg-laser-ticket.png" alt="星渊观测者 · 实体感双面星幻流光镭射票" width="100%"><br>
-  <sub><b>《星渊观测者》</b> · 实体感流光镭射票展示（OKLCH 虹彩渐变 · 模切圆弧撕裂口 · 矢量条码）</sub>
+  <img src="assets/readme/v22-acg-laser-ticket.png" alt="Gemini 1:3 流光镭射票正反面与工厂红黑专色版" width="100%"><br>
+  <sub><b>《星光双子票》</b> · 70×210mm 1:3 流光镭射票（正反双面 · 破框立绘 · 工厂红版烫银/黑版白墨专色示意）</sub>
 </p>
 
 <p align="center">
-  <img src="assets/readme/v22-acg-badges.png" alt="双子星辉 · 58mm 马口铁双闪银葱吧唧套组" width="100%"><br>
-  <sub><b>《双子星辉》</b> · 58mm 马口铁双闪银葱吧唧与局部烫银背卡套组（品宣规格卡）</sub>
+  <img src="assets/readme/v22-acg-badges.png" alt="Gemini 58mm 马口铁吧唧三层工艺与 3D 实体展示" width="100%"><br>
+  <sub><b>《双子星辉吧唧》</b> · 58mm 双闪银葱马口铁勋章（后/中/前三层拆解 · 外环贴纸花环与弧形糖果字标）</sub>
 </p>
 
 ### 经典精选 · 电影、印刷、商业广告与社媒信息图
@@ -125,14 +125,14 @@ artboard/
 │   ├── video-motion.md          #   确定性代码成片、程序化拟音与响度母带
 │   ├── map-studio.md            #   城市地图、路网、区位图与 2.5D/3D 地图动画
 │   ├── wechat-article.md        #   公众号双封面、正文排版与 320px 窄屏机检
-│   ├── styles/ · formats/       #   8 套主力风格、123 风格速查与 40+ 物料规格
+│   ├── styles/ · formats/       #   9 套主力风格（含二次元二创/谷子）、123 风格速查与 40+ 规格
 │   └── ...                      #   排版、配色、特效 43 式、审片、改稿协议、图片反推等
 ├── components/                  # 组件注册体系（TOKENS.md + 三层渐进披露 INDEX）
-├── scripts/                     # 107 个自动化脚本（全量索引见 docs/scripts.md）
+├── scripts/                     # 108 个自动化脚本（全量索引见 docs/scripts.md）
 │   ├── configure.py · preflight.py · setup_kiln.py
 │   ├── scaffold.py · compose.py · export.py · ai_export.py
 │   ├── check_slop.py · check_overflow.py · check_design.py · check_motion.py
-│   ├── imageops.py · gzh_cover.py · gzh_article.py · shader_fx.py
+│   ├── acg_craft.py · imageops.py · gzh_cover.py · gzh_article.py · shader_fx.py
 │   └── map_tiles.py · svg_map.py · render_3d_vec.py · sfx_synth.py · contact_sheet.py
 ├── fonts/                       # 36 款开源/免费商用中英文字体族清单与按需下载
 ├── assets/                      # 离线本地资产（vendor / icons / illustrations / cases / map / readme）
@@ -160,7 +160,7 @@ python scripts/export.py --source docs/samples/slop-good/clean-poster.html --out
 
 | 方向 | 覆盖范围 |
 |---|---|
-| 风格与设计体系 | 8 套主力风格分册 + 123 风格方向速查（[styles-catalog.md](references/styles-catalog.md)）、DESIGN.md 规范与图片反推 |
+| 风格与设计体系 | 9 套主力风格分册（含二次元二创/谷子）+ 123 风格方向速查（[styles-catalog.md](references/styles-catalog.md)）、DESIGN.md 规范与图片反推 |
 | 视觉特效与工艺 | 视觉特效 43 式（[effects.md](references/effects.md)）、现代 CSS 双车道工艺（[modern-css-craft.md](references/modern-css-craft.md)）、WebGPU 11 款着色器底纹 |
 | 物料与规格 | 40+ 规格：社媒、二次元周边/品宣、电商、A4/三折页/易拉宝印刷、PPT 与 H5（[material-catalog.md](references/material-catalog.md)） |
 | 字体库 | 36 款开源中英文字体族（[fonts/README.md](fonts/README.md)），真字重防伪粗体 |
@@ -180,17 +180,17 @@ python scripts/export.py --source docs/samples/slop-good/clean-poster.html --out
 
 ---
 
-## 代码动效与审片
+## 代码动效与纯代码 MV（`world.execute(me);`）
 
 <p align="center">
-  <img src="assets/readme/motion-demo.gif" alt="v2.2 双镜头确定性动效示例" width="76%">
+  <img src="assets/readme/motion-demo.gif" alt="world.execute(me); 纯代码 4K 60fps MV 高光片段" width="76%">
 </p>
 
 <p align="center">
-  <img src="assets/readme/motion-contact-sheet.png" alt="v2.2 双镜头动效审片联络表（0.0s–6.0s，每 1.2s 抽帧）" width="100%">
+  <img src="assets/readme/motion-contact-sheet.png" alt="world.execute(me); 纯代码 MV 六幕关键分镜展示卡" width="100%">
 </p>
 
-动效通过确定性时钟从 `t=0` 逐帧求值（支持 `__ab.seek`、`render(t)` 及 CSS/WAAPI），配合 Kiln v0.16 镜头缓存与 `draft/final` 档位大幅缩短渲染耗时；交付后可启动 `tools/review-station/review_station.py` 逐帧拾取元素并将审片意见落盘为 JSON 回传 Agent 定点修改。
+以上动态片段与 6 幕分镜均取自实拍工程 **《world.execute(me);》**（4K `3840×2160` @ 60fps，全片 3 分 32 秒 / 12,715 帧纯代码驱动渲染）。动效通过确定性时钟从 `t=0` 逐帧求值（支持 `__ab.seek`、`render(t)` 及 CSS/WAAPI），配合 Kiln v0.16 镜头缓存与 `draft/final` 档位大幅缩短渲染耗时；交付后可启动 `tools/review-station/review_station.py` 逐帧拾取元素并将审片意见落盘为 JSON 回传 Agent 定点修改。
 
 ```bash
 python scripts/check_motion.py docs/samples/v22/scene/src/index.html

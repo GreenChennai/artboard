@@ -210,6 +210,18 @@
       ]
     },
     {
+      "name": "acg_craft.py",
+      "group": "脚本",
+      "internal": false,
+      "purpose": "二次元二创海报与谷子周边图像处理工具箱（抠图 / 双层贴纸描边 / 残影 / 装饰 SVG / 镭射与专色版）。",
+      "used_by": [
+        "README.md",
+        "docs/scripts.md",
+        "references/formats/acg-merch.md",
+        "references/styles/acg-doujin.md"
+      ]
+    },
+    {
       "name": "add_font.py",
       "group": "脚本",
       "internal": false,
@@ -636,6 +648,7 @@
         "references/pixel-pipeline.md",
         "references/prompt-reverse.md",
         "references/replicate.md",
+        "references/styles/acg-doujin.md",
         "references/styles/brand-editorial.md",
         "references/styles/new-chinese.md"
       ]
@@ -694,6 +707,7 @@
         "references/dataviz.md",
         "references/depth-3d.md",
         "references/export.md",
+        "references/formats/acg-merch.md",
         "references/formats/gzh-cover.md",
         "references/formats/ppt.md",
         "references/imaging.md",
@@ -703,6 +717,7 @@
         "references/review-loop.md",
         "references/shader-fx.md",
         "references/style-guide.md",
+        "references/styles/acg-doujin.md",
         "references/vector-drawing.md",
         "references/vector-export.md",
         "references/video-motion.md",

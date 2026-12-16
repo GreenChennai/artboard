@@ -105,14 +105,12 @@
 - `client_override: true` 仅标记本项目启用本手册;`override_recipes` 取 §2 编号后的英文 slug(可多条);`override_reason` ≥ 12 字并写明确认人与日期。
 - 原稿另存版本,不覆盖 `v1.0_FINAL`;改版命名 `v2.0_promo`。需求原文、两版对比图、P0 自检结果、版本文件清单与外部规则依据按项归档。
 
-### 3.2 配合 `check_slop.py --client-override` / `check_compliance.py` 运行
 
 ```bash
 # 常规兜底:显式豁免 P1(仅 severity=P1 且 override_exemptable=true 的规则可被豁免)
 python scripts/check_slop.py <proj>/src --client-override \
   --override-reason "甲方书面确认保留促销风高饱和撞色与低留白,用于大促主图上线"
 
-python scripts/check_compliance.py <proj>/src \
   --client-override p1.whitespace-low,p1.accent-overuse \
   --override-reason "同上;甲方 2026年12月15日 确认,仅豁免 P1" --json
 ```
@@ -122,7 +120,7 @@ python scripts/check_compliance.py <proj>/src \
 | **只豁免 P1** | 仅 `severity=P1` 生效(`severity_policy.P1.override_exemptable=true`、`override_reason_min_len=12`);P0(溢出/外链/未授权字体/二维码不可扫/印刷物理错误/对比度 < 3:1)与 ADVISORY(`override_exemptable=false`)**永不豁免** |
 | **禁止通配** | 不能写 `all`、通配符或覆盖整个 P0 规则集;支持 `"id1,id2"` 或 JSON `[{id, selector, reason}]` 定点豁免 |
 | **理由硬门槛** | 每条豁免必须带 ≥ 12 字理由,写入 `compliance-report.json.overrides[]` 与交付汇报「豁免台账」 |
-| **源码可见** | 建议在对应节点旁写 `<!-- compliance-waive: <rule-id> \| <理由> -->`;豁免只影响本次运行,不写回 `data/registries/compliance-rules.json` |
+| **源码可见** | 建议在对应节点旁写 `<!-- compliance-waive: <rule-id> \| <理由> -->`;豁免只影响本次运行,不写回 `data/registries/formats-registry.json` |
 
 **配方 → 常见命中 P1 规则对照**(供豁免清单参考):① `raw-hex` / `raw-bw`;③ `p1.whitespace-low` / `p1.accent-overuse` / `p1.font-count`;④ `garish-red-yellow` / `p1.accent-overuse`;⑤ `p1.accent-overuse`;⑥ 对比度 3–4.5:1 的 `p1` 项;⑦ `raw-hex`;⑩ `garish-red-yellow` / `cjk-negative-tracking`。
 
@@ -161,7 +159,6 @@ python scripts/check_compliance.py <proj>/src \
 | 脚本 | 何时用 | 一行示例 |
 | :--- | :--- | :--- |
 | `check_slop.py` | 每次重导前的 AI 味/铁律机检;甲方兜底模式显式豁免 P1 | `python scripts/check_slop.py <proj>/src --client-override --override-reason "..."` |
-| `check_compliance.py` | 合并 P0/P1 门禁、平台/印刷检查与豁免台账落盘 | `python scripts/check_compliance.py <proj>/src --client-override p1.whitespace-low --override-reason "..."` |
 | `check_overflow.py` | 验收 P0「不重叠、不截断、不溢出」 | `python scripts/check_overflow.py <proj>/src` |
 
 > 参数的权威说明在脚本自身 `--help`(不在此复制);全量索引见 `docs/scripts.md`。

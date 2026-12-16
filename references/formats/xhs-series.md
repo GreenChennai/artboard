@@ -89,13 +89,9 @@
 
 ```bash
 python scripts/scaffold.py <slug> --size xhs              # 1080×1440 @2x sRGB 72dpi
-python scripts/check_compliance.py <proj>/src --format xhs --strict
 python scripts/scaffold.py <slug> --size square           # 1080×1080 @2x sRGB 72dpi
-python scripts/check_compliance.py <proj>/src --format square --strict
 python scripts/scaffold.py <slug> --size ig               # 1080×1350 @2x sRGB 72dpi
-python scripts/check_compliance.py <proj>/src --format ig --strict
 python scripts/scaffold.py <slug> --size og               # 1200×630 @1x sRGB 72dpi
-python scripts/check_compliance.py <proj>/src --format og --strict
 ```
 
 ## 七、Y2K 混合媒介拼贴与新闻纸底纹压淡铁律（R5 实测）

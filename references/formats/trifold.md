@@ -90,7 +90,6 @@ python scripts/export.py --source <proj>/src --output <proj>/export/front.png
 python scripts/export.py --source <proj>/src/back.html --output <proj>/export/back.png
 python scripts/check_slop.py <proj>/src
 python scripts/check_overflow.py <proj>/src
-python scripts/check_compliance.py <proj>/src --format trifold --annotate-html
 # 合双面 PDF（Image.init() 不能省，否则 Pillow 找不到 JPEG 编码器）
 python -c "from PIL import Image; Image.init(); a=Image.open('export/front.png'); b=Image.open('export/back.png'); a.save('export/trifold.pdf', save_all=True, append_images=[b], resolution=300)"
 ```

@@ -81,7 +81,5 @@
 
 ```bash
 python scripts/scaffold.py <slug> --size book              # 1240×1683 @2x CMYK 300dpi 出血3mm
-python scripts/check_compliance.py <proj>/src --format book --strict
 python scripts/scaffold.py <slug> --size trifold           # 1754×1240 @2x CMYK 300dpi 出血3mm 折页
-python scripts/check_compliance.py <proj>/src --format trifold --strict
 ```

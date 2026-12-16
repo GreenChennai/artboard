@@ -103,5 +103,4 @@
 
 ```bash
 python scripts/scaffold.py <slug> --size long             # 2400×内容高 @1x sRGB 72dpi
-python scripts/check_compliance.py <proj>/src --format long --strict
 ```

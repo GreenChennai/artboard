@@ -89,7 +89,7 @@
 - **标题必须是观点，不是主题词**：「2026 年市场分析」是目录，「2026 年市场增速放缓至 4%，但下沉市场逆势增长 18%」才是幻灯片标题。
 - **可编辑优先于截图**：甲方说「要 PPT」默认指能在 PowerPoint/WPS 改字的 `.pptx`；只能贴图/PDF 时须提前书面说明代价并双格式交付（高保真 PDF + 可编辑 PPTX）。HTML 转可编辑 PPTX 的 4 条硬约束：DIV 里不直接放文字（包进 `<p>`/`<h1>`–`<h6>`）、DIV 不用 CSS 渐变、背景/边框/阴影只挂 DIV 不挂文字标签、图片一律 `<img>` 不用 `background-image`。
 - **母版与模板**：甲方给模板就继承母版、色彩、Logo 位置与页脚规则；改版式不改品牌资产；页码/进度由统一外壳承载，不在单页手写两套页码。
-- **字体安全**：中文优先白名单字体（思源黑体 / HarmonyOS Sans SC / MiSans 等，见 `references/compliance/platform-and-print-standards.md`），指定展示字体要准备 fallback；禁用未授权系统字体商用；禁止依赖 `autofit/shrink` 自动缩字救场，文本框高度要能容纳目标字号。
+- **字体安全**：中文优先白名单字体（思源黑体 / HarmonyOS Sans SC / MiSans 等，见 `references/platform-print-specs.md`），指定展示字体要准备 fallback；禁用未授权系统字体商用；禁止依赖 `autofit/shrink` 自动缩字救场，文本框高度要能容纳目标字号。
 - **演讲者备注承载完整讲稿**：页面只留关键词与视觉锚点，逐字稿写进备注；发布会/路演 Deck 提前在真实投影仪或大屏试放，确认对比度与最远排可读。
 - **数据诚实**：图表标注单位、口径、时间范围与来源；不编造「99.9%」「10,000+ 客户」；示意图明确标「示意」；大数字页周围说明 ≤3 行。
 - **先定 tokens 与 2 页 sample**：确认后再批量铺页，避免每页单独手写样式导致颜色/字号/页脚漂移。
@@ -113,6 +113,5 @@
 python scripts/scaffold.py <slug> --size slide                # 1280×720 @2x sRGB 72dpi
 python scripts/check_slop.py <proj>/src
 python scripts/check_overflow.py <proj>/src                   # 传目录逐页查
-python scripts/check_compliance.py <proj>/src --format slide --annotate-html
 python scripts/export.py --source <proj>/src/slide-01.html --output <proj>/export/slide-01.png --width 1280 --scale 2 --height 720
 ```

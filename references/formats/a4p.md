@@ -90,6 +90,5 @@
 python scripts/scaffold.py <slug> --size a4p                 # 1240×1754 @2x CMYK 300dpi 出血3mm
 python scripts/check_slop.py <proj>/src
 python scripts/check_overflow.py <proj>/src
-python scripts/check_compliance.py <proj>/src --format a4p --annotate-html
 python scripts/export.py --source <proj> --output <proj>/export/a4p.png
 ```

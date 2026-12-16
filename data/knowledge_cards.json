@@ -1,0 +1,230 @@
+{
+  "version": "2.2.4",
+  "commercial_floor": [
+    "文案零篡改、零怪异杂串：完整保留所有用户文案与事实，严禁在角落或边缘生造不明所以的乱码、无意义英文装饰串、假参数编号或占位词。",
+    "层级清晰、避让干净：主标一眼抓住，正文与产品本体/底座保持清晰呼吸距（绝不撞图压字）；科技/商业数字统一现代无衬线体，SVG 徽标留足宽度防裁切。",
+    "物理零硬伤：固定画布 overflow:hidden、无文字截断溢出、全部字体与图片走本地离线路径（禁 http/https CDN）、二维码必用 qr.py 真码且留白静区可扫。",
+    "极速 6 步直出（目标 ≤12 轮完工）：单条复合命令备齐字体/二维码 → 一次写精 HTML → 直接用 quick_render.py 导出至最终路径并查看溢出 JSON → 仅看 1 次整图并至多精修 1 轮即交付（严禁手写渲染脚本、严禁画字体样张、严禁切多张 crop 局部图反复空转）。"
+  ],
+  "format_cards": {
+    "poster": {
+      "label": "竖版主视觉海报",
+      "default_size": "1080x1440",
+      "rhythm": [
+        "自由释放构图张力：不限制居中或非对称，以画面视觉冲击力与呼吸感为最高标准。",
+        "让主视觉与主标题形成空间对话（前后景光影渗透、边缘无缝融底或超大展示字气场），避免呆板的“上放图、下塞框”模板。",
+        "底部或侧边信息区利落收束（阵容/卖点、时间地点、票务与二维码有序分组），留出清晰视觉通道。"
+      ]
+    },
+    "gzh_long": {
+      "label": "公众号竖版长图",
+      "default_size": "640x2400",
+      "rhythm": [
+        "按纪录片/策展画册分镜编排，而非把海报拉长：首屏强封面锚点（约前 750–900px）→ 中段 2–4 个错落叙事节拍 → 尾屏清晰行动收束。",
+        "各节拍在底色明暗、图文排布（左图右文/通栏视效/高亮数据条/精细时间轴）上制造起伏，避免连续出现 3 个长得一模一样的圆角盒子。",
+        "手机竖屏优先：中文正文 15–18px、行高 1.65–1.75、左右留白 36–44px，确保滑动阅读极度舒适且无割裂感。"
+      ]
+    },
+    "xhs": {
+      "label": "小红书封面/图文",
+      "default_size": "1080x1440",
+      "rhythm": [
+        "信息流缩略图 2 秒决胜：超大高辨识主标 + 强情绪主体，底部 110px 留空避让平台标签。",
+        "敢于高饱和点睛或鲜明材质质感，单页聚焦 1 个最抓人的情绪钩子。"
+      ]
+    },
+    "kv": {
+      "label": "16:9 宽屏主视觉 KV",
+      "default_size": "1920x1080",
+      "rhythm": [
+        "电影宽银幕横构图：利用左右景深或对角线建立视觉动线，主标与主视觉互为呼应不打架。",
+        "信息高度精炼，四边安全距 ≥80px。"
+      ]
+    },
+    "gzh": {
+      "label": "公众号双封面",
+      "default_size": "900x383",
+      "rhythm": [
+        "一条画布同时兼容 2.35:1 头条与中央 383×383 1:1 分享图：核心主体与主标题必须稳落中央正方形框内，两侧延展氛围。"
+      ]
+    },
+    "default": {
+      "label": "通用固定画布平面",
+      "default_size": "1080x1440",
+      "rhythm": [
+        "建立明确的第一眼焦点与清晰的阅读层级，背景、主体与排版有机融合，确保核心信息一目了然。"
+      ]
+    }
+  },
+  "style_profiles": {
+    "music-digital-art": {
+      "name": "先锋音乐 / 数字艺术暗场",
+      "aliases": ["音乐节", "声波", "电子音乐", "数字艺术", "独立音乐", "先锋暗场", "声场", "电音", "concert", "music-festival", "sonic"],
+      "cluster": "dark-avant",
+      "soul": [
+        "打造收藏级独立音乐节主视觉，敢于做 1 个过目不忘的视觉破格动作：例如『上半深邃沉浸暗场光影雕塑 × 下半浅米/做旧纸纹波浪或撕裂边缘实体票根信息区』形成强烈明暗材质撞底，让视觉张力与底部可读性双双拉满。",
+        "主标题要有锋芒与雕塑感：优先选用具冲击力的展示字形（刀隶锋芒 / 倾斜厚重黑体）配炽烈琥珀金×冷象牙白或电光青渐变，字号超大撑满张力，避免温吞呆板的常规正黑居中公告感。",
+        "主体与声场空间融合：用精细声波弧线/柔光晕让暗场雕塑与画布浑然一体，底部实体票根区干干净净排布时间地点、三组阵容、高亮票价与真二维码；绝不在画面四周堆砌无意义的微小装饰英文串。"
+      ],
+      "palette_hint": "深邃暗夜底 (#070A0F) 搭配炽烈暖琥珀/熔金 (#F08A3C / #F4C07A) 与冷电光青 (#4CC3E8) 呼应主视觉光影；底部信息区推荐大胆撞色采用温润象牙纸白 (#EFEAE0) + 深炭黑字 + 炽橙高亮点睛，制造收藏级海报层次。",
+      "fonts_pref": {
+        "display_zh": ["AlimamaDaoLiTi-Regular.ttf", "DouyinSansBold.ttf", "AlimamaShuHeiTi-Bold.ttf"],
+        "body_zh": ["MiSans-Regular.ttf", "NotoSansSC-VF.ttf"],
+        "accent_en": ["RobotoFlex-VF.ttf", "RozhaOne-Regular.otf"]
+      },
+      "recommended_tools": ["procedural_fx", "gradient_engine", "qr"],
+      "avoid": [
+        "严禁做成四平八稳的全黑底传统公告板或古典音乐会通知单。",
+        "严禁在边缘/角落塞入无意义的微弱英文杂串或假参数编号。"
+      ]
+    },
+    "steampunk-retro": {
+      "name": "蒸汽朋克 / 维多利亚复古",
+      "aliases": ["蒸汽朋克", "复古", "维多利亚", "黄铜", "齿轮", "机械复古", "古典市集", "奇幻市集", "steampunk", "victorian", "retro-industrial"],
+      "cluster": "vintage-craft",
+      "soul": [
+        "高质感工业浪漫与博物馆策展画册感：采用『暗场星盘首屏 → 中段做旧羊皮纸雕花亮色插页（附黑金核心数据横条）→ 尾屏回归深墨铜日程与票务收束』的强明暗双材质节奏，彻底避免通篇暗褐发闷。",
+        "装饰细节精致克制：以细腻双线维多利亚角花、黄铜铆钉分隔线、精准齿轮剪影与极轻复古纸纹颗粒托起仪式感，保持正文区域干净通透。",
+        "戏剧化复古字形混排：中文用雄浑典雅的大楷/刀隶做鎏金大标，配复古装饰英文（Trochut / EB Garamond Italic）做副题；引入 SVG 徽标务必留足宽裕空间并使用 object-fit:contain 防止末位字母被裁。"
+      ],
+      "palette_hint": "深墨铜/胡桃黑 (#140F0B) 与做旧羊皮纸 (#F1E6D0) 明暗交替；拉丝黄铜金 (#D4A24C) 与蒸汽铜红 (#B8472A) 点睛，文字区保证高反差清晰易读。",
+      "fonts_pref": {
+        "display_zh": ["AlimamaDongFangDaKai-Regular.ttf", "AlimamaDaoLiTi-Regular.ttf", "NotoSerifSC-VF.ttf"],
+        "body_zh": ["LXGWWenKai-Regular.ttf", "NotoSerifSC-VF.ttf", "MiSans-Regular.ttf"],
+        "accent_en": ["Trochut-Regular.ttf", "EBGaramond-Italic.ttf"]
+      },
+      "recommended_tools": ["procedural_fx", "qr"],
+      "avoid": [
+        "避免满屏深褐色没有亮纸节奏反转，也避免 SVG 徽标右侧字母被裁切。",
+        "避免用廉价网页虚线充数，保持复古蚀刻与纸张触感统一。"
+      ]
+    },
+    "tech-minimal": {
+      "name": "科技简约 / 精密工业设计",
+      "aliases": ["科技简约", "极简科技", "苹果风", "工业设计", "硬件发布", "AI发布", "极简", "极简主义", "tech-minimal", "swiss-tech", "minimal-tech"],
+      "cluster": "modern-minimal",
+      "soul": [
+        "Bang & Olufsen / Leica / 高端工业设计大片美学——核心法则『主体-背景明暗强反差』：遇到浅银/拉丝钛铝/白色/玻璃等浅色产品主体时，优先以深邃暖炭黑/曜石暗影棚（配柔和环状漫反射光晕）承托上半主视觉，让金属高光与立体雕塑感震撼跃出；下半衔接温润米白/浅钛灰建筑感信息区（上暗下明强撞色），切忌把浅银产品放在浅白底上导致对比发淡发飘！若产品本体为纯黑深色，则反向用纯净浅影棚底凸显轮廓。",
+        "自信大胆的视觉构图：采用非对称大片构图（左侧超大粗细对比主标 + 简短宣言，右侧高质感产品主体大尺度入画并留出充裕边缘呼吸距，绝不顶穿边框），下半浅色信息区利落排布三栏亮点、大号醒目价格、发售日期与深色高级二维码卡片。",
+        "精密排版与零瑕疵细节：所有价格、型号、数量数字统一现代无衬线/等宽数字体（RobotoFlex / MiSans），严禁花体数字；严禁文字末端撞入产品轮廓或底座，严禁在产品四周堆砌多余英文标注线或竖排微弱杂字。"
+      ],
+      "palette_hint": "浅银/金属产品推荐『上暗下明』双区高反差：上半深暖炭黑 (#111215) + 极轻金属冷暖光晕衬托产品高光；下半温润建筑米白 (#F4F2EC) + 炭黑排版 + 产品本色（如焦糖铜 #C86D3B / 激光橙 #E65322）精准点睛。",
+      "fonts_pref": {
+        "display_zh": ["AlimamaShuHeiTi-Bold.ttf", "MiSans-Regular.ttf", "NotoSansSC-VF.ttf"],
+        "body_zh": ["MiSans-Regular.ttf", "NotoSansSC-VF.ttf"],
+        "accent_en": ["RobotoFlex-VF.ttf", "AlimamaAgileVF-Thin.ttf"]
+      },
+      "recommended_tools": ["qr", "gradient_engine"],
+      "avoid": [
+        "严禁将浅银/白色产品淹没在同明度浅灰白底上导致画面发淡缺乏第一眼冲击力。",
+        "严禁文字末端撞入产品透明抠图或底座，也严禁在边缘添加竖排微弱装饰杂字或重复产品标注线。"
+      ]
+    },
+    "modern-brand-product": {
+      "name": "当代新消费 / 商业品牌主视觉",
+      "aliases": ["商业海报", "新品发布", "咖啡", "音频", "耳机", "消费品", "生活方式", "时尚杂志", "品牌主视觉", "brand-product", "editorial-modern"],
+      "cluster": "editorial-commercial",
+      "soul": [
+        "一线独立设计工作室的当代商业海报质感（杂志大片冲击力 × 清晰转化信息）：先看产品明暗——浅色/金属/玻璃主体用深邃暗场影棚托出惊艳高光，深色主体用纯净亮调材质底凸显轮廓，确保缩略图第一眼就有奢侈品级视觉抓力。",
+        "打破保守平庸排版：采用大尺度主标宣言 + 产品主体非对称空间对话 + 明暗撞色信息底区（如上暗主视觉 × 下亮商业卖点与高对比二维码卡），既有艺术收藏感又有毫不拖泥带水的转化力。",
+        "色彩鲜活高级：从产品本体材质提炼 1 组高质感强调色贯穿全图，所有数字与信息分组干干净净，严禁编造无关英文杂串。"
+      ],
+      "palette_hint": "遵循主体-背景强反差原则（浅色产品配深影棚+亮底信息区，深色产品配亮影棚+深底托价区），强调色精准取自产品核心材质色。",
+      "fonts_pref": {
+        "display_zh": ["AlimamaShuHeiTi-Bold.ttf", "DouyinSansBold.ttf", "AlimamaDongFangDaKai-Regular.ttf"],
+        "body_zh": ["MiSans-Regular.ttf", "NotoSansSC-VF.ttf"],
+        "accent_en": ["RobotoFlex-VF.ttf", "RozhaOne-Regular.otf"]
+      },
+      "recommended_tools": ["qr", "gradient_engine", "imageops"],
+      "avoid": [
+        "避免做成发淡无冲击力的浅底浅物图，也避免土味电商牛皮癣堆砌。",
+        "避免编造无关的边缘英文装饰词或重复标注线。"
+      ]
+    },
+    "pop-zine-street": {
+      "name": "波普拼贴 / 街头潮酷 / Zine",
+      "aliases": ["潮酷", "朋克", "拼贴", "波普", "街头", "酸性", "Y2K", "小红书潮流", "zine", "pop", "street", "acid"],
+      "cluster": "expressive-pop",
+      "soul": [
+        "高能量视觉冲击与手作态度：撞色大胆明快、破框叠加、贴纸白边、偏移硬阴影与非规整展示字带来扑面而来的年轻生命力。",
+        "用真实触感拉高格调：结合撕纸边缘、半调网点、印刷颗粒与利落网格框，让“热闹”变成有品位的潮流视觉而非杂乱堆砌。"
+      ],
+      "palette_hint": "高饱和主撞色（如荧光粉/酸性绿/钴蓝/亮黄）配高反差炭黑与纸白压阵，保持视觉焦点清晰。",
+      "fonts_pref": {
+        "display_zh": ["SmileySans-Oblique.ttf", "DouyinSansBold.ttf", "ZCOOLKuaiLe-Regular.ttf"],
+        "body_zh": ["MiSans-Regular.ttf", "NotoSansSC-VF.ttf"],
+        "accent_en": ["Ranchers-Regular.ttf", "Sigmar-Regular.ttf", "Frijole-Regular.ttf"]
+      },
+      "recommended_tools": ["glyph_art", "procedural_fx", "popout_compose", "roi_shader", "qr"],
+      "avoid": [
+        "避免所有元素一样大互相抢戏，仍需明确 1 个超大核心视觉锚点。"
+      ]
+    },
+    "neo-chinese-modern": {
+      "name": "当代新中式 / 东方美学",
+      "aliases": ["新中式", "国风", "茶礼", "书画", "东方", "宋代", "水墨", "节气", "neo-chinese", "oriental"],
+      "cluster": "eastern-modern",
+      "soul": [
+        "当代东方极简与诗意张力：把宣纸留白、水墨浓淡或古典书法笔意，与现代精密编排结合，呈现年轻、清雅、国际化的新东方视觉，而非陈旧老干部挂历。",
+        "敢于用超大单字书法/楷隶做空间建筑，搭配精致细巧的正文与印章式小焦点。"
+      ],
+      "palette_hint": "温润宣纸/月白/墨青/黛黑为底，辅以松石青、朱砂或冷茶金作克制点睛。",
+      "fonts_pref": {
+        "display_zh": ["AlimamaDongFangDaKai-Regular.ttf", "AlimamaDaoLiTi-Regular.ttf", "NotoSerifSC-VF.ttf"],
+        "body_zh": ["LXGWWenKai-Regular.ttf", "NotoSerifSC-VF.ttf"],
+        "accent_en": ["EBGaramond-Regular.ttf", "EBGaramond-Italic.ttf"]
+      },
+      "recommended_tools": ["procedural_fx", "imageops", "gradient_engine", "qr"],
+      "avoid": [
+        "避免滥用廉价矢量祥云/红灯笼/龙纹边框，用留白与材质表现东方高级感。"
+      ]
+    }
+  },
+  "tool_snippets": {
+    "qr": {
+      "label": "真二维码生成",
+      "when": "文案含链接或需扫码购票/参与时必用",
+      "cmd": "python \"{SCRIPTS}/qr.py\" generate --data \"<URL>\" --out \"<dir>/qr.png\" --size 480 --fg \"#111111\" --bg \"#FFFFFF\""
+    },
+    "imageops": {
+      "label": "底图边缘渐隐融底 / 调色",
+      "when": "主图需与背景无痕融合时按需使用",
+      "cmd": "python \"{SCRIPTS}/imageops.py\" fade-edge \"<in.jpg>\" --sides top,bottom --feather 0.25 --out \"<out.png>\""
+    },
+    "gradient_engine": {
+      "label": "OKLCH 防断层感知渐变",
+      "when": "需细腻多色渐变或渐隐遮罩 PNG/CSS 时按需使用",
+      "cmd": "python \"{SCRIPTS}/gradient_engine.py\" generate --stops \"#0B1020,#1E2B58,#E86A33\" --space oklch --dither --format png --width {W} --height {H} --out \"<dir>/bg_grad\""
+    },
+    "procedural_fx": {
+      "label": "程序化纸纹/颗粒/撕纸/干刷肌理",
+      "when": "需复古纸张、胶片/孔版颗粒、撕纸或手绘框质感时按需使用",
+      "cmd": "python \"{SCRIPTS}/procedural_fx.py\" riso-grain --width {W} --height {H} --out \"<dir>/grain.png\" --seed 7"
+    },
+    "cutout": {
+      "label": "主体抠图与环境光融合",
+      "when": "需将主体从背景抠出做破框/穿插排版时按需使用",
+      "cmd": "python \"{SCRIPTS}/cutout.py\" \"<in.jpg>\" \"<out.png>\" --trim --contact-shadow"
+    },
+    "glyph_art": {
+      "label": "非规整艺术字（贴纸/拼贴/半调/挤出）",
+      "when": "潮流/朋克/波普主标题需强艺术字形态时按需使用",
+      "cmd": "python \"{SCRIPTS}/glyph_art.py\" sticker --text \"<主标>\" --font \"<font.ttf>\" --out \"<dir>/title.svg\""
+    },
+    "popout_compose": {
+      "label": "模切贴纸与画框破框合成",
+      "when": "人物或主体需破出相框/卡片边缘时按需使用",
+      "cmd": "python \"{SCRIPTS}/popout_compose.py\" frame-popout --in \"<subject.png>\" --out \"<dir>/pop.png\" --frame polaroid"
+    },
+    "roi_shader": {
+      "label": "多区域局部像素滤镜（热力/半调/波浪/色散）",
+      "when": "需对实拍图局部施加先锋视觉滤镜时按需使用",
+      "cmd": "python \"{SCRIPTS}/roi_shader.py\" apply --in \"<in.jpg>\" --shader halftone --out \"<dir>/fx.png\""
+    },
+    "three_studio": {
+      "label": "离线 Three.js 真 3D 透明元素",
+      "when": "需真 3D 立体字/玻璃环/金属雕塑透明图时按需使用",
+      "cmd": "python \"{SCRIPTS}/three_studio.py\" render --preset glass-ring --transparent --trim --width 1000 --height 1000 --out \"<dir>/obj3d.png\""
+    }
+  }
+}

@@ -88,6 +88,5 @@
 python scripts/scaffold.py <slug> --size rollup               # 2362×5906 @2x sRGB 150dpi / 成品 80×200cm
 python scripts/check_slop.py <proj>/src
 python scripts/check_overflow.py <proj>/src
-python scripts/check_compliance.py <proj>/src --format rollup --annotate-html
 python scripts/export.py --source <proj> --output <proj>/export/rollup.png   # 4724×11812
 ```

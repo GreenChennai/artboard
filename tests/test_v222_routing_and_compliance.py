@@ -32,7 +32,6 @@ class TestV222RegistriesAndIntegrity(unittest.TestCase):
         self.styles_reg = json.loads((REGISTRIES / "styles-registry.json").read_text(encoding="utf-8"))
         self.moods_reg = json.loads((REGISTRIES / "moods-registry.json").read_text(encoding="utf-8"))
         self.formats_reg = json.loads((REGISTRIES / "formats-registry.json").read_text(encoding="utf-8"))
-        self.comp_reg = json.loads((REGISTRIES / "compliance-rules.json").read_text(encoding="utf-8"))
 
     def test_styles_and_moods_registries(self):
         styles = self.styles_reg["styles"]
@@ -42,15 +41,15 @@ class TestV222RegistriesAndIntegrity(unittest.TestCase):
         self.assertEqual(len(self.styles_reg["domains"]), 16)
         self.assertEqual(len(self.moods_reg["moods"]), 12)
 
-        whitelist_dirs = {f["dir"] for f in self.comp_reg["fonts"]["whitelist"]}
-        self.assertEqual(len(whitelist_dirs), 36)
+        font_dirs = {p.name for p in (ROOT / "fonts").iterdir() if p.is_dir()}
+        self.assertGreaterEqual(len(font_dirs), 30)
 
         hex_re = re.compile(r"^#[0-9A-Fa-f]{6}$")
         for s in styles:
             for k in ("bg", "surface", "ink", "muted", "primary", "accent"):
                 self.assertRegex(s["palette"][k], hex_re, f"{s['slug']} palette.{k}")
-            self.assertIn(s["fonts"]["display"], whitelist_dirs, s["slug"])
-            self.assertIn(s["fonts"]["body"], whitelist_dirs, s["slug"])
+            self.assertIn(s["fonts"]["display"], font_dirs, s["slug"])
+            self.assertIn(s["fonts"]["body"], font_dirs, s["slug"])
             self.assertTrue(s.get("avoid_when", "").strip(), s["slug"])
             if s["code_fidelity"] < 70:
                 self.assertEqual(s["bitmap_assist"], "required", s["slug"])
@@ -66,46 +65,30 @@ class TestV222RegistriesAndIntegrity(unittest.TestCase):
                 for sl in m.get(key, []):
                     self.assertIn(sl, slugs, f"mood {m['slug']} {key}: {sl}")
 
-    def test_formats_and_compliance_registries(self):
+    def test_formats_registry(self):
         formats = self.formats_reg["formats"]
-        self.assertGreaterEqual(len(formats), 25)
+        self.assertGreaterEqual(len(formats), 26)
         legacy_18 = {
             "xhs", "long", "banner", "kv", "square", "vertical", "card", "a4p",
-            "trifold", "rollup", "gzh", "yt", "og", "ig", "channel", "taobao", "a3p", "slide",
+            "trifold", "rollup", "gzh", "yt", "og", "ig", "channel", "taobao", "a3p", "slide", "gzh_long",
         }
         self.assertTrue(legacy_18.issubset(set(formats.keys())))
         for name, spec in formats.items():
             doc = ROOT / spec["format_doc"]
             self.assertTrue(doc.exists(), f"format {name} doc missing: {spec['format_doc']}")
 
-        ad_rules = self.comp_reg["ad_law_rules"]
-        self.assertGreaterEqual(len(ad_rules), 75)
-        ids = set()
-        for r in ad_rules:
-            self.assertNotIn(r["id"], ids)
-            ids.add(r["id"])
-            self.assertEqual(r["severity"], "ADVISORY")
-            re.compile(r["pattern"])
-            fix = r["single_fix"].strip()
-            self.assertTrue(fix, r["id"])
-            self.assertNotIn(" / ", fix, f"Rule {r['id']} single_fix has multiple options: {fix}")
-
     def test_docs_and_skill_integrity(self):
         skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
         lines = skill.splitlines()
-        self.assertLessEqual(len(lines), 75, f"SKILL.md too long: {len(lines)} lines")
-        self.assertIn("version: 2.2.3", skill)
-        for token in ("style_router.py", "check_compliance.py", "client-override-rescue.md"):
+        self.assertLessEqual(len(lines), 65, f"SKILL.md too long: {len(lines)} lines")
+        self.assertIn("version: 2.2.4", skill)
+        for token in ("context_engine.py", "compile", "patch"):
             self.assertIn(token, skill)
+        self.assertNotIn("check_compliance.py", skill)
 
         catalog = (ROOT / "references" / "styles-catalog.md").read_text(encoding="utf-8")
         for s in self.styles_reg["styles"]:
             self.assertIn(s["slug"], catalog, f"Missing slug in styles-catalog.md: {s['slug']}")
-
-        rescue = (ROOT / "references" / "client-override-rescue.md").read_text(encoding="utf-8")
-        self.assertGreaterEqual(len(rescue.splitlines()), 120)
-        for kw in ("五彩斑斓的黑", "Logo", "红配绿", "client-override"):
-            self.assertIn(kw, rescue)
 
         # Verify all referenced local paths in SKILL.md exist
         for m in re.findall(r"(?:references|data/registries|scripts|docs|fonts)/[A-Za-z0-9_.\-/]+", skill):
@@ -220,102 +203,30 @@ class TestV222RoutingStress(unittest.TestCase):
         self.assertTrue(d["mood_conflict"]["conflict"], f"Expected conflict for {conflict_pair}: {d['mood_conflict']}")
 
 
-class TestV222ComplianceAndClientOverride(unittest.TestCase):
-    def test_ad_law_non_blocking_dual_advisory_and_idempotent_annotate(self):
+class TestV224ScaffoldAndSlopP0(unittest.TestCase):
+    def test_slop_blocks_only_hard_p0(self):
         with tempfile.TemporaryDirectory() as td:
-            proj = Path(td) / "ad_test"
-            src = proj / "src"
-            src.mkdir(parents=True)
-            (proj / "project.json").write_text(json.dumps({"format": "taobao", "width": 800, "height": 800}), encoding="utf-8")
-            html = src / "index.html"
-            html.write_text(
-                """<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><style>
-body { font-family: 'Noto Sans SC', sans-serif; background: #FFFFFF; color: #1A1A1A; }
-h1 { font-size: 48px; }
-p { font-size: 24px; }
-</style></head>
-<body>
-  <h1 class="title">全网销量第一护肤精华</h1>
-  <p class="claim">独家配方根治敏感肌，保本保息稳赚不赔</p>
-  <p class="edu">名师押题100%提分冲刺班</p>
-</body></html>
-""",
-                encoding="utf-8",
-            )
-            rep = proj / "ad_report.md"
-            r1 = run_py("check_compliance.py", str(proj), "--annotate-html", "--write-project-json", "--report-md", str(rep))
-            self.assertEqual(r1.returncode, 0, f"ADVISORY must NEVER block (exit 0)! got {r1.returncode}: {r1.stdout} {r1.stderr}")
-            data = json.loads(r1.stdout)
-            self.assertTrue(data["pass"], data)
-            self.assertEqual(data["blocking"], [])
-            advs = data["ad_law_advisories"]
-            self.assertGreaterEqual(len(advs), 4, advs)
-            for a in advs:
-                self.assertEqual(a["severity"], "ADVISORY")
-                self.assertTrue(a["single_fix"].strip())
-
-            annotated_1 = html.read_text(encoding="utf-8")
-            cnt_1 = annotated_1.count("<!-- compliance-advisory")
-            self.assertGreaterEqual(cnt_1, 4)
-            self.assertIn("single-fix:", annotated_1)
-
-            # Second run must be idempotent
-            r2 = run_py("check_compliance.py", str(proj), "--annotate-html")
-            self.assertEqual(r2.returncode, 0)
-            annotated_2 = html.read_text(encoding="utf-8")
-            self.assertEqual(annotated_2.count("<!-- compliance-advisory"), cnt_1, "HTML annotation is not idempotent!")
-
-            # Report markdown + project.json trace
-            rep_txt = rep.read_text(encoding="utf-8")
-            self.assertIn("广告法风险提示", rep_txt)
-            self.assertIn("唯一修改方案", rep_txt)
-            pj = json.loads((proj / "project.json").read_text(encoding="utf-8"))
-            self.assertGreaterEqual(len(pj.get("ad_law_advisories", [])), 4)
-
-    def test_unauthorized_font_p0_block(self):
-        with tempfile.TemporaryDirectory() as td:
-            html = Path(td) / "bad_font.html"
-            html.write_text(
-                "<!doctype html><html><head><style>body{font-family:'Microsoft YaHei',sans-serif;}</style></head><body><h1>测试</h1></body></html>",
-                encoding="utf-8",
-            )
-            r = run_py("check_compliance.py", str(html))
-            self.assertEqual(r.returncode, 1, f"Microsoft YaHei must trigger P0 exit 1: {r.stdout}")
-            data = json.loads(r.stdout)
-            self.assertFalse(data["pass"])
-            self.assertIn("思源黑体", r.stdout)
-
-    def test_client_override_exempts_p1_but_blocks_p0(self):
-        with tempfile.TemporaryDirectory() as td:
-            src = Path(td) / "override_case"
+            src = Path(td) / "slop_case"
             src.mkdir()
             html = src / "index.html"
-            # P1 only (garish red-yellow + raw hex), no P0
             html.write_text(
                 """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><style>
-body { background: #FF0000; color: #FFFF00; font-family: 'Noto Sans SC', sans-serif; }
-h1 { font-size: 64px; line-height: 1.4; letter-spacing: -0.05em; }
-.a{color:#111111}.b{color:#222222}.c{color:#333333}.d{color:#444444}.e{color:#555555}.f{color:#666666}
-.g{color:#777777}.h{color:#888888}.i{color:#999999}.j{color:#AAAAAA}.k{color:#BBBBBB}.l{color:#CCCCCC}.m{color:#DDDDDD}
-</style></head><body><h1>大促狂欢</h1></body></html>""",
+body { background: linear-gradient(135deg, #4f46e5, #06b6d4); color: #fff; font-family: 'Noto Sans SC', sans-serif; }
+h1 { font-size: 64px; line-height: 1.1; }
+</style></head><body><h1>电音之夜</h1></body></html>""",
                 encoding="utf-8",
             )
-            r_strict = run_py("check_slop.py", str(src), "--strict")
-            self.assertEqual(r_strict.returncode, 1, f"Expected strict P1 fail: {r_strict.stdout}")
+            # Creative purple/blue gradient + tight display title must NOT block default check_slop
+            r_ok = run_py("check_slop.py", str(src))
+            self.assertEqual(r_ok.returncode, 0, f"Creative styles should not P0 block: {r_ok.stdout}")
 
-            r_override = run_py("check_slop.py", str(src), "--strict", "--client-override")
-            self.assertEqual(r_override.returncode, 0, f"Client override should exempt P1: {r_override.stdout}")
-            d_ov = json.loads(r_override.stdout)
-            self.assertTrue(d_ov.get("exempted_p1"), d_ov)
-
-            # Inject P0 external-ref -> must STILL fail even with --client-override
+            # Inject P0 external-ref -> must STILL fail
             html.write_text(
                 html.read_text(encoding="utf-8").replace("</head>", '<link rel="stylesheet" href="https://cdn.example.com/a.css"></head>'),
                 encoding="utf-8",
             )
-            r_p0 = run_py("check_slop.py", str(src), "--strict", "--client-override")
-            self.assertEqual(r_p0.returncode, 1, "P0 must NEVER be exempted by --client-override!")
+            r_p0 = run_py("check_slop.py", str(src))
+            self.assertEqual(r_p0.returncode, 1, "P0 external-ref must block!")
 
     def test_scaffold_new_presets_emit_format_metadata(self):
         with tempfile.TemporaryDirectory() as td:

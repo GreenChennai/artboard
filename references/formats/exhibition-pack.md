@@ -96,7 +96,5 @@
 ```bash
 # 展板/灯箱小样走注册预设 a3p（1754×2480 @2x CMYK 300dpi 出血3mm 安全60px）
 python scripts/scaffold.py <slug> --size a3p
-python scripts/check_compliance.py <proj>/src --format a3p --strict
 # 背景墙/包装无注册预设：按成品尺寸自建画布并写入 project.json 的 size/format，传项目目录机检
-python scripts/check_compliance.py <proj>/src --strict
 ```

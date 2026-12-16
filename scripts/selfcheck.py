@@ -378,8 +378,7 @@ NUM_CHECKS = (
     ("字体族数", ("fonts/download.json", _count_fonts),
      (("README.md", r"(\d+) 款开源中英文字体族"),)),
     ("特效式数", ("references/effects.md", _count_effects),
-     (("SKILL.md", r"视觉特效 (\d+) 式"),
-      ("README.md", r"视觉特效 (\d+) 式"),
+     (("README.md", r"视觉特效 (\d+) 式"),
       ("references/effects.md", r"视觉特效分册\((\d+) 式"))),
     ("风格方向数", ("references/styles-catalog.md", _count_style_directions),
      (("references/styles-catalog.md", r"^#\s*风格气质总表\((\d+) 方向"),
@@ -517,6 +516,9 @@ def check_route(rep: Report) -> None:
         rep.add("route", "FAIL", "SKILL.md 不存在")
         return
     text = read(skill)
+    if "context_engine.py" in text and os.path.isfile(os.path.join(ROOT, "scripts", "context_engine.py")):
+        rep.add("route", "PASS", "动态上下文引擎模式（context_engine.py 按需拼装，免 SKILL.md 穷举目录）")
+        return
     covered = set(re.findall(r"references/[\w\-./]+\.md", text))
     covered |= set(re.findall(r"docs/[\w\-./]+\.md", text))
     covered_dirs = {c.rsplit("/", 1)[0] + "/" for c in covered}

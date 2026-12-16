@@ -82,11 +82,7 @@
 
 ```bash
 python scripts/scaffold.py <slug> --size vertical        # 1080×1920 @2x sRGB 72dpi
-python scripts/check_compliance.py <proj>/src --format vertical --strict
 python scripts/scaffold.py <slug> --size yt              # 1280×720 @2x sRGB 72dpi
-python scripts/check_compliance.py <proj>/src --format yt --strict
 python scripts/scaffold.py <slug> --size channel         # 1080×1260 @2x sRGB 72dpi
-python scripts/check_compliance.py <proj>/src --format channel --strict
 python scripts/scaffold.py <slug> --size bili            # 1146×717 @2x sRGB 72dpi
-python scripts/check_compliance.py <proj>/src --format bili --strict
 ```

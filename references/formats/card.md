@@ -91,6 +91,5 @@
 python scripts/scaffold.py <slug> --size card                  # 1063×638 @1x CMYK 300dpi 出血3mm
 python scripts/check_slop.py <proj>/src
 python scripts/check_overflow.py <proj>/src
-python scripts/check_compliance.py <proj>/src --format card --annotate-html
 python scripts/export.py --source <proj> --output <proj>/export/front.png
 ```

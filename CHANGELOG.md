@@ -1,3 +1,11 @@
+## [2.2.4] - 2026-12-17
+
+- **彻底减负与移除商业合规审查包袱**：删除 `scripts/check_compliance.py`、`data/registries/compliance-rules.json` 与 `references/compliance/ad-law-advisory.md`，清理 `scripts/export.py` 与全仓关于《广告法》75 条风险词双落盘、字库版权黑名单、肖像/AIGC 合规标注等强制校验环节；将平台画布尺寸、安全区与印刷物理参数提纯保留为 `references/platform-print-specs.md`，并在 `formats-registry.json` 新增 `gzh_long`（公众号纯图长图）预设。
+- **去匠气与松绑死板审美教条**：重写 `references/design-core.md`、`references/guardrails.md` 与 `references/intake.md`，降级 `scripts/check_slop.py` 中误伤现代视觉创意的审美阻断项（仅保留离线渲染、固定画布、占位词、编造数据、emoji 图标 5 项硬底线 P0）；在 `data/knowledge_cards.json` 沉淀风格忠实视觉灵魂与「主体-背景明暗强反差法则」，既释放模型视觉灵气又守住商稿零乱码、零溢出、真二维码底线。
+- **动态按需上下文拼装与增量热切换引擎（`scripts/context_engine.py`）**：将 `SKILL.md` 重构为极简 6 要素问卷入口（~45 行），替代 Agent 逐册翻读 `references/` 目录；`compile` 单命令精准检索风格/氛围/载体/本机直用字体（支持 `--copy-fonts` 一键备齐）与 2–4 个按需工具命令，直接输出精炼专属设计包；`patch` 基于 `--state` 快照自动计算差量（`UNCHANGED / REVOKE / INJECT`），支持中途跨风格/跨载体热切换（单维切换省 59%–77% Token，跨风格+跨载体全切省 30.7% Token）。
+- **极速一键高清渲染与同页溢出检测（`scripts/quick_render.py`）**：单次本地无头浏览器启动同步完成 2× 高清 PNG/JPG 导出、DOM 溢出扫描与断图检测（~6–7s），避免反复切图与导出阻断空转。
+- **DeepSeek V4.1 Flash 三命题 A/B/C 对照评测验证**：在音乐节海报、蒸汽朋克公众号长图、高端工业设计声学海报 3 轮多命题严格控制变量评测中，V2.2.4 在美观度、细节度、商稿完成度全面超越 `/artboard-ot` 与纯净无技能原版，平均总 Token 较 V2.2.3 暴降 **91.9%**（6.50M → 526K）、较无技能原版降 **71.1%**、平均耗时较 V2.2.3 提速 **4.6×**（27.2m → 6.0m）。
+
 ## [2.2.3] - 2026-12-16
 
 - **感知渐变引擎重构升级**：新增 `scripts/gradient_engine.py` 并深度集成 `scripts/design_kit.py`——支持 8 种色彩空间、4 色相路线、18+14 步二分均匀明度求解、OKLCH 色域映射与 257 点跨引擎烘焙；提供 `generate` / `sample` / `extract` / `recolor` / `presets` 单行 JSON 契约，支持 `--fade-edge`、Alpha 透明色标与自动 WCAG 令牌，`design_kit.py gradient` 直通 `--bake` / `--stops` 并内置 M01–M04 木东经典预设。

@@ -81,9 +81,6 @@
 
 ```bash
 python scripts/scaffold.py <slug> --size taobao           # 800×800 @2x sRGB 72dpi
-python scripts/check_compliance.py <proj>/src --format taobao --strict
 python scripts/scaffold.py <slug> --size taobao34         # 750×1000 @2x sRGB 72dpi
-python scripts/check_compliance.py <proj>/src --format taobao34 --strict
 python scripts/scaffold.py <slug> --size detail           # 750×1500 @2x sRGB 72dpi 单张切片
-python scripts/check_compliance.py <proj>/src --format detail --strict
 ```

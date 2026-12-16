@@ -86,9 +86,6 @@
 
 ```bash
 python scripts/scaffold.py <slug> --size poster          # 1200×1800 @2x CMYK 300dpi 出血3mm
-python scripts/check_compliance.py <proj>/src --format poster --strict
 python scripts/scaffold.py <slug> --size a3p             # 1754×2480 @2x CMYK 300dpi 出血3mm
-python scripts/check_compliance.py <proj>/src --format a3p --strict
 python scripts/scaffold.py <slug> --size kv              # 1920×1080 @2x sRGB 72dpi
-python scripts/check_compliance.py <proj>/src --format kv --strict
 ```

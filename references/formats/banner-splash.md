@@ -84,7 +84,5 @@
 
 ```bash
 python scripts/scaffold.py <slug> --size banner           # 1920×600 @2x sRGB 72dpi
-python scripts/check_compliance.py <proj>/src --format banner --strict
 python scripts/scaffold.py <slug> --size splash           # 1080×1920 @2x sRGB 72dpi
-python scripts/check_compliance.py <proj>/src --format splash --strict
 ```

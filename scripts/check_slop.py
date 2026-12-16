@@ -67,28 +67,28 @@ import sys
 RULE_META = {
     "external-ref": ("P0", "离线铁律 2:HTML 引用 http(s) 资源"),
     "canvas-discipline": ("P0", "铁律 1:position:fixed / 100vh / 100vw(H5 页降 P1)"),
-    "ai-default-indigo": ("P0", "默认 LLM 强调色(Tailwind indigo/violet 7 个 hex)"),
-    "purple-gradient": ("P0", "紫/蓝紫渐变(大众脸第一名)"),
-    "trust-gradient": ("P0", "蓝→青两段式「信任渐变」"),
     "emoji-icon": ("P0", "emoji 当图标(结构语境)"),
     "invented-metric": ("P0", "编造指标(10× faster / 效率提升 N 倍…)"),
     "filler-copy": ("P0", "填充文案(lorem ipsum / 待补充…)"),
-    "sans-display": ("P0", "标题硬编码 Inter/Roboto/system-ui 当展示体"),
-    "cjk-leading": ("P0", "中文标题行高 < 1.3(强制换行 P0 / 单行 P1)"),
-    "left-accent-card": ("P1", "圆角卡 + 左彩边(AI 仪表盘卡)"),
-    "all-caps-no-tracking": ("P1", "uppercase 无 ≥0.06em 字距(token 感知)"),
-    "raw-hex": ("P1", ":root 外裸 hex > 12 个"),
-    "accent-overuse": ("P1", "正文里强调色引用 > 6 次"),
-    "cjk-negative-tracking": ("P1", "中文标题负字距(促销风例外)"),
-    "garish-red-yellow": ("P1", "土味高饱和纯红+纯黄撞色(建议改朱砂暗红+暖金)"),
+    "ai-default-indigo": ("P2", "常见默认 Tailwind indigo/violet 强调色(非阻断提示)"),
+    "purple-gradient": ("P2", "紫/蓝紫渐变(请确认契合夜场/赛博/先锋等题材，非阻断)"),
+    "trust-gradient": ("P2", "蓝→青两段式渐变(非阻断提示)"),
+    "sans-display": ("P1", "标题仅用系统默认无衬线(建议改用本地性格字体提升张力)"),
+    "cjk-leading": ("P1", "中文多行标题行高较紧(<1.25 时留意是否压字)"),
+    "left-accent-card": ("P2", "圆角卡 + 左彩边(AI 仪表盘卡)"),
+    "all-caps-no-tracking": ("P2", "uppercase 无 ≥0.06em 字距(token 感知)"),
+    "raw-hex": ("P2", ":root 外裸 hex > 12 个(允许局部精细调色)"),
+    "accent-overuse": ("P2", "正文里强调色引用 > 6 次"),
+    "cjk-negative-tracking": ("P2", "中文标题负字距(大展示标题/冲击风可用)"),
+    "garish-red-yellow": ("P2", "高饱和红+黄撞色(请确认契合波普/潮流/促销风格)"),
     "vertical-long-text": ("P1", "竖排 writing-mode 误用于长段落(>40字)"),
     "keepall-container": ("P1", "word-break:keep-all 挂在容器/正文上(中文正文会溢出)"),
     "faux-bold": ("P1", "单字重字体被请求 ≥600 字重 → 浏览器伪粗体"),
-    "gradient-gray-zone": ("P1", "跨色相渐变 sRGB 中点彩度塌陷(灰色死区)"),
-    "svg-fake-illustration": ("P1", "内联 SVG 手绘插画冒充视觉(>120px、≥3 形状、无 text、无 data-kind)"),
-    "eyebrow-allcaps": ("P2", "眉题式小号全大写宽字距标签(uppercase + ≥0.12em + ≤14px)"),
-    "template-punct": ("P2", "中点拼接元信息(A · B · C)模板标点"),
-    "raw-bw": ("P2", ":root 外纯黑/纯白 #000/#fff(color-mix 内除外)"),
+    "gradient-gray-zone": ("P2", "跨色相渐变 sRGB 中点可能发灰(可改用 gradient_engine.py OKLCH)"),
+    "svg-fake-illustration": ("P1", "内联 SVG 手绘插画冒充写实视觉(>120px、≥3 形状、无 text、无 data-kind)"),
+    "eyebrow-allcaps": ("P2", "眉题式小号全大写宽字距标签"),
+    "template-punct": ("P2", "中点拼接元信息(A · B · C)"),
+    "raw-bw": ("P2", ":root 外纯黑/纯白 #000/#fff"),
 }
 
 # ── 颜色/字符表(与 open-design lint-artifact.ts 同步;改这里要同步 guardrails §5) ──
@@ -575,18 +575,17 @@ def rule_cjk_leading(html: str) -> list[dict]:
             # (rem 严格说挂在根字号上,海报里几乎不这么写行高,按倍数是安全近似)
             px = {"px": num, "%": num / 100.0 * fs}.get(unit, num * fs)
             ratio = px / fs
-            if ratio >= 1.3:
+            if ratio >= 1.15:
                 continue
             has_cjk, forced_br = _cjk_context(html, selector)
             if not has_cjk:
                 continue
-            level = "P0" if forced_br else "P1"
-            msg = (f"`{clip(selector, 50)}` 字号 {fs:.0f}px 却给了行高 {ratio:.2f}"
-                   + (";而且已用 `<br>` 强制排成两行 —— 两行中文会叠在一起。"
-                      if forced_br else "(单行暂时安全,但文案一改就可能撞行)。"))
+            level = "P1"
+            msg = (f"`{clip(selector, 50)}` 字号 {fs:.0f}px 行高 {ratio:.2f} 偏紧"
+                   + ("(含 `<br>` 换行，请目检确认上下行无叠字)。"
+                      if forced_br else "(单行通常安全，多行需留意)。"))
             return [sev(level, "cjk-leading", msg,
-                        "把该规则 `line-height` 提到 1.3–1.4;纯拉丁元素才可以用 1.0–1.2。"
-                        "中英混排时把紧行高只给拉丁那层,别让中文继承父级紧行高。",
+                        "如出现上下行笔画粘连，可将 `line-height` 调整至 1.2–1.35。",
                         f"{selector} {{ {body.strip()} }}", force=True)]
     return []
 

@@ -1,6 +1,6 @@
 {
   "_comment": "generated, do not edit — 由 scripts/gen_script_index.py 重建",
-  "generated_at": "2026-12-16",
+  "generated_at": "2026-12-17",
   "scripts": [
     {
       "name": "_config.py",
@@ -300,9 +300,9 @@
       "purpose": "artboard 尺寸计算器:px / mm / inch / DPI 互转,印刷导出一把算清。",
       "used_by": [
         "docs/scripts.md",
-        "references/compliance/platform-and-print-standards.md",
         "references/export.md",
         "references/material-catalog.md",
+        "references/platform-print-specs.md",
         "references/print-cmyk.md",
         "references/print-production.md",
         "references/sizes-common.md"
@@ -325,37 +325,7 @@
       "purpose": "artboard 开工前检查单(Brief Gate)机检。",
       "used_by": [
         "docs/glossary.md",
-        "docs/scripts.md",
-        "references/intake.md"
-      ]
-    },
-    {
-      "name": "check_compliance.py",
-      "group": "脚本",
-      "internal": false,
-      "purpose": "行业规范机检器:广告法 ADVISORY 风险 · 字库版权 P0 · 平台/印刷/对比度 P0/P1。",
-      "used_by": [
-        "SKILL.md",
-        "docs/scripts.md",
-        "references/client-override-rescue.md",
-        "references/compliance/ad-law-advisory.md",
-        "references/compliance/platform-and-print-standards.md",
-        "references/design-core.md",
-        "references/formats/a4p.md",
-        "references/formats/banner-splash.md",
-        "references/formats/book-brochure.md",
-        "references/formats/card.md",
-        "references/formats/ecommerce.md",
-        "references/formats/exhibition-pack.md",
-        "references/formats/infographic.md",
-        "references/formats/poster.md",
-        "references/formats/ppt.md",
-        "references/formats/rollup.md",
-        "references/formats/trifold.md",
-        "references/formats/video-cover.md",
-        "references/formats/xhs-series.md",
-        "references/guardrails.md",
-        "references/intake.md"
+        "docs/scripts.md"
       ]
     },
     {
@@ -387,9 +357,7 @@
       "purpose": "artboard 渲染后量化审美质检(PIL + numpy 像素指标 + 可选 Playwright DOM 指标)。",
       "used_by": [
         "README.md",
-        "SKILL.md",
-        "docs/scripts.md",
-        "references/design-core.md"
+        "docs/scripts.md"
       ]
     },
     {
@@ -436,7 +404,6 @@
       "internal": false,
       "purpose": "artboard H5 交互页机检(模式 H;规范见 references/h5-interactive.md)。",
       "used_by": [
-        "SKILL.md",
         "docs/scripts.md",
         "references/h5-interactive.md"
       ]
@@ -447,7 +414,6 @@
       "internal": false,
       "purpose": "check_mobile_width.py — 手机窄屏「横向溢出」机检(零 token)",
       "used_by": [
-        "SKILL.md",
         "docs/scripts.md",
         "references/wechat-article.md"
       ]
@@ -459,7 +425,6 @@
       "purpose": "动态视频阅读时长与运动质检门禁:按 --step 扫全片,查越界/阅读时长/并发运动/首尾帧。",
       "used_by": [
         "README.md",
-        "SKILL.md",
         "docs/scripts.md",
         "references/export.md",
         "references/pipeline.md",
@@ -482,8 +447,6 @@
         "references/card-layout.md",
         "references/cjk-typography-css.md",
         "references/client-override-rescue.md",
-        "references/compliance/platform-and-print-standards.md",
-        "references/design-core.md",
         "references/design-review-rubric.md",
         "references/design-thinking.md",
         "references/export.md",
@@ -496,6 +459,7 @@
         "references/material-language.md",
         "references/multi-draft.md",
         "references/pipeline.md",
+        "references/platform-print-specs.md",
         "references/review-loop.md",
         "references/revision-protocol.md",
         "references/typographic-expression.md",
@@ -543,24 +507,18 @@
       "purpose": "artboard AI 味与铁律机检(静态,零渲染)。",
       "used_by": [
         "README.md",
-        "SKILL.md",
         "components/registry/PIPELINE.md",
         "docs/gzh-cover-v2-plan.md",
         "docs/scripts.md",
         "fonts/README.md",
         "references/cjk-typography-css.md",
         "references/client-override-rescue.md",
-        "references/compliance/ad-law-advisory.md",
-        "references/compliance/platform-and-print-standards.md",
-        "references/design-core.md",
         "references/formats/a4p.md",
         "references/formats/card.md",
         "references/formats/ppt.md",
         "references/formats/rollup.md",
         "references/formats/trifold.md",
-        "references/guardrails.md",
         "references/gzh-cover-backgrounds.md",
-        "references/intake.md",
         "references/pipeline.md",
         "references/revision-protocol.md"
       ]
@@ -593,7 +551,6 @@
       "internal": false,
       "purpose": "check_wechat_svg.py — 微信公众号图文/内联 SVG 动效机检(零 token)",
       "used_by": [
-        "SKILL.md",
         "docs/gzh-guide.md",
         "docs/scripts.md",
         "references/wechat-article.md"
@@ -620,11 +577,9 @@
       "purpose": "离线简报构图：生成可编辑的纯字、图文分栏或满版海报和缩略图。",
       "used_by": [
         "README.md",
-        "SKILL.md",
         "docs/failures.md",
         "docs/scripts.md",
         "references/compositing-and-tactile-craft.md",
-        "references/design-core.md",
         "references/effects.md",
         "references/export.md",
         "references/formats/gzh-cover.md",
@@ -661,7 +616,6 @@
       "purpose": "检测本机依赖，或从标准输入批量导入配置；默认只预览键名。",
       "used_by": [
         "README.md",
-        "SKILL.md",
         "docs/scripts.md",
         "docs/setup.md",
         "references/export.md",
@@ -676,11 +630,22 @@
       "purpose": "审片接触表与逐帧动作条生成器:动态 HTML → 带时间戳网格 PNG(全景)/ 高密度动作条 PNG。",
       "used_by": [
         "README.md",
-        "SKILL.md",
         "docs/scripts.md",
         "references/export.md",
         "references/pipeline.md",
         "references/video-motion.md"
+      ]
+    },
+    {
+      "name": "context_engine.py",
+      "group": "脚本",
+      "internal": false,
+      "purpose": "artboard V2.2.4 动态按需上下文拼装与增量热切换引擎。",
+      "used_by": [
+        "SKILL.md",
+        "docs/scripts.md",
+        "references/design-core.md",
+        "references/intake.md"
       ]
     },
     {
@@ -691,7 +656,6 @@
       "used_by": [
         "docs/scripts.md",
         "references/ai-visual-assets.md",
-        "references/design-core.md",
         "references/gzh-cover-assets.md",
         "references/image-language.md",
         "references/imaging.md",
@@ -712,15 +676,12 @@
       "purpose": "artboard 设计速查与参数计算引擎(纯 stdlib, <25ms, 为 Agent 省 Token 且零手抄误差)。",
       "used_by": [
         "README.md",
-        "SKILL.md",
         "docs/scripts.md",
         "references/ai-visual-assets.md",
         "references/animation.md",
         "references/china-aesthetic-system.md",
-        "references/design-core.md",
         "references/design-md-spec.md",
         "references/gradient-background-system.md",
-        "references/intake.md",
         "references/mood-system.md",
         "references/optical-craft-and-bento.md",
         "references/replicate.md",
@@ -762,10 +723,8 @@
         "docs/upstream-issues.md",
         "docs/v2.2-validation.md",
         "references/animation.md",
-        "references/compliance/ad-law-advisory.md",
         "references/dataviz.md",
         "references/depth-3d.md",
-        "references/design-core.md",
         "references/export.md",
         "references/formats/a4p.md",
         "references/formats/acg-merch.md",
@@ -774,6 +733,7 @@
         "references/formats/ppt.md",
         "references/formats/rollup.md",
         "references/formats/trifold.md",
+        "references/guardrails.md",
         "references/imaging.md",
         "references/multi-draft.md",
         "references/pipeline.md",
@@ -800,6 +760,7 @@
         "docs/scripts.md",
         "references/compositing-and-tactile-craft.md",
         "references/formats/gzh-cover.md",
+        "references/guardrails.md",
         "references/modern-css-craft.md",
         "references/pipeline.md",
         "references/replicate.md"
@@ -822,7 +783,6 @@
       "used_by": [
         "docs/scripts.md",
         "references/ai-visual-assets.md",
-        "references/design-core.md",
         "references/video-motion.md"
       ]
     },
@@ -891,7 +851,6 @@
       "used_by": [
         "docs/scripts.md",
         "references/ai-visual-assets.md",
-        "references/design-core.md",
         "references/prompt-reverse.md",
         "references/replicate.md"
       ]
@@ -913,8 +872,7 @@
       "internal": false,
       "purpose": "artboard 字形轮廓导出(fontTools;stdout 单行 JSON)。",
       "used_by": [
-        "docs/scripts.md",
-        "references/design-core.md"
+        "docs/scripts.md"
       ]
     },
     {
@@ -924,10 +882,8 @@
       "purpose": "artboard V2.2.3 艺术字形引擎（稳定 --seed；stdout 单行 JSON）。",
       "used_by": [
         "README.md",
-        "SKILL.md",
         "docs/scripts.md",
         "references/compositing-and-tactile-craft.md",
-        "references/design-core.md",
         "references/formats/gzh-cover.md",
         "references/formats/xhs-series.md",
         "references/replicate.md",
@@ -941,7 +897,6 @@
       "purpose": "artboard 感知渐变引擎 v2.2.3 —— 感知色彩空间插值 / 统一色域映射 / 跨引擎烘焙 / 图像取色与染色。",
       "used_by": [
         "README.md",
-        "SKILL.md",
         "docs/scripts.md",
         "references/compositing-and-tactile-craft.md",
         "references/design-core.md",
@@ -974,7 +929,6 @@
       "purpose": "微信公众号双封面工作站:一次设计,三张产物(主封面/次条/合并预览图)。",
       "used_by": [
         "README.md",
-        "SKILL.md",
         "docs/gzh-cover-v2-plan.md",
         "docs/gzh-guide.md",
         "docs/scripts.md",
@@ -1010,7 +964,6 @@
         "docs/gzh-guide.md",
         "docs/scripts.md",
         "references/ai-visual-assets.md",
-        "references/compliance/platform-and-print-standards.md",
         "references/compositing-and-tactile-craft.md",
         "references/depth-3d.md",
         "references/design-core.md",
@@ -1079,7 +1032,6 @@
       "internal": false,
       "purpose": "跨平台音画混录与响度母带:视频 + WAV → 双遍 EBU R128 loudnorm(-14 LUFS / -1 dBTP)成片。",
       "used_by": [
-        "SKILL.md",
         "docs/scripts.md",
         "docs/v2.2-validation.md",
         "references/video-motion.md"
@@ -1100,7 +1052,6 @@
       "internal": false,
       "purpose": "artboard 工程打包:把瘦身影子项目引用的所有外部文件收集进 zip,可迁移交付。",
       "used_by": [
-        "SKILL.md",
         "docs/glossary.md",
         "docs/scripts.md",
         "references/export.md",
@@ -1141,10 +1092,8 @@
       "purpose": "artboard V2.2.3 Z 轴破框与模切贴纸合成器（单行 JSON stdout，失败退出码 1）。",
       "used_by": [
         "README.md",
-        "SKILL.md",
         "docs/scripts.md",
         "references/compositing-and-tactile-craft.md",
-        "references/design-core.md",
         "references/effects.md",
         "references/formats/gzh-cover.md",
         "references/formats/xhs-series.md",
@@ -1158,7 +1107,6 @@
       "purpose": "artboard 任务预检:渲染环境一次查清,输出人类可读清单 + 单行 JSON。",
       "used_by": [
         "README.md",
-        "SKILL.md",
         "docs/scripts.md",
         "docs/setup.md",
         "references/depth-3d.md",
@@ -1183,7 +1131,6 @@
       "purpose": "artboard V2.2.3 手工印刷质感与程序化纹理工具箱（稳定 --seed；stdout 单行 JSON）。",
       "used_by": [
         "README.md",
-        "SKILL.md",
         "docs/scripts.md",
         "references/compositing-and-tactile-craft.md",
         "references/design-core.md",
@@ -1199,8 +1146,7 @@
       "internal": false,
       "purpose": "artboard 程序化 SVG 纹理/装饰生成器(纯 stdlib,--seed 可复现;stdout 单行 JSON)。",
       "used_by": [
-        "docs/scripts.md",
-        "references/design-core.md"
+        "docs/scripts.md"
       ]
     },
     {
@@ -1212,11 +1158,23 @@
         "SKILL.md",
         "docs/scripts.md",
         "references/china-aesthetic-system.md",
+        "references/design-core.md",
         "references/formats/a4p.md",
         "references/formats/card.md",
         "references/formats/rollup.md",
         "references/formats/trifold.md",
+        "references/guardrails.md",
         "references/optical-craft-and-bento.md"
+      ]
+    },
+    {
+      "name": "quick_render.py",
+      "group": "脚本",
+      "internal": false,
+      "purpose": "artboard V2.2.4 极速高清渲染 + 同页 DOM 溢出检测合体工具。",
+      "used_by": [
+        "SKILL.md",
+        "docs/scripts.md"
       ]
     },
     {
@@ -1257,7 +1215,6 @@
       "internal": false,
       "purpose": "确定性帧级 Seek 视频渲染器:HTML 动效 → MP4/WebM/GIF/序列帧(从精确第 0 帧起,同输入同输出)。",
       "used_by": [
-        "SKILL.md",
         "docs/scripts.md",
         "references/depth-3d.md",
         "references/video-motion.md"
@@ -1270,10 +1227,8 @@
       "purpose": "artboard V2.2.3 多 ROI 像素着色器与照片后期合成器（单行 JSON stdout，失败退出码 1）。",
       "used_by": [
         "README.md",
-        "SKILL.md",
         "docs/scripts.md",
         "references/compositing-and-tactile-craft.md",
-        "references/design-core.md",
         "references/effects.md",
         "references/replicate.md"
       ]
@@ -1285,7 +1240,6 @@
       "purpose": "artboard 项目脚手架:在 artboard-studio/ 下生成海报项目(src/ + export/)。",
       "used_by": [
         "README.md",
-        "SKILL.md",
         "docs/glossary.md",
         "docs/scripts.md",
         "references/depth-3d.md",
@@ -1356,7 +1310,6 @@
       "purpose": "程序化拟音合成器:纯 numpy + stdlib wave,消费 window.EV 打点或单个预设 → 48kHz 16-bit WAV。",
       "used_by": [
         "README.md",
-        "SKILL.md",
         "docs/scripts.md",
         "docs/v2.2-validation.md",
         "references/video-motion.md"
@@ -1388,10 +1341,7 @@
       "internal": false,
       "purpose": "两阶段动态风格路由引擎（Stage 1 题材锁定候选池 → Stage 2 氛围/反垄断/MMR 配额选 Top-N）。",
       "used_by": [
-        "SKILL.md",
         "docs/scripts.md",
-        "references/design-core.md",
-        "references/intake.md",
         "references/mood-system.md",
         "references/styles-catalog.md"
       ]
@@ -1433,7 +1383,6 @@
       "internal": false,
       "purpose": "地图播放器自动化验收 V1-V12(依据 docs/map/research-v7-route-ants.md §四)。",
       "used_by": [
-        "SKILL.md",
         "docs/scripts.md",
         "references/map-studio.md"
       ]
@@ -1445,7 +1394,6 @@
       "purpose": "artboard 真 3D 工作台：离线 Three.js 渲染 / 嵌入 / 预设目录。",
       "used_by": [
         "README.md",
-        "SKILL.md",
         "docs/scripts.md",
         "references/compositing-and-tactile-craft.md",
         "references/depth-3d.md",
@@ -1471,7 +1419,6 @@
       "used_by": [
         "docs/scripts.md",
         "references/cjk-typography-css.md",
-        "references/design-core.md",
         "references/modern-css-craft.md"
       ]
     },

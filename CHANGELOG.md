@@ -1,3 +1,11 @@
+## [2.2.3] - 2026-12-16
+
+- **感知渐变引擎重构升级**：新增 `scripts/gradient_engine.py` 并深度集成 `scripts/design_kit.py`——支持 8 种色彩空间、4 色相路线、18+14 步二分均匀明度求解、OKLCH 色域映射与 257 点跨引擎烘焙；提供 `generate` / `sample` / `extract` / `recolor` / `presets` 单行 JSON 契约，支持 `--fade-edge`、Alpha 透明色标与自动 WCAG 令牌，`design_kit.py gradient` 直通 `--bake` / `--stops` 并内置 M01–M04 木东经典预设。
+- **新增 `/artboard-ot`（Only Tool）纯净工具模式**：`skills/artboard-ot/SKILL.md` 仅提供确定性 CLI、离线库与输入输出契约，零设计方法论/审美规则注入；配套自动化纯度门禁 `tests/test_artboard_ot_purity.py`。
+- **Three.js 3D 制作组件升级**：随仓内置离线 `vendor/three/`（Three.js 0.187.0，MIT，零 CDN），新增 `scripts/three_studio.py`——8 类开箱预设（含中英文 `text-3d` 3D 挤出字）、6 套影棚布光、8 种 PBR 材质、5 组机位，支持外部模型/自定义场景、`--trim` 透明裁边与 `embed` 离线 HTML 时间轴同步（`window.__seek(t)`）；`references/depth-3d.md` 升级为真 3D + CSS 伪 3D 双轨。
+- **高审美实战复刻与开源工具链扩容**：吸收 `rough`、`perfect-freehand`、`p5.riso` 算法，落地 `scripts/glyph_art.py`、`scripts/procedural_fx.py`、`scripts/roi_shader.py`、`scripts/popout_compose.py`；补强 `scripts/export_fallback.py --slice-vertical N` 无接缝多屏长图切屏。
+- **方法论双线反哺沉淀**：新增 `references/compositing-and-tactile-craft.md`，并更新 `design-core.md`、`effects.md`、`replicate.md`、`title-fx.md`、`gradient-background-system.md` 与物料分册等核心文档；确立「真实素材 + 后期合成」铁律、4 套实测分层配方、无接缝长图规范与底纹对比度天花板（≤18% / 不透明度 ≤0.45）。
+
 ## [2.2.2] - 2026-12-15
 
 - **52 套风格 × 12 氛围两阶段动态路由**：新增 `scripts/style_router.py`，以 Stage 1 题材锁定候选池 → Stage 2 氛围/反垄断/MMR 配额选 Top-N 驱动全谱系风格选型；`design_kit.py tokens --style <slug> --mood <mood>` 支持 52 套新 slug + 9 套旧别名并生成氛围调制令牌，禁止回退 8 套硬编码。

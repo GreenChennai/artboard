@@ -97,3 +97,16 @@ python scripts/check_compliance.py <proj>/src --format ig --strict
 python scripts/scaffold.py <slug> --size og               # 1200×630 @1x sRGB 72dpi
 python scripts/check_compliance.py <proj>/src --format og --strict
 ```
+
+## 七、Y2K 混合媒介拼贴与新闻纸底纹压淡铁律（R5 实测）
+
+Y2K 甜酷时尚编辑（1198×1600 竖版/3:4 套图同法）靠「真实照片 + 程序化拼贴 + 异质字体层级」出片，不靠 CSS 手绘：
+
+- **底纹对比度天花板（铁律）**：叠在正文/小字下方的倾斜报纸/微字纹理必须压淡至 **对比度 ≤18% / 不透明度 ≤0.45**；严禁高反差黑字底纹吃掉前景文案。小字叠在底纹或花体上时加 **2–4px 白色柔光 `text-shadow`**；纯装饰边缘的报纸条可到 0.6，但不得与正文重叠。
+- **底材叠层**：`procedural_fx.py paper-crumple --paper newsprint` multiply（≤50%）+ `torn-paper --mask-only` 撕边报纸条（旋转 ±8°、`brightness(1.08)` 压淡）；`torn-paper` 本身不接受纹理输入，需用 `--mask-only` 取 alpha 再合成自有淡色报纸纹理。
+- **主体剪影**：`popout_compose.py die-cut --border-width 0 --offset-shadow "#FF2E93,22,16"` 做无白边纯色偏移剪影；当前 CLI 校验 `border-width ∈ (0,400]`，用 `--edge smooth --border-width 1 --border-color "#FF2E93" --offset-shadow "#FF2E93,22,16"` 等价关闭白边。
+- **复古 OS 局部微距窗**：蓝色渐变标题栏 `•••` + 线框 + 真实照片微距裁切（相机/眼睛/笑），标题栏标 `IMG_0909.JPG` 等文件名增强真实感。
+- **三层异质标题**：① 玫粉花体英文 `english-miss-fajardose`（拆词错位叠压）② 纤细中文 `source-han-serif` 300 竖排堆叠 ③ 完整可读的超窄大字锚点（`glyph_art.py stroke-split --size 220` 生成 `UNDEFINED` 后 CSS 非等比压窄拉高）。**禁止用粗横条/故障切片把锚点英文切碎成不可读残片**，花体不得压住中文正文。
+- **素材复用声明**：多张人像/道具来自同源照片时，改变裁切框、镜像、倾角与姓名胶带区分，并在交付说明标注素材复用为资产受限妥协。
+
+完整分层配方与命令见 `references/compositing-and-tactile-craft.md` 配方 3。

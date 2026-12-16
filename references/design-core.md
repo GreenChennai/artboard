@@ -55,11 +55,14 @@
 | 画面成分 | 首选媒介 | 禁止 |
 |---|---|---|
 | 中文/英文文字、标题、数据、UI、网格 | HTML/CSS 真文本(`typeset.py`) | 让生图模型画字 |
-| 照片级主视觉、产品、人物 | 用户真图 → `cutout.py`;无图 → AI 位图(`gen_image.py`) | 手绘 SVG 插画冒充 |
-| 插画、角色、贴纸组 | AI 图集 → `extract_parts.py` 拆件 | 3 个以上形状的内联 SVG 拼凑(机检 `svg-fake-illustration`) |
-| 纹理、底纹、几何装饰 | 程序化 SVG(`procedural_svg.py`,`data-kind="procedural"`) | 随手画的无规律路径 |
-| 大字造型、字形拆解 | `glyph.py` 字形轮廓 SVG | 手描字形 |
-| 3D 质感 | AI 位图或 `depth-3d.md` CSS 伪 3D | — |
+| 照片级主视觉、产品、人物 | 用户真图 → `cutout.py`;无图 → AI 位图(`gen_image.py`) 或真 3D(`three_studio.py render`) | 手绘 SVG 插画/人物/写实雕塑冒充 |
+| 插画、角色、贴纸组 | AI 图集 → `extract_parts.py` 拆件;破框/贴纸走 `popout_compose.py` | 3 个以上形状的内联 SVG 拼凑(机检 `svg-fake-illustration`) |
+| 纹理、底纹、印刷肌理、几何装饰 | 位图肌理 `procedural_fx.py`(撕纸/揉皱/颗粒/干刷/胶带/手绘框)+ 感知渐变 `gradient_engine.py`;几何装饰用 `procedural_svg.py`(`data-kind="procedural"`) | 用 CSS/SVG 硬凑撕纸、复印颗粒、半调或随手画无规律路径 |
+| 照片/3D 底图局部后期 | 多 ROI 像素着色 `roi_shader.py`(`apply` / `multi-roi`) | 全局滤镜一把糊,丢失主体层次 |
+| 大字造型、字形拆解 | `glyph.py` 字形轮廓 SVG;非规整展示标题 `glyph_art.py`(`ransom` / `sticker` / `halftone-word` / `arch-extrude` / `stroke-split`) | 手描字形;粗 `-webkit-text-stroke` 硬描中文 |
+| 3D 质感 | 真 3D `three_studio.py`(离线 Three.js 透明 PNG / `embed`)或 `depth-3d.md` CSS 伪 3D | 用 SVG 手绘写实 3D 冒充 |
+
+**V2.2.3 工具升级(合成与触感工艺)**:新增 `gradient_engine.py`(感知渐变与 PNG 底)、`three_studio.py`(离线 Three.js 真 3D)、`glyph_art.py`(非规整艺术字)、`procedural_fx.py`(撕纸/揉皱/孔版颗粒/干刷/胶带/手绘框)、`roi_shader.py`(多 ROI 像素后期)、`popout_compose.py`(破框人像/模切贴纸/偏移剪影)。**核心铁律:复杂视觉严禁纯 HTML/SVG 硬画人物、乐器或写实雕塑;参考图只取版式/节奏/色值,默认不裁用受版权保护摄影;缺素材按「自有素材变体 → 贴纸/符号/笔触装饰 → 留白重构」替代**。四套实战分层配方、无接缝多屏长图、防碰撞与导出后 6 项硬查见 `references/compositing-and-tactile-craft.md`。
 
 ### 三·六、资深设计师首稿老练 8 步决策与隐性常识速查
 
@@ -95,6 +98,7 @@
 | **风格两阶段动态路由与防垄断配额** | 全量 **52 套风格 × 12 氛围**由 `data/registries/styles-registry.json` + `scripts/style_router.py` 两阶段动态路由驱动；**禁止回退 8 套硬编码** | 先经 Stage 1 题材锁定候选池、再由 Stage 2 氛围/反垄断/MMR 配额选 Top-N，防止连续出稿撞脸与长尾风格失声；令牌由 `design_kit.py tokens --style --mood` 生成 |
 | **《广告法》非阻断双落盘与唯一修改方案** | 命中仅作 **`ADVISORY`** 提醒、**绝不阻断出图**；但必须**双重落盘**：写入 HTML 源码命中节点紧邻上方 `<!-- compliance-advisory … -->` 注释，并在完工汇报给出每条**唯一 1 个修改方案**（不得 A/B/C 任选） | `ADVISORY` 不改退出码、不影响 `export.py`，但合规风险要可见可改；规则真源为 `data/registries/compliance-rules.json`（75 条 `ADV-*`），口径见 `references/compliance/ad-law-advisory.md` |
 | **甲方奇思妙想双层底线兜底** | **P0 物理可读与字库版权底线绝不让渡**；仅 P1 审美惯例按 `references/client-override-rescue.md` 的止损配方补偿，并配合 `--client-override` 与 ≥12 字理由留痕 | 甲方需求必须执行但不摆烂：先保「看得见、读得懂、扫得到、不被裁」，再把热闹/颜色/尺寸翻译成有纪律的参数；豁免只影响本次运行、不写回规则真源 |
+| **复杂视觉素材与触感工艺** | **真实素材层(摄影 / AI 独立主体 / `three_studio.py` 真 3D)+ 程序化后期(`gradient_engine.py` / `procedural_fx.py` / `roi_shader.py` / `popout_compose.py`)+ 非规整艺术字(`glyph_art.py`)+ HTML/CSS 真文本版骨**；严禁纯 HTML/SVG 手绘人物、乐器、写实雕塑；参考图默认不直接裁用受版权保护摄影 | 解决"纯代码缺质感/冒充复杂视觉"短板；素材替代顺位、分层配方与导出后 6 项硬查见 `references/compositing-and-tactile-craft.md` |
 
 ---
 

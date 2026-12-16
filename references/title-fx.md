@@ -78,3 +78,32 @@ h1 span:nth-child(3)   { font-size:1.3em; transform:rotate(6deg); color:var(--c-
 5. RGB 分离偏移 ≤3–4px,超过糊成重影。
 
 > 具体特效配方(下拉投影/荧光/渐变投影/轮廓/背景块/描边/镂空/霓虹/故障)见 effects.md「文字特效」节。
+
+## 七、V2.2.3 艺术字形引擎(`scripts/glyph_art.py`)
+
+常规 CSS 字体做不到的非规整标题字,直接路由给 `scripts/glyph_art.py`(输出按 `--out` 后缀决定:`.svg` 可编辑矢量 / `.png` 透明 RGBA;`--seed` 确定性,stdout 单行 JSON):
+
+| 子命令 | 用途 | 一行示例 |
+|---|---|---|
+| `ransom` | 勒索信/撕纸片单字拼贴(独立旋转、错位、缩放、撕纸多边形) | `python scripts/glyph_art.py ransom --font zcool-kuaile --text "PUNK NIGHT" --patch torn --jitter-deg 6 --scale-min 0.86 --out title.png` |
+| `sticker` | 平滑外扩圆润贴纸字(精确 EDT,`*高亮*` 语法、双环描边、硬投影) | `python scripts/glyph_art.py sticker --font source-han-sans --text "关于*音乐节*" --border 15 --border-color "#FFFFFF" --inner-border 0 --out sticker.png` |
+| `halftone-word` | 变径半调点阵主标(字形距离场 + 外扩光晕) | `python scripts/glyph_art.py halftone-word --font zcool-kuaile --text "ASCII" --angle 45 --out halftone.svg` |
+| `arch-extrude` | 弧形/波浪 + 3D 挤出复古漫画字(粗描边 + 多步挤出 + 渐变) | `python scripts/glyph_art.py arch-extrude --font zcool-kuaile --text "时光机" --arc-deg 35 --out arch.svg` |
+| `stroke-split` | 轮廓拆解 / 散落 / 换色 / 故障切片 | `python scripts/glyph_art.py stroke-split --font english-ranchers --text "UNDEFINED" --size 220 --fill "#161412" --out anchor.svg` |
+
+**四条硬避坑**:
+
+1. **中文禁用粗 `-webkit-text-stroke` 造圆润贴纸字**:拐角 miter 会炸出尖刺、细笔画被吃掉;改走 `glyph_art.py sticker`(平滑外扩模切边),或退回 `paint-order: stroke fill` 的细圈 / 8 方向 text-shadow 兜底。
+2. **全角括号 `「」` 不得双重渲染**:伪元素 `data-text` 与装饰角标二选一,不要在已有全角引号的标题外再叠手绘括号/复制层,否则出现重影双框;宽度按 1em 计。
+3. **严禁过宽霓虹光晕**:主标发光半径过大(多级大 blur / 大 spread)会把笔画糊成色雾;亮色主标 glow 半径 ≤0.12em,仅暗底使用。
+4. **禁止用粗横条/故障切片把锚点英文大词切碎**:`stroke-split --glitch-slices` 只给非锚点短字或细条装饰;核心锚点大字(如 `UNDEFINED`)必须保持完整可读,半透明白条不得横切字形主体。
+
+> PNG 艺术字是位图层:放进 HTML 前必须按 `naturalHeight / naturalWidth × cssWidth` 推算占位高度,全套合成纪律见 `references/compositing-and-tactile-craft.md`。
+
+## 本册用到的脚本
+
+| 脚本 | 何时用 | 一行示例 |
+|---|---|---|
+| `glyph_art.py` | 复杂非规整艺术字:`ransom` / `sticker` / `halftone-word` / `arch-extrude` / `stroke-split` | `python scripts/glyph_art.py sticker --font source-han-sans --text "关于*音乐节*" --border 15 --border-color "#FFFFFF" --out sticker.png` |
+
+> 参数的权威说明在脚本自身 `--help`(不在此复制);全量索引见 `docs/scripts.md`。

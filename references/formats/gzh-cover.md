@@ -309,3 +309,32 @@
 ### 8.3 10 套统一主题速选（`scripts/_gzh_theme.py`）
 - **深色流光/权威**：`cinnabar`（朱砂红金，喜报/财税/专题首推）、`aurora`（亮蓝流光，通知/快报/倡议书）、`ink`（深海墨蓝）、`night`（暗夜鎏金）、`grass`（松林深绿）、`red`（暗红）、`mono`（极简黑灰）
 - **浅色雅致/国潮/手账**：`celadon`（天青宣纸，新中式/非遗/节气）、`coral`（粉橘晨曦，季度喜报/活力招新）、`warm`（暖米手账）
+
+### 8.4 手作撕纸与多层双封面工艺（R3 实测 8.4/10）
+
+适用手作市集、音乐节、社群活动与独立杂志感双封面。主封与次条共享**同一套纸感图层体系**（同源颗粒、撕纸底与字色），不是两套拼贴：
+
+1. **底材**：炭黑/格纹底 + `procedural_fx.py riso-grain --style dust` 双层颗粒（`#FFFFFF density 0.42` @ opacity `.62` + `#D8D8D8 density 0.18` @ opacity `.32`）；
+2. **纸块**：`torn-paper` 纤维撕边（`--edge all --roughness 1.0 --fringe 8 --crumple 0.35`）+ `paper-crumple` multiply；**白纸必须保留白点下限**（最亮区保持 `#ECEAE4` 以上，褶皱层 opacity ≤0.35 或提亮对比度，防止压成脏灰）；
+3. **标题**：`glyph_art.py ransom --patch torn --jitter-deg 5–7 --scale-min 0.86` 做单字撕纸片拼贴，或用 `glyph_art.py sticker --border 15 --border-color "#FFFFFF" --inner-border 0` 做平滑外扩模切白边（替代中文粗 `-webkit-text-stroke` 的 miter 尖刺）；
+4. **人物/贴纸**：`popout_compose.py frame-popout --frame polaroid --tilt -4 --popout-top 0.28` 破框人像，或 `die-cut` 贴纸；主封关键信息仍优先落在 `x 258–642` 保守安全区，次条沿用同一纸纹与标题色，不做主封缩排。
+
+完整分层参数与素材替代顺位见 `references/compositing-and-tactile-craft.md`。命令示例：
+
+```bash
+python scripts/procedural_fx.py torn-paper --out src/img/paper_torn.png --width 900 --height 383 \
+  --edge all --color "#F4EFE4" --roughness 1.0 --fringe 8 --crumple 0.35 --seed 7
+python scripts/glyph_art.py sticker --font source-han-sans --text "关于*音乐节*" \
+  --border 15 --border-color "#FFFFFF" --inner-border 0 --out src/img/cover_sticker.png
+```
+
+### 8.5 无接缝纯图多屏长图（公众号纯图长图）
+
+公众号纯图长图（非短封面）走「单张通高画板 → 一次导出 → 均分切屏」：
+
+- 必须建**单张**通高画板，如 `640×(1600×N)`；全幅颗粒、渐变与跨屏笔触一次性渲染，**严禁拆成多个独立 HTML 各自出图**（接缝处纹理会断）；
+- 每 `1600px` 一条切缝，切缝上下各留 **≥40px** 文字/卡片安全区；仅装饰笔触或连续风光可刻意跨缝；
+- 统一导出 `full.png` 后均分切屏：若当前导出器支持 `export_fallback.py --slice-vertical N` 直接用；未内置时用 `polish_slice.py full.png --viewport-h 1600 --out slices/` 或 `imageops.py slice --in full.png --max-height 1600 --overlap 0 --out-dir slices`；
+- 切片后 Read 抽检跨缝带 `y = 1500..1700` 的颗粒/笔触连续性，并逐屏核对导出后 6 项硬查。
+
+完整规范（含接缝安全区与 6 项视觉硬查清单）见 `references/compositing-and-tactile-craft.md` §三–§四。

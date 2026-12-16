@@ -94,7 +94,7 @@ class TestV222RegistriesAndIntegrity(unittest.TestCase):
         skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
         lines = skill.splitlines()
         self.assertLessEqual(len(lines), 75, f"SKILL.md too long: {len(lines)} lines")
-        self.assertIn("version: 2.2.2", skill)
+        self.assertIn("version: 2.2.3", skill)
         for token in ("style_router.py", "check_compliance.py", "client-override-rescue.md"):
             self.assertIn(token, skill)
 

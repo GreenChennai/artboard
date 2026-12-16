@@ -188,10 +188,145 @@ def emit(obj: dict) -> None:
     print(json.dumps(obj, ensure_ascii=False))
 
 
+_GRADIENT_ENGINE = None
+
+
+def _load_gradient_engine():
+    """惰性加载同目录 gradient_engine.py, 保持其他子命令零额外依赖。"""
+    global _GRADIENT_ENGINE
+    if _GRADIENT_ENGINE is None:
+        here = str(Path(__file__).resolve().parent)
+        if here not in sys.path:
+            sys.path.insert(0, here)
+        import gradient_engine as engine
+        _GRADIENT_ENGINE = engine
+    return _GRADIENT_ENGINE
+
+
+def _mudong_presets() -> list[dict]:
+    engine = _load_gradient_engine()
+    return [p for p in engine.list_presets() if p["id"].startswith("M")]
+
+
+def _mudong_render(gid: str, args) -> int:
+    engine = _load_gradient_engine()
+    preset = engine.get_preset(gid)
+    res = engine.generate_artifact(
+        preset=gid,
+        space=getattr(args, "space", None),
+        route=getattr(args, "route", None),
+        easing=getattr(args, "easing", None) or "none",
+        uniform_lightness=getattr(args, "uniform_lightness", None),
+        shape=getattr(args, "shape", None),
+        angle=getattr(args, "angle", None),
+        cx=getattr(args, "cx", 0.5),
+        cy=getattr(args, "cy", 0.5),
+        width=getattr(args, "width", 1920),
+        height=getattr(args, "height", 1080),
+        samples=getattr(args, "samples", None) or 64,
+        fmt="json",
+    )
+    tokens = res["tokens"]
+    bg = res["background"]
+    css = (
+        f":root {{\n  --c-ink: {tokens['--c-ink']};\n  --c-muted: {tokens['--c-muted']};\n"
+        f"  --c-accent: {tokens['--c-accent']};\n}}\n"
+        f".bg-{gid.lower()} {{\n  background: {bg};\n}}\n{GRAIN_CSS}"
+    )
+    if getattr(args, "css", False):
+        print(css)
+        return 0
+    emit({
+        "ok": True,
+        "cmd": "gradient",
+        "id": gid,
+        "name": preset["name"],
+        "series": preset["series"],
+        "tags": " ".join(preset["tags"]),
+        "note": preset["note"],
+        "stops": preset["stops"],
+        "space": res["params"]["space"],
+        "route": res["params"]["route"],
+        "uniform_lightness": res["params"]["uniform_lightness"],
+        "shape": res["params"]["shape"],
+        "angle": res["params"]["angle"],
+        "ink": tokens["--c-ink"],
+        "muted": tokens["--c-muted"],
+        "accent": tokens["--c-accent"],
+        "bg": bg,
+        "css": css,
+        "tokens": tokens,
+        "contrast": res["contrast"],
+        "min_contrast": res["min_contrast"],
+    })
+    return 0
+
+
+def _gradient_engine_path(args, gid: str) -> int:
+    engine = _load_gradient_engine()
+    preset = gid if gid and gid in engine.PRESET_BY_ID else None
+    if preset is None and not getattr(args, "stops", None):
+        if gid:
+            emit({"ok": False, "cmd": "gradient", "error": "UNKNOWN_GRADIENT",
+                  "hint": "可选 G01–G24 / M01–M04，或用 --stops 自定义感知渐变"})
+            return 2
+        emit({"ok": False, "cmd": "gradient", "error": "MISSING_STOPS",
+              "hint": "使用 --stops \"#9383CA,#F6E9BF\" 或提供预设编号 G01–G24 / M01–M04"})
+        return 2
+    try:
+        result = engine.generate_artifact(
+            stops=getattr(args, "stops", None),
+            preset=preset,
+            space=getattr(args, "space", None),
+            route=getattr(args, "route", None),
+            easing=getattr(args, "easing", None) or "none",
+            uniform_lightness=getattr(args, "uniform_lightness", None),
+            shape=getattr(args, "shape", None),
+            angle=getattr(args, "angle", None),
+            cx=getattr(args, "cx", 0.5),
+            cy=getattr(args, "cy", 0.5),
+            width=getattr(args, "width", 1920),
+            height=getattr(args, "height", 1080),
+            samples=getattr(args, "samples", None),
+            fmt=getattr(args, "fmt", None) or "json",
+            dither=getattr(args, "dither", True),
+            out=getattr(args, "out", None),
+        )
+    except Exception as exc:  # noqa: BLE001 - 保持 JSON 错误契约
+        emit({
+            "ok": False,
+            "cmd": "gradient",
+            "error": "INVALID_ARGUMENT" if isinstance(exc, ValueError) else "ENGINE_ERROR",
+            "message": str(exc),
+        })
+        return 2
+    result["cmd"] = "gradient"
+    result["engine"] = "gradient_engine"
+    if gid:
+        result["id"] = gid
+    if gid and isinstance(result.get("css"), str):
+        result["css"] = result["css"].replace(".bg-gradient", f".bg-{gid.lower()}")
+    tokens = result.get("tokens", {})
+    if "--c-ink" in tokens:
+        result.setdefault("ink", tokens["--c-ink"])
+        result.setdefault("muted", tokens["--c-muted"])
+        result.setdefault("accent", tokens["--c-accent"])
+    if getattr(args, "css", False):
+        print(result.get("css", "") + "\n" + GRAIN_CSS)
+        return 0
+    emit(result)
+    return 0
+
+
 def cmd_gradient(args) -> int:
+    bake = bool(getattr(args, "bake", False))
+    custom_stops = getattr(args, "stops", None)
     if args.list:
         rows = [{"id": k, "name": v["name"], "series": v["series"], "tags": v["tags"]}
                 for k, v in GRADIENTS.items()]
+        for p in _mudong_presets():
+            rows.append({"id": p["id"], "name": p["name"], "series": p["series"],
+                         "tags": " ".join(p["tags"])})
         emit({"ok": True, "cmd": "gradient", "count": len(rows), "items": rows})
         return 0
     if args.mood:
@@ -199,11 +334,30 @@ def cmd_gradient(args) -> int:
         hits = [{"id": k, "name": v["name"], "series": v["series"],
                  "ink": v["ink"], "muted": v["muted"], "accent": v["accent"]}
                 for k, v in GRADIENTS.items() if kw in v["tags"] or kw in v["name"] or kw in v["series"]]
+        engine = _load_gradient_engine()
+        for p in _mudong_presets():
+            tags_text = " ".join(p["tags"])
+            if kw in tags_text or kw in p["name"] or kw in p["series"]:
+                res = engine.generate_artifact(preset=p["id"], samples=32, fmt="json")
+                tokens = res["tokens"]
+                hits.append({"id": p["id"], "name": p["name"], "series": p["series"],
+                             "ink": tokens["--c-ink"], "muted": tokens["--c-muted"],
+                             "accent": tokens["--c-accent"]})
         emit({"ok": True, "cmd": "gradient", "mood": kw, "matches": hits})
         return 0
     gid = (args.id or "").upper()
+    if custom_stops is not None or bake:
+        return _gradient_engine_path(args, gid)
+    if gid.startswith("M") and gid not in GRADIENTS:
+        engine = _load_gradient_engine()
+        if gid in engine.PRESET_BY_ID:
+            return _mudong_render(gid, args)
+        emit({"ok": False, "error": "UNKNOWN_GRADIENT",
+              "hint": "可选 G01–G24 / M01–M04 或用 --list / --mood <词>"})
+        return 2
     if gid not in GRADIENTS:
-        emit({"ok": False, "error": "UNKNOWN_GRADIENT", "hint": f"可选 G01–G24 或用 --list / --mood <词>"})
+        emit({"ok": False, "error": "UNKNOWN_GRADIENT",
+              "hint": f"可选 G01–G24 / M01–M04 或用 --list / --mood <词>"})
         return 2
     g = GRADIENTS[gid]
     css = (
@@ -742,12 +896,30 @@ def main() -> int:
     p = argparse.ArgumentParser(description="artboard 设计速查与参数计算引擎(省 Token, 零手抄误差)")
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    g1 = sub.add_parser("gradient", help="查询 24 套大师级渐变背景配方")
-    g1.add_argument("id", nargs="?", help="配方编号 G01–G24")
-    g1.add_argument("--list", action="store_true", help="列出全部 24 套极简索引")
+    g1 = sub.add_parser("gradient", help="查询 24 套大师级渐变 + 4 套木东经典预设与感知渐变烘焙")
+    g1.add_argument("id", nargs="?", help="配方编号 G01–G24 / M01–M04")
+    g1.add_argument("--list", action="store_true", help="列出全部预设极简索引")
     g1.add_argument("--mood", help="按场景/色系关键词筛选(如 国风/科技/小红书)")
     g1.add_argument("--css", action="store_true", help="直接打印可粘贴 CSS")
-    g1.set_defaults(func=cmd_gradient)
+    g1.add_argument("--bake", action="store_true", help="调用 gradient_engine 进行感知烘焙")
+    g1.add_argument("--stops", default=None, help="自定义色标, 如 '#9383CA,#F6E9BF' 或 color@pos%%")
+    g1.add_argument("--space", choices=["oklch", "lch", "lchuv", "okhsl", "okhsv", "hsl", "hsv", "srgb"], default=None)
+    g1.add_argument("--route", choices=["short", "long", "increasing", "decreasing"], default=None)
+    g1.add_argument("--easing", choices=["none", "smoothstep", "smootherstep", "ease-in", "ease-out"], default=None)
+    g1.add_argument("--uniform-lightness", dest="uniform_lightness", action="store_true")
+    g1.add_argument("--no-uniform-lightness", dest="uniform_lightness", action="store_false")
+    g1.add_argument("--shape", choices=["linear", "radial", "conic", "mesh"], default=None)
+    g1.add_argument("--angle", type=float, default=None)
+    g1.add_argument("--cx", type=float, default=0.5)
+    g1.add_argument("--cy", type=float, default=0.5)
+    g1.add_argument("--samples", type=int, default=None)
+    g1.add_argument("--format", dest="fmt", choices=["css", "svg", "png", "json", "all"], default=None)
+    g1.add_argument("--width", type=int, default=1920)
+    g1.add_argument("--height", type=int, default=1080)
+    g1.add_argument("--dither", dest="dither", action="store_true")
+    g1.add_argument("--no-dither", dest="dither", action="store_false")
+    g1.add_argument("--out", default=None)
+    g1.set_defaults(func=cmd_gradient, uniform_lightness=None, dither=True)
 
     g2 = sub.add_parser("palette", help="查询 12 套中国高审美本土色板")
     g2.add_argument("name", nargs="?", help="色板名(如 朱砂宫墙)")

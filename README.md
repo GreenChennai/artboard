@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-ACL--1.0-1f2328" alt="License: ACL-1.0"></a>
-  <img src="https://img.shields.io/badge/version-2.2.1-d6402c" alt="version 2.2.1">
+  <img src="https://img.shields.io/badge/version-2.2.3-d6402c" alt="version 2.2.3">
   <a href="https://github.com/GreenChennai/Kiln/releases"><img src="https://img.shields.io/badge/Kiln-v0.16.0-0088cc" alt="Kiln v0.16.0"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-1f2328" alt="python 3.10+">
 </p>
@@ -96,6 +96,28 @@
 
 ---
 
+## v2.2.3 核心特性
+
+- **感知渐变引擎（`scripts/gradient_engine.py`）**：8 种色彩空间（OKLCH / LCH / LChuv / OKHSL / OKHSV / HSL / HSV / sRGB）× 4 种色相路线，18+14 步二分均匀明度求解、OKLCH 色域映射与 257 点跨引擎烘焙；`generate` / `sample` / `extract` / `recolor` / `presets` 统一单行 JSON 契约，支持 `--fade-edge`、Alpha 透明色标与自动 WCAG 令牌；`scripts/design_kit.py gradient` 已集成 `--bake` / `--stops` 直通与 M01–M04 预设。
+
+  ```bash
+  python scripts/gradient_engine.py generate --stops "#9383CA,#F6E9BF" --space oklch --format css
+  python scripts/design_kit.py gradient --bake --stops "#9383CA,#F6E9BF" --space lch --css
+  ```
+
+- **`/artboard-ot` 纯净工具模式**：`skills/artboard-ot/SKILL.md` 只暴露确定性 CLI、离线库与输入输出契约，零设计方法论/审美规则注入，由 `tests/test_artboard_ot_purity.py` 自动化纯度门禁守护。需要完整设计方法论时走主 `SKILL.md`；只要工具调用时用 `/artboard-ot`，不要混入分册规则。
+- **Three.js 3D 工作室（`scripts/three_studio.py`）**：随仓离线 `vendor/three/`（Three.js 0.187.0，MIT，零 CDN）；8 类开箱预设（含中英文 `text-3d` 挤出字）、6 套棚拍布光、8 种 PBR 材质、5 组机位，支持 `--model` / `--script`、`--trim` 透明裁边与 `embed` 离线 HTML / `window.__seek(t)` 时间轴同步。
+
+  ```bash
+  python scripts/three_studio.py list
+  python scripts/three_studio.py render --preset text-3d --text "声波" --material gold --trim --out text3d.png
+  python scripts/three_studio.py embed --preset podium-stage --project ./my_project --dur 4
+  ```
+
+- **高审美工艺工具链**：新增 `scripts/glyph_art.py`（非规整艺术字）、`scripts/procedural_fx.py`（撕纸/揉皱/孔版颗粒/干刷/胶带/手绘框）、`scripts/roi_shader.py`（8 种多 ROI 像素着色）、`scripts/popout_compose.py`（模切贴纸/破框人像），`scripts/export_fallback.py` 补强 `--slice-vertical N` 无接缝长图切屏。方法论见 [`references/compositing-and-tactile-craft.md`](references/compositing-and-tactile-craft.md)：真实素材 + 后期合成铁律、4 套实测分层配方、无接缝多屏长图与底纹对比度上限。
+
+---
+
 ## v2.2 核心特性
 
 - **[独立引擎 Kiln v0.16](https://github.com/GreenChennai/Kiln)**：双车道全面补齐——浏览器高保真道与纯 Rust 自研光栅道均原生支持 `oklch`/`color-mix`、`backdrop-filter`、`clip-path`（含 `path()`/`shape()`）、渐变 `mask`、`box-shadow`、`conic-gradient`、`mix-blend-mode`、`squircle` 与 3D 透视；PDF/AI 默认启用 `dom-v2`（11 页对拍 min SSIM `0.978`）。
@@ -117,7 +139,7 @@ artboard/
 ├── SKILL.md                     # Agent 唯一入口：流水线、路由表与十条硬铁律
 ├── config.example.json          # 本地工具路径 / API Key / 代理配置模板
 ├── requirements.txt             # Python 依赖（Playwright / Pillow / NumPy / pypdfium2 等）
-├── references/                  # 83 份设计知识分册（按需加载）
+├── references/                  # 88 份设计知识分册（按需加载）
 │   ├── design-core.md           #   统一审美内核与全仓口径裁决表
 │   ├── modern-css-craft.md      #   浏览器道 + Kiln v0.16 自研道双车道能力矩阵
 │   ├── depth-3d.md              #   伪 3D / 透视 / 蒙版与导出安全矩阵
@@ -125,10 +147,10 @@ artboard/
 │   ├── video-motion.md          #   确定性代码成片、程序化拟音与响度母带
 │   ├── map-studio.md            #   城市地图、路网、区位图与 2.5D/3D 地图动画
 │   ├── wechat-article.md        #   公众号双封面、正文排版与 320px 窄屏机检
-│   ├── styles/ · formats/       #   9 套主力风格（含二次元二创/谷子）、123 风格速查与 40+ 规格
+│   ├── styles/ · formats/       #   9 套主力风格（含二次元二创/谷子）、52 风格方向速查与 40+ 规格
 │   └── ...                      #   排版、配色、特效 43 式、审片、改稿协议、图片反推等
 ├── components/                  # 组件注册体系（TOKENS.md + 三层渐进披露 INDEX）
-├── scripts/                     # 108 个自动化脚本（全量索引见 docs/scripts.md）
+├── scripts/                     # 116 个 Python 脚本（含内部模块；全量索引见 docs/scripts.md）
 │   ├── configure.py · preflight.py · setup_kiln.py
 │   ├── scaffold.py · compose.py · export.py · ai_export.py
 │   ├── check_slop.py · check_overflow.py · check_design.py · check_motion.py
@@ -161,7 +183,7 @@ python scripts/export.py --source docs/samples/slop-good/clean-poster.html --out
 
 | 方向 | 覆盖范围 |
 |---|---|
-| 风格与设计体系 | 9 套主力风格分册（含二次元二创/谷子）+ 123 风格方向速查（[styles-catalog.md](references/styles-catalog.md)）、DESIGN.md 规范与图片反推 |
+| 风格与设计体系 | 9 套主力风格分册（含二次元二创/谷子）+ 52 风格方向速查（[styles-catalog.md](references/styles-catalog.md)）、52 套全谱系风格 × 12 氛围动态路由、DESIGN.md 规范与图片反推 |
 | 视觉特效与工艺 | 视觉特效 43 式（[effects.md](references/effects.md)）、现代 CSS 双车道工艺（[modern-css-craft.md](references/modern-css-craft.md)）、WebGPU 11 款着色器底纹 |
 | 物料与规格 | 40+ 规格：社媒、二次元周边/品宣、电商、A4/三折页/易拉宝印刷、PPT 与 H5（[material-catalog.md](references/material-catalog.md)） |
 | 字体库 | 36 款开源中英文字体族（[fonts/README.md](fonts/README.md)），真字重防伪粗体 |
@@ -236,7 +258,8 @@ python scripts/ai_export.py docs/samples/slop-good/clean-poster.html --outdir ex
 - 组件与视觉规范参考：[you-want/han-design](https://github.com/you-want/han-design) · [shuimo-design/shuimo-ui](https://github.com/shuimo-design/shuimo-ui) · [sebyx07/cybercore-css](https://github.com/sebyx07/cybercore-css) · [xvhuan/frostglass](https://github.com/xvhuan/frostglass) · [lumpenspace/puxel](https://github.com/lumpenspace/puxel) · [nolly-studio/cult-ui](https://github.com/nolly-studio/cult-ui) · [zhui-team/zhui](https://github.com/zhui-team/zhui) · [keinan21/gameboy-css-framework](https://github.com/keinan21/gameboy-css-framework) · [joangeldelarosa/pxlkit](https://github.com/joangeldelarosa/pxlkit) · [cjlaserna/y2k-ui-lib](https://github.com/cjlaserna/y2k-ui-lib) · [facebook/astryx](https://github.com/facebook/astryx) · [knadh/oat](https://github.com/knadh/oat) · [JassinAlSafe/NothingCN](https://github.com/JassinAlSafe/NothingCN) · [nregret/Neumorphism-UI](https://github.com/nregret/Neumorphism-UI) · [mrturck/neumorphic-react](https://github.com/mrturck/neumorphic-react) · [mianbeishiwole/Liquid-Glass-Vue](https://github.com/mianbeishiwole/Liquid-Glass-Vue) · [magicuidesign/magicui](https://github.com/magicuidesign/magicui) · [uiverse-io/galaxy](https://github.com/uiverse-io/galaxy)
 
 ### 直接集成运行时与开源资产
-- [shader-effects-inc/shaders](https://github.com/shader-effects-inc/shaders)（MIT，直接打包于 `vendor/shaders/`）· [Apache ECharts](https://github.com/apache/echarts) · [GSAP](https://github.com/greensock/GSAP) · [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) · [Tabler Icons](https://github.com/tabler/tabler-icons)（MIT）· [Open Doodles](https://www.opendoodles.com/)（CC0）· [Pexels](https://www.pexels.com/) · [Pixabay](https://pixabay.com/) · [OpenStreetMap](https://www.openstreetmap.org/)（ODbL）
+- [shader-effects-inc/shaders](https://github.com/shader-effects-inc/shaders)（MIT，直接打包于 `vendor/shaders/`）· [Three.js](https://threejs.org/)（MIT，0.187.0 离线打包于 `vendor/three/`）· [Apache ECharts](https://github.com/apache/echarts) · [GSAP](https://github.com/greensock/GSAP) · [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) · [Tabler Icons](https://github.com/tabler/tabler-icons)（MIT）· [Open Doodles](https://www.opendoodles.com/)（CC0）· [Pexels](https://www.pexels.com/) · [Pixabay](https://pixabay.com/) · [OpenStreetMap](https://www.openstreetmap.org/)（ODbL）
+- 算法参考与灵感：[rough.js](https://github.com/rough-stuff/rough)、[perfect-freehand](https://github.com/steveruizok/perfect-freehand)、[p5.riso](https://github.com/antiboredom/p5.riso)（相关算法已重新实现于 `procedural_fx.py` / `glyph_art.py` / `roi_shader.py` / `popout_compose.py`）
 
 ### 开源与免费商用字体（36 款）
 - **中文（26 款）**：思源黑体 / 思源宋体（Noto CJK）· 得意黑（Smiley Sans）· 霞鹜文楷（LXGW WenKai）· 站酷快乐体（ZCOOL KuaiLe）· MiSans · 阿里巴巴普惠体 3.0 · HarmonyOS Sans SC · 芝士奶盖乌龙宋 · 寒蝉拙楷 · 耀圆体 · 纳挼崩音黑 · 繁梅黑体 / 繁梅明体 · 嗷呜等高体 · 不寐仿宋 · YShi新黑 · 黑糖话梅 · 漓雨手书 · 淘宝买菜体 · 阿里妈妈数黑体 · 阿里妈妈方圆体 · 阿里妈妈东方大楷 · 阿里妈妈灵动体 · 阿里妈妈刀隶体 · 钉钉进步体 · 抖音美好体

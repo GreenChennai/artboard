@@ -121,6 +121,14 @@ JSONFAIL_CASES = (
     ("mux_video.py", []),                                    # → USAGE JSON
     ("check_motion.py", ["___nonexistent___.html"]),        # → NOT_FOUND JSON
     ("contact_sheet.py", ["___nonexistent___.html"]),       # → NOT_FOUND JSON
+    # v2.2.3 感知渐变 / 3D / 工艺工具链
+    ("gradient_engine.py", ["generate", "--stops", "bad"]),           # → INVALID_ARGUMENT JSON
+    ("three_studio.py", ["render", "--preset", "__nope__", "--out", "___nonexistent_out___.png"]),  # → UNKNOWN_PRESET JSON
+    ("glyph_art.py", ["__nope__"]),                                  # → BAD_ARGS JSON
+    ("procedural_fx.py", ["__nope__"]),                              # → BAD_ARGS JSON
+    ("roi_shader.py", ["apply", "--in", "___nonexistent___.png", "--shader", "duotone",
+                       "--out", "___nonexistent_out___.png"]),       # → INPUT_NOT_FOUND JSON
+    ("popout_compose.py", ["die-cut", "--in", "___nonexistent___.png", "--out", "___nonexistent_out___.png"]),  # → INPUT_NOT_FOUND JSON
 )
 
 

@@ -1,10 +1,10 @@
 ---
 name: artboard
 description: Use when the user asks for a finished poster, banner, KV, cover, infographic or motion graphic, or says 做海报、出图、改稿、照图复刻、小红书封面、公众号图文、展览、印刷、易拉宝、名片、PPT 页面、矢量工程文件、批量换尺寸、抠图融版、地图、营销 H5、动态海报、口播卡、片头转场、GIF、MP4、审片、逐帧返修。Not for application UI or general video editing.
-version: 2.2.2
+version: 2.2.3
 ---
 
-# Artboard 2.2.2
+# Artboard 2.2.3
 
 交付能修改、能重导的作品。用真实文字排版，让每张画面有一个阅读起点。保留用户文案、事实和已确认的品牌元素；先确定看什么，再决定用什么技法。只读本次命中的分册，避免通读目录。
 
@@ -17,6 +17,7 @@ version: 2.2.2
 | W 公众号图文 | `references/wechat-article.md`、`references/gzh-typography.md` | 正文走内联样式，不走 Kiln；默认合一双封面。用 `gzh_cover.py check`、`check_wechat_svg.py`、`check_mobile_width.py` |
 | H 营销 H5、移动落地页 | `references/h5-interactive.md` | 交付可运行页面，用 `check_h5.py`；不套用固定画布规则 |
 | 审片、圈选、返修 | `references/review-loop.md` | `tools/review-station/README.md`，按意见 JSON 定点改稿并回归 |
+| 只要确定性工具、不要方法论 | `skills/artboard-ot/SKILL.md` | `/artboard-ot` 纯净工具模式（Only Tool）：零审美规则注入，仅 CLI/离线库契约 |
 
 ## 主流程
 
@@ -64,3 +65,5 @@ python scripts/check_design.py draft/export/poster.jpg --html draft/src/index.ht
 - 视觉特效 43 式：`references/effects.md`。材质和绘制查 `references/material-language.md`、`references/depth-3d.md`、`references/shader-fx.md`、`references/vector-drawing.md`、`references/modern-css-craft.md`。组件先读 `components/registry/` 命中分类的 INDEX，再读单项；缺项查 `components/registry/MASTER.md`。
 - 尺寸、物料和印前：`references/sizes-common.md`、`references/material-catalog.md`、`references/formats/`（全量 15 份物料：a4p、acg-merch、banner-splash、book-brochure、card、ecommerce、exhibition-pack、gzh-cover、infographic、poster、ppt、rollup、trifold、video-cover、xhs-series）、`references/print-cmyk.md`、`references/print-production.md`。用户明确要求矢量工程时读 `references/vector-export.md`。
 - 公众号：`docs/gzh-guide.md`、`docs/gzh-spec-summary.md`、`references/gzh-cover-backgrounds.md`、`references/gzh-cover-assets.md`、`references/gzh-cover-layouts.md`。本地素材 MCP：`references/mcp-assets.md`。索引、排障和许可：`docs/scripts.md`、`docs/failures.md`、`docs/upstream-issues.md`、`docs/glossary.md`、`docs/svg-licenses.md`。
+- V2.2.3 合成与触感工艺：`references/compositing-and-tactile-craft.md`（真实素材合成、4 套高审美分层配方、无接缝多屏长图与防碰撞核查）。工具链：感知渐变 `scripts/gradient_engine.py`、真 3D `scripts/three_studio.py`（离线 `vendor/three/`，见 `references/depth-3d.md`）、非规整艺术字 `scripts/glyph_art.py`、程序化肌理 `scripts/procedural_fx.py`、多 ROI 像素后期 `scripts/roi_shader.py`、模切/破框合成 `scripts/popout_compose.py`。
+- 纯净工具模式 `/artboard-ot`：只调确定性 CLI、零方法论注入时读 `skills/artboard-ot/SKILL.md`。

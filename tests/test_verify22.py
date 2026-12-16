@@ -56,7 +56,7 @@ class Acceptance(unittest.TestCase):
 
     def test_routes(self):
         s=(ROOT/'SKILL.md').read_text(encoding='utf8')
-        for word in ['2.2.2','style_router.py','check_compliance.py','client-override-rescue.md','compose.py','configure.py','--sampling','--duration','unverified','blocking','map-studio.md','wechat-article.md','h5-interactive.md','review-loop.md','design-core.md']:
+        for word in ['2.2.3','style_router.py','check_compliance.py','client-override-rescue.md','compose.py','configure.py','--sampling','--duration','unverified','blocking','map-studio.md','wechat-article.md','h5-interactive.md','review-loop.md','design-core.md']:
             self.assertIn(word,s[:12000],word)
         self.assertLess(len(s.encode()),14000)
         self.assertEqual((ROOT/'assets/js/motion_lib.js').read_bytes(),(ROOT/'assets/vendor/motion_lib.js').read_bytes())

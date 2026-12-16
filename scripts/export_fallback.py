@@ -25,15 +25,47 @@ def emit(obj: dict) -> None:
     print(json.dumps(obj, ensure_ascii=False))
 
 
+class _QuietHandler(http.server.SimpleHTTPRequestHandler):
+    """静默本地静态服务访问日志，避免淹没单行 JSON 输出。"""
+
+    def log_message(self, *args):  # noqa: D401
+        return
+
+
 def serve(directory: str) -> tuple[http.server.ThreadingHTTPServer, str]:
-    handler = lambda *a, **k: http.server.SimpleHTTPRequestHandler(  # noqa: E731
-        *a, directory=directory, **k)
+    from functools import partial
+    handler = partial(_QuietHandler, directory=directory)
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", port), handler)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, f"http://127.0.0.1:{port}"
+
+
+def slice_png_vertical(image_path, count: int) -> list[str]:
+    """把导出 PNG 竖向等分为 count 张首尾严丝合缝的切片，返回切片路径列表。"""
+    from PIL import Image
+    if count < 1:
+        raise ValueError("slice-vertical 必须 >= 1")
+    p = Path(image_path)
+    if count == 1:
+        return [str(p.resolve())]
+    with Image.open(p) as im:
+        im.load()
+        W, H = im.size
+        if H < count:
+            raise ValueError(f"图像高度 {H} 小于切片数量 {count}")
+        out_paths: list[str] = []
+        for i in range(count):
+            y0 = int(round(i * H / float(count)))
+            y1 = int(round((i + 1) * H / float(count)))
+            if y1 <= y0:
+                y1 = min(H, y0 + 1)
+            out = p.with_name(f"{p.stem}_slice{i + 1}{p.suffix}")
+            im.crop((0, y0, W, y1)).save(out, format="PNG")
+            out_paths.append(str(out.resolve()))
+    return out_paths
 
 
 def main() -> int:
@@ -51,13 +83,21 @@ def main() -> int:
     p.add_argument('--jpeg-quality', type=int, default=92)
     p.add_argument("--height", type=int, default=0, help=">0 时锁定高度")
     p.add_argument("--transparent", action="store_true")
+    p.add_argument("--slice-vertical", dest="slice_vertical", type=int, default=1,
+                   help="竖向等分为 N 张无缝长图切片 <stem>_slice1.png..（默认 1=不切）")
     args = p.parse_args()
 
     ext = Path(args.output).suffix.lower()
     if ext not in ('.png','.jpg','.jpeg') or not 1 <= args.jpeg_quality <= 100:
         emit({'ok':False,'error':'INVALID_FORMAT_OR_QUALITY'})
         return 2
+    if args.slice_vertical < 1 or args.slice_vertical > 64:
+        emit({'ok':False,'error':'INVALID_SLICE_COUNT'})
+        return 2
     jpg = ext != '.png'
+    if jpg and args.slice_vertical > 1:
+        emit({'ok':False,'error':'SLICE_REQUIRES_PNG'})
+        return 2
     channel = tool('chromium')
     if not channel:
         emit({"ok": False, "error": "NO_BROWSER",
@@ -123,8 +163,12 @@ def main() -> int:
                 tmp.write_bytes(image)
                 validate_output(tmp,fmt,args.width,args.height,args.scale)
                 os.replace(tmp,args.output)
-            emit({'ok':True,'pass':False,'scope':'encoded-draft','format':fmt,'path':os.path.abspath(args.output),
-                  'engine':'fallback:playwright','scale':args.scale})
+            payload = {'ok':True,'pass':False,'scope':'encoded-draft','format':fmt,'path':os.path.abspath(args.output),
+                       'engine':'fallback:playwright','scale':args.scale}
+            if args.slice_vertical > 1:
+                payload['slice_vertical'] = args.slice_vertical
+                payload['slices'] = slice_png_vertical(args.output, args.slice_vertical)
+            emit(payload)
             return 0
         except Exception as exc:  # noqa: BLE001
             emit({"ok": False, "error": type(exc).__name__, "detail": str(exc)})

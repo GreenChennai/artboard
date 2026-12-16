@@ -427,9 +427,36 @@ text-shadow 不支持渐变——伪元素垫层:
 ```
 【硬】**把"抖动瞬间"写死为默认态**(不写 clip-path:inset(0 0 0 0) 的普通态);RGB 偏移 ≤4px。
 
+## 八、V2.2.3 程序化与 ROI 后期特效索引(位图层)
+
+> 纯 CSS/SVG 特效货架到此 43 式为止(上方 §〇–§七);**纸张肌理、撕边、印刷颗粒、照片局部着色、破框与模切**必须走向量/位图程序化生成器,不要把复杂材质硬写成 CSS/SVG。合成配方与实测参数见 `references/compositing-and-tactile-craft.md`。
+
+| 脚本 | 子命令 / 能力 | 典型用途 | 一行示例 |
+|---|---|---|---|
+| `procedural_fx.py` | `brush-stroke`(highlighter / dry-brush / underline / scribble)、`torn-paper`(纤维撕边,支持 `--mask-only`)、`paper-crumple`(white / kraft / xuan / newsprint)、`riso-grain`(chromatic / dust / roller-skip / halftone-burst)、`tape`、`ascii-field`、`rough-frame`(SVG 手绘抖动框) | 复印颗粒、撕纸蒙版、揉皱纸、胶带、干刷、半调放射 | `python scripts/procedural_fx.py riso-grain --style dust --color "#FFFFFF" --density 0.42 --width 640 --height 3200 --out grain.png` |
+| `roi_shader.py` | `apply` / `multi-roi`;8 种着色器:`thermal`、`op-wave`、`halftone`、`dither`、`duotone`、`glitch-rgb`、`crt-scanlines`、`hud-tint` | 照片/3D 底图多 ROI 后期;ROI 落在主体几何区、不重叠、不落空白黑底 | `python scripts/roi_shader.py multi-roi --in main.jpg --rois rois.json --out main_roi.png` |
+| `popout_compose.py` | `die-cut`(smooth 平滑外扩 / deckled 手撕边 + `--offset-shadow` + `--contact-shadow`)、`frame-popout`(polaroid / browser / card / circle + `--tilt` / `--popout-top` / `--caption`) | 模切贴纸、波普偏移剪影、破框人像 Z 轴景深 | `python scripts/popout_compose.py frame-popout --in singer.jpg --out frame.png --frame polaroid --tilt -4 --popout-top 0.28` |
+| `gradient_engine.py` | `generate`(`linear` / `radial` / `conic` / `mesh`,OKLCH 等 8 空间,`--dither` 输出 PNG/CSS/SVG)、`extract`、`recolor` | 深空 mesh 底、彩色辉光、体积光束、照片取色/染色 | `python scripts/gradient_engine.py generate --shape mesh --space oklch --dither --format png --width 640 --height 1600 --out bg.png` |
+
+**两条跨配方硬规则**:
+
+1. **底纹压淡天花板**:叠在正文/小字下方的倾斜报纸、微字或复印底纹,对比度必须压至 **≤18% / 不透明度 ≤0.45**,严禁高反差黑字底纹吃掉前景文案;小字叠在底纹上补 2–4px 白色柔光 `text-shadow`。
+2. **白纸白点下限**:`paper-crumple` multiply 或撕纸褶皱层不得把白纸压成脏灰;纸面最亮区应保持 `#ECEAE4` 以上体感(压低褶皱不透明度 ≤0.35、提亮/降温对比度,或降低 `torn-paper --crumple` 强度)。渐变透明边须在 `@0.66` 前把 alpha 归零,防止径向辉光出现硬矩形框。
+
 ## 附:导出适配注意
 
 1. `backdrop-filter`:位图交付双车道(浏览器道 + Kiln v0.16 自研道)均可用(原生矢量 SVG/EPS/旧 `dom` 与模式 W 禁用,口径见 `design-core.md §四`);玻璃层背后必须有实际色块,纯白底上等于隐身。引擎能力全表见 `modern-css-craft.md`。
 2. `mix-blend-mode` 叠层导出稳定;**避免 `filter: blur()` 直接包文字**(会糊)。
 3. 细密纹理(halftone 12px 以下)在 scale=1 长图上可能出现摩尔纹——长图用 ≥14px 网距或 scale=2。
 4. 所有特效层一律 `pointer-events:none`(虽然没有交互,保持习惯)。
+
+## 本册用到的脚本
+
+| 脚本 | 何时用 | 一行示例 |
+|---|---|---|
+| `procedural_fx.py` | 撕纸边/揉皱纸/孔版颗粒/干刷/胶带/ASCII 场/手绘抖动框 | `python scripts/procedural_fx.py torn-paper --out torn.png --edge all --seed 7` |
+| `roi_shader.py` | 照片与 3D 底图的多 ROI 像素着色后期 | `python scripts/roi_shader.py apply --in main.jpg --shader duotone --out out.png` |
+| `popout_compose.py` | 模切贴纸、偏移剪影、破框人像景深合成 | `python scripts/popout_compose.py die-cut --in model.jpg --out cutout.png --border-width 28 --offset-shadow "#FF2E93,14,10"` |
+| `gradient_engine.py` | 感知渐变底图、径向辉光、网格渐变 PNG/SVG/CSS | `python scripts/gradient_engine.py generate --stops "#9383CA,#F6E9BF" --space oklch --format png --width 640 --height 1600 --out bg.png` |
+
+> 参数的权威说明在脚本自身 `--help`(不在此复制);全量索引见 `docs/scripts.md`。

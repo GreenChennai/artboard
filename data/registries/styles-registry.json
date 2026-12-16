@@ -1,0 +1,5203 @@
+{
+  "version": "2.2.2",
+  "source": "desktop-kb/1.3B",
+  "legacy_aliases": {
+    "new-chinese": "neo-chinese",
+    "brand-editorial": "magazine-grid",
+    "cinema-event": "exhibition-poster",
+    "swiss-editorial": "swiss-international",
+    "xhs-cover": "dopamine-genz",
+    "ecommerce-promo": "guochao-trendy",
+    "tech-kv": "cinematic-tech-dark",
+    "data-longform": "tufte-data-broadsheet",
+    "acg-doujin": "acg-goods"
+  },
+  "legacy_palettes": {
+    "new-chinese": {
+      "bg": "#F6F1E7",
+      "surface": "#ECE4D4",
+      "ink": "#1F1A17",
+      "muted": "#6A6055",
+      "primary": "#244F4B",
+      "accent": "#A92B23"
+    },
+    "brand-editorial": {
+      "bg": "#F8F5EE",
+      "surface": "#EFEAE0",
+      "ink": "#1C1B19",
+      "muted": "#767168",
+      "primary": "#2F5D46",
+      "accent": "#C85A32"
+    },
+    "cinema-event": {
+      "bg": "#0D1015",
+      "surface": "#171C24",
+      "ink": "#F2EDE2",
+      "muted": "#98A0AB",
+      "primary": "#D94B38",
+      "accent": "#E2AE52"
+    },
+    "swiss-editorial": {
+      "bg": "#F4F5F7",
+      "surface": "#E9ECF0",
+      "ink": "#111317",
+      "muted": "#5E6673",
+      "primary": "#E03A26",
+      "accent": "#1B45D6"
+    },
+    "tech-kv": {
+      "bg": "#0E0B1E",
+      "surface": "#171330",
+      "ink": "#F2EEFF",
+      "muted": "#8F89A8",
+      "primary": "#7C5CFF",
+      "accent": "#2EE6A8"
+    },
+    "ecommerce-promo": {
+      "bg": "#FFF5F0",
+      "surface": "#FFE8DC",
+      "ink": "#2A0A0A",
+      "muted": "#A07068",
+      "primary": "#E0231C",
+      "accent": "#FFC300"
+    },
+    "data-longform": {
+      "bg": "#F4F6FA",
+      "surface": "#E8EDF5",
+      "ink": "#101A2E",
+      "muted": "#6B7688",
+      "primary": "#1F4E9C",
+      "accent": "#E8B93C"
+    },
+    "xhs-cover": {
+      "bg": "#FDF3E7",
+      "surface": "#F7E7D2",
+      "ink": "#3A2C1E",
+      "muted": "#8A7A66",
+      "primary": "#C96F2E",
+      "accent": "#E05A33"
+    },
+    "acg-doujin": {
+      "bg": "#12101F",
+      "surface": "#1E1A33",
+      "ink": "#F7F4FF",
+      "muted": "#A79FC4",
+      "primary": "#FF4D8D",
+      "accent": "#3DE0FF"
+    }
+  },
+  "clusters": [
+    {
+      "id": "modern-editorial",
+      "code": "C1",
+      "name": "现代编辑",
+      "name_en": "Modern Editorial",
+      "description": "以报刊与独立杂志的编辑语法为骨架：版心网格、强字号级差、信息层级与作者声线。",
+      "tags": [
+        "editorial",
+        "grid",
+        "typography",
+        "magazine"
+      ],
+      "quota_hint": "Top-3 同集群 ≤2；同风格连续交付间隔 ≥14 天",
+      "style_count": 4,
+      "temperature_profile": {
+        "bold": 2,
+        "neutral": 1,
+        "quiet": 1
+      },
+      "fidelity_profile": {
+        "high_gte90": 3,
+        "mid_70_89": 1,
+        "low_lt70": 0
+      },
+      "representative_styles": [
+        "editorial-brutalism",
+        "magazine-grid",
+        "lu-jingren-bookcraft",
+        "oversized-type"
+      ]
+    },
+    {
+      "id": "swiss-bauhaus",
+      "code": "C2",
+      "name": "瑞士/包豪斯理性",
+      "name_en": "Swiss & Bauhaus Rational",
+      "description": "理性网格、非对称留白、几何原形与功能主义色彩，强调秩序与可读性。",
+      "tags": [
+        "swiss",
+        "bauhaus",
+        "grid",
+        "rational",
+        "geometric"
+      ],
+      "quota_hint": "学术/政务/金融类可用蓝色系或构成主义补 bold 配额",
+      "style_count": 5,
+      "temperature_profile": {
+        "bold": 2,
+        "neutral": 3,
+        "quiet": 0
+      },
+      "fidelity_profile": {
+        "high_gte90": 4,
+        "mid_70_89": 1,
+        "low_lt70": 0
+      },
+      "representative_styles": [
+        "swiss-international",
+        "bauhaus",
+        "constructivism",
+        "ikko-tanaka-geometric",
+        "transit-wayfinding"
+      ]
+    },
+    {
+      "id": "minimal-eastern",
+      "code": "C3",
+      "name": "极简/东方留白",
+      "name_en": "Minimal & Eastern Negative Space",
+      "description": "大面积留白、低饱和自然色、细线界栏与东方器物感，安静且有呼吸。",
+      "tags": [
+        "minimal",
+        "negative-space",
+        "quiet",
+        "eastern",
+        "white-cube"
+      ],
+      "quota_hint": "Top-3 中 quiet ≤1，禁止三个候选全部落在 quiet",
+      "style_count": 5,
+      "temperature_profile": {
+        "bold": 1,
+        "neutral": 0,
+        "quiet": 4
+      },
+      "fidelity_profile": {
+        "high_gte90": 1,
+        "mid_70_89": 4,
+        "low_lt70": 0
+      },
+      "representative_styles": [
+        "wabi-sabi",
+        "zen-garden",
+        "song-minimal",
+        "sato-minimal-symbol",
+        "gallery-white"
+      ]
+    },
+    {
+      "id": "energy-trendy",
+      "code": "C4",
+      "name": "高能/潮流表现",
+      "name_en": "High-Energy & Trend Expressive",
+      "description": "高饱和撞色、贴纸拼贴、几何母题与粗描边硬投影，面向年轻与潮流语境。",
+      "tags": [
+        "energetic",
+        "trendy",
+        "high-saturation",
+        "expressive",
+        "sticker"
+      ],
+      "quota_hint": "同集群 Top-3 ≤1–2，不允许 3 个全同集群",
+      "style_count": 6,
+      "temperature_profile": {
+        "bold": 6,
+        "neutral": 0,
+        "quiet": 0
+      },
+      "fidelity_profile": {
+        "high_gte90": 2,
+        "mid_70_89": 4,
+        "low_lt70": 0
+      },
+      "representative_styles": [
+        "neo-brutalism",
+        "memphis",
+        "maximalism",
+        "collage-zine",
+        "dopamine-genz",
+        "graffiti-street"
+      ]
+    },
+    {
+      "id": "retro-print",
+      "code": "C5",
+      "name": "复古/年代印刷",
+      "name_en": "Retro & Period Print",
+      "description": "孔版套印、装饰艺术、民国老上海、港风霓虹与千禧铬金属等年代质感与印刷语言。",
+      "tags": [
+        "retro",
+        "print",
+        "vintage",
+        "period",
+        "industrial-print"
+      ],
+      "quota_hint": "做复古题材时注意与真实历史语境匹配，避免与霓虹/赛博无边界混用",
+      "style_count": 9,
+      "temperature_profile": {
+        "bold": 6,
+        "neutral": 2,
+        "quiet": 1
+      },
+      "fidelity_profile": {
+        "high_gte90": 0,
+        "mid_70_89": 7,
+        "low_lt70": 2
+      },
+      "representative_styles": [
+        "risograph",
+        "art-deco",
+        "art-nouveau",
+        "republican-shanghai",
+        "hk-street-signs",
+        "film-noir",
+        "y2k-chrome",
+        "vaporwave",
+        "synthwave"
+      ]
+    },
+    {
+      "id": "tech-dark",
+      "code": "C6",
+      "name": "科技/机能暗场",
+      "name_en": "Tech & Techwear Dark",
+      "description": "暗场高对比、HUD 参数、工程蓝图与电影级聚光，强调科技感与机能秩序。",
+      "tags": [
+        "tech",
+        "dark",
+        "hud",
+        "industrial",
+        "cinematic"
+      ],
+      "quota_hint": "避免 AI Slop 紫蓝渐变；硬边风格默认 radius=0",
+      "style_count": 5,
+      "temperature_profile": {
+        "bold": 4,
+        "neutral": 1,
+        "quiet": 0
+      },
+      "fidelity_profile": {
+        "high_gte90": 2,
+        "mid_70_89": 3,
+        "low_lt70": 0
+      },
+      "representative_styles": [
+        "cyberpunk-neon",
+        "acid-graphics",
+        "techwear-hud",
+        "blueprint",
+        "cinematic-tech-dark"
+      ]
+    },
+    {
+      "id": "data-science",
+      "code": "C7",
+      "name": "数据/学术科普",
+      "name_en": "Data & Science Explainers",
+      "description": "让图表成为主角：高数据墨水比、论文式层级、可读性与证据感。",
+      "tags": [
+        "data",
+        "science",
+        "academic",
+        "whitepaper",
+        "chart"
+      ],
+      "quota_hint": "适合专业权威与克制氛围，不用于花哨促销",
+      "style_count": 3,
+      "temperature_profile": {
+        "bold": 0,
+        "neutral": 3,
+        "quiet": 0
+      },
+      "fidelity_profile": {
+        "high_gte90": 3,
+        "mid_70_89": 0,
+        "low_lt70": 0
+      },
+      "representative_styles": [
+        "distill-style",
+        "tufte-data-broadsheet",
+        "latex-paper"
+      ]
+    },
+    {
+      "id": "luxury-exhibition",
+      "code": "C8",
+      "name": "奢华/文化展演",
+      "name_en": "Luxury & Cultural Exhibition",
+      "description": "高对比 Didone 衬线、静奢柔光、文化展演巨字与巴洛克盛典，服务高端与文化叙事。",
+      "tags": [
+        "luxury",
+        "exhibition",
+        "cultural",
+        "elegant",
+        "premium"
+      ],
+      "quota_hint": "高端项目仍需至少 1 个 bold 或非极简长尾方向",
+      "style_count": 4,
+      "temperature_profile": {
+        "bold": 3,
+        "neutral": 0,
+        "quiet": 1
+      },
+      "fidelity_profile": {
+        "high_gte90": 2,
+        "mid_70_89": 1,
+        "low_lt70": 1
+      },
+      "representative_styles": [
+        "luxe-didone",
+        "quiet-luxury-beauty",
+        "exhibition-poster",
+        "baroque-opulent"
+      ]
+    },
+    {
+      "id": "guofeng-east-asian",
+      "code": "C9",
+      "name": "国风/东亚新中式",
+      "name_en": "Guofeng & East Asian New Chinese",
+      "description": "米纸留白、朱砂印章、竖排宋体、敦煌重彩与东亚平面化母题，连接传统与当代。",
+      "tags": [
+        "guofeng",
+        "east-asian",
+        "chinese-classical",
+        "cultural",
+        "new-chinese"
+      ],
+      "quota_hint": "避免传统符号大杂烩；每个符号需服务统一构图轴",
+      "style_count": 6,
+      "temperature_profile": {
+        "bold": 4,
+        "neutral": 2,
+        "quiet": 0
+      },
+      "fidelity_profile": {
+        "high_gte90": 1,
+        "mid_70_89": 4,
+        "low_lt70": 1
+      },
+      "representative_styles": [
+        "neo-chinese",
+        "guochao-trendy",
+        "dunhuang-heavycolor",
+        "ukiyo-e-digital",
+        "cyber-chinese",
+        "papercut"
+      ]
+    },
+    {
+      "id": "acg-illustration",
+      "code": "C10",
+      "name": "二次元/插画拼贴",
+      "name_en": "ACG & Illustration Collage",
+      "description": "赛璐璐、少女漫画、同人谷子、水彩绘本与像素 8-bit，强调角色主视觉与圈层共鸣。",
+      "tags": [
+        "acg",
+        "anime",
+        "illustration",
+        "kawaii",
+        "pixel"
+      ],
+      "quota_hint": "角色主视觉需位图协同，纯代码只做版式与信息框",
+      "style_count": 5,
+      "temperature_profile": {
+        "bold": 3,
+        "neutral": 1,
+        "quiet": 1
+      },
+      "fidelity_profile": {
+        "high_gte90": 1,
+        "mid_70_89": 3,
+        "low_lt70": 1
+      },
+      "representative_styles": [
+        "cel-shading-anime",
+        "shoujo-manga",
+        "acg-goods",
+        "watercolor-picturebook",
+        "pixel-8bit"
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "code": "T1",
+      "id": "tea-guochao",
+      "name": "新茶饮 / 国潮快消",
+      "keywords": [
+        "茶饮",
+        "奶茶",
+        "果茶",
+        "新茶饮",
+        "新品",
+        "国潮",
+        "零食",
+        "快消",
+        "快消品",
+        "联名",
+        "限定杯套",
+        "杯套",
+        "茶礼",
+        "新茶",
+        "汉服",
+        "中式快消",
+        "国风快消",
+        "饮料",
+        "气泡水",
+        "乳茶",
+        "潮玩联名",
+        "tea",
+        "milk tea",
+        "bubble tea",
+        "fruit tea",
+        "guochao",
+        "snack",
+        "FMCG",
+        "limited edition",
+        "cup sleeve",
+        "collab"
+      ],
+      "primary_styles": [
+        "guochao-trendy",
+        "neo-chinese",
+        "dopamine-genz"
+      ],
+      "breakout_styles": [
+        "collage-zine",
+        "papercut",
+        "y2k-chrome"
+      ],
+      "forbidden_styles": [
+        "latex-paper",
+        "tufte-data-broadsheet",
+        "film-noir",
+        "gallery-white"
+      ],
+      "default_moods": [
+        "playful-energy",
+        "grand-opulent"
+      ]
+    },
+    {
+      "code": "T2",
+      "id": "luxury-beauty-jewelry",
+      "name": "高定美妆 / 奢品珠宝",
+      "keywords": [
+        "高定",
+        "美妆",
+        "护肤",
+        "珠宝",
+        "香水",
+        "香氛",
+        "贵妇",
+        "抗老",
+        "画册",
+        "礼盒",
+        "专柜",
+        "奢品",
+        "轻奢",
+        "高定护肤",
+        "高定美妆",
+        "口红",
+        "精华",
+        "眼影",
+        "腕表",
+        "首饰",
+        "钻石",
+        "贵金属",
+        "静奢",
+        "高奢",
+        "luxury",
+        "beauty",
+        "skincare",
+        "cosmetics",
+        "jewelry",
+        "perfume",
+        "fragrance",
+        "haute couture",
+        "premium gift box",
+        "anti-aging"
+      ],
+      "primary_styles": [
+        "quiet-luxury-beauty",
+        "luxe-didone",
+        "art-deco"
+      ],
+      "breakout_styles": [
+        "cyber-chinese",
+        "baroque-opulent",
+        "exhibition-poster"
+      ],
+      "forbidden_styles": [
+        "dopamine-genz",
+        "pixel-8bit",
+        "neo-brutalism",
+        "graffiti-street",
+        "memphis"
+      ],
+      "default_moods": [
+        "luxury-elegant",
+        "refined-delicate"
+      ]
+    },
+    {
+      "code": "T3",
+      "id": "ai-tech-launch",
+      "name": "AI / 科技发布会 KV",
+      "keywords": [
+        "AI",
+        "人工智能",
+        "大模型",
+        "发布会",
+        "芯片",
+        "云计算",
+        "SaaS",
+        "科技",
+        "主题演讲",
+        "算力",
+        "科技发布会",
+        "新品发布",
+        "Keynote",
+        "硬件发布",
+        "软件发布",
+        "产品发布",
+        "智能体",
+        "Agent",
+        "算力中心",
+        "数据中心",
+        "开发者大会",
+        "AI 产品",
+        "开源",
+        "llm",
+        "artificial intelligence",
+        "tech launch",
+        "keynote",
+        "cloud",
+        "chip",
+        "compute",
+        "developer conference"
+      ],
+      "primary_styles": [
+        "cinematic-tech-dark",
+        "swiss-international",
+        "techwear-hud"
+      ],
+      "breakout_styles": [
+        "acid-graphics",
+        "cyber-chinese",
+        "y2k-chrome"
+      ],
+      "forbidden_styles": [
+        "watercolor-picturebook",
+        "papercut",
+        "republican-shanghai",
+        "hk-street-signs",
+        "shoujo-manga"
+      ],
+      "default_moods": [
+        "hardcore-industrial",
+        "abstract-avant",
+        "professional-authority"
+      ]
+    },
+    {
+      "code": "T4",
+      "id": "finance-whitepaper",
+      "name": "金融 / 咨询 / 行业白皮书",
+      "keywords": [
+        "金融",
+        "银行",
+        "咨询",
+        "白皮书",
+        "研报",
+        "年报",
+        "基金",
+        "保险",
+        "B2B",
+        "尽调",
+        "行业报告",
+        "研究报告",
+        "行业白皮书",
+        "券商",
+        "证券",
+        "投行",
+        "财富管理",
+        "审计",
+        "税务",
+        "企业年报",
+        "ESG报告",
+        "行业洞察",
+        "金融科技",
+        "fintech",
+        "finance",
+        "banking",
+        "consulting",
+        "whitepaper",
+        "annual report",
+        "research",
+        "fund",
+        "insurance",
+        "due diligence",
+        "enterprise report"
+      ],
+      "primary_styles": [
+        "tufte-data-broadsheet",
+        "swiss-international",
+        "blueprint"
+      ],
+      "breakout_styles": [
+        "constructivism",
+        "art-deco",
+        "exhibition-poster"
+      ],
+      "forbidden_styles": [
+        "dopamine-genz",
+        "vaporwave",
+        "graffiti-street",
+        "pixel-8bit",
+        "memphis"
+      ],
+      "default_moods": [
+        "professional-authority",
+        "restrained-minimal"
+      ]
+    },
+    {
+      "code": "T5",
+      "id": "xhs-lifestyle",
+      "name": "小红书干货 / 生活方式",
+      "keywords": [
+        "小红书",
+        "封面",
+        "图文",
+        "干货",
+        "种草",
+        "攻略",
+        "生活方式",
+        "plog",
+        "vlog",
+        "笔记",
+        "小红书封面",
+        "小红书图文",
+        "生活记录",
+        "好物分享",
+        "探店",
+        "手账",
+        "日常",
+        "经验分享",
+        "避坑",
+        "教程",
+        "合集",
+        "测评",
+        "审美",
+        "xhs",
+        "Xiaohongshu",
+        "RED",
+        "lifestyle",
+        "guide",
+        "tips",
+        "notes",
+        "review",
+        "collection",
+        "sharing",
+        "daily life"
+      ],
+      "primary_styles": [
+        "magazine-grid",
+        "collage-zine",
+        "wabi-sabi"
+      ],
+      "breakout_styles": [
+        "dopamine-genz",
+        "y2k-chrome",
+        "memphis"
+      ],
+      "forbidden_styles": [
+        "latex-paper",
+        "tufte-data-broadsheet",
+        "film-noir",
+        "transit-wayfinding"
+      ],
+      "default_moods": [
+        "refined-delicate",
+        "healing-warm",
+        "playful-energy"
+      ]
+    },
+    {
+      "code": "T6",
+      "id": "ecommerce-promo",
+      "name": "电商大促主图 / 商详",
+      "keywords": [
+        "大促",
+        "主图",
+        "详情页",
+        "直降",
+        "满减",
+        "秒杀",
+        "爆款",
+        "618",
+        "双11",
+        "双十一",
+        "年货节",
+        "电商",
+        "促销",
+        "折扣",
+        "优惠券",
+        "限时",
+        "抢购",
+        "热卖",
+        "福利",
+        "低价",
+        "转化",
+        "商详",
+        "电商主图",
+        "大促主图",
+        "promotion",
+        "ecommerce",
+        "sale",
+        "flash sale",
+        "discount",
+        "double 11",
+        "main image",
+        "product detail",
+        "conversion",
+        "coupon",
+        "hot sale"
+      ],
+      "primary_styles": [
+        "oversized-type",
+        "dopamine-genz",
+        "neo-brutalism"
+      ],
+      "breakout_styles": [
+        "memphis",
+        "synthwave",
+        "graffiti-street"
+      ],
+      "forbidden_styles": [
+        "wabi-sabi",
+        "zen-garden",
+        "quiet-luxury-beauty",
+        "film-noir",
+        "art-nouveau",
+        "gallery-white"
+      ],
+      "default_moods": [
+        "promo-conversion",
+        "playful-energy"
+      ]
+    },
+    {
+      "code": "T7",
+      "id": "music-film-stage",
+      "name": "电影 / 音乐节 / 话剧展演",
+      "keywords": [
+        "电影",
+        "音乐节",
+        "话剧",
+        "戏剧",
+        "演出",
+        "livehouse",
+        "巡演",
+        "影展",
+        "开幕",
+        "剧照",
+        "电影海报",
+        "音乐节海报",
+        "演唱会",
+        "剧场",
+        "舞台剧",
+        "舞剧",
+        "戏曲",
+        "短片",
+        "纪录片",
+        "影视",
+        "放映",
+        "艺术节",
+        "电音节",
+        "DJ",
+        "concert",
+        "film",
+        "movie",
+        "music festival",
+        "theater",
+        "drama",
+        "tour",
+        "screening",
+        "stage",
+        "performance",
+        "cinema"
+      ],
+      "primary_styles": [
+        "film-noir",
+        "exhibition-poster",
+        "risograph"
+      ],
+      "breakout_styles": [
+        "acid-graphics",
+        "maximalism",
+        "synthwave"
+      ],
+      "forbidden_styles": [
+        "tufte-data-broadsheet",
+        "latex-paper",
+        "transit-wayfinding",
+        "quiet-luxury-beauty"
+      ],
+      "default_moods": [
+        "mysterious-dark",
+        "grand-opulent",
+        "abstract-avant"
+      ]
+    },
+    {
+      "code": "T8",
+      "id": "coffee-retro-food",
+      "name": "独立咖啡 / 烘焙 / 复古餐饮",
+      "keywords": [
+        "咖啡",
+        "烘焙",
+        "面包",
+        "甜品",
+        "茶餐厅",
+        "酒馆",
+        "精酿",
+        "复古",
+        "独立小店",
+        "菜单",
+        "咖啡店",
+        "咖啡馆",
+        "面包房",
+        "烘焙店",
+        "下午茶",
+        "甜点",
+        "精酿啤酒",
+        "小酒馆",
+        "茶室",
+        "老字号",
+        "复古餐饮",
+        "餐饮",
+        "烘焙包装",
+        "menu",
+        "coffee",
+        "bakery",
+        "bread",
+        "dessert",
+        "cafe",
+        "bar",
+        "craft beer",
+        "bistro",
+        "retro restaurant",
+        "tea house",
+        "pastry"
+      ],
+      "primary_styles": [
+        "risograph",
+        "art-nouveau",
+        "hk-street-signs"
+      ],
+      "breakout_styles": [
+        "collage-zine",
+        "papercut",
+        "republican-shanghai"
+      ],
+      "forbidden_styles": [
+        "cyberpunk-neon",
+        "techwear-hud",
+        "latex-paper",
+        "cinematic-tech-dark"
+      ],
+      "default_moods": [
+        "healing-warm",
+        "refined-delicate"
+      ]
+    },
+    {
+      "code": "T9",
+      "id": "art-exhibition",
+      "name": "建筑 / 艺术展 / 画册",
+      "keywords": [
+        "建筑",
+        "美术馆",
+        "艺术展",
+        "画册",
+        "展览",
+        "策展",
+        "作品集",
+        "年鉴",
+        "图录",
+        "双年展",
+        "建筑设计",
+        "室内设计",
+        "事务所",
+        "美术馆展览",
+        "艺术展海报",
+        "摄影集",
+        "设计年鉴",
+        "博物馆",
+        "画廊",
+        "文创展",
+        "建筑方案",
+        "architecture",
+        "art exhibition",
+        "gallery",
+        "museum",
+        "catalog",
+        "portfolio",
+        "biennale",
+        "curatorial",
+        "lookbook",
+        "photography book",
+        "design annual"
+      ],
+      "primary_styles": [
+        "gallery-white",
+        "lu-jingren-bookcraft",
+        "swiss-international"
+      ],
+      "breakout_styles": [
+        "constructivism",
+        "oversized-type",
+        "exhibition-poster"
+      ],
+      "forbidden_styles": [
+        "dopamine-genz",
+        "memphis",
+        "pixel-8bit",
+        "acg-goods",
+        "vaporwave"
+      ],
+      "default_moods": [
+        "restrained-minimal",
+        "abstract-avant",
+        "luxury-elegant"
+      ]
+    },
+    {
+      "code": "T10",
+      "id": "industrial-hardware",
+      "name": "工业机器人 / 硬核硬件",
+      "keywords": [
+        "机器人",
+        "机械臂",
+        "无人机",
+        "芯片模组",
+        "硬件",
+        "新能源",
+        "汽车",
+        "工厂",
+        "工业",
+        "参数",
+        "工业机器人",
+        "硬核硬件",
+        "智能制造",
+        "机械",
+        "自动化",
+        "电动车",
+        "电池",
+        "储能",
+        "光伏",
+        "军工",
+        "安防",
+        "机床",
+        "传感器",
+        "robotics",
+        "robot",
+        "hardware",
+        "drone",
+        "EV",
+        "new energy",
+        "automotive",
+        "factory",
+        "industrial",
+        "manufacturing",
+        "spec sheet",
+        "automation"
+      ],
+      "primary_styles": [
+        "techwear-hud",
+        "blueprint",
+        "cinematic-tech-dark"
+      ],
+      "breakout_styles": [
+        "constructivism",
+        "cyberpunk-neon",
+        "neo-brutalism"
+      ],
+      "forbidden_styles": [
+        "watercolor-picturebook",
+        "quiet-luxury-beauty",
+        "art-nouveau",
+        "papercut",
+        "shoujo-manga"
+      ],
+      "default_moods": [
+        "hardcore-industrial",
+        "mysterious-dark"
+      ]
+    },
+    {
+      "code": "T11",
+      "id": "maternal-health-eco",
+      "name": "母婴 / 健康 / 环保轻食",
+      "keywords": [
+        "母婴",
+        "儿童",
+        "绘本",
+        "健康",
+        "轻食",
+        "沙拉",
+        "有机",
+        "环保",
+        "ESG",
+        "疗愈",
+        "营养",
+        "母婴用品",
+        "亲子",
+        "儿童绘本",
+        "健康饮食",
+        "轻食沙拉",
+        "有机食品",
+        "可持续",
+        "环保包装",
+        "治愈",
+        "心理健康",
+        "养生",
+        "母婴品牌",
+        "maternal",
+        "baby",
+        "kids",
+        "picture book",
+        "health",
+        "light meal",
+        "salad",
+        "organic",
+        "eco-friendly",
+        "sustainability",
+        "healing",
+        "nutrition",
+        "wellness"
+      ],
+      "primary_styles": [
+        "watercolor-picturebook",
+        "wabi-sabi",
+        "papercut"
+      ],
+      "breakout_styles": [
+        "dopamine-genz",
+        "acg-goods",
+        "guochao-trendy"
+      ],
+      "forbidden_styles": [
+        "cyberpunk-neon",
+        "techwear-hud",
+        "film-noir",
+        "acid-graphics",
+        "hk-street-signs"
+      ],
+      "default_moods": [
+        "healing-warm",
+        "fresh-natural"
+      ]
+    },
+    {
+      "code": "T12",
+      "id": "acg-convention-goods",
+      "name": "ACG 漫展 / 同人谷子",
+      "keywords": [
+        "漫展",
+        "同人",
+        "谷子",
+        "吧唧",
+        "立牌",
+        "二次元",
+        "cos",
+        "同人志",
+        "柄图",
+        "盲盒",
+        "痛包",
+        "动漫",
+        "漫画",
+        "二次元周边",
+        "同人展",
+        "同人谷子",
+        "亚克力立牌",
+        "色纸",
+        "徽章",
+        "手办",
+        "游戏宣发",
+        "番剧",
+        "VTuber",
+        "acg",
+        "anime",
+        "manga",
+        "doujin",
+        "goods",
+        "badge",
+        "standee",
+        "blind box",
+        "convention",
+        "cosplay",
+        "fan art",
+        "otaku",
+        "merch"
+      ],
+      "primary_styles": [
+        "cel-shading-anime",
+        "acg-goods",
+        "shoujo-manga"
+      ],
+      "breakout_styles": [
+        "cyber-chinese",
+        "y2k-chrome",
+        "pixel-8bit"
+      ],
+      "forbidden_styles": [
+        "latex-paper",
+        "tufte-data-broadsheet",
+        "quiet-luxury-beauty",
+        "transit-wayfinding",
+        "lu-jingren-bookcraft"
+      ],
+      "default_moods": [
+        "playful-energy",
+        "abstract-avant"
+      ]
+    },
+    {
+      "code": "T13",
+      "id": "gov-conference-pr",
+      "name": "政企会议 / 易拉宝 / 宣传单",
+      "keywords": [
+        "会议",
+        "论坛",
+        "峰会",
+        "易拉宝",
+        "展架",
+        "宣传单",
+        "政策",
+        "街道",
+        "公示",
+        "招商",
+        "政务",
+        "政企",
+        "政府",
+        "发布会",
+        "签约仪式",
+        "招商会",
+        "党建",
+        "政务公开",
+        "政策解读",
+        "会议主视觉",
+        "论坛海报",
+        "峰会KV",
+        "宣传折页",
+        "公示栏",
+        "conference",
+        "forum",
+        "summit",
+        "roll-up banner",
+        "flyer",
+        "policy",
+        "government",
+        "public affairs",
+        "investment promotion",
+        "briefing",
+        "public notice"
+      ],
+      "primary_styles": [
+        "swiss-international",
+        "transit-wayfinding",
+        "constructivism"
+      ],
+      "breakout_styles": [
+        "art-deco",
+        "exhibition-poster",
+        "oversized-type"
+      ],
+      "forbidden_styles": [
+        "acid-graphics",
+        "vaporwave",
+        "graffiti-street",
+        "maximalism",
+        "pixel-8bit"
+      ],
+      "default_moods": [
+        "professional-authority",
+        "restrained-minimal"
+      ]
+    },
+    {
+      "code": "T14",
+      "id": "education-podcast",
+      "name": "教育 / 知识付费 / 播客",
+      "keywords": [
+        "课程",
+        "知识付费",
+        "播客",
+        "讲义",
+        "公开课",
+        "训练营",
+        "干货分享",
+        "专栏",
+        "读书",
+        "音频",
+        "在线课程",
+        "课程封面",
+        "知识科普",
+        "讲座",
+        "培训",
+        "工作坊",
+        "播客封面",
+        "音频节目",
+        "书单",
+        "读书笔记",
+        "方法论",
+        "职场技能",
+        "education",
+        "course",
+        "online course",
+        "podcast",
+        "lecture",
+        "open class",
+        "workshop",
+        "bootcamp",
+        "knowledge",
+        "column",
+        "reading list",
+        "show notes",
+        "tutorial"
+      ],
+      "primary_styles": [
+        "oversized-type",
+        "collage-zine",
+        "magazine-grid"
+      ],
+      "breakout_styles": [
+        "neo-brutalism",
+        "y2k-chrome",
+        "pixel-8bit"
+      ],
+      "forbidden_styles": [
+        "baroque-opulent",
+        "dunhuang-heavycolor",
+        "luxe-didone",
+        "quiet-luxury-beauty"
+      ],
+      "default_moods": [
+        "professional-authority",
+        "playful-energy",
+        "refined-delicate"
+      ]
+    },
+    {
+      "code": "T15",
+      "id": "street-sport-trend",
+      "name": "潮流街头 / 运动潮牌",
+      "keywords": [
+        "街头",
+        "潮牌",
+        "滑板",
+        "球鞋",
+        "运动",
+        "说唱",
+        "机能",
+        "联名",
+        "限量",
+        "跑步",
+        "球衣",
+        "街头服饰",
+        "潮流",
+        "街舞",
+        "嘻哈",
+        "rap",
+        "sneaker",
+        "限量发售",
+        "运动品牌",
+        "健身",
+        "潮牌联名",
+        "机能风",
+        "青年文化",
+        "滑板公园",
+        "街球",
+        "streetwear",
+        "street",
+        "skate",
+        "sneakers",
+        "sportswear",
+        "hip-hop",
+        "limited drop",
+        "sport",
+        "running",
+        "jersey",
+        "youth culture"
+      ],
+      "primary_styles": [
+        "graffiti-street",
+        "constructivism",
+        "techwear-hud"
+      ],
+      "breakout_styles": [
+        "y2k-chrome",
+        "acid-graphics",
+        "synthwave"
+      ],
+      "forbidden_styles": [
+        "quiet-luxury-beauty",
+        "wabi-sabi",
+        "zen-garden",
+        "art-nouveau",
+        "watercolor-picturebook",
+        "shoujo-manga"
+      ],
+      "default_moods": [
+        "hardcore-industrial",
+        "playful-energy",
+        "abstract-avant"
+      ]
+    },
+    {
+      "code": "T16",
+      "id": "festival-anniversary",
+      "name": "节日节气 / 企业周年庆",
+      "keywords": [
+        "春节",
+        "中秋",
+        "端午",
+        "节气",
+        "周年庆",
+        "年会",
+        "盛典",
+        "礼盒",
+        "团圆",
+        "庙会",
+        "开工",
+        "二十四节气",
+        "元宵",
+        "国庆",
+        "新年",
+        "七夕",
+        "重阳",
+        "腊八",
+        "企业周年",
+        "庆典",
+        "颁奖礼",
+        "年会主视觉",
+        "节日海报",
+        "节气海报",
+        "年货",
+        "节庆",
+        "festival",
+        "solar term",
+        "Chinese New Year",
+        "Mid-Autumn",
+        "Dragon Boat",
+        "anniversary",
+        "annual meeting",
+        "gala",
+        "awards",
+        "gift box",
+        "celebration",
+        "holiday",
+        "reunion"
+      ],
+      "primary_styles": [
+        "neo-chinese",
+        "dunhuang-heavycolor",
+        "papercut"
+      ],
+      "breakout_styles": [
+        "baroque-opulent",
+        "guochao-trendy",
+        "art-deco"
+      ],
+      "forbidden_styles": [
+        "swiss-international",
+        "blueprint",
+        "latex-paper",
+        "tufte-data-broadsheet",
+        "transit-wayfinding"
+      ],
+      "default_moods": [
+        "grand-opulent",
+        "luxury-elegant"
+      ]
+    }
+  ],
+  "exclude_lexicon": {
+    "不要暗黑": {
+      "clusters": [
+        "tech-dark"
+      ],
+      "tags": [
+        "dark"
+      ]
+    },
+    "不要极简": {
+      "clusters": [
+        "minimal-eastern"
+      ],
+      "temperatures": [
+        "quiet"
+      ]
+    },
+    "不要国风": {
+      "clusters": [
+        "guofeng-east-asian"
+      ]
+    },
+    "不要二次元": {
+      "clusters": [
+        "acg-illustration"
+      ],
+      "styles": [
+        "cel-shading-anime",
+        "shoujo-manga",
+        "acg-goods",
+        "pixel-8bit",
+        "papercut"
+      ],
+      "tags": [
+        "anime",
+        "kawaii",
+        "acg"
+      ]
+    },
+    "不要复古": {
+      "clusters": [
+        "retro-print"
+      ]
+    },
+    "不要蓝紫渐变": {
+      "tags": [
+        "purple-neon",
+        "cyber-purple"
+      ]
+    },
+    "不要促销腔": {
+      "moods": [
+        "promo-conversion"
+      ],
+      "styles": [
+        "guochao-trendy",
+        "dopamine-genz"
+      ]
+    },
+    "别太冷淡": {
+      "styles": [
+        "wabi-sabi",
+        "zen-garden",
+        "song-minimal",
+        "gallery-white",
+        "swiss-international"
+      ],
+      "moods": [
+        "restrained-minimal"
+      ],
+      "clusters": [
+        "minimal-eastern"
+      ],
+      "tags": [
+        "minimal",
+        "quiet"
+      ]
+    },
+    "不要性冷淡": {
+      "styles": [
+        "wabi-sabi",
+        "zen-garden",
+        "song-minimal",
+        "gallery-white",
+        "swiss-international"
+      ],
+      "moods": [
+        "restrained-minimal"
+      ],
+      "clusters": [
+        "minimal-eastern"
+      ],
+      "tags": [
+        "minimal",
+        "quiet"
+      ]
+    },
+    "上次那种太素了": {
+      "styles": [
+        "wabi-sabi",
+        "zen-garden",
+        "song-minimal",
+        "gallery-white",
+        "swiss-international"
+      ],
+      "moods": [
+        "restrained-minimal"
+      ],
+      "clusters": [
+        "minimal-eastern"
+      ],
+      "tags": [
+        "minimal",
+        "quiet"
+      ]
+    },
+    "留白太多": {
+      "styles": [
+        "wabi-sabi",
+        "zen-garden",
+        "song-minimal",
+        "gallery-white",
+        "swiss-international"
+      ],
+      "moods": [
+        "restrained-minimal"
+      ],
+      "clusters": [
+        "minimal-eastern"
+      ],
+      "tags": [
+        "minimal",
+        "quiet"
+      ]
+    },
+    "不要紫色": {
+      "styles": [
+        "cyberpunk-neon",
+        "vaporwave",
+        "synthwave",
+        "acid-graphics"
+      ],
+      "variant_styles": [
+        "cinematic-tech-dark"
+      ],
+      "tags": [
+        "purple-neon",
+        "cyber-purple"
+      ]
+    },
+    "别赛博": {
+      "styles": [
+        "cyberpunk-neon",
+        "vaporwave",
+        "synthwave",
+        "acid-graphics",
+        "cyber-chinese"
+      ],
+      "tags": [
+        "cyberpunk",
+        "neon"
+      ],
+      "variant_styles": [
+        "cinematic-tech-dark"
+      ]
+    },
+    "别像AI那种发光球": {
+      "styles": [
+        "acid-graphics",
+        "vaporwave",
+        "synthwave",
+        "cyberpunk-neon"
+      ],
+      "variant_styles": [
+        "cinematic-tech-dark"
+      ],
+      "tags": [
+        "glow",
+        "purple-neon",
+        "cyber-purple"
+      ]
+    },
+    "不要红配黄": {
+      "styles": [
+        "guochao-trendy",
+        "papercut",
+        "dunhuang-heavycolor",
+        "baroque-opulent",
+        "hk-street-signs"
+      ],
+      "tags": [
+        "red-gold",
+        "festive-red"
+      ]
+    },
+    "别像年货": {
+      "styles": [
+        "guochao-trendy",
+        "papercut",
+        "dunhuang-heavycolor",
+        "baroque-opulent",
+        "hk-street-signs"
+      ],
+      "tags": [
+        "red-gold",
+        "festive-red"
+      ]
+    },
+    "太土": {
+      "styles": [
+        "guochao-trendy",
+        "papercut",
+        "dunhuang-heavycolor",
+        "baroque-opulent",
+        "hk-street-signs"
+      ],
+      "tags": [
+        "red-gold",
+        "festive-red"
+      ]
+    },
+    "不要太花": {
+      "clusters": [
+        "energy-trendy"
+      ],
+      "styles": [
+        "maximalism",
+        "baroque-opulent",
+        "collage-zine",
+        "y2k-chrome"
+      ]
+    },
+    "不要太吵": {
+      "clusters": [
+        "energy-trendy"
+      ],
+      "styles": [
+        "maximalism",
+        "baroque-opulent",
+        "collage-zine",
+        "y2k-chrome"
+      ]
+    },
+    "简约点": {
+      "clusters": [
+        "energy-trendy"
+      ],
+      "styles": [
+        "maximalism",
+        "baroque-opulent",
+        "collage-zine",
+        "y2k-chrome"
+      ],
+      "moods": [
+        "grand-opulent",
+        "playful-energy"
+      ]
+    },
+    "别太像卖货的": {
+      "styles": [
+        "oversized-type",
+        "neo-brutalism",
+        "dopamine-genz",
+        "memphis"
+      ],
+      "moods": [
+        "promo-conversion"
+      ]
+    },
+    "不要促销感": {
+      "styles": [
+        "oversized-type",
+        "neo-brutalism",
+        "dopamine-genz",
+        "memphis"
+      ],
+      "moods": [
+        "promo-conversion"
+      ]
+    },
+    "不要老气": {
+      "styles": [
+        "republican-shanghai",
+        "hk-street-signs",
+        "art-deco",
+        "art-nouveau",
+        "risograph",
+        "film-noir"
+      ],
+      "clusters": [
+        "retro-print"
+      ]
+    },
+    "别太复古": {
+      "styles": [
+        "republican-shanghai",
+        "hk-street-signs",
+        "art-deco",
+        "art-nouveau",
+        "risograph",
+        "film-noir"
+      ],
+      "clusters": [
+        "retro-print"
+      ]
+    },
+    "别可爱": {
+      "clusters": [
+        "acg-illustration"
+      ],
+      "styles": [
+        "cel-shading-anime",
+        "shoujo-manga",
+        "acg-goods",
+        "pixel-8bit",
+        "papercut"
+      ],
+      "tags": [
+        "anime",
+        "kawaii",
+        "acg"
+      ]
+    },
+    "不要暗黑风": {
+      "clusters": [
+        "tech-dark"
+      ],
+      "tags": [
+        "dark"
+      ]
+    },
+    "不要古风": {
+      "clusters": [
+        "guofeng-east-asian"
+      ]
+    },
+    "不要中式": {
+      "clusters": [
+        "guofeng-east-asian"
+      ]
+    },
+    "别紫色渐变": {
+      "tags": [
+        "purple-neon",
+        "cyber-purple"
+      ]
+    },
+    "不要AI紫": {
+      "tags": [
+        "purple-neon",
+        "cyber-purple"
+      ],
+      "variant_styles": [
+        "cinematic-tech-dark"
+      ]
+    },
+    "不要太赛博": {
+      "styles": [
+        "cyberpunk-neon",
+        "vaporwave",
+        "synthwave",
+        "acid-graphics",
+        "cyber-chinese"
+      ],
+      "tags": [
+        "cyberpunk",
+        "neon"
+      ],
+      "variant_styles": [
+        "cinematic-tech-dark"
+      ]
+    },
+    "别太花哨": {
+      "clusters": [
+        "energy-trendy"
+      ],
+      "styles": [
+        "maximalism",
+        "baroque-opulent",
+        "collage-zine",
+        "y2k-chrome"
+      ]
+    },
+    "不要大促风": {
+      "styles": [
+        "oversized-type",
+        "neo-brutalism",
+        "dopamine-genz",
+        "memphis"
+      ],
+      "moods": [
+        "promo-conversion"
+      ]
+    }
+  },
+  "styles": [
+    {
+      "slug": "editorial-brutalism",
+      "name_zh": "媒体级粗野主义",
+      "cluster": "modern-editorial",
+      "tier": "core",
+      "temperature": "bold",
+      "code_fidelity": 98,
+      "bitmap_assist": "none",
+      "palette": {
+        "bg": "#F5F5F0",
+        "surface": "#FFFFFF",
+        "ink": "#000000",
+        "muted": "#6B6B6B",
+        "primary": "#0000EE",
+        "accent": "#FF433D"
+      },
+      "fonts": {
+        "display": "source-han-sans",
+        "body": "source-han-sans",
+        "accent_en": "english-sigmar",
+        "css_display": "'思源黑体', sans-serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "editorial",
+        "grid",
+        "giant-type",
+        "split"
+      ],
+      "domains": [
+        "ai-tech-launch",
+        "finance-whitepaper",
+        "art-exhibition",
+        "education-podcast"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "kv",
+        "gzh",
+        "xhs",
+        "square",
+        "banner",
+        "slide"
+      ],
+      "tags": [
+        "editorial",
+        "brutalist",
+        "giant-type",
+        "grid",
+        "high-contrast",
+        "blue-accent"
+      ],
+      "signature_dna": "120px+ 巨号 headline 左对齐、字距收紧 -0.03em 压住 14px 小正文，靠 1px 规则线与 12 栏模块网格切割高密度信息；超链接蓝与信号橙红只做功能锚点，零圆角零阴影。",
+      "use_when": "媒体专题头图、AI 产品发布 hero、调研报告封面、观点型长文头图、独立播客封面。",
+      "avoid_when": "不要把巨字写成 4 行无信息量的重复口号；不要给正文加圆角卡片、投影或渐变（会退化成默认 SaaS 落地页）；正文别小于 12px，否则高密度变成不可读。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "restrained-minimal",
+        "professional-authority",
+        "abstract-avant"
+      ]
+    },
+    {
+      "slug": "magazine-grid",
+      "name_zh": "杂志编辑网格",
+      "cluster": "modern-editorial",
+      "tier": "core",
+      "temperature": "neutral",
+      "code_fidelity": 95,
+      "bitmap_assist": "none",
+      "palette": {
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "ink": "#1A1A1A",
+        "muted": "#6F6B66",
+        "primary": "#B5121B",
+        "accent": "#2A9D8F"
+      },
+      "fonts": {
+        "display": "source-han-serif",
+        "body": "source-han-sans",
+        "accent_en": "english-eb-garamond",
+        "css_display": "'思源宋体', serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "editorial",
+        "grid",
+        "magazine",
+        "split"
+      ],
+      "domains": [
+        "xhs-lifestyle",
+        "coffee-retro-food",
+        "finance-whitepaper",
+        "art-exhibition",
+        "education-podcast"
+      ],
+      "formats": [
+        "book",
+        "gzh",
+        "xhs",
+        "poster",
+        "a4p",
+        "long"
+      ],
+      "tags": [
+        "editorial",
+        "grid",
+        "magazine",
+        "serif",
+        "red-accent",
+        "minimal-accent"
+      ],
+      "signature_dna": "12 栏模块网格 + 页边距/栏间距严格吸附，1 个衬线大标题 + 细分割线 + 拉页数字建立层级；允许 1 块满版出血图打破网格，图片裁切一律走几何边缘。",
+      "use_when": "生活方式/商业杂志专题、品牌年报跨页、小红书图文内页、活动手册、深度长图。",
+      "avoid_when": "不要做成「每栏都一样宽的文字迷宫」；不要同时用 4 套以上字体或 3 个以上有彩色；禁止无对齐的居中大段正文与模板化三栏卡片堆砌。",
+      "style_doc": "references/styles/brand-editorial.md",
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "restrained-minimal",
+        "refined-delicate",
+        "professional-authority"
+      ]
+    },
+    {
+      "slug": "lu-jingren-bookcraft",
+      "name_zh": "吕敬人式书籍装帧",
+      "cluster": "modern-editorial",
+      "tier": "longtail",
+      "temperature": "quiet",
+      "code_fidelity": 85,
+      "bitmap_assist": "optional",
+      "palette": {
+        "bg": "#F4EFE4",
+        "surface": "#E9E1D2",
+        "ink": "#1F1C18",
+        "muted": "#7A6F5E",
+        "primary": "#9E2A1D",
+        "accent": "#8A7A63"
+      },
+      "fonts": {
+        "display": "source-han-serif",
+        "body": "source-han-serif",
+        "accent_en": "english-eb-garamond",
+        "css_display": "'思源宋体', serif",
+        "css_body": "'思源宋体', serif"
+      },
+      "layouts": [
+        "book",
+        "editorial",
+        "margin-note",
+        "quiet"
+      ],
+      "domains": [
+        "art-exhibition",
+        "education-podcast",
+        "xhs-lifestyle",
+        "festival-anniversary"
+      ],
+      "formats": [
+        "book",
+        "a4p",
+        "poster",
+        "long",
+        "xhs"
+      ],
+      "tags": [
+        "bookcraft",
+        "editorial",
+        "serif",
+        "quiet",
+        "minimal",
+        "marginalia",
+        "warm-paper"
+      ],
+      "signature_dna": "版心不居中——上提靠订口、天头小地脚大，切口一侧留一条窄旁注栏；章节扉页只放一个大字加一行书名，朱砂红全页只出现一处，行高 ≥2.0。",
+      "use_when": "画册/年报跨页、展览图录、口述史与档案长文、品牌文化手册、需要慢读的深度专题。",
+      "avoid_when": "不要把朱砂红同时用在标题、页码、边框、印章四处（只用一处是命门）；不要用黑体大标题或加彩色底块/阴影，否则版心呼吸感立刻消失。",
+      "style_doc": null,
+      "minimal_flag": true,
+      "hard_edge": false,
+      "recommended_moods": [
+        "refined-delicate",
+        "professional-authority"
+      ]
+    },
+    {
+      "slug": "oversized-type",
+      "name_zh": "超尺度字体排印",
+      "cluster": "modern-editorial",
+      "tier": "longtail",
+      "temperature": "bold",
+      "code_fidelity": 96,
+      "bitmap_assist": "none",
+      "palette": {
+        "bg": "#F4F3EF",
+        "surface": "#FFFFFF",
+        "ink": "#0A0A0A",
+        "muted": "#6E6E6E",
+        "primary": "#FF4D00",
+        "accent": "#18181B"
+      },
+      "fonts": {
+        "display": "smiley-sans",
+        "body": "source-han-sans",
+        "accent_en": "english-sigmar",
+        "css_display": "'得意黑', sans-serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "type",
+        "poster",
+        "full-bleed",
+        "cut-type"
+      ],
+      "domains": [
+        "ecommerce-promo",
+        "education-podcast",
+        "music-film-stage",
+        "xhs-lifestyle"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "square",
+        "kv",
+        "xhs",
+        "gzh",
+        "taobao",
+        "banner",
+        "slide"
+      ],
+      "tags": [
+        "giant-type",
+        "typography",
+        "high-contrast",
+        "orange-accent",
+        "promo"
+      ],
+      "signature_dna": "单个词组放大到占画面 50%–70%，按字面切边/跨行/叠压图片，字距收紧至 -0.04em；其余信息退到 10–14px 单行小字，全页有彩色 ≤1 个。",
+      "use_when": "电商大促主图、播客/专栏封面、音乐节海报、发布会章节页、活动手举牌、课程封面。",
+      "avoid_when": "不要把超过 8 个汉字的整句放进巨字位（挤成壁纸没有视觉锤）；不要让巨字压住价格/时间/Logo 等必读信息；不要用满版渐变/花纹填充巨字（立刻变廉价大促风）。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "abstract-avant",
+        "promo-conversion"
+      ]
+    },
+    {
+      "slug": "swiss-international",
+      "name_zh": "瑞士国际主义",
+      "cluster": "swiss-bauhaus",
+      "tier": "core",
+      "temperature": "neutral",
+      "code_fidelity": 97,
+      "bitmap_assist": "none",
+      "palette": {
+        "bg": "#F4F4F0",
+        "surface": "#FFFFFF",
+        "ink": "#111111",
+        "muted": "#5A5A5A",
+        "primary": "#E60012",
+        "accent": "#767676"
+      },
+      "fonts": {
+        "display": "source-han-sans",
+        "body": "source-han-sans",
+        "accent_en": "english-roboto-flex",
+        "css_display": "'思源黑体', sans-serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "grid",
+        "asymmetric",
+        "editorial",
+        "type"
+      ],
+      "domains": [
+        "finance-whitepaper",
+        "gov-conference-pr",
+        "ai-tech-launch",
+        "art-exhibition",
+        "education-podcast"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "kv",
+        "slide",
+        "gzh",
+        "book",
+        "rollup",
+        "banner",
+        "xhs"
+      ],
+      "tags": [
+        "swiss",
+        "grid",
+        "asymmetric",
+        "minimal",
+        "red-accent",
+        "hard-edge"
+      ],
+      "signature_dna": "8/12 栏非对称网格 + 左对齐右不齐 + 极端字号级差（标题:正文 ≥8:1）；只用黑白灰 + 1 个高纯功能色（瑞士红或克莱因蓝，面积 <10%），0 圆角 0 阴影。",
+      "use_when": "建筑事务所/美术馆、金融咨询年报、白皮书封面、科技品牌 VI、专业出版物、政府报告。",
+      "avoid_when": "不要为了不空加粗边框、渐变、投影或居中正文；不要把瑞士红铺成 30% 以上促销大红底；网格必须肉眼可查，失去非对称留白就退化成 Word 文档。",
+      "style_doc": "references/styles/swiss-editorial.md",
+      "minimal_flag": false,
+      "hard_edge": true,
+      "recommended_moods": [
+        "restrained-minimal",
+        "professional-authority"
+      ]
+    },
+    {
+      "slug": "bauhaus",
+      "name_zh": "包豪斯",
+      "cluster": "swiss-bauhaus",
+      "tier": "longtail",
+      "temperature": "bold",
+      "code_fidelity": 90,
+      "bitmap_assist": "none",
+      "palette": {
+        "bg": "#F2EFE6",
+        "surface": "#FFFDF6",
+        "ink": "#1A1A1A",
+        "muted": "#6B675E",
+        "primary": "#D62828",
+        "accent": "#F4B41A"
+      },
+      "fonts": {
+        "display": "source-han-sans",
+        "body": "source-han-sans",
+        "accent_en": "english-trochut",
+        "css_display": "'思源黑体', sans-serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "geometric",
+        "split",
+        "poster",
+        "diagonal"
+      ],
+      "domains": [
+        "art-exhibition",
+        "coffee-retro-food",
+        "festival-anniversary",
+        "education-podcast"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "square",
+        "kv",
+        "xhs",
+        "book",
+        "banner",
+        "slide"
+      ],
+      "tags": [
+        "bauhaus",
+        "geometric",
+        "primary-colors",
+        "circle-square-triangle",
+        "modernist"
+      ],
+      "signature_dna": "圆/方/三角三原形 + 红黄蓝（微降明度模拟油墨）+ 45° 斜构图或正交拼块；文字可旋转 90° 当几何体，交叠色块用 mix-blend-mode: multiply 叠出第三色，蓝用 #1D4E89。",
+      "use_when": "设计周/艺术教育、家具与工业品牌、精品咖啡烘焙包装、文创衍生品、儿童美育、展览导视。",
+      "avoid_when": "不要直接用 #FF0000/#0000FF/#FFFF00 数码满饱和原色并给几何体加高斯柔影（像早教积木）；单页几何块别超过 5 组，且必须留 ≥30% 暖米白底透气。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "abstract-avant",
+        "fresh-natural",
+        "playful-energy"
+      ]
+    },
+    {
+      "slug": "constructivism",
+      "name_zh": "构成主义",
+      "cluster": "swiss-bauhaus",
+      "tier": "longtail",
+      "temperature": "bold",
+      "code_fidelity": 88,
+      "bitmap_assist": "optional",
+      "palette": {
+        "bg": "#F2E8D5",
+        "surface": "#E6D7B9",
+        "ink": "#1A1A1A",
+        "muted": "#6E6254",
+        "primary": "#CC0000",
+        "accent": "#D4A843"
+      },
+      "fonts": {
+        "display": "smiley-sans",
+        "body": "source-han-sans",
+        "accent_en": "english-sigmar",
+        "css_display": "'得意黑', sans-serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "diagonal",
+        "poster",
+        "montage",
+        "type"
+      ],
+      "domains": [
+        "music-film-stage",
+        "education-podcast",
+        "gov-conference-pr",
+        "street-sport-trend"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "kv",
+        "rollup",
+        "xhs",
+        "gzh",
+        "slide"
+      ],
+      "tags": [
+        "constructivism",
+        "diagonal",
+        "red-black",
+        "manifesto",
+        "hard-edge"
+      ],
+      "signature_dna": "30°–45° 锐角斜构图 + 红/黑/旧报纸米黄三色 + 高反差摄影蒙太奇；粗黑无衬线字块沿对角线推进，用箭头、粗杠与几何化大字制造宣言感。",
+      "use_when": "文化展演/戏剧海报、先锋刊物封面、态度播客封面、运动品牌联名、政企大会主视觉（克制版）。",
+      "avoid_when": "不要把斜构图堆满整页导致文字也倾斜到读不出（正文保持水平）；红色面积别超过 25%；不要用柔光渐变或圆角去软化它——要么锐利到底，要么换风格。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": true,
+      "recommended_moods": [
+        "abstract-avant",
+        "hardcore-industrial"
+      ]
+    },
+    {
+      "slug": "ikko-tanaka-geometric",
+      "name_zh": "田中一光几何构成",
+      "cluster": "swiss-bauhaus",
+      "tier": "longtail",
+      "temperature": "neutral",
+      "code_fidelity": 90,
+      "bitmap_assist": "none",
+      "palette": {
+        "bg": "#F0E8D5",
+        "surface": "#E5DAC2",
+        "ink": "#141414",
+        "muted": "#6B6558",
+        "primary": "#D9381E",
+        "accent": "#2F5D8A"
+      },
+      "fonts": {
+        "display": "source-han-serif",
+        "body": "source-han-sans",
+        "accent_en": "english-roboto-flex",
+        "css_display": "'思源宋体', serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "geometric",
+        "square-grid",
+        "vertical-title",
+        "poster"
+      ],
+      "domains": [
+        "art-exhibition",
+        "music-film-stage",
+        "festival-anniversary",
+        "coffee-retro-food"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "book",
+        "xhs",
+        "gzh",
+        "kv"
+      ],
+      "tags": [
+        "geometric",
+        "japanese-modern",
+        "grid",
+        "abstract-motif",
+        "cultural",
+        "vertical-type"
+      ],
+      "signature_dna": "在 560px 方阵网格（70px 模数）上用方、圆、四分之一圆与条纹拼出一个抽象主图；竖排粗宋大标题 + 右侧会期/会场/主题/票价小红标签分块，底部一条细黑线。",
+      "use_when": "展览/影展/演出海报、文化机构首屏、品牌宣言页、茶酒包装、城市文旅、艺术节主视觉。",
+      "avoid_when": "不要做无来源的几何随机拼贴（每个形必须对应一个传统母题）；不要用光滑 3D 渐变或投影替代平涂色块；信息栏不能省，塞满画面就丢掉留白中的幽默。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "restrained-minimal",
+        "refined-delicate",
+        "grand-opulent"
+      ]
+    },
+    {
+      "slug": "transit-wayfinding",
+      "name_zh": "交通导视系统",
+      "cluster": "swiss-bauhaus",
+      "tier": "longtail",
+      "temperature": "neutral",
+      "code_fidelity": 96,
+      "bitmap_assist": "none",
+      "palette": {
+        "bg": "#F8F7EE",
+        "surface": "#FFFFFF",
+        "ink": "#101D32",
+        "muted": "#647080",
+        "primary": "#155CCA",
+        "accent": "#FFDA39"
+      },
+      "fonts": {
+        "display": "source-han-sans",
+        "body": "source-han-sans",
+        "accent_en": "english-roboto-flex",
+        "css_display": "'思源黑体', sans-serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "wayfinding",
+        "bands",
+        "grid",
+        "signage"
+      ],
+      "domains": [
+        "gov-conference-pr",
+        "art-exhibition",
+        "education-podcast",
+        "music-film-stage"
+      ],
+      "formats": [
+        "rollup",
+        "poster",
+        "a4p",
+        "long",
+        "kv",
+        "banner",
+        "slide",
+        "gzh"
+      ],
+      "tags": [
+        "wayfinding",
+        "signage",
+        "color-coding",
+        "minimal",
+        "hard-edge",
+        "yellow-accent"
+      ],
+      "signature_dna": "高对比色带 + 箭头/编号圆点 + 粗体无衬线（中英 + 图标三件套）；每条线路/分区固定一色，信息严格按方向→终点→站名层级排列，圆角 0–4px、线宽 2–3px。",
+      "use_when": "政企会议导视、易拉宝/展位分区牌、园区/工厂参观动线、活动日程长图、企业信息架构图。",
+      "avoid_when": "不要把线路色当装饰铺满背景（颜色只用于线路与分区编码）；同一张图不要出现 6 种以上线路色；禁止用装饰字体/书法写站名——识别距离优先于美感。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": true,
+      "recommended_moods": [
+        "professional-authority"
+      ]
+    },
+    {
+      "slug": "wabi-sabi",
+      "name_zh": "侘寂",
+      "cluster": "minimal-eastern",
+      "tier": "core",
+      "temperature": "quiet",
+      "code_fidelity": 84,
+      "bitmap_assist": "optional",
+      "palette": {
+        "bg": "#F2EDE4",
+        "surface": "#E6E0D4",
+        "ink": "#2A2520",
+        "muted": "#7C7468",
+        "primary": "#6B7B5A",
+        "accent": "#8B6F4E"
+      },
+      "fonts": {
+        "display": "source-han-serif",
+        "body": "source-han-serif",
+        "accent_en": "english-eb-garamond",
+        "css_display": "'思源宋体', serif",
+        "css_body": "'思源宋体', serif"
+      },
+      "layouts": [
+        "quiet",
+        "negative-space",
+        "editorial",
+        "asymmetric"
+      ],
+      "domains": [
+        "coffee-retro-food",
+        "art-exhibition",
+        "xhs-lifestyle",
+        "maternal-health-eco",
+        "festival-anniversary"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "xhs",
+        "book",
+        "square",
+        "gzh",
+        "vertical"
+      ],
+      "tags": [
+        "minimal",
+        "wabi-sabi",
+        "earthy",
+        "negative-space",
+        "quiet",
+        "zen"
+      ],
+      "signature_dna": "暖灰陶土底 + 低饱和苔绿/赭石，留白 60%–75%，只放 1 个粗陶质感主物与 1 行小字；用 1px 细线与不完全对称的摆放制造呼吸感，圆角 2–4px。",
+      "use_when": "茶品牌/精品咖啡、香薰与手工器物、冥想疗愈、高端 SPA、慢生活内容、环保轻食。",
+      "avoid_when": "不要把侘寂做成脏旧发霉的黄褐滤镜（B 低于 70% 显旧）；不要叠金色描边、书法大字与假枯枝（伪古风）；留白必须对齐，否则看起来像没做完。",
+      "style_doc": null,
+      "minimal_flag": true,
+      "hard_edge": false,
+      "recommended_moods": [
+        "restrained-minimal",
+        "refined-delicate",
+        "healing-warm",
+        "fresh-natural"
+      ]
+    },
+    {
+      "slug": "zen-garden",
+      "name_zh": "枯山水",
+      "cluster": "minimal-eastern",
+      "tier": "longtail",
+      "temperature": "quiet",
+      "code_fidelity": 82,
+      "bitmap_assist": "optional",
+      "palette": {
+        "bg": "#F5F3EE",
+        "surface": "#E7E3D8",
+        "ink": "#3A4038",
+        "muted": "#73786E",
+        "primary": "#4A5548",
+        "accent": "#C4BBA8"
+      },
+      "fonts": {
+        "display": "source-han-serif",
+        "body": "source-han-sans",
+        "accent_en": "english-eb-garamond",
+        "css_display": "'思源宋体', serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "quiet",
+        "negative-space",
+        "minimal",
+        "concentric"
+      ],
+      "domains": [
+        "coffee-retro-food",
+        "maternal-health-eco",
+        "art-exhibition",
+        "festival-anniversary"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "book",
+        "xhs",
+        "square",
+        "gzh"
+      ],
+      "tags": [
+        "minimal",
+        "zen",
+        "japanese",
+        "sand-garden",
+        "low-saturation",
+        "quiet"
+      ],
+      "signature_dna": "极低饱和砂白/灰绿，以 7–9 条同心耙纹（细线圆弧）与 2–3 块深苔色石组作为唯一图形；留白 65%+，文字贴边 1 行、字号 ≤14px。",
+      "use_when": "日式餐饮/茶室、禅修与冥想课程、自然材质家居、极简品牌视觉、节气海报、民宿。",
+      "avoid_when": "不要把耙纹画成全屏密集波纹或加锦鲤/水滴素材（廉价日料传单）；不要使用纯黑与高饱和绿；石组超过 3 块就失去空的张力。",
+      "style_doc": null,
+      "minimal_flag": true,
+      "hard_edge": false,
+      "recommended_moods": [
+        "healing-warm",
+        "fresh-natural"
+      ]
+    },
+    {
+      "slug": "song-minimal",
+      "name_zh": "宋代极简",
+      "cluster": "minimal-eastern",
+      "tier": "longtail",
+      "temperature": "quiet",
+      "code_fidelity": 88,
+      "bitmap_assist": "optional",
+      "palette": {
+        "bg": "#F7F3EC",
+        "surface": "#EEE8DB",
+        "ink": "#1C1C1C",
+        "muted": "#7B7469",
+        "primary": "#8BB5B0",
+        "accent": "#C43B2A"
+      },
+      "fonts": {
+        "display": "source-han-serif",
+        "body": "source-han-serif",
+        "accent_en": "english-eb-garamond",
+        "css_display": "'思源宋体', serif",
+        "css_body": "'思源宋体', serif"
+      },
+      "layouts": [
+        "vertical-type",
+        "quiet",
+        "seal",
+        "negative-space"
+      ],
+      "domains": [
+        "coffee-retro-food",
+        "festival-anniversary",
+        "art-exhibition",
+        "xhs-lifestyle",
+        "maternal-health-eco"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "book",
+        "xhs",
+        "vertical",
+        "gzh",
+        "square"
+      ],
+      "tags": [
+        "song-dynasty",
+        "chinese-classical",
+        "minimal",
+        "celadon",
+        "vertical-type",
+        "quiet",
+        "seal-accent"
+      ],
+      "signature_dna": "宣纸暖白底 + 墨色 + 一方朱砂印，竖排宋体大字 + 极细界栏；画面只留 1 个主体物与 1 处印章（汝窑天青 #8BB5B0 可作唯一辅助色），留白 60%–75%，字距 +0.12em。",
+      "use_when": "茶/白酒/香道品牌、博物馆文创、文化节目封面、东方美学美妆、节气节日海报、书店活动。",
+      "avoid_when": "不要把祥云、龙纹、水墨笔刷、朱印、飞溅墨点全堆上（国潮元素大杂烩）；不要用粗黑体配洋红/荧光色；伪造的 JPG 宣纸纹理不如纯色底 + 1px 界栏。",
+      "style_doc": null,
+      "minimal_flag": true,
+      "hard_edge": false,
+      "recommended_moods": [
+        "restrained-minimal",
+        "luxury-elegant"
+      ]
+    },
+    {
+      "slug": "sato-minimal-symbol",
+      "name_zh": "佐藤可士和极简符号",
+      "cluster": "minimal-eastern",
+      "tier": "core",
+      "temperature": "bold",
+      "code_fidelity": 92,
+      "bitmap_assist": "none",
+      "palette": {
+        "bg": "#FFFFFF",
+        "surface": "#F4F4F4",
+        "ink": "#111111",
+        "muted": "#777777",
+        "primary": "#E60012",
+        "accent": "#1D4E89"
+      },
+      "fonts": {
+        "display": "source-han-sans",
+        "body": "source-han-sans",
+        "accent_en": "english-sigmar",
+        "css_display": "'思源黑体', sans-serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "symbol",
+        "split",
+        "color-block",
+        "poster"
+      ],
+      "domains": [
+        "ai-tech-launch",
+        "ecommerce-promo",
+        "education-podcast",
+        "xhs-lifestyle",
+        "festival-anniversary"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "kv",
+        "square",
+        "xhs",
+        "gzh",
+        "banner",
+        "slide",
+        "badge58"
+      ],
+      "tags": [
+        "symbol",
+        "minimal",
+        "red-block",
+        "bold-type",
+        "geometric",
+        "brand-launch"
+      ],
+      "signature_dna": "一个高饱和纯色块满铺左/上半版（约 45%），内放一个超大白色汉字或符号；另一半纯白只放 3–5 行信息与 1 条色带，全页 ≤3 色、零图片零渐变。",
+      "use_when": "品牌发布、创业项目 landing 首屏、产品会议 KV、课程封面、符号式 Logo 延展、包装正面主视觉。",
+      "avoid_when": "不要两种高饱和底色各占半版（红蓝各半像国旗不是极简符号）；大字符别用复杂笔画生僻字（放大糊成一团）；不要加 3D 立体与发光——克制就是全部技巧。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "restrained-minimal"
+      ]
+    },
+    {
+      "slug": "gallery-white",
+      "name_zh": "白盒画廊策展",
+      "cluster": "minimal-eastern",
+      "tier": "core",
+      "temperature": "quiet",
+      "code_fidelity": 80,
+      "bitmap_assist": "optional",
+      "palette": {
+        "bg": "#FAFAFA",
+        "surface": "#FFFFFF",
+        "ink": "#0A0A0A",
+        "muted": "#777772",
+        "primary": "#8A8A85",
+        "accent": "#C4956A"
+      },
+      "fonts": {
+        "display": "source-han-sans",
+        "body": "source-han-sans",
+        "accent_en": "english-roboto-flex",
+        "css_display": "'思源黑体', sans-serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "white-cube",
+        "gallery",
+        "single-column",
+        "photo-editorial"
+      ],
+      "domains": [
+        "art-exhibition",
+        "xhs-lifestyle",
+        "luxury-beauty-jewelry"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "book",
+        "xhs",
+        "square",
+        "gzh",
+        "slide",
+        "long"
+      ],
+      "tags": [
+        "minimal",
+        "white-cube",
+        "gallery",
+        "photography",
+        "quiet",
+        "negative-space"
+      ],
+      "signature_dna": "近全白底（#FAFAFA）+ 纯黑小字 + 极淡灰 #EFEFEF 细分隔；图像承担全部色彩，UI 退到背景——字号 11–14px、大留白、瀑布流或单列大图 + 右下角 EXIF 式图注。",
+      "use_when": "摄影作品集、美术馆展览页/画册、设计师作品集、高端电商 Lookbook、建筑项目摄影集。",
+      "avoid_when": "不要把留白做成没有内容的空白页（必须有 1 张高质大图做主角，否则只是未完成）；图片别加圆角卡片、投影与彩色标签；图注字号不得小于 10px。真实照片与惯性滚动是还原度缺口，关键图必须真图。",
+      "style_doc": null,
+      "minimal_flag": true,
+      "hard_edge": false,
+      "recommended_moods": [
+        "restrained-minimal"
+      ]
+    },
+    {
+      "slug": "neo-brutalism",
+      "name_zh": "新丑风",
+      "cluster": "energy-trendy",
+      "tier": "core",
+      "temperature": "bold",
+      "code_fidelity": 95,
+      "bitmap_assist": "none",
+      "palette": {
+        "bg": "#FFFEF5",
+        "surface": "#FFFFFF",
+        "ink": "#08080D",
+        "muted": "#5B5B66",
+        "primary": "#FFDD00",
+        "accent": "#5200FF"
+      },
+      "fonts": {
+        "display": "nano-tik-baz-hei",
+        "body": "source-han-sans",
+        "accent_en": "english-sigmar",
+        "css_display": "'纳挼崩音黑', sans-serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "brutalist",
+        "hard-shadow",
+        "split",
+        "sticker"
+      ],
+      "domains": [
+        "ecommerce-promo",
+        "education-podcast",
+        "xhs-lifestyle",
+        "street-sport-trend"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "square",
+        "xhs",
+        "gzh",
+        "kv",
+        "taobao",
+        "banner",
+        "slide"
+      ],
+      "tags": [
+        "brutalist",
+        "hard-shadow",
+        "bold-outline",
+        "high-saturation",
+        "yellow-black",
+        "hard-edge",
+        "promo"
+      ],
+      "signature_dna": "2–4px 纯黑粗描边 + 硬偏移投影 4px 4px 0 #08080D + 高饱和撞色块 + 0–4px 小圆角；hover 时整块背景撞色翻转或投影位移，卡片有意保留未完成界面气质。",
+      "use_when": "创意工具/开发者社区、潮流活动 landing、播客与课程封面、电商大促主图、社交榜单页、校园活动。",
+      "avoid_when": "不要把硬投影换成柔化高斯模糊（退回 2010 卡片风）；一屏别超过 4 种高饱和撞色；硬描边+硬投影只给主卡片/主按钮/价格标签，正文也加会不可读。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": true,
+      "recommended_moods": [
+        "hardcore-industrial",
+        "promo-conversion"
+      ]
+    },
+    {
+      "slug": "memphis",
+      "name_zh": "孟菲斯",
+      "cluster": "energy-trendy",
+      "tier": "longtail",
+      "temperature": "bold",
+      "code_fidelity": 72,
+      "bitmap_assist": "optional",
+      "palette": {
+        "bg": "#FDF6E3",
+        "surface": "#FECA57",
+        "ink": "#1A1A1A",
+        "muted": "#6D6658",
+        "primary": "#FF6B6B",
+        "accent": "#48DBFB"
+      },
+      "fonts": {
+        "display": "zcool-kuaile",
+        "body": "source-han-sans",
+        "accent_en": "english-chewy",
+        "css_display": "'站酷快乐体', sans-serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "geometric",
+        "playful",
+        "sticker",
+        "collage"
+      ],
+      "domains": [
+        "ecommerce-promo",
+        "xhs-lifestyle",
+        "maternal-health-eco",
+        "festival-anniversary",
+        "acg-convention-goods"
+      ],
+      "formats": [
+        "poster",
+        "square",
+        "xhs",
+        "a4p",
+        "gzh",
+        "taobao",
+        "banner"
+      ],
+      "tags": [
+        "memphis",
+        "playful",
+        "geometric",
+        "terrazzo",
+        "high-saturation",
+        "retro-80s",
+        "promo"
+      ],
+      "signature_dna": "水磨石斑点、锯齿/波浪线、波点、孟菲斯几何块与高饱和粉黄蓝绿并置，物体刻意错位旋转 5°–15°；暖米底托住撞色块，单页母题 3–5 个。",
+      "use_when": "轻快零售促销、零食/母婴包装、校园活动、Y2K 复古联名、创意团队页、儿童教育。",
+      "avoid_when": "不要把几何母题贴满整页（主标题会失焦）；不要给波浪/锯齿加立体浮雕；真实水磨石/做旧纸肌理纯 CSS 只能到 72%，必须降级为平面斑点/几何 SVG 并在交付里写明降级层。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "playful-energy",
+        "promo-conversion"
+      ]
+    },
+    {
+      "slug": "maximalism",
+      "name_zh": "极繁主义",
+      "cluster": "energy-trendy",
+      "tier": "longtail",
+      "temperature": "bold",
+      "code_fidelity": 80,
+      "bitmap_assist": "optional",
+      "palette": {
+        "bg": "#1A0A2E",
+        "surface": "#2D1450",
+        "ink": "#FFF7E8",
+        "muted": "#A699BB",
+        "primary": "#FFBE0B",
+        "accent": "#FF2E88"
+      },
+      "fonts": {
+        "display": "nano-tik-baz-hei",
+        "body": "source-han-sans",
+        "accent_en": "english-sigmar",
+        "css_display": "'纳挼崩音黑', sans-serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "maximal",
+        "layered",
+        "full-bleed",
+        "type-collage"
+      ],
+      "domains": [
+        "music-film-stage",
+        "festival-anniversary",
+        "street-sport-trend",
+        "ecommerce-promo"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "kv",
+        "xhs",
+        "gzh",
+        "square",
+        "banner"
+      ],
+      "tags": [
+        "maximalism",
+        "layered",
+        "high-saturation",
+        "dark",
+        "poster",
+        "energetic"
+      ],
+      "signature_dna": "暗紫/酒红深底叠 3 层以上高饱和色块、超大字、贴纸、花纹与装饰边框，元素错落叠压跨出网格；用 1 个占版 40% 的主标题 + 暗场径向垫底锁住焦点。",
+      "use_when": "潮流活动/音乐节、潮玩与美妆联名、节庆大促、先锋品牌 campaign、展会主 KV。",
+      "avoid_when": "不要让所有装饰等权重（没有 40% 焦点就变噪音）；不要用细轻型字体压在花纹上；高饱和色超过 5 种且无中性色压阵会失控——必须保留一块深色静区放核心信息。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "abstract-avant"
+      ]
+    },
+    {
+      "slug": "collage-zine",
+      "name_zh": "拼贴 Zine",
+      "cluster": "energy-trendy",
+      "tier": "longtail",
+      "temperature": "bold",
+      "code_fidelity": 74,
+      "bitmap_assist": "optional",
+      "palette": {
+        "bg": "#F5F0E8",
+        "surface": "#E8DFD0",
+        "ink": "#1C1C1C",
+        "muted": "#6F675E",
+        "primary": "#E74C3C",
+        "accent": "#3498DB"
+      },
+      "fonts": {
+        "display": "smiley-sans",
+        "body": "lxgw-wenkai",
+        "accent_en": "english-frijole",
+        "css_display": "'得意黑', sans-serif",
+        "css_body": "'霞鹜文楷', serif"
+      },
+      "layouts": [
+        "collage",
+        "zine",
+        "cut-paper",
+        "tape"
+      ],
+      "domains": [
+        "music-film-stage",
+        "xhs-lifestyle",
+        "street-sport-trend",
+        "coffee-retro-food",
+        "education-podcast"
+      ],
+      "formats": [
+        "poster",
+        "xhs",
+        "square",
+        "a4p",
+        "gzh",
+        "book"
+      ],
+      "tags": [
+        "collage",
+        "zine",
+        "cutout",
+        "handmade",
+        "noise",
+        "indie",
+        "paper-tape"
+      ],
+      "signature_dna": "撕纸边缘、复印噪点、错位胶带、手剪照片与粗黑手写字叠贴；无网格但保留 3 条隐形对齐线，主标题用剪报拼字，颜色控制在 3 色 + 黑白。",
+      "use_when": "独立音乐/播客封面、潮流品牌 lookbook、校园社团招新、独立书店活动、知识付费课程封面、亚文化市集。",
+      "avoid_when": "不要用 Emoji 或剪贴画代替真实手绘/照片（变幼儿园手抄报）；不要指望 CSS 锯齿边硬凑撕纸毛边（还原度 74%，主视觉层需真图/扫描素材或 AI 位图协同）；正文不要拼字，只给标题做拼贴。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "abstract-avant"
+      ]
+    },
+    {
+      "slug": "dopamine-genz",
+      "name_zh": "多巴胺 Gen-Z",
+      "cluster": "energy-trendy",
+      "tier": "core",
+      "temperature": "bold",
+      "code_fidelity": 92,
+      "bitmap_assist": "none",
+      "palette": {
+        "bg": "#FFF9F0",
+        "surface": "#FFFFFF",
+        "ink": "#18181B",
+        "muted": "#6F6A68",
+        "primary": "#FF006E",
+        "accent": "#FFBE0B"
+      },
+      "fonts": {
+        "display": "zcool-kuaile",
+        "body": "source-han-sans",
+        "accent_en": "english-chewy",
+        "css_display": "'站酷快乐体', sans-serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "color-block",
+        "sticker",
+        "playful",
+        "split"
+      ],
+      "domains": [
+        "tea-guochao",
+        "xhs-lifestyle",
+        "ecommerce-promo",
+        "festival-anniversary",
+        "acg-convention-goods"
+      ],
+      "formats": [
+        "xhs",
+        "square",
+        "poster",
+        "a4p",
+        "taobao",
+        "gzh",
+        "banner",
+        "vertical"
+      ],
+      "tags": [
+        "dopamine",
+        "gen-z",
+        "high-saturation",
+        "rounded",
+        "sticker",
+        "promo"
+      ],
+      "signature_dna": "高明度柠檬黄/珊瑚粉/薄荷青/电蓝的大圆角色块与贴纸，元素微倾斜 ±8°、Q 弹过冲；高饱和撞色必须用纯白隔断 + #18181B 深字压阵，单页撞色 ≤3 个，守死 60-30-10。",
+      "use_when": "新茶饮/零食快消、Z 世代美妆、小红书封面、校园/社交 App、潮玩盲盒、节日趣味营销。",
+      "avoid_when": "不要把红橙黄绿青蓝紫等面积铺满（廉价游乐场传单）；不要给亮色块叠浑浊黑高斯投影（发脏发绿，改用同色系深色或纯黑硬投影）；正文别用粗圆体大字号——元气靠色块与节奏，不是把所有东西放大。",
+      "style_doc": "references/styles/xhs-cover.md",
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "playful-energy",
+        "promo-conversion"
+      ]
+    },
+    {
+      "slug": "graffiti-street",
+      "name_zh": "街头涂鸦",
+      "cluster": "energy-trendy",
+      "tier": "longtail",
+      "temperature": "bold",
+      "code_fidelity": 80,
+      "bitmap_assist": "optional",
+      "palette": {
+        "bg": "#1C1C1E",
+        "surface": "#2A2A2E",
+        "ink": "#F5F5F0",
+        "muted": "#9C9C9C",
+        "primary": "#FF2D55",
+        "accent": "#FFEA00"
+      },
+      "fonts": {
+        "display": "nano-tik-baz-hei",
+        "body": "source-han-sans",
+        "accent_en": "english-frijole",
+        "css_display": "'纳挼崩音黑', sans-serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "street",
+        "spray",
+        "sticker",
+        "poster"
+      ],
+      "domains": [
+        "street-sport-trend",
+        "music-film-stage",
+        "ecommerce-promo",
+        "xhs-lifestyle"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "xhs",
+        "square",
+        "kv",
+        "gzh"
+      ],
+      "tags": [
+        "street",
+        "graffiti",
+        "spray",
+        "dark",
+        "yellow-accent",
+        "energetic",
+        "urban",
+        "promo"
+      ],
+      "signature_dna": "喷漆滴落、粗黑 tag 字、撕纸海报与胶带层叠；暗底或水泥灰墙上用警示黄/涂鸦红做喷溅视觉锤，副文用报纸剪贴或手写标签补足街头语境。",
+      "use_when": "滑板/街头服饰、说唱演出、运动潮牌联名、潮流市集、青年播客封面、电竞战队应援。",
+      "avoid_when": "不要把涂鸦字用于超过 6 个汉字的信息句（可读性崩坏）；不要用干净矢量 + 柔光替代喷漆滴落（变廉价电竞）；不要满屏飞溅且不留一块干净区放核心信息。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "hardcore-industrial",
+        "playful-energy",
+        "promo-conversion"
+      ]
+    },
+    {
+      "slug": "risograph",
+      "name_zh": "Risograph 孔版套印",
+      "cluster": "retro-print",
+      "tier": "longtail",
+      "temperature": "neutral",
+      "code_fidelity": 78,
+      "bitmap_assist": "optional",
+      "palette": {
+        "bg": "#F4EFE3",
+        "surface": "#FFFAF0",
+        "ink": "#1E3A8A",
+        "muted": "#77726A",
+        "primary": "#FF5C93",
+        "accent": "#FF8A00"
+      },
+      "fonts": {
+        "display": "source-han-serif",
+        "body": "source-han-sans",
+        "accent_en": "english-sigmar",
+        "css_display": "'思源宋体', serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "print",
+        "halftone",
+        "split",
+        "zine"
+      ],
+      "domains": [
+        "coffee-retro-food",
+        "music-film-stage",
+        "art-exhibition",
+        "xhs-lifestyle"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "xhs",
+        "square",
+        "gzh",
+        "book",
+        "card"
+      ],
+      "tags": [
+        "risograph",
+        "halftone",
+        "overprint",
+        "indie",
+        "retro",
+        "print"
+      ],
+      "signature_dna": "2–3 色专色叠印（蜜桃粉 + 群青 + 荧光橙）带 1–2px 错位错版；网点渐变（Halftone）替代连续渐变，米白纸纹底 + 单色线稿插画，边缘有轻微油墨溢出感。",
+      "use_when": "独立咖啡/烘焙包装、插画 zine、独立音乐海报、文创贴纸、轻食菜单、校园活动传单。",
+      "avoid_when": "不要把四色全彩照片直接贴进 riso 风格（必须分色为双色/三色）；错位别超过 2–3px（否则像显示器坏了）；纸张纤维与油墨浓淡纯 CSS 只能到 78%，关键肌理需 SVG 网点/真图或位图协同。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "healing-warm",
+        "fresh-natural"
+      ]
+    },
+    {
+      "slug": "art-deco",
+      "name_zh": "装饰艺术 Art Deco",
+      "cluster": "retro-print",
+      "tier": "longtail",
+      "temperature": "bold",
+      "code_fidelity": 85,
+      "bitmap_assist": "optional",
+      "palette": {
+        "bg": "#12101C",
+        "surface": "#1F1B2E",
+        "ink": "#F5F0E1",
+        "muted": "#9B9487",
+        "primary": "#D4AF37",
+        "accent": "#C9A227"
+      },
+      "fonts": {
+        "display": "source-han-serif",
+        "body": "source-han-serif",
+        "accent_en": "english-rozha-one",
+        "css_display": "'思源宋体', serif",
+        "css_body": "'思源宋体', serif"
+      },
+      "layouts": [
+        "symmetric",
+        "deco",
+        "gold-frame",
+        "poster"
+      ],
+      "domains": [
+        "luxury-beauty-jewelry",
+        "festival-anniversary",
+        "music-film-stage",
+        "finance-whitepaper"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "kv",
+        "book",
+        "xhs",
+        "gzh",
+        "card",
+        "badge58"
+      ],
+      "tags": [
+        "art-deco",
+        "symmetric",
+        "gold",
+        "dark",
+        "geometric-pattern",
+        "luxury"
+      ],
+      "signature_dna": "中轴对称 + 放射扇形/阶梯塔形/人字纹 + 黑金/深墨绿/香槟金；细双线金框、几何太阳纹与全大写宽字距（≥0.18em）衬线大字，金色只用细线与小面积渐变（占 5%–15%）。",
+      "use_when": "高端酒店/酒吧、奢品礼盒、婚礼与晚宴、爵士音乐节、老钱风餐饮、企业周年庆典。",
+      "avoid_when": "不要把金色铺成大面积 #FFD700 并叠浮雕斜面与星芒（土豪金暴发户感）；不要用卡通圆体或跳脱撞色；不要省略对称与装饰线——去掉装饰的 Art Deco 只剩黑底金字。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "luxury-elegant",
+        "grand-opulent",
+        "mysterious-dark"
+      ]
+    },
+    {
+      "slug": "art-nouveau",
+      "name_zh": "新艺术运动 Art Nouveau",
+      "cluster": "retro-print",
+      "tier": "longtail",
+      "temperature": "neutral",
+      "code_fidelity": 76,
+      "bitmap_assist": "optional",
+      "palette": {
+        "bg": "#F5F0E1",
+        "surface": "#E8DFC8",
+        "ink": "#2B2A22",
+        "muted": "#77705F",
+        "primary": "#4A7C3F",
+        "accent": "#8B6DB5"
+      },
+      "fonts": {
+        "display": "source-han-serif",
+        "body": "source-han-serif",
+        "accent_en": "english-eb-garamond",
+        "css_display": "'思源宋体', serif",
+        "css_body": "'思源宋体', serif"
+      },
+      "layouts": [
+        "curvilinear",
+        "arch",
+        "organic",
+        "poster"
+      ],
+      "domains": [
+        "coffee-retro-food",
+        "luxury-beauty-jewelry",
+        "art-exhibition",
+        "xhs-lifestyle"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "book",
+        "xhs",
+        "card",
+        "gzh"
+      ],
+      "tags": [
+        "art-nouveau",
+        "organic",
+        "curves",
+        "botanical",
+        "vintage",
+        "elegant"
+      ],
+      "signature_dna": "有机植物藤蔓曲线（鞭线/漩涡）构成边框与分隔，彩色玻璃窗感的低饱和橄榄绿/赭金/淡紫；斜体衬线标题 + 拱形窗框裁切主图，整体像 1900 年巴黎街头海报。",
+      "use_when": "精品茶/香氛/手工护肤、法式甜品烘焙、花艺与生活方式、精品酒店、复古音乐会、文创礼盒。",
+      "avoid_when": "不要把藤蔓画得太粗太满变成藤椅花纹；不要与霓虹/赛博光影混用（鞭线需要柔和平涂）；曲线必须服务一个拱形主视觉，不能 8 个方向同时生长；手绘植物线条需 SVG 精描或位图协同（还原度 76%）。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "refined-delicate",
+        "healing-warm",
+        "fresh-natural"
+      ]
+    },
+    {
+      "slug": "republican-shanghai",
+      "name_zh": "民国月份牌 / 老上海",
+      "cluster": "retro-print",
+      "tier": "longtail",
+      "temperature": "bold",
+      "code_fidelity": 68,
+      "bitmap_assist": "required",
+      "palette": {
+        "bg": "#F5EDD8",
+        "surface": "#EDE0C0",
+        "ink": "#1A1410",
+        "muted": "#7A6A54",
+        "primary": "#9E2A1D",
+        "accent": "#C9A24A"
+      },
+      "fonts": {
+        "display": "source-han-serif",
+        "body": "source-han-serif",
+        "accent_en": "english-rozha-one",
+        "css_display": "'思源宋体', serif",
+        "css_body": "'思源宋体', serif"
+      },
+      "layouts": [
+        "calendar-poster",
+        "symmetric",
+        "retro",
+        "framed"
+      ],
+      "domains": [
+        "festival-anniversary",
+        "coffee-retro-food",
+        "luxury-beauty-jewelry",
+        "art-exhibition"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "card",
+        "book",
+        "xhs",
+        "gzh"
+      ],
+      "tags": [
+        "shanghai",
+        "republic-era",
+        "retro",
+        "calendar",
+        "vintage",
+        "dark-green",
+        "gold"
+      ],
+      "signature_dna": "深墨绿 #17352F / 米黄纸底 + 朱红与烫金；放射扇形太阳 + 阶梯塔楼对称构图，双线框内嵌广告 + 日历竖排版，标题用带错位立体投影的粗美术字；擦笔水彩人物为位图层。",
+      "use_when": "老上海主题餐饮、咖啡/茶/糕点礼盒、旗袍与复古时尚、城市文旅文创、中秋/新年礼盒、复古日历。",
+      "avoid_when": "不要简化成红底金字 + 灯笼（那是春节通用模板）；不要用现代无衬线做标题；擦笔水彩人像与做旧纸纹纯代码仅 68%——人物/纸感必须走 AI 位图或真图，几何与日历用 SVG/CSS 并写明降级层。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "luxury-elegant",
+        "grand-opulent",
+        "refined-delicate"
+      ]
+    },
+    {
+      "slug": "hk-street-signs",
+      "name_zh": "港风街招霓虹",
+      "cluster": "retro-print",
+      "tier": "longtail",
+      "temperature": "bold",
+      "code_fidelity": 78,
+      "bitmap_assist": "optional",
+      "palette": {
+        "bg": "#0D1016",
+        "surface": "#171B24",
+        "ink": "#FDF6E3",
+        "muted": "#9A978C",
+        "primary": "#E60012",
+        "accent": "#FFD400"
+      },
+      "fonts": {
+        "display": "source-han-sans",
+        "body": "source-han-sans",
+        "accent_en": "english-sigmar",
+        "css_display": "'思源黑体', sans-serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "neon",
+        "stacked-signs",
+        "street",
+        "poster"
+      ],
+      "domains": [
+        "coffee-retro-food",
+        "music-film-stage",
+        "festival-anniversary",
+        "street-sport-trend"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "xhs",
+        "square",
+        "gzh",
+        "kv",
+        "vertical"
+      ],
+      "tags": [
+        "hong-kong",
+        "neon",
+        "signage",
+        "night",
+        "dark",
+        "retro",
+        "yellow-red",
+        "red-gold"
+      ],
+      "signature_dna": "深夜墙面为底，竖招/横招层层叠压、彼此遮挡；每块招牌高饱和纯底色（红黄蓝绿）配奶白边框与 box-shadow 灯箱外发光，粗黑繁体字带硬投影，电线与手写价目表补现场感。",
+      "use_when": "茶餐厅/夜市/精酿/唱片店、港乐演出、城市夜生活专题、复古市集、潮牌联名、电影展映。",
+      "avoid_when": "不要把霓虹做成均匀粉紫渐变（港招的魂是多色招牌互相压叠）；不要用简体细黑体写招牌字；灯箱发光别过曝到字看不清；真实北魏体手写与灯管弯折纯 CSS 做不到，需在交付里降级说明。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "mysterious-dark"
+      ]
+    },
+    {
+      "slug": "film-noir",
+      "name_zh": "黑色电影 Film Noir",
+      "cluster": "retro-print",
+      "tier": "longtail",
+      "temperature": "quiet",
+      "code_fidelity": 84,
+      "bitmap_assist": "optional",
+      "palette": {
+        "bg": "#0B0B0C",
+        "surface": "#1A1A1A",
+        "ink": "#F5F5F0",
+        "muted": "#8C887F",
+        "primary": "#C41E3A",
+        "accent": "#D4AF37"
+      },
+      "fonts": {
+        "display": "source-han-serif",
+        "body": "source-han-sans",
+        "accent_en": "english-eb-garamond",
+        "css_display": "'思源宋体', serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "noir",
+        "low-key",
+        "letterbox",
+        "poster"
+      ],
+      "domains": [
+        "music-film-stage",
+        "xhs-lifestyle",
+        "luxury-beauty-jewelry"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "kv",
+        "xhs",
+        "gzh",
+        "book"
+      ],
+      "tags": [
+        "film-noir",
+        "dark",
+        "low-key",
+        "mystery",
+        "red-accent",
+        "cinematic",
+        "gold-accent"
+      ],
+      "signature_dna": "90% 画面压入深黑/墨蓝（#07080C–#141824），一束硬侧光切出人物或物体 20% 轮廓；百叶窗条纹投影 + 暗红或金色单点线索，字重 Light–Regular，字距 +0.18em–+0.30em。",
+      "use_when": "悬疑电影/剧集海报、剧本杀/密室、暗黑香水、精酿黑啤、黑色电影放映、犯罪题材播客封面。",
+      "avoid_when": "不要把暗部填成死黑 #000 且无高光锚点（手机低亮度直接黑屏）；不要用粗黑大字或卡通字体（廉价网游弹窗感）；不要做成满屏紫红霓虹（那是赛博朋克不是黑色电影）。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "mysterious-dark"
+      ]
+    },
+    {
+      "slug": "y2k-chrome",
+      "name_zh": "Y2K 千禧铬金属",
+      "cluster": "retro-print",
+      "tier": "longtail",
+      "temperature": "bold",
+      "code_fidelity": 68,
+      "bitmap_assist": "required",
+      "palette": {
+        "bg": "#EEF4FF",
+        "surface": "#FFFFFF",
+        "ink": "#1E1B4B",
+        "muted": "#7C82A8",
+        "primary": "#FF69B4",
+        "accent": "#7DD3FC"
+      },
+      "fonts": {
+        "display": "alimama-fangyuanti",
+        "body": "alibaba-puhuiti",
+        "accent_en": "english-sigmar",
+        "css_display": "'阿里妈妈方圆体', sans-serif",
+        "css_body": "'阿里巴巴普惠体 3.0', sans-serif"
+      },
+      "layouts": [
+        "chrome",
+        "y2k",
+        "bubble",
+        "poster"
+      ],
+      "domains": [
+        "acg-convention-goods",
+        "xhs-lifestyle",
+        "music-film-stage",
+        "ecommerce-promo",
+        "tea-guochao"
+      ],
+      "formats": [
+        "poster",
+        "xhs",
+        "square",
+        "gzh",
+        "kv",
+        "a4p",
+        "vertical"
+      ],
+      "tags": [
+        "y2k",
+        "chrome",
+        "glossy",
+        "pastel-neon",
+        "bubble",
+        "retro-2000s"
+      ],
+      "signature_dna": "千禧液态铬/水银球（高反射 HDRI 伪色）+ 冰蓝/银白半透明果冻面板 + 星星/泡泡/鱼眼网格；宽体圆角无衬线标题 + 等宽像素感小标签，半透明光泽是核心质感。",
+      "use_when": "Z 世代美妆个护、潮流配饰、音乐节/专辑、潮玩、奶茶联名杯套、社交媒体话题封面。",
+      "avoid_when": "不要把银灰铬做成大面积灰色渐变 + 黑描边（2005 年 PPT 艺术字）；星星/爱心/笑脸/蝴蝶结同时出现 >4 种会变杂货铺；液态铬 3D 反射纯代码仅 68%——主视觉走 AI 位图，标签与网格用 CSS 并标注 bitmap_assist。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "playful-energy"
+      ]
+    },
+    {
+      "slug": "vaporwave",
+      "name_zh": "蒸汽波 Vaporwave",
+      "cluster": "retro-print",
+      "tier": "longtail",
+      "temperature": "bold",
+      "code_fidelity": 82,
+      "bitmap_assist": "optional",
+      "palette": {
+        "bg": "#1A0533",
+        "surface": "#2B0B4D",
+        "ink": "#FFF4FF",
+        "muted": "#A382B8",
+        "primary": "#FF71CE",
+        "accent": "#01CDFE"
+      },
+      "fonts": {
+        "display": "alimama-fangyuanti",
+        "body": "source-han-sans",
+        "accent_en": "english-trochut",
+        "css_display": "'阿里妈妈方圆体', sans-serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "vaporwave",
+        "gradient",
+        "grid-horizon",
+        "poster"
+      ],
+      "domains": [
+        "music-film-stage",
+        "coffee-retro-food",
+        "street-sport-trend",
+        "acg-convention-goods"
+      ],
+      "formats": [
+        "poster",
+        "square",
+        "xhs",
+        "kv",
+        "gzh",
+        "a4p"
+      ],
+      "tags": [
+        "vaporwave",
+        "purple-neon",
+        "cyber-purple",
+        "retro-80s",
+        "gradient",
+        "glitch",
+        "dark",
+        "neon",
+        "glow"
+      ],
+      "signature_dna": "粉紫落日渐变 + 低像素石膏像/罗马柱残影 + 蓝紫网格地面 + 片假名/英文霓虹小字 + VHS 扫描线与故障错位；低对比朦胧的歪斜梦核舞台。",
+      "use_when": "独立音乐/专辑封面、复古咖啡/精酿、亚文化市集、网感播客、潮玩快闪、游戏怀旧企划。",
+      "avoid_when": "不要做成高饱和霓虹夜店招牌（蒸汽波是低对比朦胧）；不要全屏贴满 VHS 噪点盖住文字；片假名只作装饰，核心信息必须是可读中文/英文。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "abstract-avant"
+      ]
+    },
+    {
+      "slug": "synthwave",
+      "name_zh": "合成波 Synthwave",
+      "cluster": "retro-print",
+      "tier": "longtail",
+      "temperature": "bold",
+      "code_fidelity": 86,
+      "bitmap_assist": "optional",
+      "palette": {
+        "bg": "#12082B",
+        "surface": "#1F0B3D",
+        "ink": "#FDF4FF",
+        "muted": "#A18BB8",
+        "primary": "#FF2D7F",
+        "accent": "#00E5FF"
+      },
+      "fonts": {
+        "display": "smiley-sans",
+        "body": "source-han-sans",
+        "accent_en": "english-sigmar",
+        "css_display": "'得意黑', sans-serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "synthwave",
+        "neon",
+        "horizon-grid",
+        "poster"
+      ],
+      "domains": [
+        "music-film-stage",
+        "street-sport-trend",
+        "ecommerce-promo",
+        "acg-convention-goods"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "kv",
+        "xhs",
+        "gzh",
+        "square",
+        "banner"
+      ],
+      "tags": [
+        "synthwave",
+        "purple-neon",
+        "cyber-purple",
+        "neon",
+        "retro-80s",
+        "dark",
+        "gradient",
+        "glow"
+      ],
+      "signature_dna": "80 年代霓虹渐变（洋红→橙→紫）+ 透视网格地平线 + 条纹落日 + 铬金属斜体大字；强逆光与水平扫描线，对称向后延伸，网格只占画面下 1/3。",
+      "use_when": "电子音乐节/DJ 派对、复古游戏宣传、汽车/耳机新品、健身赛事视觉、潮牌联名、播客片头。",
+      "avoid_when": "不要把 synthwave 与 cyberpunk 的雨夜废土混用（前者是干净怀旧霓虹，后者是脏湿高密度）；标题不要用细无衬线；地平线别铺满全屏导致文字没有立足点。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "hardcore-industrial",
+        "mysterious-dark"
+      ]
+    },
+    {
+      "slug": "cyberpunk-neon",
+      "name_zh": "赛博朋克霓虹",
+      "cluster": "tech-dark",
+      "tier": "core",
+      "temperature": "bold",
+      "code_fidelity": 85,
+      "bitmap_assist": "optional",
+      "palette": {
+        "bg": "#0A0A0F",
+        "surface": "#14141F",
+        "ink": "#EEF7FF",
+        "muted": "#8B93A8",
+        "primary": "#FF007F",
+        "accent": "#00F0FF"
+      },
+      "fonts": {
+        "display": "smiley-sans",
+        "body": "source-han-sans",
+        "accent_en": "english-sigmar",
+        "css_display": "'得意黑', sans-serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "neon",
+        "dark",
+        "layered-glow",
+        "poster"
+      ],
+      "domains": [
+        "music-film-stage",
+        "acg-convention-goods",
+        "ai-tech-launch",
+        "street-sport-trend",
+        "ecommerce-promo"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "kv",
+        "xhs",
+        "gzh",
+        "square",
+        "banner",
+        "vertical"
+      ],
+      "tags": [
+        "cyberpunk",
+        "neon",
+        "dark",
+        "purple-neon",
+        "cyber-purple",
+        "high-contrast",
+        "night",
+        "glow"
+      ],
+      "signature_dna": "午夜蓝紫底 + 洋红 #FF007F / 青 #00F0FF 互补霓虹；湿滑反光街道与中英日三语灯牌叠压，霓虹字叠三层发光（主体浅色 + 内发光 + 大模糊外发光）+ 2px 扫描线 + 3px RGB 色差；霓虹色只占亮点 20%，暗部压深。",
+      "use_when": "硬核游戏宣发、电音节/Livehouse 海报、潮玩盲盒、功能饮料/精酿包装、影视概念海报、动效片头。",
+      "avoid_when": "不要把整屏调成平均发亮的大红大紫（洗头房风）；没有真图/位图能力时不要伪造雨夜湿滑反射（改为几何灯牌 + 网格层并说明）；霓虹对撞 ≥3 组且没有暗场留黑会立刻廉价失焦。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "hardcore-industrial",
+        "mysterious-dark"
+      ]
+    },
+    {
+      "slug": "acid-graphics",
+      "name_zh": "酸性设计",
+      "cluster": "tech-dark",
+      "tier": "longtail",
+      "temperature": "bold",
+      "code_fidelity": 82,
+      "bitmap_assist": "optional",
+      "palette": {
+        "bg": "#050505",
+        "surface": "#101010",
+        "ink": "#F2F2F2",
+        "muted": "#8F8F8F",
+        "primary": "#B4FF00",
+        "accent": "#9D00FF"
+      },
+      "fonts": {
+        "display": "nano-tik-baz-hei",
+        "body": "source-han-sans",
+        "accent_en": "english-sigmar",
+        "css_display": "'纳挼崩音黑', sans-serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "acid",
+        "liquid-chrome",
+        "gothic",
+        "distorted-type"
+      ],
+      "domains": [
+        "music-film-stage",
+        "street-sport-trend",
+        "art-exhibition",
+        "acg-convention-goods"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "kv",
+        "xhs",
+        "square",
+        "gzh"
+      ],
+      "tags": [
+        "acid",
+        "neon-green",
+        "dark",
+        "liquid-chrome",
+        "gothic",
+        "purple-neon",
+        "cyber-purple",
+        "neon",
+        "glow",
+        "avant-garde"
+      ],
+      "signature_dna": "纯黑底托起酸性荧光绿 #B4FF00 / 电光紫 / 镭射银；液态铬流体、荆棘铁丝网、哥特黑体 + 极端拉伸无衬线，高密度拼贴与中心漩涡/放射，可叠全息虹彩渐变映射。",
+      "use_when": "独立音乐厂牌/专辑封面、先锋潮牌、夜店派对、青年文化杂志、潮流市集、设计峰会。",
+      "avoid_when": "不要无构图地堆液态铬/荆棘素材（过时且杂乱）；变形字不要覆盖全部信息——时间/地点/品牌名必须可读；荧光绿面积别超过 15%；铬金属与镭射箔肌理纯 CSS 只是近似（82%），关键金属体需位图协同。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "abstract-avant"
+      ]
+    },
+    {
+      "slug": "techwear-hud",
+      "name_zh": "科幻机能 HUD",
+      "cluster": "tech-dark",
+      "tier": "longtail",
+      "temperature": "bold",
+      "code_fidelity": 86,
+      "bitmap_assist": "optional",
+      "palette": {
+        "bg": "#0D0E10",
+        "surface": "#1A1C20",
+        "ink": "#E8EAED",
+        "muted": "#8C9099",
+        "primary": "#FF4D00",
+        "accent": "#CCFF00"
+      },
+      "fonts": {
+        "display": "nano-tik-baz-hei",
+        "body": "source-han-sans",
+        "accent_en": "english-roboto-flex",
+        "css_display": "'纳挼崩音黑', sans-serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "hud",
+        "chamfered",
+        "grid",
+        "data-labels"
+      ],
+      "domains": [
+        "industrial-hardware",
+        "ai-tech-launch",
+        "street-sport-trend",
+        "acg-convention-goods"
+      ],
+      "formats": [
+        "kv",
+        "poster",
+        "a4p",
+        "xhs",
+        "square",
+        "slide",
+        "banner",
+        "gzh"
+      ],
+      "tags": [
+        "hud",
+        "techwear",
+        "industrial",
+        "dark",
+        "chamfer",
+        "mono",
+        "hard-edge",
+        "orange-accent",
+        "glow"
+      ],
+      "signature_dna": "45° 切角容器（Chamfered Corner 12–24px）、十字准星、刻度尺、条形码、工业警示斜纹与微缩等宽参数（SYS.04 // LAT 35.68）；哑光炭黑/钛灰 + 极端高纯警示橙或酸绿（只占 5%–10%），1–1.5px 细线 + 四角锚点块。",
+      "use_when": "工业机器人/硬核硬件、电竞外设、无人机/新能源 HMI、机能潮牌、科幻游戏、军工安防。",
+      "avoid_when": "不要堆满全屏乱码和无意义数字条（微缩文案要写真实型号/规格/版本）；不要用圆润卡通字体破坏冷峻秩序；警示色面积 >15% 就变警戒带不是机能设计；切角容器不要再倒圆角。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": true,
+      "recommended_moods": [
+        "hardcore-industrial"
+      ]
+    },
+    {
+      "slug": "blueprint",
+      "name_zh": "工程蓝图",
+      "cluster": "tech-dark",
+      "tier": "longtail",
+      "temperature": "neutral",
+      "code_fidelity": 92,
+      "bitmap_assist": "none",
+      "palette": {
+        "bg": "#12365F",
+        "surface": "#1A4474",
+        "ink": "#E8F1FB",
+        "muted": "#89A9C9",
+        "primary": "#9EC9F2",
+        "accent": "#FF8A3D"
+      },
+      "fonts": {
+        "display": "source-han-sans",
+        "body": "source-han-sans",
+        "accent_en": "english-roboto-flex",
+        "css_display": "'思源黑体', sans-serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "blueprint",
+        "grid",
+        "technical",
+        "dimension-lines"
+      ],
+      "domains": [
+        "industrial-hardware",
+        "finance-whitepaper",
+        "art-exhibition",
+        "gov-conference-pr",
+        "ai-tech-launch"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "kv",
+        "slide",
+        "book",
+        "long",
+        "banner",
+        "gzh"
+      ],
+      "tags": [
+        "blueprint",
+        "engineering",
+        "grid",
+        "dark",
+        "technical",
+        "mono",
+        "hard-edge",
+        "orange-accent"
+      ],
+      "signature_dna": "藏青底 + 浅蓝细网格（20px / 100px 双层）+ 白色细线工程图与尺寸标注/剖面线；橙色 #FF8A3D 只标 1 处关键尺寸或修改点，等宽字体写图框、标题栏、比例尺与版本号。",
+      "use_when": "工业制造/机器人、建筑事务所方案封面、硬件发布会参数页、工程类白皮书插图、科技品牌 VI 辅助图形、教育科普。",
+      "avoid_when": "不要做成深蓝底 + 白字 + 随机线框（必须像真图纸一样有图框、标题栏、比例尺、尺寸线）；网格线不能压过主图线宽；不要用多种高饱和彩色标注（只能 1 个橙色重点）。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": true,
+      "recommended_moods": [
+        "hardcore-industrial",
+        "professional-authority"
+      ]
+    },
+    {
+      "slug": "cinematic-tech-dark",
+      "name_zh": "电影级科技暗场",
+      "cluster": "tech-dark",
+      "tier": "core",
+      "temperature": "bold",
+      "code_fidelity": 90,
+      "bitmap_assist": "none",
+      "palette": {
+        "bg": "#05060A",
+        "surface": "#10131B",
+        "ink": "#F3EFE8",
+        "muted": "#8F9199",
+        "primary": "#4F8CFF",
+        "accent": "#E4C063"
+      },
+      "fonts": {
+        "display": "source-han-sans",
+        "body": "source-han-sans",
+        "accent_en": "english-roboto-flex",
+        "css_display": "'思源黑体', sans-serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "cinematic",
+        "dark",
+        "centered-hero",
+        "spotlight"
+      ],
+      "domains": [
+        "ai-tech-launch",
+        "industrial-hardware",
+        "music-film-stage",
+        "finance-whitepaper"
+      ],
+      "formats": [
+        "kv",
+        "poster",
+        "a4p",
+        "xhs",
+        "slide",
+        "banner",
+        "gzh",
+        "vertical"
+      ],
+      "tags": [
+        "cinematic",
+        "tech-dark",
+        "dark",
+        "spotlight",
+        "glow",
+        "premium",
+        "blue-accent"
+      ],
+      "signature_dna": "深空黑/炭黑底 + 单一电影级聚光渐变与超大无衬线标题；1px 渐变描边面板与低饱和光晕（不透明度 <20%），产品/数据主体居中，四周留黑；全页发光强调色 ≤2 个。",
+      "use_when": "AI/科技发布会 KV、SaaS 旗舰功能页、硬件新品主视觉、年度演讲大屏、游戏 CG 风格海报。",
+      "avoid_when": "不要落入紫蓝渐变 + 星星 Sparkle 图标 + 发光球 AI Slop 指纹；光晕饱和度 >25% 或铺满全屏会廉价刺眼；没有真实产品图/3D 主视觉时不要靠伪光效硬撑，改用字体排印或数据图。",
+      "style_doc": "references/styles/tech-kv.md",
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "hardcore-industrial",
+        "mysterious-dark"
+      ]
+    },
+    {
+      "slug": "distill-style",
+      "name_zh": "学术科普 Distill",
+      "cluster": "data-science",
+      "tier": "core",
+      "temperature": "neutral",
+      "code_fidelity": 95,
+      "bitmap_assist": "none",
+      "palette": {
+        "bg": "#FFFFFF",
+        "surface": "#F3F4F6",
+        "ink": "#1F2933",
+        "muted": "#6B7480",
+        "primary": "#2A7AE2",
+        "accent": "#E4572E"
+      },
+      "fonts": {
+        "display": "source-han-sans",
+        "body": "source-han-sans",
+        "accent_en": "english-roboto-flex",
+        "css_display": "'思源黑体', sans-serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "article",
+        "data",
+        "interactive",
+        "sidebar"
+      ],
+      "domains": [
+        "education-podcast",
+        "finance-whitepaper",
+        "ai-tech-launch",
+        "xhs-lifestyle"
+      ],
+      "formats": [
+        "long",
+        "gzh",
+        "xhs",
+        "slide",
+        "book",
+        "poster",
+        "a4p"
+      ],
+      "tags": [
+        "distill",
+        "science",
+        "data",
+        "clean",
+        "blue-accent",
+        "editorial",
+        "interactive"
+      ],
+      "signature_dna": "白底 + 深墨正文 + 单一交互蓝 #2A7AE2 与橙红 #E4572E 标注；屏幕无衬线标题 + 等宽图注 + 可交互图表与展开说明块，侧栏放术语表与引用；图表是主角，去网格线去装饰。",
+      "use_when": "技术博客/科普长文、AI 模型解释页、行业科普信息图、学术成果传播、教育知识付费课件、白皮书网页版。",
+      "avoid_when": "不要套卡片 + 阴影 + 渐变 hero 的 SaaS 落地页壳；图表别用 3D 饼图或无标注彩虹色；交互元素最多 2 种（展开、hover 读数）；不要用花体/手写体做标题。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "professional-authority"
+      ]
+    },
+    {
+      "slug": "tufte-data-broadsheet",
+      "name_zh": "数据研报 / Tufte",
+      "cluster": "data-science",
+      "tier": "longtail",
+      "temperature": "neutral",
+      "code_fidelity": 93,
+      "bitmap_assist": "none",
+      "palette": {
+        "bg": "#FBFAF7",
+        "surface": "#FFFFFF",
+        "ink": "#1A1A1A",
+        "muted": "#6E6A63",
+        "primary": "#0066FF",
+        "accent": "#D9480F"
+      },
+      "fonts": {
+        "display": "source-han-serif",
+        "body": "source-han-sans",
+        "accent_en": "english-eb-garamond",
+        "css_display": "'思源宋体', serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "data-broadsheet",
+        "small-multiples",
+        "action-title",
+        "sparkline"
+      ],
+      "domains": [
+        "finance-whitepaper",
+        "education-podcast",
+        "xhs-lifestyle",
+        "gov-conference-pr"
+      ],
+      "formats": [
+        "long",
+        "poster",
+        "a4p",
+        "book",
+        "slide",
+        "gzh",
+        "xhs"
+      ],
+      "tags": [
+        "tufte",
+        "data",
+        "report",
+        "broadsheet",
+        "serif",
+        "minimal",
+        "blue-accent"
+      ],
+      "signature_dna": "白纸底 + 极细坐标或无网格线，文字标注直接贴在数据点旁；整句结论式标题（Action Title）、小倍数矩阵（Small Multiples）与 sparkline，高数据墨水比；单一蓝阶梯高亮，其余墨黑。",
+      "use_when": "行业白皮书/研报、金融与咨询 report、数据新闻长图、年度总结、B 端一页纸、小红书数据干货图。",
+      "avoid_when": "不要保留默认网格线、图例框、3D 效果与阴影；图表色不要超过 3 种且必须主次分明；不要用大色块卡片仪表盘替代论文级排版；标题别写数据分析这种空词，要写结论句。",
+      "style_doc": "references/styles/data-longform.md",
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "professional-authority"
+      ]
+    },
+    {
+      "slug": "latex-paper",
+      "name_zh": "论文排版 / 白皮书",
+      "cluster": "data-science",
+      "tier": "longtail",
+      "temperature": "neutral",
+      "code_fidelity": 96,
+      "bitmap_assist": "none",
+      "palette": {
+        "bg": "#FFFFFF",
+        "surface": "#F5F5F0",
+        "ink": "#111111",
+        "muted": "#62625D",
+        "primary": "#0B5394",
+        "accent": "#6B6B66"
+      },
+      "fonts": {
+        "display": "source-han-sans",
+        "body": "source-han-serif",
+        "accent_en": "english-eb-garamond",
+        "css_display": "'思源黑体', sans-serif",
+        "css_body": "'思源宋体', serif"
+      },
+      "layouts": [
+        "paper",
+        "two-column",
+        "academic",
+        "numbered"
+      ],
+      "domains": [
+        "finance-whitepaper",
+        "education-podcast",
+        "gov-conference-pr",
+        "industrial-hardware"
+      ],
+      "formats": [
+        "book",
+        "long",
+        "poster",
+        "a4p",
+        "slide",
+        "gzh"
+      ],
+      "tags": [
+        "latex",
+        "academic",
+        "whitepaper",
+        "paper",
+        "serif",
+        "minimal",
+        "blue-accent"
+      ],
+      "signature_dna": "单栏或双栏论文排版：标题 + 作者/单位小字 + 摘要与关键词 + 编号章节、定理/公式块（居中编号）+ 图注表注 + 参考文献编号；页边距宽、无装饰、黑白为主 + 单一深蓝链接色。",
+      "use_when": "学术论文/会议海报文字区、技术白皮书、政策研究报告、医疗与工程规范、知识付费讲义、播客 show notes 长文。",
+      "avoid_when": "不要把 LaTeX 做成低分辨率公式截图（用 KaTeX/MathJax 渲染）；不要加彩色卡片、emoji 或渐变；必须保留 Figure N / Table N 编号与引用；中文论文别混用英文标点，公式变量保持斜体。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "professional-authority"
+      ]
+    },
+    {
+      "slug": "luxe-didone",
+      "name_zh": "奢华画册 Didone",
+      "cluster": "luxury-exhibition",
+      "tier": "longtail",
+      "temperature": "bold",
+      "code_fidelity": 90,
+      "bitmap_assist": "none",
+      "palette": {
+        "bg": "#141210",
+        "surface": "#1F1C18",
+        "ink": "#F7F5F1",
+        "muted": "#9D968A",
+        "primary": "#C9A96E",
+        "accent": "#E8E3DB"
+      },
+      "fonts": {
+        "display": "source-han-serif",
+        "body": "source-han-serif",
+        "accent_en": "english-rozha-one",
+        "css_display": "'思源宋体', serif",
+        "css_body": "'思源宋体', serif"
+      },
+      "layouts": [
+        "didone",
+        "wide-tracking",
+        "black-luxury",
+        "editorial"
+      ],
+      "domains": [
+        "luxury-beauty-jewelry",
+        "art-exhibition",
+        "festival-anniversary",
+        "coffee-retro-food"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "book",
+        "kv",
+        "xhs",
+        "gzh",
+        "card"
+      ],
+      "tags": [
+        "luxury",
+        "didone",
+        "serif",
+        "wide-tracking",
+        "gold",
+        "dark",
+        "premium"
+      ],
+      "signature_dna": "高对比 Didone 衬线全大写大标题 + 极大字距（+0.18em–+0.30em）+ 大片黑/米白留白；单一低饱和香槟金或裸色作唯一点缀（<10%），整页 1 张满版摄影或纯文字构成，信息压到 1 句主标 + 1 行小字。",
+      "use_when": "高定美妆/香水、奢品珠宝腕表、时装画册、高端地产/酒店、私人银行、拍卖图录。",
+      "avoid_when": "不要把金色做成渐变发光、浮雕或星芒（土豪金）；不要塞价格、促销倒计时与大段卖点；Didone 标题字距别为 0 或负值（贵气来自疏朗与字号级差）；不要用粗黑无衬线当主标题。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "luxury-elegant"
+      ]
+    },
+    {
+      "slug": "quiet-luxury-beauty",
+      "name_zh": "静奢美妆 / 高定护肤",
+      "cluster": "luxury-exhibition",
+      "tier": "core",
+      "temperature": "quiet",
+      "code_fidelity": 92,
+      "bitmap_assist": "none",
+      "palette": {
+        "bg": "#F4EFE9",
+        "surface": "#FBF9F5",
+        "ink": "#2F2A25",
+        "muted": "#7F766C",
+        "primary": "#B89F8D",
+        "accent": "#9AA69E"
+      },
+      "fonts": {
+        "display": "source-han-serif",
+        "body": "misans",
+        "accent_en": "english-eb-garamond",
+        "css_display": "'思源宋体', serif",
+        "css_body": "'MiSans', sans-serif"
+      },
+      "layouts": [
+        "quiet-luxury",
+        "arch-window",
+        "soft-editorial",
+        "negative-space"
+      ],
+      "domains": [
+        "luxury-beauty-jewelry",
+        "maternal-health-eco",
+        "coffee-retro-food",
+        "xhs-lifestyle"
+      ],
+      "formats": [
+        "xhs",
+        "poster",
+        "a4p",
+        "book",
+        "gzh",
+        "square",
+        "vertical"
+      ],
+      "tags": [
+        "quiet-luxury",
+        "beauty",
+        "morandi",
+        "soft",
+        "warm-neutral",
+        "minimal",
+        "arched"
+      ],
+      "signature_dna": "燕麦奶白/羊绒米底 + 莫兰迪裸粉/鼠尾草灰绿 + 可可褐正文（不用纯黑）；0.5–1px 细线框、拱形窗框裁切、留白 55%–70%、柔光箱漫射影（低透明暖灰）；轻盈细衬线或人文无衬线，字距 +0.08em–+0.18em。",
+      "use_when": "中高端美妆护肤、香薰个护、轻奢女装、精品下午茶/甜品、高端母婴、生活方式画册。",
+      "avoid_when": "裸粉/莫兰迪色饱和度超过 40% 立刻变廉价影楼粉；不要用 3px 粗黑框或特粗黑体破功；不要加大促标签或价格爆炸贴；可可褐别偏黄显旧（底色保持 B≥85%）。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "luxury-elegant",
+        "refined-delicate"
+      ]
+    },
+    {
+      "slug": "exhibition-poster",
+      "name_zh": "文化展演海报",
+      "cluster": "luxury-exhibition",
+      "tier": "longtail",
+      "temperature": "bold",
+      "code_fidelity": 86,
+      "bitmap_assist": "optional",
+      "palette": {
+        "bg": "#EFE9DC",
+        "surface": "#F9F5EC",
+        "ink": "#17130E",
+        "muted": "#736C61",
+        "primary": "#E0231B",
+        "accent": "#1C4A87"
+      },
+      "fonts": {
+        "display": "source-han-serif",
+        "body": "source-han-sans",
+        "accent_en": "english-sigmar",
+        "css_display": "'思源宋体', serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "exhibition",
+        "giant-type",
+        "vertical-title",
+        "diagonal"
+      ],
+      "domains": [
+        "music-film-stage",
+        "art-exhibition",
+        "festival-anniversary",
+        "luxury-beauty-jewelry"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "kv",
+        "xhs",
+        "gzh",
+        "book",
+        "rollup"
+      ],
+      "tags": [
+        "exhibition",
+        "poster",
+        "cultural",
+        "giant-type",
+        "red-accent",
+        "vertical-type",
+        "bold"
+      ],
+      "signature_dna": "巨字 + 高反差摄影或纯色几何主图，红 #E0231B / 黑 / 纸白 / 少量钢蓝；竖排粗宋或超粗无衬线做标题，信息严格分时间/地点/主题/主办四块，版式有明确对角或中心轴张力。",
+      "use_when": "电影/音乐节/话剧/舞蹈展演海报、美术馆年度大展主视觉、文化机构首屏、书展/影展手册、城市文化节。",
+      "avoid_when": "不要用模板化舞台一束光 + 3D 立体字；信息块对齐轴不要超过 3 种；不要用花体手写写演出时间；红色大色块只做一处聚焦，不能满版铺；没有高质量主图时用字体构成，不要用低质抠图。",
+      "style_doc": "references/styles/cinema-event.md",
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "luxury-elegant",
+        "grand-opulent",
+        "abstract-avant",
+        "mysterious-dark"
+      ]
+    },
+    {
+      "slug": "baroque-opulent",
+      "name_zh": "巴洛克华丽盛典",
+      "cluster": "luxury-exhibition",
+      "tier": "longtail",
+      "temperature": "bold",
+      "code_fidelity": 66,
+      "bitmap_assist": "required",
+      "palette": {
+        "bg": "#230B2E",
+        "surface": "#3A0B1E",
+        "ink": "#FFF3D6",
+        "muted": "#A79087",
+        "primary": "#E6B85C",
+        "accent": "#C41E3A"
+      },
+      "fonts": {
+        "display": "source-han-serif",
+        "body": "source-han-serif",
+        "accent_en": "english-rozha-one",
+        "css_display": "'思源宋体', serif",
+        "css_body": "'思源宋体', serif"
+      },
+      "layouts": [
+        "baroque",
+        "symmetric",
+        "volumetric-light",
+        "opulent"
+      ],
+      "domains": [
+        "festival-anniversary",
+        "luxury-beauty-jewelry",
+        "music-film-stage",
+        "art-exhibition"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "kv",
+        "gzh",
+        "xhs",
+        "square"
+      ],
+      "tags": [
+        "baroque",
+        "opulent",
+        "gold",
+        "dark",
+        "volumetric",
+        "luxury",
+        "red-gold"
+      ],
+      "signature_dna": "暗酒红/皇家深紫底 + 鎏金 #E6B85C / 香槟高光 + 朱砂红；中心放射体积光、镜面舞台阶梯、鎏金丝带与星尘粒子；主标题雕塑感粗衬线，前景-中景-远景三层景深 + 暗角；色彩锁定 1 浓郁主色 + 1 金属色。",
+      "use_when": "年度盛典/颁奖礼 KV、春节/中秋大型节庆主视觉、企业周年庆、游戏周年庆开场、高端婚宴、晚会舞美。",
+      "avoid_when": "不要红黄蓝绿紫五彩光效同屏（农村大舞台感）；不要贴廉价透明底红灯笼/烟花 PNG 而不做环境光融合；背景再花也要给主标题垫深色径向渐变保证对比；体积光/粒子/鎏金材质纯代码仅 66%——必须 bitmap_assist，文字层独立排印。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "grand-opulent"
+      ]
+    },
+    {
+      "slug": "neo-chinese",
+      "name_zh": "新中式",
+      "cluster": "guofeng-east-asian",
+      "tier": "core",
+      "temperature": "neutral",
+      "code_fidelity": 90,
+      "bitmap_assist": "none",
+      "palette": {
+        "bg": "#F5F0E8",
+        "surface": "#EBE3D5",
+        "ink": "#1A1008",
+        "muted": "#756A5C",
+        "primary": "#C8372D",
+        "accent": "#C9A84C"
+      },
+      "fonts": {
+        "display": "source-han-serif",
+        "body": "source-han-sans",
+        "accent_en": "english-eb-garamond",
+        "css_display": "'思源宋体', serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "vertical-title",
+        "arch-window",
+        "negative-space",
+        "seal"
+      ],
+      "domains": [
+        "tea-guochao",
+        "festival-anniversary",
+        "art-exhibition",
+        "luxury-beauty-jewelry",
+        "coffee-retro-food"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "xhs",
+        "book",
+        "gzh",
+        "square",
+        "vertical",
+        "card"
+      ],
+      "tags": [
+        "neo-chinese",
+        "chinese-classical",
+        "seal",
+        "vertical-type",
+        "rice-paper",
+        "red-gold",
+        "festive-red",
+        "cultural"
+      ],
+      "signature_dna": "米纸底 + 朱砂红 #C8372D + 藤黄/鎏金小面积；竖排宋体标题 + 圆形拱窗/月洞门裁切 + 留白 55%–70%；印章、细线栏、单色水墨剪影只做 1–2 个点缀，全部对齐隐形网格。",
+      "use_when": "茶饮/茶礼、美妆国风线、博物馆文创、中式餐饮、节庆礼盒、文旅与城市名片、高端白酒。",
+      "avoid_when": "不要把龙凤、祥云、山水、印章、灯笼、折扇全堆上（国潮大杂烩）；不要用高饱和正红 + 亮黄 + 荧光绿；装饰线宽 ≤1px，别用粗金边；竖排标题别超过画面 40% 宽度，必须留出可读横向信息区。",
+      "style_doc": "references/styles/new-chinese.md",
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "luxury-elegant",
+        "grand-opulent"
+      ]
+    },
+    {
+      "slug": "guochao-trendy",
+      "name_zh": "国潮快消",
+      "cluster": "guofeng-east-asian",
+      "tier": "longtail",
+      "temperature": "bold",
+      "code_fidelity": 88,
+      "bitmap_assist": "optional",
+      "palette": {
+        "bg": "#F5F0E8",
+        "surface": "#FFFFFF",
+        "ink": "#1A1008",
+        "muted": "#76695A",
+        "primary": "#D42A20",
+        "accent": "#FFD23F"
+      },
+      "fonts": {
+        "display": "source-han-serif",
+        "body": "source-han-sans",
+        "accent_en": "english-sigmar",
+        "css_display": "'思源宋体', serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "guochao",
+        "sticker",
+        "flat-ip",
+        "full-bleed"
+      ],
+      "domains": [
+        "tea-guochao",
+        "festival-anniversary",
+        "ecommerce-promo",
+        "xhs-lifestyle",
+        "maternal-health-eco"
+      ],
+      "formats": [
+        "xhs",
+        "poster",
+        "a4p",
+        "square",
+        "gzh",
+        "taobao",
+        "banner",
+        "vertical",
+        "badge58"
+      ],
+      "tags": [
+        "guochao",
+        "trendy",
+        "red-gold",
+        "festive-red",
+        "flat-illustration",
+        "sticker",
+        "bold",
+        "promo"
+      ],
+      "signature_dna": "米纸底 + 朱红 #D42A20 + 亮黄 #FFD23F 撞色 + 粗黑描边；把虎头/锦鲤/祥云/门神简化成扁平矢量 IP 并做 1.5px 粗描边，标题用粗宋/黑体 + 倾斜贴纸块，元素满而不乱、必须有一个原创 IP 做记忆点。",
+      "use_when": "新茶饮/零食快消联名、春节营销、美妆国潮限定、潮玩与盲盒、电商大促会场、城市文旅周边。",
+      "avoid_when": "不要把传统纹样贴成无原创 IP 的国潮模板；不要用赛博霓虹紫粉（那是 cyber-chinese）；亮黄别铺超过 25% 且必须配纯黑描边压住；不要把潦草书法字直接当 Logo。",
+      "style_doc": "references/styles/ecommerce-promo.md",
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "grand-opulent",
+        "playful-energy",
+        "promo-conversion"
+      ]
+    },
+    {
+      "slug": "dunhuang-heavycolor",
+      "name_zh": "敦煌重彩",
+      "cluster": "guofeng-east-asian",
+      "tier": "longtail",
+      "temperature": "bold",
+      "code_fidelity": 64,
+      "bitmap_assist": "required",
+      "palette": {
+        "bg": "#2A130B",
+        "surface": "#4A2414",
+        "ink": "#F8E8C8",
+        "muted": "#A6876D",
+        "primary": "#C43B2A",
+        "accent": "#C9A84C"
+      },
+      "fonts": {
+        "display": "source-han-serif",
+        "body": "source-han-sans",
+        "accent_en": "english-rozha-one",
+        "css_display": "'思源宋体', serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "dunhuang",
+        "symmetric-arch",
+        "mural",
+        "heavy-color"
+      ],
+      "domains": [
+        "festival-anniversary",
+        "art-exhibition",
+        "music-film-stage",
+        "luxury-beauty-jewelry"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "kv",
+        "book",
+        "gzh",
+        "xhs",
+        "square"
+      ],
+      "tags": [
+        "dunhuang",
+        "heavy-color",
+        "mineral",
+        "dark",
+        "mural",
+        "red-gold",
+        "cultural"
+      ],
+      "signature_dna": "石青 #2B5BA8、石绿 #2D7A5A、朱砂 #C43B2A、土黄、泥金在深赭底上厚涂并置；飞天/藻井/卷草纹样做对称拱形构图，金色线条 + 矿物颜料颗粒感，标题厚重宋体/书法，四周留窟壁边框。",
+      "use_when": "敦煌/丝路/文博主题展、国风游戏与动画、高端茶酒礼盒、文旅城市 IP、节庆大型主视觉、舞剧海报。",
+      "avoid_when": "不要用高饱和荧光红蓝绿替代矿物色（敦煌色低明度、粉质、带土调）；不要把飞天画成卡通仙侠立绘；纹样必须服务藻井/拱形中轴，无序铺满即失败；矿物剥落、泥金颗粒与壁画肌理纯代码仅 64%——必须 bitmap_assist，信息区与边框用 SVG 重绘并声明降级层。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "grand-opulent"
+      ]
+    },
+    {
+      "slug": "ukiyo-e-digital",
+      "name_zh": "浮世绘",
+      "cluster": "guofeng-east-asian",
+      "tier": "longtail",
+      "temperature": "neutral",
+      "code_fidelity": 85,
+      "bitmap_assist": "optional",
+      "palette": {
+        "bg": "#F5F0E6",
+        "surface": "#EDE6D4",
+        "ink": "#1A1614",
+        "muted": "#736A5D",
+        "primary": "#1A4B7A",
+        "accent": "#C43B2A"
+      },
+      "fonts": {
+        "display": "source-han-serif",
+        "body": "source-han-serif",
+        "accent_en": "english-eb-garamond",
+        "css_display": "'思源宋体', serif",
+        "css_body": "'思源宋体', serif"
+      },
+      "layouts": [
+        "ukiyo-e",
+        "flat-color",
+        "vertical-title",
+        "outline"
+      ],
+      "domains": [
+        "coffee-retro-food",
+        "art-exhibition",
+        "festival-anniversary",
+        "acg-convention-goods"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "book",
+        "xhs",
+        "gzh",
+        "square",
+        "card"
+      ],
+      "tags": [
+        "ukiyo-e",
+        "japanese",
+        "woodblock",
+        "flat-color",
+        "prussian-blue",
+        "cultural",
+        "vintage"
+      ],
+      "signature_dna": "米纸底 + 普鲁士蓝 #1A4B7A + 朱红 #C43B2A + 平涂色块；2–3px 统一粗黑轮廓线 + 均匀色面，波浪/云/富士平面化母题，竖排标题与错落短句；现代排版只允许加 ≤2 处极简等宽小标签。",
+      "use_when": "日式餐饮/清酒、和风游戏/动漫宣传、日本文化节、旅行与酒店、浮世绘联名、书籍封面。",
+      "avoid_when": "不要做成红日 + 海浪 + 樱花老三样贴图；不要用 3D 渐变或柔影破坏平涂；轮廓线粗细必须统一（不可时粗时细）；木版套色错位与纸纹需位图/纹理层，交付时标注降级。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "fresh-natural",
+        "refined-delicate",
+        "professional-authority"
+      ]
+    },
+    {
+      "slug": "cyber-chinese",
+      "name_zh": "赛博中华",
+      "cluster": "guofeng-east-asian",
+      "tier": "longtail",
+      "temperature": "bold",
+      "code_fidelity": 84,
+      "bitmap_assist": "optional",
+      "palette": {
+        "bg": "#0A0A0A",
+        "surface": "#141414",
+        "ink": "#F0E6D2",
+        "muted": "#8F8879",
+        "primary": "#D4553A",
+        "accent": "#00D4FF"
+      },
+      "fonts": {
+        "display": "source-han-serif",
+        "body": "source-han-sans",
+        "accent_en": "english-trochut",
+        "css_display": "'思源宋体', serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "cyber-chinese",
+        "traditional-remix",
+        "glitch",
+        "dark"
+      ],
+      "domains": [
+        "acg-convention-goods",
+        "music-film-stage",
+        "street-sport-trend",
+        "festival-anniversary",
+        "luxury-beauty-jewelry"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "kv",
+        "xhs",
+        "gzh",
+        "square",
+        "banner"
+      ],
+      "tags": [
+        "cyber-chinese",
+        "guofeng",
+        "cyberpunk",
+        "dark",
+        "neon",
+        "traditional-remix",
+        "glitch"
+      ],
+      "signature_dna": "黑底 + 朱砂红 #D4553A / 鎏金 #C9A227 / 青蓝 #00D4FF 霓虹；传统殿宇/门神/篆书/窗棂以线框或半透明网格重绘，叠加扫描线、数据标注与故障错位；900 粗宋做斜切/切片，形成旧魂新壳。",
+      "use_when": "国风科幻/赛博仙侠游戏宣发、电竞赛事国风主题、潮牌联名、音乐节、城市夜游 IP、科技品牌中国年 KV。",
+      "avoid_when": "不要只是黑底 + 红字 + 几条扫描线就叫赛博中华（必须有传统母题的几何重绘层）；不要同时堆青紫霓虹 + 朱红 + 金三组色系（有彩主色 ≤2 + 中性黑）；故障错位只给主标题/主图 1–2px 色散，别切碎正文。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "abstract-avant"
+      ]
+    },
+    {
+      "slug": "papercut",
+      "name_zh": "纸艺剪纸",
+      "cluster": "guofeng-east-asian",
+      "tier": "longtail",
+      "temperature": "bold",
+      "code_fidelity": 86,
+      "bitmap_assist": "optional",
+      "palette": {
+        "bg": "#F4EFE6",
+        "surface": "#FFFFFF",
+        "ink": "#1A1410",
+        "muted": "#766C5F",
+        "primary": "#C8102E",
+        "accent": "#E8A020"
+      },
+      "fonts": {
+        "display": "source-han-serif",
+        "body": "source-han-sans",
+        "accent_en": "english-rozha-one",
+        "css_display": "'思源宋体', serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "papercut",
+        "circular",
+        "symmetric",
+        "layered-cut"
+      ],
+      "domains": [
+        "festival-anniversary",
+        "tea-guochao",
+        "ecommerce-promo",
+        "art-exhibition",
+        "maternal-health-eco"
+      ],
+      "formats": [
+        "poster",
+        "a4p",
+        "xhs",
+        "square",
+        "gzh",
+        "book",
+        "card",
+        "badge58"
+      ],
+      "tags": [
+        "papercut",
+        "chinese-folk",
+        "red",
+        "symmetric",
+        "layered",
+        "festive-red",
+        "red-gold",
+        "kawaii",
+        "cultural"
+      ],
+      "signature_dna": "正红 #C8102E 单色剪影、锯齿/月牙纹、多层镂空（窗花/生肖/花鸟）在米白或暖光背板上做两层层次投影；对称团花构图为骨架，标题粗宋/隶书气质，视觉中心为圆形团花。",
+      "use_when": "春节/元宵/中秋节令海报、老字号年货礼盒、非遗文创、企业周年庆、婚庆、城市民俗活动。",
+      "avoid_when": "不要把剪纸与扁平矢量插画混用（剪纸的魂是镂空连体，所有图形必须连成一体不能碎成贴纸）；不要用渐变或 3D 浮雕替代两层剪纸投影；红色别与荧光粉/紫混搭；纸张纤维与透光背板需位图/纹理层，需标注降级。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "grand-opulent",
+        "healing-warm",
+        "playful-energy",
+        "fresh-natural"
+      ]
+    },
+    {
+      "slug": "cel-shading-anime",
+      "name_zh": "赛璐璐动漫",
+      "cluster": "acg-illustration",
+      "tier": "longtail",
+      "temperature": "bold",
+      "code_fidelity": 88,
+      "bitmap_assist": "optional",
+      "palette": {
+        "bg": "#FAFAF5",
+        "surface": "#FFFFFF",
+        "ink": "#1A1A2E",
+        "muted": "#6C6C80",
+        "primary": "#E63946",
+        "accent": "#4EA8DE"
+      },
+      "fonts": {
+        "display": "smiley-sans",
+        "body": "source-han-sans",
+        "accent_en": "english-sigmar",
+        "css_display": "'得意黑', sans-serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "anime",
+        "diagonal",
+        "speed-lines",
+        "character"
+      ],
+      "domains": [
+        "acg-convention-goods",
+        "ecommerce-promo",
+        "xhs-lifestyle",
+        "music-film-stage",
+        "street-sport-trend"
+      ],
+      "formats": [
+        "poster",
+        "xhs",
+        "square",
+        "gzh",
+        "a4p",
+        "vertical",
+        "badge58"
+      ],
+      "tags": [
+        "anime",
+        "cel-shading",
+        "hard-shadow",
+        "high-saturation",
+        "comic",
+        "energetic",
+        "acg",
+        "promo"
+      ],
+      "signature_dna": "硬边赛璐璐二分阴影（受光/背光两色块）+ 3–4px 外轮廓线 + 高纯度平涂；速度线/爆炸框/网点做动效符号，对角冲势与角色特写构图；标题斜体粗黑 + 2px 白边 + 偏移投影。",
+      "use_when": "ACG 漫展/同人摊位、动画/游戏宣发、学生社团招新、潮玩包装、短视频封面、运动/电竞应援。",
+      "avoid_when": "不要在无生图时用 CSS 硬画角色（色块占位一眼廉价）；不要把阴影做成柔化高斯渐变（失去硬边）；速度线/爆炸框别压住角色脸部与标题；高纯色别超过 4 个——角色素材走位图协同，版式/标题/信息框用代码。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "playful-energy",
+        "promo-conversion"
+      ]
+    },
+    {
+      "slug": "shoujo-manga",
+      "name_zh": "少女漫画",
+      "cluster": "acg-illustration",
+      "tier": "longtail",
+      "temperature": "neutral",
+      "code_fidelity": 85,
+      "bitmap_assist": "optional",
+      "palette": {
+        "bg": "#FFF5F7",
+        "surface": "#FFFFFF",
+        "ink": "#3D2A3D",
+        "muted": "#8A7A8A",
+        "primary": "#FFB7C5",
+        "accent": "#C4B5FD"
+      },
+      "fonts": {
+        "display": "lxgw-wenkai",
+        "body": "source-han-serif",
+        "accent_en": "english-miss-fajardose",
+        "css_display": "'霞鹜文楷', serif",
+        "css_body": "'思源宋体', serif"
+      },
+      "layouts": [
+        "shoujo",
+        "lace",
+        "framed",
+        "delicate"
+      ],
+      "domains": [
+        "acg-convention-goods",
+        "xhs-lifestyle",
+        "luxury-beauty-jewelry",
+        "coffee-retro-food"
+      ],
+      "formats": [
+        "poster",
+        "xhs",
+        "square",
+        "gzh",
+        "book",
+        "card",
+        "badge58"
+      ],
+      "tags": [
+        "shoujo",
+        "manga",
+        "pink",
+        "lace",
+        "delicate",
+        "kawaii",
+        "acg",
+        "anime"
+      ],
+      "signature_dna": "粉白/奶油底 + 淡紫/薄荷点缀；细线花边、缎带蝴蝶结、蕾丝格纹、星星与花瓣散点，网点背景；细衬线斜体标题 + 竖排对白框，留白柔和、信息克制。",
+      "use_when": "少女向/乙女游戏与周边、甜品美妆联名、JK/洛丽塔服饰、同人志封面、情人节限定、手账文具。",
+      "avoid_when": "不要把粉色做成荧光芭比粉 + 大红大紫（滑向廉价儿童产品）；花边/星星母题不超过 2 种；不要用粗黑无衬线做大标题；人物插画必须位图协同，纯代码只做版式与花边/边框装饰层。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "refined-delicate",
+        "healing-warm",
+        "playful-energy"
+      ]
+    },
+    {
+      "slug": "acg-goods",
+      "name_zh": "ACG 同人谷子",
+      "cluster": "acg-illustration",
+      "tier": "longtail",
+      "temperature": "bold",
+      "code_fidelity": 86,
+      "bitmap_assist": "optional",
+      "palette": {
+        "bg": "#FFF7FB",
+        "surface": "#FFFFFF",
+        "ink": "#241A2E",
+        "muted": "#83778C",
+        "primary": "#FF4FA3",
+        "accent": "#4CC9F0"
+      },
+      "fonts": {
+        "display": "zcool-kuaile",
+        "body": "source-han-sans",
+        "accent_en": "english-chewy",
+        "css_display": "'站酷快乐体', sans-serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "goods",
+        "badge",
+        "sticker",
+        "layered-character"
+      ],
+      "domains": [
+        "acg-convention-goods",
+        "tea-guochao",
+        "ecommerce-promo",
+        "xhs-lifestyle",
+        "festival-anniversary"
+      ],
+      "formats": [
+        "xhs",
+        "square",
+        "poster",
+        "badge58",
+        "vertical",
+        "taobao",
+        "gzh"
+      ],
+      "tags": [
+        "acg",
+        "goods",
+        "candy-color",
+        "badge",
+        "sticker",
+        "kawaii",
+        "anime",
+        "high-saturation",
+        "promo"
+      ],
+      "signature_dna": "高饱和糖果色底（粉蓝/薄荷/柠檬黄）+ 角色吧唧圆形主视觉与烫金描边 + 贴纸/立牌式叠放；粗圆体标题 + 价格/规格条码吊牌分区，主角 1 个 + 配角 ≤2 个。",
+      "use_when": "ACG 漫展摊位/柄图、同人谷子（吧唧/亚克力立牌/色纸）商品页、谷子开箱封面、潮玩盲盒、校园动漫社招新、联名奶茶杯套。",
+      "avoid_when": "不要把 6 个以上角色同屏堆成人物大全；不要用低分辨率角色抠图 + 彩虹外发光（廉价山寨谷感）；限定/价格标签别用同色底导致看不见；吧唧金属边与高光用 CSS 渐变 + 位图角色协同。",
+      "style_doc": "references/styles/acg-doujin.md",
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "playful-energy"
+      ]
+    },
+    {
+      "slug": "watercolor-picturebook",
+      "name_zh": "水彩绘本",
+      "cluster": "acg-illustration",
+      "tier": "longtail",
+      "temperature": "quiet",
+      "code_fidelity": 62,
+      "bitmap_assist": "required",
+      "palette": {
+        "bg": "#FAF6F0",
+        "surface": "#FFFFFF",
+        "ink": "#3A3A3A",
+        "muted": "#7F7C76",
+        "primary": "#7BB8D4",
+        "accent": "#E8A87C"
+      },
+      "fonts": {
+        "display": "lxgw-wenkai",
+        "body": "lxgw-wenkai",
+        "accent_en": "english-shantell",
+        "css_display": "'霞鹜文楷', serif",
+        "css_body": "'霞鹜文楷', serif"
+      },
+      "layouts": [
+        "watercolor",
+        "picturebook",
+        "organic",
+        "negative-space"
+      ],
+      "domains": [
+        "maternal-health-eco",
+        "xhs-lifestyle",
+        "coffee-retro-food",
+        "tea-guochao",
+        "art-exhibition"
+      ],
+      "formats": [
+        "xhs",
+        "poster",
+        "a4p",
+        "book",
+        "square",
+        "gzh",
+        "vertical"
+      ],
+      "tags": [
+        "watercolor",
+        "picturebook",
+        "healing",
+        "soft",
+        "muted",
+        "organic",
+        "hand-drawn",
+        "acg"
+      ],
+      "signature_dna": "米白水彩纸底 + 湿画法晕染边缘（低饱和鼠尾草绿/淡赭/雾蓝）+ 手绘线稿轻勾；画面像绘本跨页，留白 50%–65%，手写体 1 行标题 + 邮票式小图注，色块边缘自然沁开不留硬边。",
+      "use_when": "母婴/儿童绘本、治愈系轻食烘焙、护肤个护、茶与花草品牌、节气治愈运营、民宿旅行手账、心理疗愈。",
+      "avoid_when": "不要用 CSS 径向渐变假装水彩（边缘太规整会被一眼识破，必须位图协同或 SVG 滤镜降级并写明）；不要把莫兰迪色加灰到发脏；插画别塞满页，留白是绘本呼吸；儿童向别用高饱和塑料色。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": false,
+      "recommended_moods": [
+        "refined-delicate",
+        "healing-warm",
+        "fresh-natural"
+      ]
+    },
+    {
+      "slug": "pixel-8bit",
+      "name_zh": "像素 8-bit",
+      "cluster": "acg-illustration",
+      "tier": "longtail",
+      "temperature": "bold",
+      "code_fidelity": 92,
+      "bitmap_assist": "none",
+      "palette": {
+        "bg": "#1A1C2C",
+        "surface": "#262A3F",
+        "ink": "#F4F4F4",
+        "muted": "#8F93A8",
+        "primary": "#FF004D",
+        "accent": "#29ADFF"
+      },
+      "fonts": {
+        "display": "nano-tik-baz-hei",
+        "body": "source-han-sans",
+        "accent_en": "english-sigmar",
+        "css_display": "'纳挼崩音黑', sans-serif",
+        "css_body": "'思源黑体', sans-serif"
+      },
+      "layouts": [
+        "pixel",
+        "grid",
+        "dialog-box",
+        "retro-game"
+      ],
+      "domains": [
+        "acg-convention-goods",
+        "music-film-stage",
+        "street-sport-trend",
+        "education-podcast",
+        "xhs-lifestyle"
+      ],
+      "formats": [
+        "poster",
+        "square",
+        "xhs",
+        "gzh",
+        "kv",
+        "a4p",
+        "badge58"
+      ],
+      "tags": [
+        "pixel",
+        "8bit",
+        "retro-game",
+        "hard-edge",
+        "dark",
+        "limited-palette",
+        "acg"
+      ],
+      "signature_dna": "低分辨率像素网格（8px / 16px 整数倍缩放）+ 有限调色板（≤16 色）+ 1px 硬边描边与阶梯状阴影；像素字体标题 + 对话框/血条/道具栏式信息框，禁用抗锯齿、模糊与圆角。",
+      "use_when": "独立游戏宣传、电竞复古企划、潮流周边/贴纸、开发者社区活动、儿童编程课、播客封面、复古市集。",
+      "avoid_when": "不要给像素图做平滑/抗锯齿缩放或高斯发光（变假像素）；不要用 3D 立体斜面与渐变；中文像素字号不得小于 12px 网格（糊成马赛克）；像素角色与场景需真像素图或位图协同，CSS 只负责版式与信息框。",
+      "style_doc": null,
+      "minimal_flag": false,
+      "hard_edge": true,
+      "recommended_moods": [
+        "playful-energy",
+        "hardcore-industrial",
+        "mysterious-dark"
+      ]
+    }
+  ],
+  "stats": {
+    "styles": 52,
+    "clusters": 10,
+    "domains": 16,
+    "moods": 12,
+    "temperature": {
+      "bold": 31,
+      "neutral": 13,
+      "quiet": 8
+    },
+    "tier": {
+      "core": 13,
+      "longtail": 39
+    },
+    "fidelity": {
+      "high_gte90": 19,
+      "mid_70_89": 28,
+      "low_lt70": 5
+    },
+    "bitmap_assist": {
+      "required": 5,
+      "optional": 28,
+      "none": 19
+    }
+  }
+}

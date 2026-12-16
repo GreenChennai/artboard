@@ -64,13 +64,13 @@
 
 | 维度 | 封闭取值(取自本技能既有真相源) | 真相源 |
 |---|---|---|
-| 风格 style | `xhs-cover` / `ecommerce-promo` / `tech-kv` / `data-longform`,或 `styles-catalog.md` 里的**方向名** | SKILL.md 风格清单 + `styles-catalog.md` |
-| 品类 format | `xhs` / `square` / `banner` / `kv` / `long` / `card` / `a4p` / `trifold` / `rollup` / `slide` / `gzh` | `scaffold.py` 的 `SIZES` |
-| 配色 palette | 风格自带 tokens(`--c-bg/--c-surface/--c-ink/--c-primary/--c-accent/--c-muted`);**或**用户给的品牌 hex(走 `brand-system.md`) | `references/styles/<slug>.md` 的 `:root` |
+| 风格 style | 52 套全谱系风格 `slug`(10 大美学集群,速查见 `references/styles-catalog.md`),或 9 个旧分册别名 `new-chinese / brand-editorial / cinema-event / swiss-editorial / xhs-cover / ecommerce-promo / tech-kv / data-longform / acg-doujin`(自动归一为新 slug) | `data/registries/styles-registry.json` |
+| 气质/氛围 mood | 12 套氛围调制器 `slug`: `restrained-minimal`(简约/克制)、`luxury-elegant`(高雅/奢华)、`grand-opulent`(华丽/盛大)、`refined-delicate`(精致/细腻)、`abstract-avant`(抽象/先锋)、`healing-warm`(治愈/温暖)、`hardcore-industrial`(硬核/工业)、`mysterious-dark`(神秘/暗黑)、`playful-energy`(活泼/元气)、`professional-authority`(专业/权威)、`fresh-natural`(清新/自然)、`promo-conversion`(促销/强转化);也接受口语触发词(见 `references/mood-system.md`) | `data/registries/moods-registry.json` |
+| 品类 format | 25 套物料预设:`xhs / long / banner / kv / square / vertical / card / a4p / trifold / rollup / gzh / yt / og / ig / channel / taobao / taobao34 / detail / a3p / slide / bili / splash / poster / book / badge58`(scaffold 直接支持的 18 项之外按注册表手写/延展) | `data/registries/formats-registry.json` |
+| 配色 palette | 风格自带 palette tokens(`--c-bg/--c-surface/--c-ink/--c-primary/--c-accent/--c-muted`);**或**用户给的品牌 hex(走 `brand-system.md`) | `data/registries/styles-registry.json` 的 `styles[].palette` + `references/styles/<slug>.md` 的 `:root` |
 | 字体调性 typography | 字体库里的族名(两级筛查见 `fonts/README.md`);"性格款 / 正文款 / 数字款"三类角色 | `fonts/README.md` |
-| 气质 mood | 克制 / 热烈 / 编辑感 / 松弛 / 秩序 / 戏谑 / 复古 / 未来(`styles-catalog.md` 的方向词) | `styles-catalog.md` |
 | 密度 density | 稀 / 中 / 密(对应"密度目标 4/10"的留白刻度) | `guardrails.md §2` |
-| 禁忌 exclude | 禁项清单(如"不要蓝紫渐变 / 不要人物 / 不要 emoji") | `guardrails.md §5` 反味清单 |
+| 禁忌 exclude | 禁项清单(如"不要蓝紫渐变 / 不要人物 / 不要 emoji") | `guardrails.md §5` 反味清单 + `moods-registry.json` 冲突禁配 |
 | 交付 deliver | 静态 PNG/JPG、动图 GIF/MP4、印刷 PDF/TIFF、矢量 SVG/EPS/AI/PPTX | `references/export.md` |
 
 **硬规则 A · 未识别的值必须反问,不许猜**:
@@ -83,7 +83,8 @@
 
 ```
 【默认值推导(未指定的维度)】
-- 配色:用 tech-kv 自带 tokens(规则:style=tech-kv 时配色跟随风格分册)
+- 风格×氛围:style 取 routing top1、mood 默认 restrained-minimal(规则:style_router.py 路由 + 用户未提氛围)
+- 配色:用该风格 palette tokens(规则:styles-registry.json 的 styles[].palette;旧别名 tech-kv → cinematic-tech-dark)
 - 字体:主标走"性格款"、正文走"正文款"(规则:fonts/README 两级筛查,用户未指定族名)
 - 密度:中(规则:静态海报默认档,用户未提留白偏好)
 - 交付:PNG @2x(规则:未指定时按平台默认导出)
@@ -119,8 +120,11 @@
 **Q2 · 尺寸?** — 给默认防遗忘
 ➡️ 按用途给默认(如"小红书默认 1080×1440,2x 导出")并请确认;有特殊要求直接报 px/mm/inch,agent 换算进尺寸预设。**用户不改就用默认,但不许不问。**
 
-**Q3 · 视觉风格?**
-➡️ 从风格清单推荐一个 + 一句话理由;用户描述气质("想要高级感")时由 agent 匹配最近风格并说明。
+**Q3 · 视觉风格与氛围?(两阶段动态路由)**
+➡️ 不再从固定 9 套分册里硬挑,按**两阶段动态路由**走:
+- **Stage 1 选 Style × Mood**:跑 `python scripts/style_router.py --brief "<需求>" --format <preset> --mood <氛围>` 从 `data/registries/styles-registry.json` 的 52 套全谱系风格 × `data/registries/moods-registry.json` 的 12 套氛围调制器中选定 `Style × Mood`(含 16 领域、exclude 反参照、9 旧别名归一、防垄断配额校验);看返回的 `top3[].style_slug / temperature / tier / score / reasons` 与 `quota_checks`,向用户推荐其一并给一句话理由。
+- **Stage 2 生成 tokens**:锁定后跑 `python scripts/design_kit.py tokens --style <slug> --mood <mood>` 生成 `:root` 令牌(支持 52 套新 slug 与 9 套旧分册别名)。
+- 用户描述气质("想要高级感")时按 `references/mood-system.md` 的口语触发词匹配最近 mood;`styles-catalog.md` 表外值按硬规则 A 反问,不许猜。
 
 **Q4 · 配色?**
 ➡️ 有品牌色给 hex;没有 → 风格默认 tokens 或 style-system 八组色板选一组推荐。
@@ -138,6 +142,16 @@
 ➡️ 一句话即可:"不要蓝紫渐变""不要出现人物""别太促销腔"。反参照直接写进分册禁则优先级最高位,
 是消除 AI 默认味成本最低的手段。人格三词(软提示)与反参照一并写入项目 design-prompt.txt,
 方法见 design-thinking.md §七。
+
+### 分支:甲方奇思妙想(强硬偏离常规规则)
+
+触发信号:「就要五彩斑斓的黑」「Logo 放大到占 1/3 屏」「8 个卖点全加粗加大标红」「红配绿荧光撞色」「定稿前改大红大黄促销风」等。按以下顺序处理,不硬顶拒单也不摆烂出丑图:
+
+1. 先读 `references/client-override-rescue.md` 的 §1 双层底线 30 秒判定:
+   - **触碰 P0(物理可读/不溢出/二维码可扫/关键信息不进盲区/导出不破版/字库版权与合规红线)** → 不让渡,改结构/载体/实现(拆页、折叠、加页、二维码跳转、换版式),用业务语言解释后果并给两个替代方案。
+   - **仅触犯 P1 审美惯例** → 进入兜底模式,按 §2 的 10 大止损配方对应编号(`colorful-black` / `logo-one-third` / `all-eight-points` / `clashing-colors` / `bold-red-explosion` / `text-on-busy-photo` / `tacky-3d-gold` / `multi-qr-channels` / `style-mashup` / `last-minute-promo`)执行,保住高级感锚点。
+2. 留痕与豁免:在 `project.json` 写 `client_override: true`、`override_recipes`、`override_reason`(≥12 字,含确认人与日期);`python scripts/check_slop.py <proj>/src --client-override` 与 `python scripts/check_compliance.py <proj>/src --client-override --override-reason "..."` 只定点豁免 P1,禁用通配;**P0 与《广告法》ADVISORY 永不豁免**。
+3. 《广告法》命中仅 ADVISORY 提醒、不阻断出图:按 `references/compliance/ad-law-advisory.md` 做 HTML 注释 + 完工汇报双落盘,每条命中只给唯一修改方案。
 
 **Q6 · 要不要一次给 4 个方向供你选?(可选,仅提议)**
 ➡️ 仅当任务适合多方向探索(风格未定/用户犹豫)且用户未表态时,**提议一次**:
@@ -165,5 +179,8 @@
 | 脚本 | 何时用 | 一行示例 |
 |---|---|---|
 | `check_brief.py` | Brief Gate 检查单机检 | `python scripts/check_brief.py <项目>/design-prompt.txt` |
+| `style_router.py` | Q3 两阶段路由 Stage 1:选 Style × Mood | `python scripts/style_router.py --brief "春季新品主图" --format taobao --mood playful-energy` |
+| `design_kit.py` | Q3 Stage 2:按 Style × Mood 生成 tokens | `python scripts/design_kit.py tokens --style guochao-trendy --mood playful-energy` |
+| `check_compliance.py` | 甲方兜底留痕后的 P0/P1 + ADVISORY 机检 | `python scripts/check_compliance.py <proj>/src --client-override --override-reason "..."` |
 
 > 参数的权威说明在脚本自身 `--help`(不在此复制);全量索引见 `docs/scripts.md`。

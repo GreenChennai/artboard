@@ -3,7 +3,7 @@
 > 由 `scripts/gen_script_index.py` 生成 @ 2026-12-13;**不要手改**。
 > 权威参数 = 各脚本 `--help`;少数无 argparse 的脚本(junction/preflight/export_local 等)打印模块说明与用法;分册末尾「本册用到的脚本」是就近索引。
 
-## 脚本(78个)
+## 脚本(80个)
 
 | 脚本 | 用途(=docstring 首行) | 被哪些文档提到 |
 |---|---|---|
@@ -17,6 +17,7 @@
 | calc_size.py | artboard 尺寸计算器:px / mm / inch / DPI 互转,印刷导出一把算清。 | docs/scripts.md、references/export.md、references/material-catalog.md、references/print-cmyk.md、references/print-production.md、references/sizes-common.md |
 | capabilities.py | artboard 能力探测:1 次输出本机可用的生图/素材/渲染能力 + 推荐素材路线(stdout 单行 JSON)。 | docs/scripts.md、references/ai-visual-assets.md |
 | check_brief.py | artboard 开工前检查单(Brief Gate)机检。 | docs/glossary.md、docs/scripts.md、references/intake.md |
+| check_compliance.py | 三级行业规范与《广告法》非阻断双提醒机检器（P0 物理可读/字库版权阻断、P1 审美规范可 `--client-override` 豁免、`ADVISORY` 仅提醒不阻断并双落盘）。 | SKILL.md、docs/scripts.md、references/client-override-rescue.md、references/compliance/ad-law-advisory.md、references/design-core.md、references/formats/poster.md… |
 | check_component_registry.py | 组件注册体系机检:三层索引一致性 + token 契约 + 来源红线。 | components/registry/PIPELINE.md、docs/gzh-cover-v2-plan.md、docs/scripts.md |
 | check_credits.py | artboard 素材版权复核:img 目录 ↔ CREDITS.md 逐条对账。 | docs/scripts.md、references/materials.md、references/pipeline.md |
 | check_design.py | artboard 渲染后量化审美质检(PIL + numpy 像素指标 + 可选 Playwright DOM 指标)。 | README.md、SKILL.md、docs/scripts.md |
@@ -27,7 +28,7 @@
 | check_px_baseline.py | 成片像素基线回归:改过影片/动效代码后,确认出图与冻结基线**没被动到别处**。 | docs/scripts.md、references/animation.md、references/review-loop.md |
 | check_review_cache.py | 缓存隔离审计:证明"缓存/抽稀只影响预览,不影响成片内容与预览完整性"。 | docs/scripts.md、references/review-loop.md |
 | check_review_ui.py | 审片台页面自检(不用浏览器):id 引用 / 页签配对 / 与影片页 DOM 是否一致。 | docs/scripts.md、references/review-loop.md |
-| check_slop.py | artboard AI 味与铁律机检(静态,零渲染)。 | README.md、SKILL.md、components/registry/PIPELINE.md、docs/gzh-cover-v2-plan.md、docs/scripts.md、fonts/README.md… |
+| check_slop.py | artboard AI 味与铁律机检(静态,零渲染);支持 `--client-override` 定点豁免可让渡 P1(P0 永不豁免)。 | README.md、SKILL.md、components/registry/PIPELINE.md、docs/gzh-cover-v2-plan.md、docs/scripts.md、fonts/README.md、references/client-override-rescue.md… |
 | check_svg.py | artboard SVG 质量门(9 项结构机检;细则见 references/vector-drawing.md §4.7)。 | docs/glossary.md、docs/scripts.md、references/materials.md、references/vector-drawing.md |
 | check_wechat_svg.py | check_wechat_svg.py — 微信公众号图文/内联 SVG 动效机检(零 token) | SKILL.md、docs/gzh-guide.md、docs/scripts.md、references/wechat-article.md |
 | compare.py | artboard 复刻比对:参考图 vs 复刻导出图并排拼接,供视觉逐项核对。 | docs/glossary.md、docs/scripts.md、references/pipeline.md、references/replicate.md、references/review-loop.md |
@@ -36,7 +37,7 @@
 | configure.py | 检测本机依赖，或从标准输入批量导入配置；默认只预览键名。 | README.md、SKILL.md、docs/scripts.md、docs/setup.md、references/export.md、references/pipeline.md… |
 | contact_sheet.py | 审片接触表与逐帧动作条生成器:动态 HTML → 带时间戳网格 PNG(全景)/ 高密度动作条 PNG。 | README.md、SKILL.md、docs/scripts.md、references/export.md、references/pipeline.md、references/video-motion.md |
 | cutout.py | artboard 智能抠图引擎(v2):三级引擎(rembg / grabcut / flat) + 专业海报融合后处理。 | docs/scripts.md、references/ai-visual-assets.md、references/design-core.md、references/gzh-cover-assets.md、references/image-language.md、references/imaging.md… |
-| design_kit.py | artboard 设计速查与参数计算引擎(纯 stdlib, <25ms, 为 Agent 省 Token 且零手抄误差)。 | docs/scripts.md、references/ai-visual-assets.md、references/animation.md、references/china-aesthetic-system.md、references/design-md-spec.md、references/gradient-background-system.md… |
+| design_kit.py | artboard 设计速查与参数计算引擎(纯 stdlib, <25ms, 为 Agent 省 Token 且零手抄误差);`tokens` 支持 52 套风格 slug + 9 个旧别名与 `--mood` 氛围调制。 | docs/scripts.md、references/ai-visual-assets.md、references/animation.md、references/china-aesthetic-system.md、references/design-md-spec.md、references/gradient-background-system.md… |
 | design_ledger.py | artboard 设计台账:记录每稿视觉指纹,防止连续出稿撞脸(stdout 单行 JSON)。 | docs/scripts.md、references/brand-system.md、references/design-md-spec.md |
 | doctor.py | artboard 项目体检:扫 studio 目录,核对 project.json 与 HTML 真值。 | docs/scripts.md |
 | export.py | Artboard 九格式导出：同卷暂存，核验协议、编码、画布和正文，再交付。 | README.md、SKILL.md、docs/gzh-guide.md、docs/scripts.md、docs/setup.md、docs/upstream-issues.md… |
@@ -76,6 +77,7 @@
 | sfx_synth.py | 程序化拟音合成器:纯 numpy + stdlib wave,消费 window.EV 打点或单个预设 → 48kHz 16-bit WAV。 | README.md、SKILL.md、docs/scripts.md、docs/v2.2-validation.md、references/video-motion.md |
 | shader_fx.py | Artboard's offline helper for the official upstream WebGPU shader bundle. | README.md、docs/scripts.md、references/shader-fx.md |
 | slim_project.py | artboard 项目瘦身:把项目里"实体拷贝"的 fonts/vendor 目录换成 Skill 资产库的目录联接。 | docs/scripts.md |
+| style_router.py | 两阶段动态风格路由 CLI（Stage 1 题材锁定候选池 → Stage 2 氛围/反垄断/MMR 配额选 Top-N，覆盖 52 套风格 × 12 氛围）。 | SKILL.md、docs/scripts.md、references/design-core.md、references/intake.md、references/mood-system.md、references/styles-catalog.md |
 | svg_iso.py | GeoJSON vector layers -> axonometric 2.5D SVG (buildings extruded, themeable). | docs/scripts.md、references/map-studio.md |
 | svg_map.py | GeoJSON vector layers -> fully classed, themeable SVG map (1:1 to OSM data). | README.md、docs/scripts.md、references/map-studio.md |
 | svg_preview.py | Render an SVG (or HTML) to PNG via headless browser — QA preview + PNG delivery. | docs/scripts.md、references/map-studio.md |

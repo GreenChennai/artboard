@@ -29,6 +29,20 @@ SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS_DIR = os.path.join(SKILL_DIR, "scripts")
 FONTS_DIR = os.path.join(SKILL_DIR, "fonts")
 VENDOR_DIR = os.path.join(SKILL_DIR, "assets", "vendor")
+FORMATS_REGISTRY_PATH = os.path.join(SKILL_DIR, "data", "registries", "formats-registry.json")
+
+
+def _load_formats_registry() -> dict:
+    try:
+        with open(FORMATS_REGISTRY_PATH, encoding="utf-8-sig") as f:
+            data = json.load(f)
+        formats = data.get("formats") if isinstance(data, dict) else None
+        return formats if isinstance(formats, dict) else {}
+    except Exception:
+        return {}
+
+
+FORMAT_META: dict = _load_formats_registry()
 # 未配置时回落到工作区同级目录(不再硬编码作者机器路径)
 STUDIO = cfg("studio_dir", near_workspace("artboard-studio"))
 FONT_EXTS = (".ttf", ".otf", ".woff2", ".woff", ".ttc", ".otc")
@@ -59,6 +73,39 @@ SIZES = {
     "a3p":     {"w": 1754, "h": 2480, "scale": 2},   # A3 海报,scale 2 → 3508×4961(300dpi)
     "slide":   {"w": 1280, "h": 720,  "scale": 2},   # PPT 页 16:9,scale 2 → 2560×1440;多页 = slide-01.html…
 }
+
+# 从 data/registries/formats-registry.json 动态同步扩充:保留既有 18 键的 w/h/scale 原值,
+# 补齐 bili/splash/taobao34/detail/poster/book/badge58 共 25 套物料预设。
+_FALLBACK_EXTRA_SIZES = {
+    "bili":     {"w": 1146, "h": 717,  "scale": 2},
+    "splash":   {"w": 1080, "h": 1920, "scale": 2},
+    "taobao34": {"w": 750,  "h": 1000, "scale": 2},
+    "detail":   {"w": 750,  "h": 1500, "scale": 2},
+    "poster":   {"w": 1200, "h": 1800, "scale": 2},
+    "book":     {"w": 1240, "h": 1683, "scale": 2},
+    "badge58":  {"w": 803,  "h": 803,  "scale": 1},
+}
+for _fmt_key, _fmt in FORMAT_META.items():
+    if _fmt_key not in SIZES and isinstance(_fmt, dict):
+        SIZES[_fmt_key] = {
+            "w": _fmt.get("w", 0),
+            "h": _fmt.get("h", 0),
+            "scale": _fmt.get("scale", 2),
+        }
+for _fmt_key, _fmt in _FALLBACK_EXTRA_SIZES.items():
+    SIZES.setdefault(_fmt_key, dict(_fmt))
+
+
+def format_summary_fields(size_key: str) -> dict:
+    """project.json 用的物料摘要字段:format / safe_area / min_font_px / format_doc。"""
+    entry = FORMAT_META.get(size_key) if isinstance(FORMAT_META.get(size_key), dict) else {}
+    return {
+        "format": size_key,
+        "format_name": entry.get("name_zh") or "",
+        "safe_area": entry.get("safe_area") or {},
+        "min_font_px": entry.get("min_font_px") or {},
+        "format_doc": entry.get("format_doc") or "",
+    }
 
 # 字重轴:可变字体声明 100-900;单字重字体用具体值
 VF_HINT = {"NotoSansSC-VF": True, "NotoSerifSC-VF": True}
@@ -255,7 +302,19 @@ def main() -> int:
         from compose import compose, load_brief
         brief=load_brief(args.brief)
         brief.setdefault('width',SIZES[args.size]['w']); brief.setdefault('height',SIZES[args.size]['h'])
-        try: print(json.dumps(compose(brief,proj),ensure_ascii=False))
+        try:
+            result=compose(brief,proj)
+            pj=os.path.join(proj,'project.json')
+            if os.path.isfile(pj):
+                try:
+                    with open(pj,'r',encoding='utf-8') as f: pdata=json.load(f)
+                    if isinstance(pdata,dict):
+                        pdata.update(format_summary_fields(args.size))
+                        with open(pj,'w',encoding='utf-8') as f:
+                            json.dump(pdata,f,ensure_ascii=False,indent=2)
+                except Exception:
+                    pass
+            print(json.dumps(result,ensure_ascii=False))
         except ValueError as e:
             print(json.dumps({'ok':False,'error':str(e)})); return 1
         return 0
@@ -361,6 +420,7 @@ def main() -> int:
             "fonts_input": args.fonts,
             "embed_fonts": embed, "skill_dir": SKILL_DIR,
             "created_by": "artboard.scaffold"}
+    meta.update(format_summary_fields(args.size))
     with open(os.path.join(proj, "project.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)
 

@@ -61,6 +61,21 @@
 | 大字造型、字形拆解 | `glyph.py` 字形轮廓 SVG | 手描字形 |
 | 3D 质感 | AI 位图或 `depth-3d.md` CSS 伪 3D | — |
 
+### 三·六、资深设计师首稿老练 8 步决策与隐性常识速查
+
+首稿不靠堆特效，按下面 8 步顺序定夺，每一步附带业内默认的隐性常识：
+
+1. **先定阅读顺序**：先写清「第一眼主标题/主视觉 → 第二眼核心利益 → 第三眼落款」，3 秒读不懂主张，后面所有技法都白费。
+2. **先选 Style × Mood，再碰 CSS**：`style_router.py` 两阶段路由选风格与氛围，`design_kit.py tokens --style <slug> --mood <mood>` 出 `:root` 令牌；主题封闭，不跨风格拼色拼字。
+3. **先守物理底线**：对比度、最小字号、不截断不溢出、二维码静区先过机检；物理不可读时改结构或载体，不靠加大加粗硬撑。
+4. **先铺底材，再放主体**：背景先给低饱和介质（纸纹/噪点/氛围光），主体只留 1 个绝对视觉锚点；忌纯白裸底 + 居中卡片墙。
+5. **先拉尺度反差**：主标与正文 ≥2 倍（展示型可到 6:1），用 3:7 非对称与大留白造张力；默认放弃居中。
+6. **位图必融底**：氛围图走 `imageops.py fade-edge` 渐隐，主体走 `cutout.py --rim-light --contact-shadow` 蹭环境光并踩实阴影；不把照片当方块补丁硬贴。
+7. **装饰做减法**：每张图至多 1 个破格动作 + 2 处微细节（1px 标尺、印章、编号、页脚出版信息），超预算的装饰一律删。
+8. **机检先静态后几何**：`check_slop.py` → `check_compliance.py` → `check_overflow.py` → `check_design.py`；再缩到拇指大小看全图，P0 与缺字截断逐项修完才导出。
+
+> **隐性常识**：中文多行标题行高 ≥1.3、正文 1.65–1.8；一屏一个焦点、最多三层级、两处强调、三款字体；文字即界面，不编造数据；留白 ≥25%（高端 ≥40%）；文案压图先加局部遮罩或分栏。
+
 ---
 
 ## 四、全仓统一口径裁决表(消除跨分册冲突)
@@ -77,6 +92,9 @@
 | **word-break: keep-all** | 容器(`html/body/*/.poster/p`)**禁用**,用 `normal + line-break: strict + overflow-wrap: break-word`;keep-all 只给带 `<wbr>` 的标题(`.t-keep`) | keep-all 把连续汉字当一个词,正文溢出;机检 `keepall-container` |
 | **伪粗体** | `.poster` 默认 `font-synthesis: none`;单字重字体不写 bold,`h1–h6/strong/b/th` 显式 `font-weight` | 浏览器合成粗体笔画糊(实测 +43% 暗像素);机检 `faux-bold` |
 | **动效与 H5 边界** | 静态海报/动图遵守固定画布铁律 1；仅模式 H（H5）允许滚动；仅模式 W（公众号）走微信内联白名单 | 各分支各安其位，不互相污染 |
+| **风格两阶段动态路由与防垄断配额** | 全量 **52 套风格 × 12 氛围**由 `data/registries/styles-registry.json` + `scripts/style_router.py` 两阶段动态路由驱动；**禁止回退 8 套硬编码** | 先经 Stage 1 题材锁定候选池、再由 Stage 2 氛围/反垄断/MMR 配额选 Top-N，防止连续出稿撞脸与长尾风格失声；令牌由 `design_kit.py tokens --style --mood` 生成 |
+| **《广告法》非阻断双落盘与唯一修改方案** | 命中仅作 **`ADVISORY`** 提醒、**绝不阻断出图**；但必须**双重落盘**：写入 HTML 源码命中节点紧邻上方 `<!-- compliance-advisory … -->` 注释，并在完工汇报给出每条**唯一 1 个修改方案**（不得 A/B/C 任选） | `ADVISORY` 不改退出码、不影响 `export.py`，但合规风险要可见可改；规则真源为 `data/registries/compliance-rules.json`（75 条 `ADV-*`），口径见 `references/compliance/ad-law-advisory.md` |
+| **甲方奇思妙想双层底线兜底** | **P0 物理可读与字库版权底线绝不让渡**；仅 P1 审美惯例按 `references/client-override-rescue.md` 的止损配方补偿，并配合 `--client-override` 与 ≥12 字理由留痕 | 甲方需求必须执行但不摆烂：先保「看得见、读得懂、扫得到、不被裁」，再把热闹/颜色/尺寸翻译成有纪律的参数；豁免只影响本次运行、不写回规则真源 |
 
 ---
 

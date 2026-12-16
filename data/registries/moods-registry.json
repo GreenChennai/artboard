@@ -1,0 +1,1474 @@
+{
+  "version": "2.2.2",
+  "source": "desktop-kb/1.3B",
+  "source_section": "板块三：12 大氛围调制器（Mood Modulators）量化参数覆盖表",
+  "composition_rules": {
+    "formula": "Final = Format.constraints ⊗ [Style.tokens ⊕ (w_mood · Mood.delta)]",
+    "default_w_mood": 0.6,
+    "conflict_w_mood": 0.3,
+    "priority": [
+      "P0 Format 硬约束（安全区 / 最低字号 / 比例 / 输出链路 / bitmap_budget）",
+      "P1 Style.signature_dna（几何母题、版式骨架、字体角色，不得被 Mood 抹掉）",
+      "P2 Mood.delta（在 P0 允许范围内做增量调制，越界则 clamp）",
+      "P3 全局默认变量（8px 基准间距、60-30-10 面积比、WCAG AA 对比度）"
+    ],
+    "hard_edge_protect_styles": [
+      "swiss-international",
+      "constructivism",
+      "neo-brutalism",
+      "techwear-hud",
+      "transit-wayfinding",
+      "blueprint",
+      "pixel-8bit"
+    ],
+    "rules": [
+      "Style 定骨架，Mood 定呼吸：换 mood 不得更换几何母题、字体家族角色与版式骨架，只允许调整色相偏移之外的 S/B、留白、圆角、线宽、阴影、字重字距与动效。",
+      "冲突时 Signature DNA 优先并打标：clamp 后若与 Style.avoid_when 冲突，保留 Style 骨架，将 w_mood 降为 0.3 并输出 conflict_flag: true 与原因。",
+      "Format 永远最高优先：motion_budget=0 时所有时长归零；min_font_px 高于 mood 字号建议时按 Format 执行并减少信息密度。",
+      "conflict_styles 是硬过滤：路由阶段与 avoid_when 同权，命中即扣到 -∞，不是仅降权。",
+      "硬边保护：hard_edge_protect_styles 的 radius=0 属 Signature，不被圆角类 mood 覆盖。"
+    ]
+  },
+  "moods": [
+    {
+      "index": "M1",
+      "slug": "restrained-minimal",
+      "name_zh": "简约 / 克制",
+      "keywords": [
+        "极简",
+        "留白",
+        "克制",
+        "性冷淡",
+        "高级感",
+        "干净利落",
+        "别太满",
+        "去装饰",
+        "大牌感",
+        "像苹果",
+        "像无印良品",
+        "简洁",
+        "简约",
+        "清爽",
+        "干净",
+        "少即是多",
+        "冷淡风",
+        "素雅",
+        "不花哨",
+        "minimal",
+        "minimalist",
+        "clean",
+        "restrained",
+        "whitespace",
+        "simple",
+        "apple",
+        "muji",
+        "less is more",
+        "calm"
+      ],
+      "whitespace_range": [
+        0.6,
+        0.8
+      ],
+      "hsb_target": {
+        "sat_pct": [
+          0,
+          12
+        ],
+        "bright_pct": [
+          88,
+          98
+        ],
+        "bright_pct_dark": [
+          8,
+          18
+        ],
+        "note": "浅底 B 88–98%，深底 B 8–18%"
+      },
+      "color_temp": "neutral",
+      "color_temp_k": [
+        5500,
+        6500
+      ],
+      "radius_px": [
+        0,
+        2,
+        4
+      ],
+      "border_px": [
+        0.5,
+        1
+      ],
+      "shadow_mode": "none-or-ao",
+      "shadow_note": "无阴影，或 4–8% AO 微弥散",
+      "font_weight_range": [
+        300,
+        500
+      ],
+      "title_tracking_em": [
+        0.04,
+        0.1
+      ],
+      "body_line_height": [
+        1.65,
+        1.8
+      ],
+      "motion": {
+        "duration_ms": [
+          450,
+          700
+        ],
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      "design_kit_axes": {
+        "density": 0.25,
+        "contrast": 0.45,
+        "warmth": 0.45,
+        "energy": 0.2,
+        "formality": 0.75
+      },
+      "golden_styles": [
+        "swiss-international",
+        "wabi-sabi",
+        "gallery-white",
+        "magazine-grid",
+        "sato-minimal-symbol",
+        "song-minimal"
+      ],
+      "conflict_styles": [
+        "maximalism",
+        "baroque-opulent",
+        "dopamine-genz",
+        "memphis",
+        "graffiti-street",
+        "neo-brutalism"
+      ],
+      "tracking_note": "EN caps +0.08 ~ +0.12"
+    },
+    {
+      "index": "M2",
+      "slug": "luxury-elegant",
+      "name_zh": "高雅 / 奢华",
+      "keywords": [
+        "贵气",
+        "高级",
+        "高端",
+        "奢华",
+        "轻奢",
+        "高定",
+        "奢牌感",
+        "显贵",
+        "老钱风",
+        "静奢",
+        "珠宝感",
+        "有质感",
+        "典雅",
+        "贵族",
+        "高奢",
+        "奢侈品",
+        "大牌",
+        "高端质感",
+        "luxury",
+        "elegant",
+        "high-end",
+        "quiet luxury",
+        "old money",
+        "fine jewelry",
+        "bespoke",
+        "premium",
+        "refined",
+        "sophisticated"
+      ],
+      "whitespace_range": [
+        0.55,
+        0.75
+      ],
+      "hsb_target": {
+        "sat_pct": [
+          5,
+          35
+        ],
+        "bright_pct": [
+          5,
+          20
+        ],
+        "bright_pct_light": [
+          85,
+          95
+        ],
+        "note": "黑金 B 5–20%；静奢 B 85–95%"
+      },
+      "color_temp": "warm",
+      "color_temp_k": [
+        3000,
+        3800
+      ],
+      "radius_px": [
+        0,
+        2,
+        6
+      ],
+      "border_px": [
+        0.5,
+        1
+      ],
+      "shadow_mode": "rim-light-lowkey",
+      "shadow_note": "边缘光 / low-key 侧逆光，无柔黑影",
+      "font_weight_range": [
+        300,
+        500
+      ],
+      "title_tracking_em": [
+        0.15,
+        0.3
+      ],
+      "body_line_height": [
+        1.6,
+        1.75
+      ],
+      "motion": {
+        "duration_ms": [
+          700,
+          1200
+        ],
+        "easing": "cubic-bezier(0.16, 1, 0.3, 1)"
+      },
+      "design_kit_axes": {
+        "density": 0.3,
+        "contrast": 0.65,
+        "warmth": 0.55,
+        "energy": 0.25,
+        "formality": 0.9
+      },
+      "golden_styles": [
+        "luxe-didone",
+        "quiet-luxury-beauty",
+        "art-deco",
+        "neo-chinese",
+        "song-minimal",
+        "exhibition-poster"
+      ],
+      "conflict_styles": [
+        "dopamine-genz",
+        "memphis",
+        "pixel-8bit",
+        "neo-brutalism",
+        "graffiti-street",
+        "vaporwave"
+      ],
+      "color_temp_k_alt": [
+        4500,
+        5000
+      ],
+      "color_temp_note": "暖低色温 3000–3800K；静奢 4500–5000K",
+      "border_note": "金色细双线",
+      "tracking_note": "CN +0.10 ~ +0.20"
+    },
+    {
+      "index": "M3",
+      "slug": "grand-opulent",
+      "name_zh": "华丽 / 盛大",
+      "keywords": [
+        "隆重",
+        "大气",
+        "盛大",
+        "庆典",
+        "年会",
+        "盛典",
+        "颁奖礼",
+        "仪式感",
+        "史诗感",
+        "宏大",
+        "春节大片",
+        "周年庆",
+        "华丽",
+        "奢华盛典",
+        "舞台感",
+        "鎏金",
+        "节庆",
+        "典礼",
+        "盛装",
+        "宏大叙事",
+        "gala",
+        "grand",
+        "opulent",
+        "ceremony",
+        "festive",
+        "epic",
+        "awards",
+        "anniversary",
+        "ceremonial",
+        "radiant"
+      ],
+      "whitespace_range": [
+        0.15,
+        0.3
+      ],
+      "hsb_target": {
+        "sat_pct": [
+          65,
+          90
+        ],
+        "bright_pct": [
+          35,
+          75
+        ],
+        "highlight_bright_pct": [
+          85,
+          100
+        ]
+      },
+      "color_temp": "warm",
+      "color_temp_k": [
+        3000,
+        3500
+      ],
+      "radius_px": [
+        0,
+        2,
+        4
+      ],
+      "border_px": [
+        1,
+        2
+      ],
+      "shadow_mode": "volumetric-rays-rim",
+      "shadow_note": "体积光 / 放射光束 + 边缘光",
+      "font_weight_range": [
+        700,
+        900
+      ],
+      "title_tracking_em": [
+        0.04,
+        0.1
+      ],
+      "body_line_height": [
+        1.5,
+        1.6
+      ],
+      "motion": {
+        "duration_ms": [
+          600,
+          1000
+        ],
+        "easing": "cubic-bezier(0.16, 1, 0.3, 1)"
+      },
+      "design_kit_axes": {
+        "density": 0.75,
+        "contrast": 0.85,
+        "warmth": 0.65,
+        "energy": 0.8,
+        "formality": 0.75
+      },
+      "golden_styles": [
+        "baroque-opulent",
+        "dunhuang-heavycolor",
+        "art-deco",
+        "guochao-trendy",
+        "exhibition-poster",
+        "papercut",
+        "neo-chinese"
+      ],
+      "conflict_styles": [
+        "wabi-sabi",
+        "zen-garden",
+        "gallery-white",
+        "swiss-international",
+        "blueprint",
+        "latex-paper"
+      ],
+      "border_note": "金线",
+      "leading_note": "标题 1.15–1.30",
+      "motion_note": "叠加视差"
+    },
+    {
+      "index": "M4",
+      "slug": "refined-delicate",
+      "name_zh": "精致 / 细腻",
+      "keywords": [
+        "精致",
+        "细腻",
+        "温柔",
+        "柔光",
+        "莫兰迪",
+        "奶油风",
+        "呼吸感",
+        "讲究",
+        "法式",
+        "轻奢质感",
+        "小红书质感",
+        "细腻感",
+        "柔和",
+        "清新淡雅",
+        "日杂",
+        "淡雅",
+        "奶油色",
+        "微光",
+        "精致感",
+        "refined",
+        "delicate",
+        "soft",
+        "morandi",
+        "creamy",
+        "breathing",
+        "french",
+        "subtle",
+        "gentle",
+        "tender",
+        "pastel",
+        "aesthetic"
+      ],
+      "whitespace_range": [
+        0.45,
+        0.6
+      ],
+      "hsb_target": {
+        "sat_pct": [
+          10,
+          30
+        ],
+        "bright_pct": [
+          78,
+          96
+        ]
+      },
+      "color_temp": "neutral",
+      "color_temp_k": [
+        4500,
+        5500
+      ],
+      "radius_px": [
+        2,
+        8,
+        16
+      ],
+      "border_px": [
+        0.5,
+        0.75
+      ],
+      "shadow_mode": "soft-diffuse",
+      "shadow_note": "微弥散柔光（低透明暖灰）",
+      "font_weight_range": [
+        200,
+        400
+      ],
+      "title_tracking_em": [
+        0.08,
+        0.18
+      ],
+      "body_line_height": [
+        1.6,
+        1.8
+      ],
+      "motion": {
+        "duration_ms": [
+          380,
+          600
+        ],
+        "easing": "cubic-bezier(0.25, 0.46, 0.45, 0.94)"
+      },
+      "design_kit_axes": {
+        "density": 0.4,
+        "contrast": 0.35,
+        "warmth": 0.6,
+        "energy": 0.3,
+        "formality": 0.65
+      },
+      "golden_styles": [
+        "quiet-luxury-beauty",
+        "art-nouveau",
+        "wabi-sabi",
+        "watercolor-picturebook",
+        "magazine-grid",
+        "lu-jingren-bookcraft",
+        "shoujo-manga"
+      ],
+      "conflict_styles": [
+        "neo-brutalism",
+        "techwear-hud",
+        "graffiti-street",
+        "pixel-8bit",
+        "acid-graphics",
+        "memphis"
+      ],
+      "color_temp_note": "中性偏暖 4500–5500K"
+    },
+    {
+      "index": "M5",
+      "slug": "abstract-avant",
+      "name_zh": "抽象 / 先锋",
+      "keywords": [
+        "前卫",
+        "先锋",
+        "艺术感",
+        "实验",
+        "酷",
+        "不走寻常路",
+        "怪一点",
+        "概念",
+        "解构",
+        "画廊感",
+        "叛逆",
+        "抽象",
+        "先锋派",
+        "实验性",
+        "反常规",
+        "酷感",
+        "亚文化",
+        "独立",
+        "出格",
+        "avant-garde",
+        "abstract",
+        "experimental",
+        "edgy",
+        "conceptual",
+        "deconstructed",
+        "gallery",
+        "rebel",
+        "unconventional",
+        "weird"
+      ],
+      "whitespace_range": [
+        0.3,
+        0.65
+      ],
+      "hsb_target": {
+        "sat_pct": [
+          0,
+          100
+        ],
+        "sat_pct_modes": [
+          [
+            0,
+            0
+          ],
+          [
+            85,
+            100
+          ]
+        ],
+        "bright_pct": [
+          10,
+          95
+        ],
+        "note": "S 取 0% 或 85–100% 两极，B 10–95%"
+      },
+      "color_temp": "neutral",
+      "color_temp_k": [
+        5000,
+        7000
+      ],
+      "radius_px": [
+        0,
+        0,
+        999
+      ],
+      "border_px": [
+        1,
+        3
+      ],
+      "shadow_mode": "hard-or-chromatic",
+      "shadow_note": "硬投影 / 色散重影",
+      "font_weight_range": [
+        200,
+        900
+      ],
+      "title_tracking_em": [
+        -0.04,
+        0.25
+      ],
+      "body_line_height": [
+        1.5,
+        1.65
+      ],
+      "motion": {
+        "duration_ms": [
+          250,
+          500
+        ],
+        "easing": "cubic-bezier(0.77, 0, 0.175, 1)"
+      },
+      "design_kit_axes": {
+        "density": 0.6,
+        "contrast": 0.85,
+        "warmth": 0.25,
+        "energy": 0.85,
+        "formality": 0.2
+      },
+      "golden_styles": [
+        "acid-graphics",
+        "collage-zine",
+        "maximalism",
+        "constructivism",
+        "oversized-type",
+        "cyber-chinese",
+        "exhibition-poster",
+        "vaporwave"
+      ],
+      "conflict_styles": [
+        "transit-wayfinding",
+        "latex-paper",
+        "quiet-luxury-beauty",
+        "wabi-sabi",
+        "zen-garden",
+        "tufte-data-broadsheet"
+      ],
+      "color_temp_note": "冷白混合 5000–7000K 或反自然光",
+      "radius_note": "胶囊仅点缀",
+      "weight_note": "200 + 900 极端混搭",
+      "tracking_note": "-0.04 ~ +0.25 两极",
+      "leading_note": "标题 1.00–1.20",
+      "easing_alt": "steps(6)"
+    },
+    {
+      "index": "M6",
+      "slug": "healing-warm",
+      "name_zh": "治愈 / 温暖",
+      "keywords": [
+        "治愈",
+        "温暖",
+        "松弛",
+        "慢生活",
+        "烟火气",
+        "暖阳",
+        "奶油",
+        "日系",
+        "手作",
+        "疗愈",
+        "松弛感",
+        "温馨",
+        "暖色",
+        "柔和",
+        "手绘",
+        "日常",
+        "治愈系",
+        "生活感",
+        "小确幸",
+        "暖调",
+        "healing",
+        "warm",
+        "cozy",
+        "slow living",
+        "relaxed",
+        "sunny",
+        "handmade",
+        "comforting",
+        "gentle",
+        "homemade",
+        "soft"
+      ],
+      "whitespace_range": [
+        0.45,
+        0.65
+      ],
+      "hsb_target": {
+        "sat_pct": [
+          15,
+          40
+        ],
+        "bright_pct": [
+          75,
+          96
+        ]
+      },
+      "color_temp": "warm",
+      "color_temp_k": [
+        3500,
+        4500
+      ],
+      "radius_px": [
+        8,
+        16,
+        24
+      ],
+      "border_px": [
+        1,
+        2
+      ],
+      "shadow_mode": "soft-warm-diffuse",
+      "shadow_note": "微弥散暖影 / 无",
+      "font_weight_range": [
+        400,
+        500
+      ],
+      "title_tracking_em": [
+        0.03,
+        0.08
+      ],
+      "body_line_height": [
+        1.7,
+        2.0
+      ],
+      "motion": {
+        "duration_ms": [
+          600,
+          900
+        ],
+        "easing": "cubic-bezier(0.33, 1, 0.68, 1)"
+      },
+      "design_kit_axes": {
+        "density": 0.35,
+        "contrast": 0.3,
+        "warmth": 0.85,
+        "energy": 0.35,
+        "formality": 0.3
+      },
+      "golden_styles": [
+        "watercolor-picturebook",
+        "wabi-sabi",
+        "risograph",
+        "zen-garden",
+        "art-nouveau",
+        "papercut",
+        "shoujo-manga"
+      ],
+      "conflict_styles": [
+        "cyberpunk-neon",
+        "techwear-hud",
+        "film-noir",
+        "acid-graphics",
+        "baroque-opulent",
+        "synthwave"
+      ],
+      "color_temp_note": "暖 3500–4500K（黄金时刻）",
+      "radius_note": "另 999 可选",
+      "border_note": "圆头"
+    },
+    {
+      "index": "M7",
+      "slug": "hardcore-industrial",
+      "name_zh": "硬核 / 工业",
+      "keywords": [
+        "硬核",
+        "机甲",
+        "机能",
+        "工业感",
+        "力量感",
+        "军事",
+        "科技重工",
+        "机械",
+        "速度",
+        "赛博装备",
+        "性能",
+        "工业风",
+        "硬朗",
+        "机械感",
+        "赛博",
+        "重工",
+        "金属",
+        "战术",
+        "机能风",
+        "参数感",
+        "hardcore",
+        "industrial",
+        "mecha",
+        "tactical",
+        "military",
+        "machinery",
+        "speed",
+        "cyber gear",
+        "performance",
+        "metal",
+        "engineering",
+        "rugged",
+        "techwear"
+      ],
+      "whitespace_range": [
+        0.2,
+        0.35
+      ],
+      "hsb_target": {
+        "sat_pct": [
+          0,
+          15
+        ],
+        "alert_sat_pct": [
+          85,
+          100
+        ],
+        "bright_pct": [
+          8,
+          30
+        ]
+      },
+      "color_temp": "cool",
+      "color_temp_k": [
+        6500,
+        8000
+      ],
+      "radius_px": [
+        0,
+        0,
+        0
+      ],
+      "border_px": [
+        1,
+        1.5
+      ],
+      "shadow_mode": "hard-or-metal-rim",
+      "shadow_note": "硬边投影 / 金属冷高光 + 边缘光",
+      "font_weight_range": [
+        700,
+        900
+      ],
+      "title_tracking_em": [
+        0.15,
+        0.25
+      ],
+      "body_line_height": [
+        1.25,
+        1.4
+      ],
+      "motion": {
+        "duration_ms": [
+          120,
+          220
+        ],
+        "easing": "cubic-bezier(0.2, 0.9, 0.1, 1)"
+      },
+      "design_kit_axes": {
+        "density": 0.8,
+        "contrast": 0.95,
+        "warmth": 0.1,
+        "energy": 0.9,
+        "formality": 0.85
+      },
+      "golden_styles": [
+        "techwear-hud",
+        "blueprint",
+        "constructivism",
+        "cyberpunk-neon",
+        "neo-brutalism",
+        "cinematic-tech-dark",
+        "synthwave",
+        "graffiti-street"
+      ],
+      "conflict_styles": [
+        "watercolor-picturebook",
+        "quiet-luxury-beauty",
+        "art-nouveau",
+        "shoujo-manga",
+        "papercut",
+        "zen-garden"
+      ],
+      "color_temp_note": "冷 6500–8000K（金属冷光）",
+      "radius_note": "45° 切角代替圆角",
+      "chamfer_px": [
+        12,
+        24
+      ],
+      "border_note": "锚点块 3×12",
+      "tracking_note": "微缩参数",
+      "leading_note": "正文 1.50",
+      "motion_note": "急停硬切"
+    },
+    {
+      "index": "M8",
+      "slug": "mysterious-dark",
+      "name_zh": "神秘 / 暗黑",
+      "keywords": [
+        "高级黑",
+        "神秘",
+        "悬疑",
+        "暗黑",
+        "冷感",
+        "电影感",
+        "深邃",
+        "未知",
+        "沉浸",
+        "暗调",
+        "黑暗",
+        "暗夜",
+        "神秘感",
+        "高级暗调",
+        "冷峻",
+        "悬疑感",
+        "幽暗",
+        "夜色",
+        "低调",
+        "深邃感",
+        "mysterious",
+        "dark",
+        "noir",
+        "mystery",
+        "deep",
+        "immersive",
+        "low-key",
+        "cinematic",
+        "shadowy",
+        "unknown",
+        "moody",
+        "suspense",
+        "midnight"
+      ],
+      "whitespace_range": [
+        0.5,
+        0.7
+      ],
+      "hsb_target": {
+        "sat_pct": [
+          15,
+          50
+        ],
+        "bright_pct": [
+          2,
+          18
+        ],
+        "highlight_bright_pct": [
+          60,
+          85
+        ]
+      },
+      "color_temp": "cool",
+      "color_temp_k": [
+        6500,
+        9000
+      ],
+      "radius_px": [
+        0,
+        2,
+        4
+      ],
+      "border_px": [
+        0.5,
+        1
+      ],
+      "shadow_mode": "low-key-spot-rim",
+      "shadow_note": "极低调聚光 / 迷雾轮廓光 + 暗角",
+      "font_weight_range": [
+        300,
+        400
+      ],
+      "title_tracking_em": [
+        0.18,
+        0.35
+      ],
+      "body_line_height": [
+        1.5,
+        1.7
+      ],
+      "motion": {
+        "duration_ms": [
+          800,
+          1400
+        ],
+        "easing": "cubic-bezier(0.22, 0.61, 0.36, 1)"
+      },
+      "design_kit_axes": {
+        "density": 0.4,
+        "contrast": 0.9,
+        "warmth": 0.2,
+        "energy": 0.4,
+        "formality": 0.6
+      },
+      "golden_styles": [
+        "film-noir",
+        "cinematic-tech-dark",
+        "cyberpunk-neon",
+        "art-deco",
+        "exhibition-poster",
+        "hk-street-signs",
+        "synthwave"
+      ],
+      "conflict_styles": [
+        "dopamine-genz",
+        "memphis",
+        "watercolor-picturebook",
+        "papercut",
+        "risograph",
+        "guochao-trendy"
+      ],
+      "color_temp_note": "冷 6500–9000K（月光）+ 暗红点缀",
+      "whitespace_note": "留黑"
+    },
+    {
+      "index": "M9",
+      "slug": "playful-energy",
+      "name_zh": "活泼 / 元气",
+      "keywords": [
+        "年轻",
+        "元气",
+        "可爱",
+        "多巴胺",
+        "活力",
+        "潮",
+        "少女",
+        "减龄",
+        "有趣",
+        "热闹",
+        "蹦跳",
+        "多巴胺配色",
+        "少女感",
+        "活泼",
+        "俏皮",
+        "欢乐",
+        "轻快",
+        "萌",
+        "糖果色",
+        "潮玩",
+        "青春",
+        "playful",
+        "energetic",
+        "young",
+        "cute",
+        "dopamine",
+        "vibrant",
+        "fun",
+        "youthful",
+        "bouncy",
+        "lively",
+        "candy",
+        "gen-z",
+        "cheerful"
+      ],
+      "whitespace_range": [
+        0.25,
+        0.4
+      ],
+      "hsb_target": {
+        "sat_pct": [
+          70,
+          95
+        ],
+        "bright_pct": [
+          85,
+          100
+        ]
+      },
+      "color_temp": "neutral",
+      "color_temp_k": [
+        5200,
+        6000
+      ],
+      "radius_px": [
+        12,
+        24,
+        999
+      ],
+      "border_px": [
+        2,
+        4
+      ],
+      "shadow_mode": "hard-offset-or-glossy",
+      "shadow_note": "硬投影（0 blur 偏移）或糖果软高光",
+      "font_weight_range": [
+        700,
+        900
+      ],
+      "title_tracking_em": [
+        -0.01,
+        0.02
+      ],
+      "body_line_height": [
+        1.4,
+        1.55
+      ],
+      "motion": {
+        "duration_ms": [
+          250,
+          450
+        ],
+        "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)"
+      },
+      "design_kit_axes": {
+        "density": 0.65,
+        "contrast": 0.8,
+        "warmth": 0.6,
+        "energy": 0.95,
+        "formality": 0.15
+      },
+      "golden_styles": [
+        "dopamine-genz",
+        "memphis",
+        "graffiti-street",
+        "y2k-chrome",
+        "guochao-trendy",
+        "acg-goods",
+        "cel-shading-anime",
+        "papercut",
+        "shoujo-manga"
+      ],
+      "conflict_styles": [
+        "film-noir",
+        "latex-paper",
+        "tufte-data-broadsheet",
+        "quiet-luxury-beauty",
+        "wabi-sabi",
+        "cinematic-tech-dark"
+      ],
+      "color_temp_note": "中性明亮 5200–6000K",
+      "border_note": "粗黑硬描边",
+      "motion_note": "过冲"
+    },
+    {
+      "index": "M10",
+      "slug": "professional-authority",
+      "name_zh": "专业 / 权威",
+      "keywords": [
+        "专业",
+        "靠谱",
+        "权威",
+        "正式",
+        "信任",
+        "金融感",
+        "白皮书",
+        "咨询",
+        "机构",
+        "严谨",
+        "商务",
+        "政企",
+        "专业感",
+        "可信赖",
+        "官方",
+        "机构感",
+        "报告",
+        "行业",
+        "正式场合",
+        "金融",
+        "政务",
+        "professional",
+        "authority",
+        "trust",
+        "formal",
+        "corporate",
+        "consulting",
+        "whitepaper",
+        "institution",
+        "rigorous",
+        "business",
+        "government",
+        "enterprise",
+        "serious"
+      ],
+      "whitespace_range": [
+        0.4,
+        0.55
+      ],
+      "hsb_target": {
+        "sat_pct": [
+          35,
+          75
+        ],
+        "bright_pct": [
+          18,
+          45
+        ],
+        "bright_pct_light": [
+          96,
+          100
+        ],
+        "hue_deg": [
+          175,
+          225
+        ],
+        "note": "主色 H 175°–225° 蓝青系；配白底 B 96–100%"
+      },
+      "color_temp": "neutral",
+      "color_temp_k": [
+        6000,
+        6500
+      ],
+      "radius_px": [
+        4,
+        8,
+        12
+      ],
+      "border_px": [
+        1,
+        1.5
+      ],
+      "shadow_mode": "elevation-soft",
+      "shadow_note": "微弥散 elevation 0 4px 16px rgba(15,23,42,.08)",
+      "font_weight_range": [
+        400,
+        700
+      ],
+      "title_tracking_em": [
+        0.0,
+        0.02
+      ],
+      "body_line_height": [
+        1.5,
+        1.6
+      ],
+      "motion": {
+        "duration_ms": [
+          200,
+          300
+        ],
+        "easing": "cubic-bezier(0.2, 0, 0, 1)"
+      },
+      "design_kit_axes": {
+        "density": 0.55,
+        "contrast": 0.6,
+        "warmth": 0.25,
+        "energy": 0.25,
+        "formality": 0.9
+      },
+      "golden_styles": [
+        "swiss-international",
+        "tufte-data-broadsheet",
+        "latex-paper",
+        "distill-style",
+        "transit-wayfinding",
+        "magazine-grid",
+        "blueprint",
+        "lu-jingren-bookcraft"
+      ],
+      "conflict_styles": [
+        "acid-graphics",
+        "vaporwave",
+        "graffiti-street",
+        "maximalism",
+        "dopamine-genz",
+        "memphis",
+        "y2k-chrome"
+      ],
+      "color_temp_note": "冷中性 6000–6500K",
+      "radius_note": "胶囊 999 仅按钮",
+      "border_note": "图标 1.5–2",
+      "motion_note": "M3 Standard"
+    },
+    {
+      "index": "M11",
+      "slug": "fresh-natural",
+      "name_zh": "清新 / 自然",
+      "keywords": [
+        "清新",
+        "自然",
+        "植物系",
+        "环保",
+        "有机",
+        "氧气感",
+        "森系",
+        "干净",
+        "透气",
+        "天然",
+        "无添加",
+        "小清新",
+        "自然风",
+        "绿色",
+        "生态",
+        "清爽自然",
+        "植物",
+        "无公害",
+        "环保感",
+        "可持续",
+        "fresh",
+        "natural",
+        "organic",
+        "eco",
+        "green",
+        "botanical",
+        "clean air",
+        "forest",
+        "pure",
+        "additive-free",
+        "sustainable",
+        "outdoor",
+        "breeze"
+      ],
+      "whitespace_range": [
+        0.45,
+        0.65
+      ],
+      "hsb_target": {
+        "sat_pct": [
+          20,
+          55
+        ],
+        "bright_pct": [
+          70,
+          96
+        ]
+      },
+      "color_temp": "neutral",
+      "color_temp_k": [
+        5000,
+        5600
+      ],
+      "radius_px": [
+        6,
+        12,
+        20
+      ],
+      "border_px": [
+        1,
+        1.5
+      ],
+      "shadow_mode": "soft-natural-diffuse",
+      "shadow_note": "微弥散（自然光柔影）",
+      "font_weight_range": [
+        300,
+        500
+      ],
+      "title_tracking_em": [
+        0.04,
+        0.1
+      ],
+      "body_line_height": [
+        1.6,
+        1.8
+      ],
+      "motion": {
+        "duration_ms": [
+          400,
+          650
+        ],
+        "easing": "cubic-bezier(0.4, 0, 0.2, 1)"
+      },
+      "design_kit_axes": {
+        "density": 0.35,
+        "contrast": 0.35,
+        "warmth": 0.65,
+        "energy": 0.35,
+        "formality": 0.45
+      },
+      "golden_styles": [
+        "wabi-sabi",
+        "zen-garden",
+        "watercolor-picturebook",
+        "risograph",
+        "art-nouveau",
+        "papercut"
+      ],
+      "conflict_styles": [
+        "cyberpunk-neon",
+        "techwear-hud",
+        "baroque-opulent",
+        "y2k-chrome",
+        "synthwave",
+        "acid-graphics"
+      ],
+      "color_temp_note": "中性偏暖 5000–5600K（清晨日光）"
+    },
+    {
+      "index": "M12",
+      "slug": "promo-conversion",
+      "name_zh": "促销 / 强转化",
+      "keywords": [
+        "大促",
+        "爆款",
+        "直降",
+        "限时",
+        "秒杀",
+        "618",
+        "双11",
+        "热卖",
+        "抢",
+        "福利",
+        "低价",
+        "转化",
+        "主图",
+        "种草",
+        "促销",
+        "折扣",
+        "优惠",
+        "满减",
+        "抢购",
+        "爆品",
+        "促销感",
+        "大促主图",
+        "带货",
+        "热销",
+        "promo",
+        "conversion",
+        "sale",
+        "flash sale",
+        "discount",
+        "hot sale",
+        "limited",
+        "double 11",
+        "coupon",
+        "main image",
+        "best seller",
+        "deal"
+      ],
+      "whitespace_range": [
+        0.15,
+        0.25
+      ],
+      "hsb_target": {
+        "sat_pct": [
+          80,
+          100
+        ],
+        "bright_pct": [
+          75,
+          98
+        ]
+      },
+      "color_temp": "warm",
+      "color_temp_k": [
+        3200,
+        4000
+      ],
+      "radius_px": [
+        4,
+        12,
+        999
+      ],
+      "border_px": [
+        2,
+        4
+      ],
+      "shadow_mode": "hard-offset-or-spotlight",
+      "shadow_note": "硬投影（0 blur）或强主光聚焦",
+      "font_weight_range": [
+        800,
+        900
+      ],
+      "title_tracking_em": [
+        -0.02,
+        0.0
+      ],
+      "body_line_height": [
+        1.15,
+        1.3
+      ],
+      "motion": {
+        "duration_ms": [
+          150,
+          250
+        ],
+        "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "easing_note": "入场过冲",
+        "pulse_duration_ms": [
+          900,
+          1200
+        ],
+        "pulse_easing": "ease-in-out",
+        "note": "入场 150–250ms；按钮呼吸 900–1200ms"
+      },
+      "design_kit_axes": {
+        "density": 0.9,
+        "contrast": 0.95,
+        "warmth": 0.7,
+        "energy": 0.95,
+        "formality": 0.1
+      },
+      "golden_styles": [
+        "neo-brutalism",
+        "dopamine-genz",
+        "oversized-type",
+        "guochao-trendy",
+        "memphis",
+        "graffiti-street",
+        "cel-shading-anime"
+      ],
+      "conflict_styles": [
+        "wabi-sabi",
+        "zen-garden",
+        "quiet-luxury-beauty",
+        "art-nouveau",
+        "film-noir",
+        "gallery-white"
+      ],
+      "color_temp_note": "暖高能 3200–4000K",
+      "whitespace_note": "结构化分区",
+      "radius_note": "价签胶囊",
+      "border_note": "硬分区 / 粗描边",
+      "tracking_note": "价格数字收紧，标签 +0.02",
+      "leading_note": "正文 1.45"
+    }
+  ]
+}

@@ -127,6 +127,48 @@ def failure(code,**fields):
     return dict(ok=False,error=code,blocking=[code],**{'pass':False},**fields)
 
 
+def _compliance_target(source):
+    """仅当源码为单文件 HTML,或目录下存在 src/index.html / index.html 时返回扫描目标。"""
+    try:
+        p=Path(source)
+        if p.is_file() and p.suffix.lower() in ('.html','.htm'):
+            return str(p)
+        if p.is_dir():
+            if (p/'src'/'index.html').is_file() or (p/'index.html').is_file():
+                return str(p)
+    except Exception:
+        pass
+    return None
+
+
+def _attach_compliance_summary(result,source):
+    """非阻断合规摘要钩子:ADVISORY 绝不改变 result['pass'] 或 result['blocking']。"""
+    try:
+        target=_compliance_target(source)
+        if not target:
+            return result
+        scripts=os.path.dirname(os.path.abspath(__file__))
+        if scripts not in sys.path:
+            sys.path.insert(0,scripts)
+        import check_compliance
+        report=check_compliance.scan_target(target)
+        advisories=report.get('ad_law_advisories') or []
+        if advisories:
+            compact=[{'id':a.get('id'),'hit':a.get('hit'),
+                      'single_fix':a.get('single_fix'),'basis':a.get('basis')}
+                     for a in advisories]
+            result['ad_law_advisory_count']=len(compact)
+            result['ad_law_advisories']=compact
+            result['ad_law_notice']=(
+                f"提示：检测到 {len(compact)} 条《广告法》/强监管合规风险"
+                "（ADVISORY，不阻断导出），请按每条 single_fix 唯一修改方案处理"
+                "或由甲方书面确认保留。")
+    except Exception:
+        # 合规摘要只是加分项,任何异常都不得破坏正式导出
+        return result
+    return result
+
+
 def render(a,cli):
     if a.webgpu and a.format not in WEBGPU_ENGINES_BY_FORMAT: return failure('WEBGPU_FORMAT_UNSUPPORTED')
     if a.wall and a.format not in ('GIF','MP4'): return failure('WALL_FORMAT_UNSUPPORTED')
@@ -242,6 +284,7 @@ def deliver(args):
         if not args.cmyk or not result['pass']:
             os.replace(a.output,dst)
         result['path']=str(dst)
+        result=_attach_compliance_summary(result,args.source)
         return result
 
 

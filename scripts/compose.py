@@ -12,10 +12,28 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
 from _delivery import install_exporter
 from _runtime import tool
-from design_kit import STYLE_SLUGS, GRAIN_CSS
+from design_kit import (GRAIN_CSS, HARD_EDGE_PROTECT_STYLES, resolve_style,
+                        resolve_mood, style_font_stack)
 
 
-BRIEF_KEYS = {'title','body','subtitle','source','kicker','width','height','style','layout','image','focus','brand','mask','texture','require_photo'}
+BRIEF_KEYS = {'title','body','subtitle','source','kicker','width','height','style','layout','image','focus','brand','mask','texture','require_photo','mood','client_override'}
+
+
+def _mid_range(values, nd=3):
+    if not values:
+        return None
+    try:
+        vals = sorted(float(v) for v in values)
+    except (TypeError, ValueError):
+        return None
+    if not vals:
+        return None
+    mid = (vals[0] + vals[1]) / 2.0 if len(vals) == 2 else vals[len(vals) // 2]
+    return round(mid, nd)
+
+
+def _css_num(v):
+    return f"{float(v):.3f}".rstrip("0").rstrip(".") or "0"
 
 
 MEASURE='''async ({minimum,maximum,focus})=>{
@@ -55,8 +73,9 @@ def compose(brief,output):
     layout=brief.get('layout','type')
     if layout not in ('type','split','cover'): raise ValueError('BAD_LAYOUT')
     style=brief.get('style','swiss-editorial')
-    if style not in STYLE_SLUGS: raise ValueError('BAD_STYLE')
-    colors=STYLE_SLUGS[style]
+    style_info=resolve_style(style)
+    if not style_info: raise ValueError('BAD_STYLE')
+    colors=style_info['palette']
     brand=brief.get('brand',colors['primary'])
     if not re.fullmatch('#[a-fA-F0-9]{6}',brand): raise ValueError('BAD_COLOR')
     title=brief.get('title','')
@@ -69,7 +88,33 @@ def compose(brief,output):
     fx,fy=map(float,brief.get('focus',[.5,.5]))
     if not 0<=fx<=1 or not 0<=fy<=1: raise ValueError('BAD_FOCUS')
     cover=layout=='cover'; split=layout=='split'; wide=w>h*1.25; portrait=h>w*1.14
-    unit=min(w,h); m=round(unit*.065); fs=max(16,round(unit*.031)); caption=max(13,round(unit*.022))
+    mood_raw=brief.get('mood')
+    mood_meta=None
+    if mood_raw not in (None,''):
+        mood_meta=resolve_mood(str(mood_raw))
+        if not mood_meta: raise ValueError('BAD_MOOD')
+    unit=min(w,h)
+    margin_factor=.065
+    if mood_meta:
+        ws_mid=_mid_range(mood_meta.get('whitespace_range'),3)
+        if ws_mid is not None:
+            margin_factor=min(.085,max(.05,.065+(ws_mid-.55)*.02))
+    m=round(unit*margin_factor); fs=max(16,round(unit*.031)); caption=max(13,round(unit*.022))
+    mood_radius=0; mood_track=None; mood_lh=None; mood_contrast=None; hard_edge_protected=False
+    if mood_meta:
+        hard_edge_protected=bool(style_info['meta'].get('hard_edge') or style_info['slug'] in HARD_EDGE_PROTECT_STYLES)
+        rvals=mood_meta.get('radius_px') or []
+        if not hard_edge_protected and rvals:
+            try:
+                rf=sorted(float(x) for x in rvals)
+                mood_radius=int(round(min(rf[len(rf)//2],48)))
+            except (TypeError,ValueError):
+                mood_radius=0
+        mood_track=_mid_range(mood_meta.get('title_tracking_em'),4)
+        mood_lh=_mid_range(mood_meta.get('body_line_height'),3)
+        axes=mood_meta.get('design_kit_axes') or {}
+        try: mood_contrast=max(0.0,min(1.0,float(axes.get('contrast',0.5))))
+        except (TypeError,ValueError): mood_contrast=0.5
     bg=colors['bg']; ink='#ffffff' if cover else colors['ink']
     if split and portrait: photo=(0,round(.42*h),w,round(.49*h))
     elif split: photo=(round(w*.51),0,w-round(w*.51),h)
@@ -104,16 +149,31 @@ def compose(brief,output):
         def field(name,tag):
             return f'<{tag}>{escape(brief[name])}</{tag}>' if brief.get(name) else ''
         grain=GRAIN_CSS if brief.get('texture',False) else ''
-        font='SimSun,serif' if style=='new-chinese' else '"Microsoft YaHei",Arial,sans-serif'
-        css=f'''*{{margin:0;box-sizing:border-box}}body{{color:{ink};font-family:{font};background:{bg}}}
+        font_display=style_font_stack(style_info,'display')
+        font_body=style_font_stack(style_info,'body')
+        h1_tracking=f'letter-spacing:{_css_num(mood_track)}em;' if mood_track is not None else ''
+        p_lh=_css_num(mood_lh) if mood_lh is not None else '1.65'
+        header_rule=max(1,round(mood_contrast*3)) if mood_contrast is not None else 2
+        p_rule=max(2,round(2+mood_contrast*2)) if mood_contrast is not None else 3
+        mood_vars=''
+        figure_rule=''
+        if mood_meta:
+            mood_vars=(f'--mood-name:"{escape(str(mood_meta.get("name_zh","")),quote=True)}";'
+                       f'--mood-slug:{mood_meta.get("slug")};--mood-radius:{mood_radius}px;'
+                       f'--mood-tracking:{_css_num(mood_track or 0)}em;--mood-lh:{p_lh};'
+                       f'--mood-contrast:{_css_num(mood_contrast or 0)};'
+                       f'--mood-conflict:{"true" if style_info["slug"] in (mood_meta.get("conflict_styles") or []) else "false"};')
+            if mood_radius>0:
+                figure_rule=f'figure{{border-radius:{mood_radius}px}}'
+        css=f'''*{{margin:0;box-sizing:border-box}}body{{color:{ink};font-family:{font_body};background:{bg};{mood_vars}}}
 main{{position:relative;width:{w}px;height:{h}px;overflow:hidden;background:{bg}}}
-figure,img,header,footer,section,aside{{position:absolute}}figure{{overflow:hidden}}{mask}
-header,footer{{left:{left}px;width:{col}px;font:600 {caption}px/1.35 Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}}
-header{{top:{m*.72}px;border-top:2px solid;padding-top:{m*.18}px}}footer{{bottom:{m*.64}px}}
+figure,img,header,footer,section,aside{{position:absolute}}figure{{overflow:hidden}}{mask}{figure_rule}
+header,footer{{left:{left}px;width:{col}px;font:600 {caption}px/1.35 {font_body};white-space:pre-wrap;overflow-wrap:anywhere}}
+header{{top:{m*.72}px;border-top:{header_rule}px solid;padding-top:{m*.18}px}}footer{{bottom:{m*.64}px}}
 section{{left:{left}px;top:{top}px;width:{col}px;height:{bottom-top}px;display:flex;flex-direction:column;justify-content:{'flex-end' if cover and fy<.54 else 'center'};gap:{m*.28}px}}
-section>*{{flex:none;line-break:strict;overflow-wrap:anywhere;white-space:pre-wrap}}h1{{font-weight:900;line-height:1.3;text-wrap:balance;font-size:__SIZE__px}}
-small{{font:italic {round(fs*1.35)}px/1.18 Georgia,serif}}p{{font-size:{fs}px;line-height:1.65;max-width:28em}}
-.type p{{align-self:flex-end;width:{'48%' if wide else '72%'};border-top:3px solid {brand};padding-top:{m*.25}px}}
+section>*{{flex:none;line-break:strict;overflow-wrap:anywhere;white-space:pre-wrap}}h1{{font-family:{font_display};{h1_tracking}font-weight:900;line-height:1.3;text-wrap:balance;font-size:__SIZE__px}}
+small{{font:italic {round(fs*1.35)}px/1.18 Georgia,serif}}p{{font-size:{fs}px;line-height:{p_lh};max-width:28em}}
+.type p{{align-self:flex-end;width:{'48%' if wide else '72%'};border-top:{p_rule}px solid {brand};padding-top:{m*.25}px}}
 .type aside{{right:{m}px;top:{top}px;width:{m*.55}px;height:{(bottom-top)*.44}px;background:{brand};transform:skewY(-30deg)}}
 .type h1{{width:92%}}.split h1{{border-left:{max(4,m//8)}px solid {brand};padding-left:{m*.3}px}}{grain}'''
         html=f'''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>{escape(title)}</title><style>{css}</style><body><main class="poster {layout} bg-grain">{media}<aside></aside>{field('kicker','header')}<section><h1>{escape(title)}</h1>{field('subtitle','small')}{field('body','p')}</section>{field('source','footer')}</main></body></html>'''
@@ -131,8 +191,17 @@ small{{font:italic {round(fs*1.35)}px/1.18 Georgia,serif}}p{{font-size:{fs}px;li
             thumb.thumbnail((480,480)); thumb.save(proj/'thumb.png')
         point=measured['point']; visible=not point or x-1<=point[0]<=x+pw+1 and y-1<=point[1]<=y+ph+1
         if not visible: raise ValueError('FOCUS_CLIPPED')
-        meta=dict(width=w,height=h,scale=1,layout=layout,style=style,title_size=measured['size'],lines=measured['lines'],
+        meta=dict(width=w,height=h,scale=1,layout=layout,style=style,style_canonical=style_info['slug'],
+                  title_size=measured['size'],lines=measured['lines'],
                   focus_visible=visible,crop=crop,focus=[fx,fy],margin=m,grid=[left,top,col,bottom-top],created_by='artboard.compose')
+        if mood_raw not in (None,''):
+            meta['mood']=mood_raw
+            meta['mood_resolved']=mood_meta.get('slug') if mood_meta else None
+            meta['mood_adjustments']={'radius_px':mood_radius,'margin_px':m,'line_height':mood_lh,
+                                      'title_tracking_em':mood_track,'contrast':mood_contrast,
+                                      'hard_edge_protected':hard_edge_protected}
+        if 'client_override' in brief:
+            meta['client_override']=brief.get('client_override')
         (proj/'project.json').write_text(json.dumps(meta,ensure_ascii=False,indent=2),encoding='utf8')
         saved={key:value for key,value in brief.items() if key in BRIEF_KEYS and key!='image'}
         saved.update(width=w,height=h,layout=layout,style=style,focus=[fx,fy])

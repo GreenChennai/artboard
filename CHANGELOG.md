@@ -1,3 +1,11 @@
+## [2.2.2] - 2026-12-15
+
+- **52 套风格 × 12 氛围两阶段动态路由**：新增 `scripts/style_router.py`，以 Stage 1 题材锁定候选池 → Stage 2 氛围/反垄断/MMR 配额选 Top-N 驱动全谱系风格选型；`design_kit.py tokens --style <slug> --mood <mood>` 支持 52 套新 slug + 9 套旧别名并生成氛围调制令牌，禁止回退 8 套硬编码。
+- **四份机读真相源**：新增 `data/registries/` 下的 `styles-registry.json`、`moods-registry.json`、`formats-registry.json`、`compliance-rules.json`，统一风格、氛围、物料与合规规则口径。
+- **15 份六段式物料分册 + 甲方兜底体系**：补齐 `references/formats/` 全部 15 份六段式物料分册；新增 `references/client-override-rescue.md`，P0 物理可读与字库版权底线不让渡，P1 审美惯例按止损配方补偿并配合 `--client-override` 留痕。
+- **三级合规门禁与《广告法》提醒**：新增 `scripts/check_compliance.py`，P0 阻断 / P1 可审计豁免 / ADVISORY 仅提醒不阻断；内置 75 条《广告法》风险规则（`ADV-*`），命中以 HTML 源码节点注释 + 完工汇报唯一修改方案双落盘。
+- **移除未授权字库默认硬编码**：`scripts/compose.py` 移除未授权的微软雅黑默认硬编码。
+
 ## v2.2.1 (2026-12-13)
 
 - **Kiln 引擎发行解耦与下载重定向**：移除原 `artboard` 仓库中的全部历史 Kiln 发行资产与 `kiln-cli-v*` 标签；`scripts/setup_kiln.py` 默认下载源、SHA-256 与基线统一升级并重定向至独立仓库发行页 [`GreenChennai/Kiln` v0.16.0](https://github.com/GreenChennai/Kiln/releases/tag/v0.16.0)。

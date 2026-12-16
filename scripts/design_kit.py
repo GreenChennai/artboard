@@ -24,6 +24,7 @@ import argparse
 import json
 import math
 import sys
+from pathlib import Path
 
 GRAIN_CSS = (
     '.bg-grain::after {\n'
@@ -318,8 +319,14 @@ def _clamp01(v: float) -> float:
     return max(0.0, min(1.0, v))
 
 
-# references/styles/*.md 的 8 套风格 slug(取各文档浅色版 --c-* 基准色)
-STYLE_SLUGS: dict[str, dict] = {
+# ---- 动态风格/氛围注册表（data/registries/*.json；JSON 缺失时才回退内置字典）----
+_ROOT = Path(__file__).resolve().parents[1]
+_REGISTRY_DIR = _ROOT / "data" / "registries"
+_STYLES_REG_PATH = _REGISTRY_DIR / "styles-registry.json"
+_MOODS_REG_PATH = _REGISTRY_DIR / "moods-registry.json"
+
+# 原有 8 套 + acg-doujin 的兼容色板（保留老输出；registry 缺失时作为内置兜底）
+_BUILTIN_LEGACY_PALETTES: dict[str, dict] = {
     "new-chinese": {"bg": "#F6F1E7", "surface": "#ECE4D4", "ink": "#1F1A17", "muted": "#6A6055", "primary": "#244F4B", "accent": "#A92B23"},
     "brand-editorial": {"bg": "#F8F5EE", "surface": "#EFEAE0", "ink": "#1C1B19", "muted": "#767168", "primary": "#2F5D46", "accent": "#C85A32"},
     "cinema-event": {"bg": "#0D1015", "surface": "#171C24", "ink": "#F2EDE2", "muted": "#98A0AB", "primary": "#D94B38", "accent": "#E2AE52"},
@@ -328,14 +335,199 @@ STYLE_SLUGS: dict[str, dict] = {
     "ecommerce-promo": {"bg": "#FFF5F0", "surface": None, "ink": "#2A0A0A", "muted": "#A07068", "primary": "#E0231C", "accent": "#FFC300"},
     "data-longform": {"bg": "#F4F6FA", "surface": None, "ink": "#101A2E", "muted": "#6B7688", "primary": "#1F4E9C", "accent": "#E8B93C"},
     "xhs-cover": {"bg": "#FDF3E7", "surface": None, "ink": "#3A2C1E", "muted": "#8A7A66", "primary": "#C96F2E", "accent": "#E05A33"},
+    "acg-doujin": {"bg": "#12101F", "surface": "#1E1A33", "ink": "#F7F4FF", "muted": "#A79FC4", "primary": "#FF4D8D", "accent": "#3DE0FF"},
+}
+
+_FALLBACK_FONTS_SANS = '"Noto Sans SC", "Source Han Sans SC", sans-serif'
+_FALLBACK_FONTS_SERIF = '"Noto Serif SC", "Source Han Serif SC", serif'
+
+# 内置 12 氛围兜底（仅 moods-registry.json 缺失时启用）
+_BUILTIN_MOODS: dict[str, dict] = {
+    "restrained-minimal": {"slug": "restrained-minimal", "name_zh": "简约 / 克制", "design_kit_axes": {"density": 0.25, "contrast": 0.45, "warmth": 0.45, "energy": 0.2, "formality": 0.75}, "radius_px": [0, 2, 4], "border_px": [0.5, 1], "shadow_mode": "none-or-ao", "title_tracking_em": [0.04, 0.1], "body_line_height": [1.65, 1.8], "motion": {"duration_ms": [450, 700], "easing": "cubic-bezier(0.22, 1, 0.36, 1)"}},
+    "luxury-elegant": {"slug": "luxury-elegant", "name_zh": "高雅 / 奢华", "design_kit_axes": {"density": 0.3, "contrast": 0.65, "warmth": 0.55, "energy": 0.25, "formality": 0.9}, "radius_px": [0, 2, 6], "border_px": [0.5, 1], "shadow_mode": "rim-light-lowkey", "title_tracking_em": [0.15, 0.3], "body_line_height": [1.6, 1.75], "motion": {"duration_ms": [700, 1200], "easing": "cubic-bezier(0.16, 1, 0.3, 1)"}},
+    "grand-opulent": {"slug": "grand-opulent", "name_zh": "华丽 / 盛大", "design_kit_axes": {"density": 0.75, "contrast": 0.85, "warmth": 0.65, "energy": 0.8, "formality": 0.75}, "radius_px": [0, 2, 4], "border_px": [1, 2], "shadow_mode": "volumetric-rays-rim", "title_tracking_em": [0.04, 0.1], "body_line_height": [1.5, 1.6], "motion": {"duration_ms": [600, 1000], "easing": "cubic-bezier(0.16, 1, 0.3, 1)"}},
+    "refined-delicate": {"slug": "refined-delicate", "name_zh": "精致 / 细腻", "design_kit_axes": {"density": 0.4, "contrast": 0.35, "warmth": 0.6, "energy": 0.3, "formality": 0.65}, "radius_px": [2, 8, 16], "border_px": [0.5, 0.75], "shadow_mode": "soft-diffuse", "title_tracking_em": [0.08, 0.18], "body_line_height": [1.6, 1.8], "motion": {"duration_ms": [380, 600], "easing": "cubic-bezier(0.25, 0.46, 0.45, 0.94)"}},
+    "abstract-avant": {"slug": "abstract-avant", "name_zh": "抽象 / 先锋", "design_kit_axes": {"density": 0.6, "contrast": 0.85, "warmth": 0.25, "energy": 0.85, "formality": 0.2}, "radius_px": [0, 0, 999], "border_px": [1, 3], "shadow_mode": "hard-or-chromatic", "title_tracking_em": [-0.04, 0.25], "body_line_height": [1.5, 1.65], "motion": {"duration_ms": [250, 500], "easing": "cubic-bezier(0.77, 0, 0.175, 1)"}},
+    "healing-warm": {"slug": "healing-warm", "name_zh": "治愈 / 温暖", "design_kit_axes": {"density": 0.35, "contrast": 0.3, "warmth": 0.85, "energy": 0.35, "formality": 0.3}, "radius_px": [8, 16, 24], "border_px": [1, 2], "shadow_mode": "soft-warm-diffuse", "title_tracking_em": [0.03, 0.08], "body_line_height": [1.7, 2.0], "motion": {"duration_ms": [600, 900], "easing": "cubic-bezier(0.33, 1, 0.68, 1)"}},
+    "hardcore-industrial": {"slug": "hardcore-industrial", "name_zh": "硬核 / 工业", "design_kit_axes": {"density": 0.8, "contrast": 0.95, "warmth": 0.1, "energy": 0.9, "formality": 0.85}, "radius_px": [0, 0, 0], "border_px": [1, 1.5], "shadow_mode": "hard-or-metal-rim", "title_tracking_em": [0.15, 0.25], "body_line_height": [1.25, 1.4], "motion": {"duration_ms": [120, 220], "easing": "cubic-bezier(0.2, 0.9, 0.1, 1)"}},
+    "mysterious-dark": {"slug": "mysterious-dark", "name_zh": "神秘 / 暗黑", "design_kit_axes": {"density": 0.4, "contrast": 0.9, "warmth": 0.2, "energy": 0.4, "formality": 0.6}, "radius_px": [0, 2, 4], "border_px": [0.5, 1], "shadow_mode": "low-key-spot-rim", "title_tracking_em": [0.18, 0.35], "body_line_height": [1.5, 1.7], "motion": {"duration_ms": [800, 1400], "easing": "cubic-bezier(0.22, 0.61, 0.36, 1)"}},
+    "playful-energy": {"slug": "playful-energy", "name_zh": "活泼 / 元气", "design_kit_axes": {"density": 0.65, "contrast": 0.8, "warmth": 0.6, "energy": 0.95, "formality": 0.15}, "radius_px": [12, 24, 999], "border_px": [2, 4], "shadow_mode": "hard-offset-or-glossy", "title_tracking_em": [-0.01, 0.02], "body_line_height": [1.4, 1.55], "motion": {"duration_ms": [250, 450], "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)"}},
+    "professional-authority": {"slug": "professional-authority", "name_zh": "专业 / 权威", "design_kit_axes": {"density": 0.55, "contrast": 0.6, "warmth": 0.25, "energy": 0.25, "formality": 0.9}, "radius_px": [4, 8, 12], "border_px": [1, 1.5], "shadow_mode": "elevation-soft", "title_tracking_em": [0.0, 0.02], "body_line_height": [1.5, 1.6], "motion": {"duration_ms": [200, 300], "easing": "cubic-bezier(0.2, 0, 0, 1)"}},
+    "fresh-natural": {"slug": "fresh-natural", "name_zh": "清新 / 自然", "design_kit_axes": {"density": 0.35, "contrast": 0.35, "warmth": 0.65, "energy": 0.35, "formality": 0.45}, "radius_px": [6, 12, 20], "border_px": [1, 1.5], "shadow_mode": "soft-natural-diffuse", "title_tracking_em": [0.04, 0.1], "body_line_height": [1.6, 1.8], "motion": {"duration_ms": [400, 650], "easing": "cubic-bezier(0.4, 0, 0.2, 1)"}},
+    "promo-conversion": {"slug": "promo-conversion", "name_zh": "促销 / 强转化", "design_kit_axes": {"density": 0.9, "contrast": 0.95, "warmth": 0.7, "energy": 0.95, "formality": 0.1}, "radius_px": [4, 12, 999], "border_px": [2, 4], "shadow_mode": "hard-offset-or-spotlight", "title_tracking_em": [-0.02, 0.0], "body_line_height": [1.15, 1.3], "motion": {"duration_ms": [150, 250], "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)"}},
+}
+
+MOOD_ALIASES = {
+    "warm-healing": "healing-warm",
+    "minimal-restrained": "restrained-minimal",
+    "minimal": "restrained-minimal",
+    "luxury": "luxury-elegant",
+    "playful": "playful-energy",
+    "warm": "healing-warm",
+    "healing": "healing-warm",
+    "professional": "professional-authority",
+    "fresh": "fresh-natural",
+    "industrial": "hardcore-industrial",
+    "dark": "mysterious-dark",
+    "opulent": "grand-opulent",
+    "delicate": "refined-delicate",
 }
 
 
+def _read_registry(path: Path) -> dict | None:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+    except Exception:
+        return None
+    return data if isinstance(data, dict) else None
+
+
+_STYLES_REGISTRY: dict = _read_registry(_STYLES_REG_PATH) or {}
+_MOODS_REGISTRY: dict = _read_registry(_MOODS_REG_PATH) or {}
+
+STYLE_META: dict[str, dict] = {
+    s["slug"]: s for s in _STYLES_REGISTRY.get("styles", [])
+    if isinstance(s, dict) and s.get("slug")
+}
+STYLE_ALIASES: dict[str, str] = {
+    str(k).lower(): str(v) for k, v in (_STYLES_REGISTRY.get("legacy_aliases") or {}).items()
+}
+
+
+def _build_style_slugs() -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    for slug, meta in STYLE_META.items():
+        pal = meta.get("palette") or {}
+        out[slug] = {k: pal.get(k) for k in ("bg", "surface", "ink", "muted", "primary", "accent")}
+    legacy_palettes = _STYLES_REGISTRY.get("legacy_palettes") or {}
+    alias_keys = set(STYLE_ALIASES) | set(_BUILTIN_LEGACY_PALETTES)
+    for alias in sorted(alias_keys):
+        if alias in _BUILTIN_LEGACY_PALETTES:
+            out[alias] = dict(_BUILTIN_LEGACY_PALETTES[alias])
+        elif alias in legacy_palettes:
+            pal = legacy_palettes[alias]
+            out[alias] = {k: pal.get(k) for k in ("bg", "surface", "ink", "muted", "primary", "accent")}
+    if not out:
+        out = {k: dict(v) for k, v in _BUILTIN_LEGACY_PALETTES.items()}
+    return out
+
+
+# 52 套规范风格 slug + 9 套 legacy alias（含原 8 套与 acg-doujin）
+STYLE_SLUGS: dict[str, dict] = _build_style_slugs()
+
+MOOD_META: dict[str, dict] = (
+    {m["slug"]: m for m in _MOODS_REGISTRY.get("moods", []) if isinstance(m, dict) and m.get("slug")}
+    or _BUILTIN_MOODS
+)
+HARD_EDGE_PROTECT_STYLES: set[str] = set(
+    (_MOODS_REGISTRY.get("composition_rules") or {}).get("hard_edge_protect_styles")
+    or ["swiss-international", "constructivism", "neo-brutalism", "techwear-hud",
+        "transit-wayfinding", "blueprint", "pixel-8bit"]
+)
+
+
+def resolve_style(slug: str) -> dict | None:
+    """解析任意 52 套风格 slug 或 9 套 legacy alias；返回 {slug, palette, fonts, meta,...}。"""
+    key = str(slug or "").strip().lower()
+    if not key:
+        return None
+    canonical = STYLE_ALIASES.get(key, key)
+    meta = STYLE_META.get(canonical)
+    if not meta:
+        if key in STYLE_SLUGS:
+            canonical = key
+            meta = {"slug": key, "name_zh": key, "palette": STYLE_SLUGS[key], "fonts": {}}
+        else:
+            return None
+    palette = STYLE_SLUGS.get(key) or STYLE_SLUGS.get(canonical) or meta.get("palette") or {}
+    return {
+        "slug": canonical,
+        "requested_slug": key,
+        "alias": key != canonical,
+        "palette": dict(palette),
+        "fonts": dict(meta.get("fonts") or {}),
+        "meta": meta,
+    }
+
+
+def resolve_mood(value: str) -> dict | None:
+    """解析 mood slug / legacy 别名 / 中文口语氛围词（如 高雅奢华 / 治愈温暖）。"""
+    import re as _re
+    raw = str(value or "").strip()
+    if not raw:
+        return None
+    low = raw.lower()
+    if low in MOOD_META:
+        return MOOD_META[low]
+    alias = MOOD_ALIASES.get(low)
+    if alias and alias in MOOD_META:
+        return MOOD_META[alias]
+    norm = _re.sub(r"[\s/／·、,，\-_]+", "", raw).lower()
+    for m in MOOD_META.values():
+        name_norm = _re.sub(r"[\s/／·、,，\-_]+", "", str(m.get("name_zh", ""))).lower()
+        if norm and name_norm and (norm == name_norm or norm in name_norm or name_norm in norm):
+            return m
+    best, best_score = None, 0.0
+    for m in MOOD_META.values():
+        score = 0.0
+        for kw in m.get("keywords", []):
+            k = str(kw).strip().lower()
+            if not k:
+                continue
+            if k == low:
+                score += 10.0
+            elif len(k) >= 2 and (k in low or (len(low) >= 2 and low in k)):
+                score += max(1.0, len(k) * 0.8)
+        for part in _re.split(r"[/／·、\s]+", str(m.get("name_zh", ""))):
+            p = _re.sub(r"[\s/／·、,，\-_]+", "", part).lower()
+            if len(p) >= 2 and norm and (p in norm or norm in p):
+                score += 1.2
+        if score > best_score:
+            best, best_score = m, score
+    return best if best and best_score >= 1.0 else None
+
+
+def style_font_stack(style_info: dict | None, which: str = "body") -> str:
+    """返回风格注册表白名单字体栈（css_display/css_body）；缺失回退系统开源字体。"""
+    fonts = (style_info or {}).get("fonts") or {}
+    css = str(fonts.get(f"css_{which}") or "").strip()
+    if css:
+        return css
+    key = str(fonts.get(which) or "").lower()
+    if "serif" in key and "sans" not in key:
+        return _FALLBACK_FONTS_SERIF
+    return _FALLBACK_FONTS_SANS
+
+
+def _range_mid(values, nd: int = 3):
+    if not values:
+        return None
+    try:
+        vals = sorted(float(v) for v in values)
+    except (TypeError, ValueError):
+        return None
+    if not vals:
+        return None
+    if len(vals) == 2:
+        mid = (vals[0] + vals[1]) / 2.0
+    else:
+        mid = vals[len(vals) // 2]
+    return round(mid, nd)
+
+
+def _css_num(v: float) -> str:
+    return f"{float(v):.3f}".rstrip("0").rstrip(".") or "0"
+
+
 def cmd_tokens(args) -> int:
-    """风格(色板名 / 风格 slug / 渐变 G 编号)+ 5 轴向量 → 统一 :root(--c-* 真相源 + --ab-* 桥接)。"""
+    """风格(52 套 slug + 9 legacy alias / 色板名 / 渐变 G 编号)+ 5 轴向量 (+ 可选 mood 调制)
+    → 统一 :root(--c-* 真相源 + --ab-* 桥接 + --font-display/--font-body 白名单字体栈)。"""
     key = (args.style or "").strip()
-    if key.lower() in STYLE_SLUGS:
-        base = dict(STYLE_SLUGS[key.lower()])
+    style_info = resolve_style(key)
+    canonical_slug = None
+    if style_info:
+        base = dict(style_info["palette"])
+        canonical_slug = style_info["slug"]
     elif key in PALETTES:
         p = PALETTES[key]
         base = {"bg": p["bg"], "surface": p["surface"], "ink": p["ink"],
@@ -348,10 +540,31 @@ def cmd_tokens(args) -> int:
                 "accent": g["accent"], "muted": g["muted"]}
     else:
         emit({"ok": False, "error": "UNKNOWN_STYLE",
-              "hint": f"--style 取风格 slug({', '.join(STYLE_SLUGS)})、色板名({', '.join(PALETTES)})或渐变编号 G01–G24"})
+              "hint": f"--style 取风格 slug(52 套 + 9 legacy alias，如 new-chinese/swiss-editorial/risograph/song-minimal)、"
+                      f"色板名({', '.join(PALETTES)})或渐变编号 G01–G24"})
         return 2
-    d, c, w, e, f = (_clamp01(v) for v in (args.density, args.contrast, args.warmth,
-                                            args.energy, args.formality))
+
+    mood_arg = getattr(args, "mood", None)
+    mood_meta = None
+    if mood_arg:
+        mood_meta = resolve_mood(mood_arg)
+        if mood_meta is None:
+            emit({"ok": False, "error": "UNKNOWN_MOOD",
+                  "hint": f"可选 mood slug: {', '.join(MOOD_META)}"})
+            return 2
+
+    axes_src = mood_meta.get("design_kit_axes") if isinstance(mood_meta, dict) else None
+    resolved_axes = {}
+    for ax in ("density", "contrast", "warmth", "energy", "formality"):
+        explicit = getattr(args, ax, None)
+        if explicit is not None:
+            val = explicit
+        elif isinstance(axes_src, dict) and ax in axes_src:
+            val = axes_src.get(ax)
+        else:
+            val = 0.5
+        resolved_axes[ax] = _clamp01(float(val))
+    d, c, w, e, f = (resolved_axes[k] for k in ("density", "contrast", "warmth", "energy", "formality"))
     ratio = round(1.2 + c * 0.45, 3)                 # 字号阶倍率 1.20 → 1.65
     hero_ratio = round(2 + c * 6, 1)                 # 主次比 2× → 8×
     pad = round(64 - d * 40)                         # 密度高 → 内边距小
@@ -359,6 +572,7 @@ def cmd_tokens(args) -> int:
     radius = round(4 + (1 - f) * 20)                 # 正式 → 小圆角
     dur = round(900 - e * 600)                       # 动效时长 900 → 300ms
     warm_h = round(70 - w * 40)                      # 阴影色相 暖 30° ↔ 冷 70°+
+    ease = "cubic-bezier(.2,.8,.2,1)" if e < .5 else "cubic-bezier(.34,1.56,.64,1)"
     t = {
         "--c-ink": base["ink"],
         "--c-bg": base["bg"] or "#faf7f2",
@@ -372,14 +586,98 @@ def cmd_tokens(args) -> int:
         **{f"--fs-{i}": f"calc(var(--fs-base) * {round(ratio ** i, 3)})" for i in range(1, 6)},
         "--fs-hero-ratio": str(hero_ratio),
         "--pad": f"{pad}px", "--gap": f"{gap}px", "--radius": f"{radius}px",
-        "--dur": f"{dur}ms", "--ease": "cubic-bezier(.2,.8,.2,1)" if e < .5 else "cubic-bezier(.34,1.56,.64,1)",
+        "--dur": f"{dur}ms", "--ease": ease,
     }
+
+    # 合规开源字体变量（styles-registry.json 白名单字体栈；非风格输入回退开源默认字体栈）
+    font_display = style_font_stack(style_info, "display") if style_info else _FALLBACK_FONTS_SANS
+    font_body = style_font_stack(style_info, "body") if style_info else _FALLBACK_FONTS_SANS
+    t["--font-display"] = font_display
+    t["--font-body"] = font_body
+
+    conflict_info = None
+    if mood_meta:
+        mood_slug = mood_meta.get("slug")
+        protect_slugs = HARD_EDGE_PROTECT_STYLES
+        hard_edge_protected = bool(
+            (style_info and style_info["meta"].get("hard_edge")) or (canonical_slug in protect_slugs)
+        )
+        radius_vals = mood_meta.get("radius_px") or []
+        if hard_edge_protected:
+            radius = 0
+        elif radius_vals:
+            rv = list(radius_vals)
+            try:
+                rv_f = sorted(float(x) for x in rv)
+                radius = int(round(rv_f[len(rv_f) // 2]))
+            except (TypeError, ValueError):
+                radius = radius
+        border_mid = _range_mid(mood_meta.get("border_px"), 3)
+        track_mid = _range_mid(mood_meta.get("title_tracking_em"), 4)
+        lh_mid = _range_mid(mood_meta.get("body_line_height"), 3)
+        motion = mood_meta.get("motion") or {}
+        if motion.get("easing"):
+            ease = str(motion["easing"])
+        dur_mid = _range_mid(motion.get("duration_ms"), 2)
+        if dur_mid is not None:
+            dur = int(round(dur_mid))
+        t["--mood-name"] = mood_meta.get("name_zh") or mood_slug
+        t["--mood-slug"] = mood_slug
+        t["--radius"] = f"{radius}px"
+        if border_mid is not None:
+            t["--border-w"] = f"{_css_num(border_mid)}px"
+        if track_mid is not None:
+            t["--title-tracking"] = f"{_css_num(track_mid)}em"
+        if lh_mid is not None:
+            t["--body-lh"] = _css_num(lh_mid)
+        t["--dur"] = f"{dur}ms"
+        t["--ease"] = ease
+        if mood_meta.get("shadow_mode"):
+            t["--shadow-mode"] = str(mood_meta["shadow_mode"])
+        ws_mid = _range_mid(mood_meta.get("whitespace_range"), 3)
+        if ws_mid is not None:
+            t["--whitespace"] = _css_num(ws_mid)
+        if hard_edge_protected:
+            t["--hard-edge-protected"] = "1"
+        conflict = bool(canonical_slug and canonical_slug in (mood_meta.get("conflict_styles") or []))
+        golden = bool(canonical_slug and canonical_slug in (mood_meta.get("golden_styles") or []))
+        t["--mood-conflict"] = "true" if conflict else "false"
+        if conflict:
+            msg = (f"mood_conflict=true：{canonical_slug} × {mood_slug} 命中 conflict_styles，"
+                   f"保留 Style.signature_dna 骨架并将 w_mood 降为 0.3")
+        elif golden:
+            msg = f"mood_conflict=false：{canonical_slug} × {mood_slug} 为 golden_styles 黄金组合，w_mood 默认 0.6"
+        else:
+            msg = f"mood_conflict=false：{canonical_slug or key} × {mood_slug} 未命中 conflict_styles，按 w_mood=0.6 调制"
+        conflict_info = {
+            "checked": True,
+            "conflict": conflict,
+            "golden": golden,
+            "style": canonical_slug or key,
+            "mood": mood_slug,
+            "w_mood_suggested": 0.3 if conflict else 0.6,
+            "hard_edge_protected": hard_edge_protected,
+            "message": msg,
+        }
+
     t.update({k: f"var({v})" for k, v in AB_BRIDGE.items()})
-    vec = {"density": d, "contrast": c, "warmth": w, "energy": e, "formality": f}
+    vec = dict(resolved_axes)
     if args.format == "css":
-        print(":root {\n" + "\n".join(f"  {k}: {v};" for k, v in t.items()) + "\n}")
+        css = ":root {\n" + "\n".join(f"  {k}: {v};" for k, v in t.items()) + "\n}"
+        if conflict_info:
+            css += f"\n/* {conflict_info['message']} */"
+        print(css)
         return 0
-    emit({"ok": True, "cmd": "tokens", "style": key, "vector": vec, "tokens": t})
+    out = {"ok": True, "cmd": "tokens", "style": key, "vector": vec, "tokens": t}
+    if style_info:
+        out["style_canonical"] = canonical_slug
+        out["style_alias"] = style_info["alias"]
+        out["fonts"] = {"display": font_display, "body": font_body}
+    if conflict_info:
+        out["mood"] = mood_meta.get("slug")
+        out["mood_name"] = mood_meta.get("name_zh")
+        out["mood_conflict"] = conflict_info
+    emit(out)
     return 0
 
 
@@ -481,12 +779,15 @@ def main() -> int:
     g5.add_argument("--list", action="store_true", help="列出全部常用尺寸")
     g5.set_defaults(func=cmd_size)
 
-    g6 = sub.add_parser("tokens", help="风格 + 5 轴向量 → 统一 :root tokens(--c-* + --ab-* 桥接)")
+    g6 = sub.add_parser("tokens", help="风格 + 5 轴向量 (+ mood 调制) → 统一 :root tokens(--c-* + --ab-* 桥接)")
     g6.add_argument("--style", required=True,
-                    help="风格 slug(new-chinese/brand-editorial/cinema-event/swiss-editorial/tech-kv/"
-                         "ecommerce-promo/data-longform/xhs-cover)、色板名(如 朱砂宫墙)或渐变编号 G01–G24")
+                    help="风格 slug(全部 52 套或 9 个 legacy alias，如 new-chinese/swiss-editorial/risograph/song-minimal)、"
+                         "色板名(如 朱砂宫墙)或渐变编号 G01–G24")
     for ax in ("density", "contrast", "warmth", "energy", "formality"):
-        g6.add_argument(f"--{ax}", type=float, default=0.5, help=f"{ax} 轴 0–1(默认 0.5)")
+        g6.add_argument(f"--{ax}", type=float, default=None,
+                        help=f"{ax} 轴 0–1(缺省: 有 --mood 取 mood.design_kit_axes，否则 0.5)")
+    g6.add_argument("--mood", default=None,
+                    help="可选氛围 slug/别名/口语词（如 warm-healing / healing-warm / 治愈温暖），按 moods-registry 调制 tokens")
     g6.add_argument("--format", choices=["css", "json"], default="json")
     g6.set_defaults(func=cmd_tokens)
 

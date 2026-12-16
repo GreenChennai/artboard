@@ -178,11 +178,28 @@
 8. 动图/视频卡:内容全部落在安全区内?(`video-safe-area.md`,**含左右 184px**)
 9. "一眼 AI"测试通过?
 
+## 10. 三级治理门禁口径(P0 / P1 / ADVISORY)
+
+> 统一真相源:`data/registries/compliance-rules.json`(v2.2.2 `severity_policy`)、`references/compliance/platform-and-print-standards.md`、`references/compliance/ad-law-advisory.md`。判定顺序:输入校验 → 静态采集 → P0 → P1 → ADVISORY 扫描与落盘 → 汇总输出。
+
+| 档位 | 定位 | 默认行为 / 退出码 | 是否可豁免 | 典型规则 |
+|---|---|---|---|---|
+| **P0 物理与字库版权阻断** | 机器可证伪的物理、技术、法律前置硬错 | 阻断正式导出,命中即 exit 1(`blocks_export=true`) | **绝不可豁免**(`--client-override` 无效) | `p0.canvas-overflow`、`p0.external-cdn`、`p0.font-unlicensed`、`p0.qr-unscannable`、`p0.print-physical`、`p0.contrast-unreadable` |
+| **P1 审美规范告警** | 审美与工程一致性规范,常规严守 | 告警不阻断(`exit 0`);`--strict` 命中 exit 1 | **支持 `--client-override` 定点豁免** P1(理由 ≥12 字,记入豁免台账;禁止通配) | `p1.whitespace-low`、`p1.accent-overuse`、`p1.font-count`、`p1.ai-slop-composition`、`p1.title-hierarchy`、`p1.line-length`、`p1.image-upscale`、`p1.safe-area-miss` |
+| **ADVISORY《广告法》风险强提醒** | 6 大维度 75 条广告法/强监管行业风险词典(`ADV-ABS/URG/MED/FIN/EDU/COS-NN`) | **只提醒,绝不阻断制作与正式导出**;永不参与退出码(`exit 0`) | 不适用(无「豁免」概念;状态 `pending / replaced / retained / false-positive`) | 绝对化极限词、虚假紧迫、医疗/医美、金融/招商、教育培训、化妆品日化;强制免责角标核验 |
+
+- **P0 边界**:文字溢出/截断、外链/CDN、未授权字体(含商业黑名单/非白名单字族无授权)、二维码不可扫、印刷物理错误(字号 <6pt、反白 <7pt、线宽过细、TAC 超限)、对比度 <3:1 等一律阻断;`--client-override` 永不豁免。
+- **P1 兜底**:甲方强硬偏离审美惯例时读 `references/client-override-rescue.md`,用 `python scripts/check_slop.py <proj>/src --client-override` 或 `python scripts/check_compliance.py <proj>/src --client-override --override-reason "<≥12字理由>"` 定点豁免审美 P1;同时在 `project.json` 写 `client_override: true`、`override_recipes`、`override_reason`;**严守物理 P0**。
+- **ADVISORY 双重落盘**:① HTML 源码落盘(可见文本节点紧邻上方写 `<!-- compliance-advisory ... -->` 结构化注释,含 `id/hit/category/basis/single-fix/status` 六键);② 完工交付汇报独立 `## 广告法风险提示` 区块;并同步 `project.json.compliance.advisory`。`check_compliance.py --annotate-html` 自动写源码注释。
+- **ADVISORY 唯一修改方案**:每条命中风险词严格只给 **1 个** `single_fix` 直接替换方案(禁止 A/B/C 任选或「可改为…或…」);改写后语境不成立走「保留待确认」由甲方书面确认;否定语境(「不/非/无」前缀)标 `false-positive`。ADVISORY 不构成法律意见,重大投放须法务复核。
+- **合并门禁命令**:每次重导在 `check_slop.py`、`check_overflow.py` 之后加跑 `python scripts/check_compliance.py <proj>/src --annotate-html`;发布/送印前可按需叠加 `--format <preset> --strict` 或 `--platform/--print`。规则文件非法(如 P0 可豁免、`single_fix` 多方案)直接 exit 2。
+
 ## 本册用到的脚本
 
 | 脚本 | 何时用 | 一行示例 |
 |---|---|---|
 | `check_overflow.py` | 自检复核越框/重叠 | `python scripts/check_overflow.py <proj>/src` |
 | `check_slop.py` | 每次重导前的 AI 味/铁律机检(纯静态,零渲染) | `python scripts/check_slop.py <proj>/src` |
+| `check_compliance.py` | 发布/送印前合并门禁:P0/P1 + 平台/印刷/字库 + 《广告法》ADVISORY 双重落盘 | `python scripts/check_compliance.py <proj>/src --annotate-html` |
 
 > 参数的权威说明在脚本自身 `--help`(不在此复制);全量索引见 `docs/scripts.md`。

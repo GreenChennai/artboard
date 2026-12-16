@@ -174,6 +174,24 @@ VAR_DEF_RE = re.compile(r"(--[A-Za-z0-9_-]+)\s*:\s*([^;}]+)")
 
 SEV_ORDER = {"P0": 0, "P1": 1, "P2": 2}
 
+# 甲方奇思妙想模式(client_override)可让渡的审美/工程惯例 P1 规则。
+# 仅当规则**实际定级为 P1** 时才可降级为 EXEMPT-OVERRIDE;任何 P0(含
+# cjk-leading 强制换行 P0)永不豁免。P2 本就非阻断,不进入此集合。
+OVERRIDE_EXEMPTABLE_P1 = {
+    "left-accent-card",
+    "all-caps-no-tracking",
+    "raw-hex",
+    "accent-overuse",
+    "cjk-negative-tracking",
+    "garish-red-yellow",
+    "vertical-long-text",
+    "keepall-container",
+    "faux-bold",
+    "gradient-gray-zone",
+    "svg-fake-illustration",
+    "cjk-leading",          # 仅单行中文标题 P1 路径可豁免;强制换行 P0 不可
+}
+
 
 # ------------------------------------------------------------------ 小工具
 
@@ -240,6 +258,35 @@ def resolve_source(source: str) -> tuple[str, str, list[str]]:
     if os.path.isfile(p) and p.lower().endswith((".html", ".htm")):
         return "file", p, [p]
     return "missing", p, []
+
+
+def detect_client_override(source: str, explicit: bool = False) -> bool:
+    """启用条件:显式 --client-override,或目标目录/父目录 project.json 声明 client_override:true。"""
+    if explicit:
+        return True
+    p = os.path.abspath(source)
+    if os.path.isdir(p):
+        dirs = [os.path.dirname(p) if os.path.basename(p).lower() == "src" else p, p,
+                os.path.dirname(p)]
+    else:
+        parent = os.path.dirname(p)
+        dirs = [parent, os.path.dirname(parent)]
+    seen: set = set()
+    for d in dirs:
+        cand = os.path.join(d, "project.json")
+        if cand in seen:
+            continue
+        seen.add(cand)
+        if not os.path.isfile(cand):
+            continue
+        try:
+            with open(cand, encoding="utf-8-sig") as f:
+                data = json.load(f)
+        except Exception:  # noqa: BLE001 — project.json 损坏不阻断机检,只按未声明处理
+            continue
+        if isinstance(data, dict) and data.get("client_override") is True:
+            return True
+    return False
 
 
 # ------------------------------------------------------------------ 规则实现
@@ -968,6 +1015,9 @@ def main() -> int:
     p.add_argument("source", nargs="?", default="", help="项目目录 / src 目录 / HTML 文件")
     p.add_argument("--strict", action="store_true", help="P1 也算阻断(默认只有 P0 阻断)")
     p.add_argument("--only", default="", help="只看某级别,逗号分隔:P0,P1,P2")
+    p.add_argument("--client-override", action="store_true",
+                   help="甲方奇思妙想兜底:豁免可让渡 P1 审美项(记录为 EXEMPT-OVERRIDE),P0 永不豁免;"
+                        "也可在 project.json 写 \"client_override\": true 自动生效")
     p.add_argument("--list-rules", action="store_true", help="列出全部规则与级别后退出")
     args = p.parse_args()
 
@@ -994,32 +1044,53 @@ def main() -> int:
         return 2
 
     findings: list[dict] = []
+    exempted_p1: list[dict] = []
     files: list[dict] = []
+    override_active = detect_client_override(args.source, args.client_override)
     # --strict 下 P1 也阻断,单页 ok 必须跟着变,否则 files[] 与 blocking 自相矛盾
     gate = {"P0", "P1"} if args.strict else {"P0"}
     for name in names:
         full = name if kind == "file" else os.path.join(path, name)
         rel = os.path.basename(full) if kind == "dir" else full
         got = lint_page(read_text(full), rel, only)
+        if override_active:
+            for f in got:
+                # 仅审美类 P1 可降级;任何 P0 原样保留、严格阻断
+                if f.get("severity") == "P1" and f.get("id") in OVERRIDE_EXEMPTABLE_P1:
+                    f["original_severity"] = "P1"
+                    f["severity"] = "EXEMPT-OVERRIDE"
+                    f["status"] = "EXEMPT-OVERRIDE"
+                    f["exempted"] = True
+                    exempted_p1.append(dict(f))
         findings.extend(got)
         files.append({"file": rel,
                       "ok": not any(f["severity"] in gate for f in got),
                       "count": len(got)})
 
-    findings.sort(key=lambda f: (SEV_ORDER.get(f["severity"], 9), f["file"], f["id"]))
+    sev_rank = {"P0": 0, "P1": 1, "EXEMPT-OVERRIDE": 2, "P2": 3}
+    findings.sort(key=lambda f: (sev_rank.get(f["severity"], 9), f["file"], f["id"]))
     counts = {s: sum(1 for f in findings if f["severity"] == s) for s in SEV_ORDER}
     blocking = sum(counts[s] for s in gate)
-    emit({"ok": blocking == 0, "source": path, "strict": args.strict,
-          "files": files, "count": len(findings), "counts": counts,
-          "blocking": blocking, "findings": findings})
+    out = {"ok": blocking == 0, "source": path, "strict": args.strict,
+           "client_override": override_active,
+           "files": files, "count": len(findings), "counts": counts,
+           "blocking": blocking, "findings": findings,
+           "exempted_p1": exempted_p1}
+    if override_active:
+        out["override_hint"] = ("已启用 client_override:P1 审美项降级为 EXEMPT-OVERRIDE,"
+                                "不计入 --strict 阻断;P0 仍严格阻断且不可豁免;"
+                                "补偿配方见 references/client-override-rescue.md")
+    emit(out)
 
     if findings:
         print(f"\nAI 味/铁律机检:{len(findings)} 条"
-              f"(P0 {counts['P0']} · P1 {counts['P1']} · P2 {counts['P2']})", file=sys.stderr)
+              f"(P0 {counts['P0']} · P1 {counts['P1']} · P2 {counts['P2']}"
+              f" · EXEMPT-OVERRIDE {len(exempted_p1)})", file=sys.stderr)
         multi = len(files) > 1
         for f in findings[:25]:
             where = f"[{f['file']}] " if multi else ""
-            print(f"  {'✗' if f['severity'] == 'P0' else '△'} [{f['severity']} {f['id']}]"
+            mark = "✗" if f["severity"] == "P0" else ("○" if f["severity"] == "EXEMPT-OVERRIDE" else "△")
+            print(f"  {mark} [{f['severity']} {f['id']}]"
                   f" {where}{f['message']}", file=sys.stderr)
             print(f"      修:{f['fix']}", file=sys.stderr)
         if len(findings) > 25:
@@ -1029,6 +1100,10 @@ def main() -> int:
               "\n    确实要保留的例外(推荐):<!-- slop-waive: 规则id | 理由(≥12 字) -->"
               "\n      (仅 P1/P2 可豁免;旧写法 <!-- slop-ignore: 规则id --> 仍兼容,需在交付报告里说明理由)",
               file=sys.stderr)
+    if override_active and exempted_p1:
+        print(f"\n  已启用 client-override:P1 审美项 {len(exempted_p1)} 条降级为 "
+              "EXEMPT-OVERRIDE(不计入 --strict 阻断);P0 仍严格阻断;"
+              "\n    补偿配方见 references/client-override-rescue.md", file=sys.stderr)
     return 1 if blocking else 0
 
 

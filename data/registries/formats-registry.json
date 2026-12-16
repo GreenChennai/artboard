@@ -1,0 +1,778 @@
+{
+  "version": "2.2.2",
+  "formats": {
+    "xhs": {
+      "name_zh": "小红书封面 / 内页",
+      "category": "social",
+      "w": 1080,
+      "h": 1440,
+      "scale": 2,
+      "color_space": "sRGB",
+      "dpi": 72,
+      "bleed_mm": 0,
+      "safe_area": {
+        "top_px": 70,
+        "bottom_px": 110,
+        "left_px": 70,
+        "right_px": 70,
+        "note": "四边留 60-80px，底部 100px 避让轮播点与标签"
+      },
+      "min_font_px": {
+        "body": 32,
+        "caption": 24,
+        "title": 68
+      },
+      "max_text_area_ratio": 0.45,
+      "max_file_kb": 5120,
+      "format_doc": "references/formats/xhs-series.md",
+      "craft_checklist": [
+        "整套笔记与首图保持同一 3:4 比例",
+        "首图缩到 168px 宽仍需 2 秒读清主标题",
+        "每页只讲 1 个核心要点，底部保留页码进度"
+      ]
+    },
+    "long": {
+      "name_zh": "信息长图（2400×内容高）",
+      "category": "infographic",
+      "w": 2400,
+      "h": 0,
+      "scale": 1,
+      "color_space": "sRGB",
+      "dpi": 72,
+      "bleed_mm": 0,
+      "safe_area": {
+        "top_px": 120,
+        "bottom_px": 160,
+        "left_px": 160,
+        "right_px": 160,
+        "note": "左右安全边距 7%–9%（2400 宽约 160px）；首屏 1080×1350 须独立成立；切片单张高 ≤1500px 且切口避开文字与图表"
+      },
+      "min_font_px": {
+        "body": 80,
+        "caption": 60,
+        "title": 160
+      },
+      "max_text_area_ratio": 0.6,
+      "max_file_kb": 10240,
+      "format_doc": "references/formats/infographic.md",
+      "craft_checklist": [
+        "首屏 1080×1350 独立成立：主标题 + 主视觉 + 最强数字",
+        "每 3 屏安排一次视觉呼吸，模块高 1–1.5 屏",
+        "分图切片单张高 ≤1500px，切口避开文字与图表",
+        "数据标注单位/口径/时间范围与来源，示意图标「示意」"
+      ]
+    },
+    "banner": {
+      "name_zh": "PC / 移动 Banner 横幅",
+      "category": "web",
+      "w": 1920,
+      "h": 600,
+      "scale": 2,
+      "color_space": "sRGB",
+      "dpi": 72,
+      "bleed_mm": 0,
+      "safe_area": {
+        "top_px": 60,
+        "bottom_px": 60,
+        "left_px": 360,
+        "right_px": 360,
+        "note": "PC 通栏核心安全版心居中 1200px（左右各让 360px），两侧做渐隐过渡；四边另留 ≥60px，移动端四边留 32–40px"
+      },
+      "min_font_px": {
+        "body": 32,
+        "caption": 24,
+        "title": 96
+      },
+      "max_text_area_ratio": 0.35,
+      "max_file_kb": 300,
+      "format_doc": "references/formats/banner-splash.md",
+      "craft_checklist": [
+        "必须有明确的 CTA 按钮形态（哪怕整张可点击）",
+        "左文右图 / 居中对称 / 斜切三套路择一，主标 6–10 字",
+        "PC 通栏锁定居中 1200px 核心版心，两侧自然渐隐",
+        "小 Banner 视觉元素 ≤3 个、文字 ≤20 字"
+      ]
+    },
+    "kv": {
+      "name_zh": "主视觉 KV（16:9）",
+      "category": "brand",
+      "w": 1920,
+      "h": 1080,
+      "scale": 2,
+      "color_space": "sRGB",
+      "dpi": 72,
+      "bleed_mm": 0,
+      "safe_area": {
+        "top_px": 96,
+        "bottom_px": 96,
+        "left_px": 96,
+        "right_px": 96,
+        "note": "四边安全边距 ≥5%（约 96px）；主标题与 Logo 留出画面中央 80% 核心区，角落避让平台裁切"
+      },
+      "min_font_px": {
+        "body": 36,
+        "caption": 24,
+        "title": 120
+      },
+      "max_text_area_ratio": 0.35,
+      "max_file_kb": 5120,
+      "format_doc": "references/formats/poster.md",
+      "craft_checklist": [
+        "单一视觉锤 + 主标题，3 秒读懂主题",
+        "主标题、品牌 Logo 与 CTA 共享同一左对齐轴线",
+        "深色/图片底上文字对比度 ≥4.5:1",
+        "画面留白 ≥30%，强调色面积 ≤10%"
+      ]
+    },
+    "square": {
+      "name_zh": "方形社媒图（1:1）",
+      "category": "social",
+      "w": 1080,
+      "h": 1080,
+      "scale": 2,
+      "color_space": "sRGB",
+      "dpi": 72,
+      "bleed_mm": 0,
+      "safe_area": {
+        "top_px": 70,
+        "bottom_px": 70,
+        "left_px": 70,
+        "right_px": 70,
+        "note": "四边留 60–80px；圆角裁切场景另加 8% 圆角安全边距"
+      },
+      "min_font_px": {
+        "body": 32,
+        "caption": 24,
+        "title": 68
+      },
+      "max_text_area_ratio": 0.45,
+      "max_file_kb": 5120,
+      "format_doc": "references/formats/xhs-series.md",
+      "craft_checklist": [
+        "与整套社媒图文保持同一比例体系，不混用 3:4 与 1:1",
+        "缩到 168px 宽 / 灰度后 2 秒内仍能认出主标题",
+        "单图只讲 1 个核心要点，标题与正文比 ≥2.5 倍"
+      ]
+    },
+    "vertical": {
+      "name_zh": "竖版 9:16（短视频 / 信息流）",
+      "category": "video",
+      "w": 1080,
+      "h": 1920,
+      "scale": 2,
+      "color_space": "sRGB",
+      "dpi": 72,
+      "bleed_mm": 0,
+      "safe_area": {
+        "top_px": 230,
+        "bottom_px": 576,
+        "left_px": 184,
+        "right_px": 184,
+        "note": "跨平台 9:16 标准安全区：顶 230px / 底 576px / 左右 184px；抖音另避右侧按钮列 180px，核心信息落在中央 3:4 裁切框"
+      },
+      "min_font_px": {
+        "body": 48,
+        "caption": 40,
+        "title": 96
+      },
+      "max_text_area_ratio": 0.35,
+      "max_file_kb": 20480,
+      "format_doc": "references/formats/video-cover.md",
+      "craft_checklist": [
+        "关键信息落在中央 3:4 裁切框（y 240–1680）内",
+        "避开右侧 180px 互动按钮列与底部 576px 文案/进度条",
+        "封面标题 ≤8 字居中，关键文字不进入底部 1/3",
+        "导出前缩到 150–168px 宽做 2 秒可读性测试"
+      ]
+    },
+    "card": {
+      "name_zh": "名片（90×54mm @300dpi）",
+      "category": "print",
+      "w": 1063,
+      "h": 638,
+      "scale": 1,
+      "color_space": "CMYK",
+      "dpi": 300,
+      "bleed_mm": 3,
+      "safe_area": {
+        "top_px": 47,
+        "bottom_px": 47,
+        "left_px": 47,
+        "right_px": 47,
+        "note": "安全边距 4mm ≈ 47px（300dpi）；出血 3mm；文字/Logo/二维码距裁切线 ≥4mm，避开 ±1mm 裁切公差"
+      },
+      "min_font_px": {
+        "body": 32,
+        "caption": 30,
+        "title": 64
+      },
+      "max_text_area_ratio": 0.4,
+      "max_file_kb": 2048,
+      "format_doc": "references/formats/card.md",
+      "craft_checklist": [
+        "字体 ≤2 款，整卡元素 ≤5 组（姓名/职位/联系方式/logo/二维码）",
+        "最小字号不低于 7pt（300dpi 约 30px），深底文字对比度 ≥4.5:1",
+        "安全边距 ≥4mm，避开裁切 ±1mm 公差，不做 1–2mm 极细边框",
+        "特种工艺单卡 ≤2 种，双面不同位置做击凸/压凹"
+      ]
+    },
+    "a4p": {
+      "name_zh": "A4 竖版海报（210×297mm）",
+      "category": "print",
+      "w": 1240,
+      "h": 1754,
+      "scale": 2,
+      "color_space": "CMYK",
+      "dpi": 300,
+      "bleed_mm": 3,
+      "safe_area": {
+        "top_px": 70,
+        "bottom_px": 70,
+        "left_px": 70,
+        "right_px": 70,
+        "note": "四边出血 3mm，安全边距 ≥12mm（约 70px）；关键文字距裁切线 ≥5mm"
+      },
+      "min_font_px": {
+        "body": 26,
+        "caption": 20,
+        "title": 96
+      },
+      "max_text_area_ratio": 0.45,
+      "max_file_kb": 10240,
+      "format_doc": "references/formats/a4p.md",
+      "craft_checklist": [
+        "层级 ≤3 层（主标/信息/页脚），要点 ≤5 条",
+        "安全边距 ≥12mm，出血 3mm，关键文字距裁切线 ≥5mm",
+        "二维码 ≥180px 且带 ≥4 模块静区，正文 ≥26px",
+        "避免高饱和荧光色，印刷前转 CMYK 并打样校色"
+      ]
+    },
+    "trifold": {
+      "name_zh": "三折页单面（297×210mm）",
+      "category": "print",
+      "w": 1754,
+      "h": 1240,
+      "scale": 2,
+      "color_space": "CMYK",
+      "dpi": 300,
+      "bleed_mm": 3,
+      "safe_area": {
+        "top_px": 40,
+        "bottom_px": 40,
+        "left_px": 40,
+        "right_px": 40,
+        "note": "每栏内容安全边距 40px；折线 x=585px/1169px，文字禁止跨折线；骑马钉订口 ≥8mm，包心折内板收窄 1–2mm"
+      },
+      "min_font_px": {
+        "body": 26,
+        "caption": 20,
+        "title": 110
+      },
+      "max_text_area_ratio": 0.45,
+      "max_file_kb": 10240,
+      "format_doc": "references/formats/trifold.md",
+      "craft_checklist": [
+        "包心折内板收窄 1–2mm（如 97+100+100mm），三栏禁止等分",
+        "文字/关键图形禁止跨折线，每栏独立成篇且安全边距 40px",
+        "封面只放 logo + 主标 + 一句副标",
+        "三栏共用一个视觉母题与同一套 tokens，正背双画布交付"
+      ]
+    },
+    "rollup": {
+      "name_zh": "易拉宝（80×200cm @150dpi）",
+      "category": "print",
+      "w": 2362,
+      "h": 5906,
+      "scale": 2,
+      "color_space": "sRGB",
+      "dpi": 150,
+      "bleed_mm": 0,
+      "safe_area": {
+        "top_px": 738,
+        "bottom_px": 886,
+        "left_px": 560,
+        "right_px": 560,
+        "note": "左右安全边距 12cm（≈560px）；顶部 25cm（≈738px）与底部 30cm（≈886px）为卷轴盲区/遮挡区，重要信息放在高度 25%–85% 带内；无需出血"
+      },
+      "min_font_px": {
+        "body": 90,
+        "caption": 60,
+        "title": 340
+      },
+      "max_text_area_ratio": 0.35,
+      "max_file_kb": 20480,
+      "format_doc": "references/formats/rollup.md",
+      "craft_checklist": [
+        "主标语与二维码是仅有两个必读项，要点 ≤3 条且全部短语化",
+        "重要信息放在高度 25%–85% 带内，避让顶部 25cm/底部 30cm 盲区",
+        "主标语字号 ≥ 副标 2 倍，正文字号 ≥90px（小于 90px 观众看不见）",
+        "背景色铺满画布禁止留白边，无需出血"
+      ]
+    },
+    "gzh": {
+      "name_zh": "公众号头条封面（2.35:1）",
+      "category": "social",
+      "w": 900,
+      "h": 383,
+      "scale": 2,
+      "color_space": "sRGB",
+      "dpi": 72,
+      "bleed_mm": 0,
+      "safe_area": {
+        "top_px": 24,
+        "bottom_px": 24,
+        "left_px": 258,
+        "right_px": 258,
+        "note": "中央保留 383×383px 正方形安全框（x 258–642）；主标/眉题/副题优先排入；四边另留 ≥24px 裁切余量，同一张 2.35:1 图须可裁出 1:1"
+      },
+      "min_font_px": {
+        "body": 28,
+        "caption": 22,
+        "title": 64
+      },
+      "max_text_area_ratio": 0.4,
+      "max_file_kb": 2048,
+      "format_doc": "references/formats/gzh-cover.md",
+      "craft_checklist": [
+        "主标/眉题/副题优先排入中央 383×383px 正方形安全框",
+        "同一张 2.35:1 图须可裁出 1:1 且主标不被腰斩",
+        "主标建议 ≤10–12 字，不依赖底部/两侧边缘",
+        "核心标题与人物脸部水平+垂直居中"
+      ]
+    },
+    "yt": {
+      "name_zh": "YouTube 缩略图（16:9）",
+      "category": "video",
+      "w": 1280,
+      "h": 720,
+      "scale": 2,
+      "color_space": "sRGB",
+      "dpi": 72,
+      "bleed_mm": 0,
+      "safe_area": {
+        "top_px": 64,
+        "bottom_px": 120,
+        "left_px": 64,
+        "right_px": 64,
+        "note": "四边安全 ≥64px；右下角 240×120px 为时长角标绝对禁区；核心人脸/主标题锁在居中 1080×540px 安全框内"
+      },
+      "min_font_px": {
+        "body": 40,
+        "caption": 28,
+        "title": 76
+      },
+      "max_text_area_ratio": 0.3,
+      "max_file_kb": 2048,
+      "format_doc": "references/formats/video-cover.md",
+      "craft_checklist": [
+        "缩略图文字 ≤6 词 / 约 ≤12 中文字，2 秒可读",
+        "右下角 240×120px 严禁放文字/logo/人脸",
+        "核心人脸与主标题锁在居中 1080×540px 安全框",
+        "四边留 ≥64px，文件 ≤2MB JPG/PNG"
+      ]
+    },
+    "og": {
+      "name_zh": "OG 分享卡（1.91:1）",
+      "category": "social",
+      "w": 1200,
+      "h": 630,
+      "scale": 1,
+      "color_space": "sRGB",
+      "dpi": 72,
+      "bleed_mm": 0,
+      "safe_area": {
+        "top_px": 60,
+        "bottom_px": 60,
+        "left_px": 60,
+        "right_px": 60,
+        "note": "四边安全 ≥60px；标题居中，≤6 词/短句；文字简洁避免缩略图糊字"
+      },
+      "min_font_px": {
+        "body": 30,
+        "caption": 24,
+        "title": 64
+      },
+      "max_text_area_ratio": 0.4,
+      "max_file_kb": 1024,
+      "format_doc": "references/formats/xhs-series.md",
+      "craft_checklist": [
+        "文字居中，四边安全距 ≥60px",
+        "标题 ≤6 词或一句短句，缩略图尺寸可读",
+        "单图只留 1 个主体 + 1 句钩子，不把整屏海报缩成小图",
+        "分享标题/副文/缩略图与落地链接同步规划"
+      ]
+    },
+    "ig": {
+      "name_zh": "Instagram Feed（4:5）",
+      "category": "social",
+      "w": 1080,
+      "h": 1350,
+      "scale": 2,
+      "color_space": "sRGB",
+      "dpi": 72,
+      "bleed_mm": 0,
+      "safe_area": {
+        "top_px": 60,
+        "bottom_px": 60,
+        "left_px": 34,
+        "right_px": 34,
+        "note": "4:5 适配个人主页 3:4 网格：左右各让出 34px，中央保留 1012×1350px；上下另留 ≥60px 避让 UI"
+      },
+      "min_font_px": {
+        "body": 32,
+        "caption": 24,
+        "title": 68
+      },
+      "max_text_area_ratio": 0.35,
+      "max_file_kb": 5120,
+      "format_doc": "references/formats/xhs-series.md",
+      "craft_checklist": [
+        "4:5 主画面关键文字与 logo 留在中央 1012×1350px 内",
+        "左右各 34px 内不放关键内容（适配主页 3:4 网格裁切）",
+        "单图 1 个焦点，首图文字面积 ≤20%",
+        "轮播可跨页接缝制造未完成感，全套比例统一"
+      ]
+    },
+    "channel": {
+      "name_zh": "视频号封面（6:7）",
+      "category": "video",
+      "w": 1080,
+      "h": 1260,
+      "scale": 2,
+      "color_space": "sRGB",
+      "dpi": 72,
+      "bleed_mm": 0,
+      "safe_area": {
+        "top_px": 130,
+        "bottom_px": 300,
+        "left_px": 97,
+        "right_px": 97,
+        "note": "6:7 封面避开顶部昵称与底部互动区；9:16 视频安全区：顶 130px / 底 480px / 左右 97px"
+      },
+      "min_font_px": {
+        "body": 36,
+        "caption": 28,
+        "title": 64
+      },
+      "max_text_area_ratio": 0.4,
+      "max_file_kb": 5120,
+      "format_doc": "references/formats/video-cover.md",
+      "craft_checklist": [
+        "6:7 封面主要信息避开顶部昵称与底部互动区",
+        "9:16 正片落款/二维码不放底部 480px",
+        "首屏主标 ≤10 字居中，四周留足安全距",
+        "封面文件 ≤5MB JPG/PNG"
+      ]
+    },
+    "taobao": {
+      "name_zh": "电商主图 1:1（淘宝/天猫/京东/拼多多）",
+      "category": "ecommerce",
+      "w": 800,
+      "h": 800,
+      "scale": 2,
+      "color_space": "sRGB",
+      "dpi": 72,
+      "bleed_mm": 0,
+      "safe_area": {
+        "top_px": 60,
+        "bottom_px": 60,
+        "left_px": 60,
+        "right_px": 60,
+        "note": "四角 60–80px 避让平台角标（活动标/直播标/店铺标）；内容距边 ≥40px；第 5 张主图必须纯白底 #FFFFFF 无文字/logo/水印"
+      },
+      "min_font_px": {
+        "body": 28,
+        "caption": 22,
+        "title": 60
+      },
+      "max_text_area_ratio": 0.15,
+      "max_file_kb": 3072,
+      "format_doc": "references/formats/ecommerce.md",
+      "craft_checklist": [
+        "主图文字面积 ≤15%，禁用牛皮癣与拼接多格",
+        "四角 60–80px 避让平台角标，内容距边 ≥40px",
+        "第 5 张主图必须纯白底 #FFFFFF，无文字/logo/水印",
+        "主图文案 ≤2 处、总字数 ≤10 字，产品占画面 ≥65%"
+      ]
+    },
+    "a3p": {
+      "name_zh": "A3 竖版海报（297×420mm）",
+      "category": "print",
+      "w": 1754,
+      "h": 2480,
+      "scale": 2,
+      "color_space": "CMYK",
+      "dpi": 300,
+      "bleed_mm": 3,
+      "safe_area": {
+        "top_px": 60,
+        "bottom_px": 60,
+        "left_px": 60,
+        "right_px": 60,
+        "note": "四边出血 3mm，关键文字距裁切线 ≥10mm（约 60px）；大画幅喷绘/装框另预留 30–50mm 边框遮挡区"
+      },
+      "min_font_px": {
+        "body": 30,
+        "caption": 22,
+        "title": 120
+      },
+      "max_text_area_ratio": 0.45,
+      "max_file_kb": 15360,
+      "format_doc": "references/formats/poster.md",
+      "craft_checklist": [
+        "四边出血 3mm，关键文字距裁切线 ≥10mm",
+        "层级 ≤3 层，3 米/1 米双距测试主视觉与辅助信息",
+        "二维码印刷 ≥25×25mm（户外 ≥50×50mm）且不叠花底",
+        "出血内主体与标题不被裁切，大画幅另留 30–50mm 边框遮挡区"
+      ]
+    },
+    "slide": {
+      "name_zh": "PPT / 演示页（16:9）",
+      "category": "presentation",
+      "w": 1280,
+      "h": 720,
+      "scale": 2,
+      "color_space": "sRGB",
+      "dpi": 72,
+      "bleed_mm": 0,
+      "safe_area": {
+        "top_px": 56,
+        "bottom_px": 72,
+        "left_px": 80,
+        "right_px": 80,
+        "note": "左右 ≥80px（≈60pt）、上 ≥56px（≈40pt）、下 ≥72px（≈50–60pt）；关键信息不得压底边 36pt（48px）内；页码/页脚单独放底边安全区"
+      },
+      "min_font_px": {
+        "body": 22,
+        "caption": 18,
+        "title": 48
+      },
+      "max_text_area_ratio": 0.4,
+      "max_file_kb": 5120,
+      "format_doc": "references/formats/ppt.md",
+      "craft_checklist": [
+        "画布 1280×720，最小字号 ≥18px（投影正文 ≥22px）",
+        "一页一主张，要点 ≤4 条、每条 ≤18 字，标题一行 ≤14 字",
+        "左右 ≥80px、上下 ≥56/72px，关键信息不压底边 36pt 内",
+        "8 页以上至少各 1 页深底页与极简页换气，禁止连续 3 页同版式"
+      ]
+    },
+    "bili": {
+      "name_zh": "B站封面（16:10）",
+      "category": "video",
+      "w": 1146,
+      "h": 717,
+      "scale": 2,
+      "color_space": "sRGB",
+      "dpi": 72,
+      "bleed_mm": 0,
+      "safe_area": {
+        "top_px": 57,
+        "bottom_px": 108,
+        "left_px": 57,
+        "right_px": 57,
+        "note": "底部 15%（约 108px）避让时长/播放/活动角标；四周留 5%（约 57px）防圆角卡片裁切；标题 ≤14 字且主体/标题不进入底部 15%"
+      },
+      "min_font_px": {
+        "body": 36,
+        "caption": 28,
+        "title": 76
+      },
+      "max_text_area_ratio": 0.35,
+      "max_file_kb": 5120,
+      "format_doc": "references/formats/video-cover.md",
+      "craft_checklist": [
+        "封面标题 ≤14 字，主体与标题不进入底部 15%（约 108px）",
+        "四周留 5%（约 57px）防圆角裁切，标题/人脸居中",
+        "不把时长/播放角标区当内容区，不堆标题党文字",
+        "封面 JPG/PNG ≤5MB，16:10 画面另适配 16:9 视频"
+      ]
+    },
+    "splash": {
+      "name_zh": "App 开屏广告（9:16）",
+      "category": "ad",
+      "w": 1080,
+      "h": 1920,
+      "scale": 2,
+      "color_space": "sRGB",
+      "dpi": 72,
+      "bleed_mm": 0,
+      "safe_area": {
+        "top_px": 160,
+        "bottom_px": 360,
+        "left_px": 0,
+        "right_px": 0,
+        "note": "顶部 160px 避让跳过/状态栏，底部 360px 避让热区/品牌栏/手势条；主视觉与 slogan 集中 y∈[160,1560]；跳过按钮须在右上 120×60px 区域，字号 ≥14px、对比 ≥4.5:1"
+      },
+      "min_font_px": {
+        "body": 40,
+        "caption": 28,
+        "title": 96
+      },
+      "max_text_area_ratio": 0.35,
+      "max_file_kb": 512,
+      "format_doc": "references/formats/banner-splash.md",
+      "craft_checklist": [
+        "顶部 160px 避让跳过/状态栏，底部 360px 避让热区/品牌栏",
+        "主视觉与 slogan 集中在 y∈[160,1560] 内",
+        "跳过按钮清晰可读且不缩小（右上 120×60px，字号 ≥14px，对比 ≥4.5:1）",
+        "不做伪装系统弹窗/虚假按钮，单图 ≤500KB"
+      ]
+    },
+    "taobao34": {
+      "name_zh": "电商 3:4 竖版主图",
+      "category": "ecommerce",
+      "w": 750,
+      "h": 1000,
+      "scale": 2,
+      "color_space": "sRGB",
+      "dpi": 72,
+      "bleed_mm": 0,
+      "safe_area": {
+        "top_px": 60,
+        "bottom_px": 60,
+        "left_px": 60,
+        "right_px": 60,
+        "note": "四角 60–80px 避让平台角标；主体居中，内容距边 ≥40px；主图文字面积 ≤15%"
+      },
+      "min_font_px": {
+        "body": 28,
+        "caption": 20,
+        "title": 56
+      },
+      "max_text_area_ratio": 0.15,
+      "max_file_kb": 3072,
+      "format_doc": "references/formats/ecommerce.md",
+      "craft_checklist": [
+        "3:4 竖版主图 750×1000，文字面积 ≤15%",
+        "四角 60–80px 避让平台角标，主体居中",
+        "主标题 48–72px / 正文 24–28px / 辅助 ≥20px",
+        "主图文案 ≤2 处、总字数 ≤10 字，留 ≥65% 空间给产品本体"
+      ]
+    },
+    "detail": {
+      "name_zh": "移动端电商商详切片",
+      "category": "ecommerce",
+      "w": 750,
+      "h": 1500,
+      "scale": 2,
+      "color_space": "sRGB",
+      "dpi": 72,
+      "bleed_mm": 0,
+      "safe_area": {
+        "top_px": 40,
+        "bottom_px": 40,
+        "left_px": 40,
+        "right_px": 40,
+        "note": "商详宽 750px，单张切片高 1000–1500px（≤1500px）；切口避开文字与图表；文字/主体距边 ≥40px；京东总高 ≤15000px"
+      },
+      "min_font_px": {
+        "body": 24,
+        "caption": 20,
+        "title": 56
+      },
+      "max_text_area_ratio": 0.5,
+      "max_file_kb": 512,
+      "format_doc": "references/formats/ecommerce.md",
+      "craft_checklist": [
+        "宽 750px，单张切片高 1000–1500px（≤1500px）",
+        "一屏一卖点：主标题 48–72px、正文 24–28px、辅助 ≥20px",
+        "切口避开文字与图表，整体 8–14 屏、避免连续同密度",
+        "每屏按 FABE（特征→优势→利益→证据）只讲 1 个卖点"
+      ]
+    },
+    "poster": {
+      "name_zh": "标准商业 / 电影海报（2:3）",
+      "category": "print",
+      "w": 1200,
+      "h": 1800,
+      "scale": 2,
+      "color_space": "CMYK",
+      "dpi": 300,
+      "bleed_mm": 3,
+      "safe_area": {
+        "top_px": 60,
+        "bottom_px": 60,
+        "left_px": 60,
+        "right_px": 60,
+        "note": "四边出血 3mm；关键文字/Logo 距裁切线 ≥10mm（约 60px）；底部预留演职员表/Credit Block 区"
+      },
+      "min_font_px": {
+        "body": 30,
+        "caption": 22,
+        "title": 120
+      },
+      "max_text_area_ratio": 0.35,
+      "max_file_kb": 15360,
+      "format_doc": "references/formats/poster.md",
+      "craft_checklist": [
+        "四边出血 3mm，关键文字/Logo 距裁切线 ≥10mm",
+        "单一主焦点，主标题与正文大小比 ≥2.5 倍",
+        "3 米测试主视觉与主标题一眼读懂，1 米检查辅助信息与二维码",
+        "大面积深黑用四色富黑 C40 M30 Y30 K100，禁止小字富黑"
+      ]
+    },
+    "book": {
+      "name_zh": "书籍封面（大度 16 开 210×285mm）",
+      "category": "print",
+      "w": 1240,
+      "h": 1683,
+      "scale": 2,
+      "color_space": "CMYK",
+      "dpi": 300,
+      "bleed_mm": 3,
+      "safe_area": {
+        "top_px": 40,
+        "bottom_px": 40,
+        "left_px": 40,
+        "right_px": 40,
+        "note": "四边出血 3mm；关键文字距裁切线 ≥5mm；书脊文字距压痕线 ≥2mm；核心视觉与书名集中在上半 2/3；封底条形码白底黑码宽 ≥30mm"
+      },
+      "min_font_px": {
+        "body": 26,
+        "caption": 20,
+        "title": 96
+      },
+      "max_text_area_ratio": 0.4,
+      "max_file_kb": 15360,
+      "format_doc": "references/formats/book-brochure.md",
+      "craft_checklist": [
+        "四边出血 3mm，核心视觉与书名集中在上半 2/3 区域",
+        "书脊文字距压痕线 ≥2mm，书脊宽 <5mm 不印字",
+        "书名 ≥ 正文 3 倍，3 米外可识别色块情绪与书名轮廓",
+        "封底条形码纯白底 + 单色 K100，宽 ≥30mm"
+      ]
+    },
+    "badge58": {
+      "name_zh": "58mm ACG 徽章吧唧（含包边出血）",
+      "category": "merch",
+      "w": 803,
+      "h": 803,
+      "scale": 1,
+      "color_space": "CMYK",
+      "dpi": 300,
+      "bleed_mm": 5,
+      "safe_area": {
+        "top_px": 106,
+        "bottom_px": 106,
+        "left_px": 106,
+        "right_px": 106,
+        "note": "圆形画布 Ø68mm（803px @300dpi）：核心面部/文字锁在内圈 Ø50mm（约 591px 直径）内；外圈约 10mm 为包边/卷边禁区；底部弧形字标字高 ≥2.5–3mm（约 7–8.5pt）"
+      },
+      "min_font_px": {
+        "body": 32,
+        "caption": 30,
+        "title": 48
+      },
+      "max_text_area_ratio": 0.3,
+      "max_file_kb": 5120,
+      "format_doc": "references/formats/acg-merch.md",
+      "craft_checklist": [
+        "核心面部/文字锁在内圈 Ø50mm 内，外圈包边区只放背景装饰",
+        "角色头部在圆内占比同系列保持一致（约圆径 36%–46%）",
+        "人物加 4–6px 干净纯白柔边，禁止重黑描边与高饱和爆炸底",
+        "底部弧形字标字高 ≥2.5–3mm 且最多 6–10 字，先打 1–2 枚实样确认包边"
+      ]
+    }
+  }
+}

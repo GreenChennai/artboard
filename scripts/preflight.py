@@ -74,6 +74,14 @@ def main() -> int:
             "跑 scripts/setup_kiln.py 部署;或设 ARTBOARD_KILN_CLI 指向 "
             "Kiln-noGUI-CLI.exe;或仅用 export_fallback.py 兜底(需 playwright)")
 
+    # 1.5 Arachne 3D(可选增强;缺失仅 WARN,可优雅降级)
+    if runtime['arachne_cli']['available']:
+        add("Arachne 3D", "PASS", f"CLI {runtime['arachne_cli']['path']}")
+    else:
+        add("Arachne 3D", "WARN", "未找到(可选，不阻断)",
+            "可降级用 scripts/three_studio.py、tools/material-viewer 或 references/depth-3d.md；"
+            "需要原生 Arachne 3D 时设 ARTBOARD_ARACHNE_CLI / ARACHNE_BIN 或放入 artboard-tools/arachne.exe")
+
     # 2. 系统浏览器(主路径与兜底都依赖;含用户级安装的 Chrome)
     if runtime['chromium']['available']:
         add("浏览器内核", "PASS", runtime['chromium']['path'])

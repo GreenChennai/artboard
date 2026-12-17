@@ -59,6 +59,29 @@ if SCRIPTS not in sys.path:
     sys.path.insert(0, SCRIPTS)
 from _config import cfg  # noqa: E402
 from _paths import pick_channel  # noqa: E402
+import _cli_contract as contract  # noqa: E402
+
+OVERFLOW_SCHEMA = {
+    "name": "check_overflow.py", "description": "artboard 溢出与安全区机检（越界/滚动尺寸/重叠/字幕安全区）",
+    "usage": "check_overflow.py <项目目录|src目录|HTML> [--width W] [--height H] [--tol 4] [--safe-area 9x16] [--overlap]",
+    "args": {"source": "项目目录 / src 目录 / HTML 文件", "--width": "画布宽", "--height": "画布高",
+             "--tol": "容差 px", "--all": "含已收口盒", "--safe-area": "9x16|16x9|3x4|auto",
+             "--safe-tier": "standard|tight|extreme", "--safe-inset": "四边保留量", "--overlap": "追加重叠检查"},
+    "flags": ["--schema", "--example", "--brief"],
+    "output": {"ok": "bool", "files": "list", "issues": "list", "safe": "object|null"},
+    "exit_codes": {"0": "无越界", "1": "发现越界/重叠", "2": "参数或环境错误"},
+}
+OVERFLOW_EXAMPLE = {
+    "commands": [
+        "python scripts/check_overflow.py ./my_project --width 1080 --height 1440",
+        "python scripts/check_overflow.py src/index.html --safe-area 9x16 --overlap",
+        "python scripts/check_overflow.py --schema",
+    ]
+}
+
+
+def emit(obj: dict) -> None:
+    contract.emit_json(obj)
 
 CANVAS_CLASSES = ("poster", "stage", "canvas", "bg", "backdrop")
 
@@ -478,6 +501,11 @@ def main() -> int:
         except Exception:
             pass
 
+    handled, argv, _flags = contract.prehandle_argv(
+        list(sys.argv[1:]), script="check_overflow.py", schema=OVERFLOW_SCHEMA, example=OVERFLOW_EXAMPLE)
+    if handled is not None:
+        return handled
+
     p = argparse.ArgumentParser(
         description="artboard 溢出与安全区机检(文字越出容器边框 / 内容进字幕带)")
     p.add_argument("source", help="项目目录 / src 目录 / HTML 文件")
@@ -500,7 +528,7 @@ def main() -> int:
     p.add_argument("--overlap", action="store_true",
                    help="追加 D 类:内容元素互相重叠(绝对定位吸底块顶穿页脚等高发);"
                         "有意的图层叠压加 data-allow-overlap 豁免")
-    args = p.parse_args()
+    args = p.parse_args(argv)
 
     safe = resolve_safe(args)
     if safe and safe.get("error"):

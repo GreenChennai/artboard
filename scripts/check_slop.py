@@ -62,6 +62,31 @@ import os
 import re
 import sys
 
+SCRIPTS = os.path.dirname(os.path.abspath(__file__))
+if SCRIPTS not in sys.path:
+    sys.path.insert(0, SCRIPTS)
+
+import _cli_contract as contract
+
+SLOP_SCHEMA = {
+    "name": "check_slop.py", "description": "artboard AI 味与铁律机检（静态，零渲染）",
+    "usage": "check_slop.py <项目目录|src目录|HTML> [--strict] [--only P0,P1,P2] [--client-override] [--list-rules]",
+    "args": {"source": "项目目录 / src 目录 / HTML 文件", "--strict": "P1 也阻断",
+             "--only": "过滤级别 P0,P1,P2", "--client-override": "P1 审美项豁免（P0 永不豁免）",
+             "--list-rules": "列出全部规则"},
+    "flags": ["--schema", "--example", "--brief"],
+    "output": {"ok": "bool", "pass": "bool", "findings": "list", "blocking": "list"},
+    "exit_codes": {"0": "通过（或无阻断）", "1": "存在阻断项", "2": "参数/输入错误"},
+}
+SLOP_EXAMPLE = {
+    "commands": [
+        "python scripts/check_slop.py ./my_project",
+        "python scripts/check_slop.py src/index.html --only P0 --strict",
+        "python scripts/check_slop.py --list-rules",
+        "python scripts/check_slop.py --schema",
+    ]
+}
+
 # ── 规则台账(id → (级别, 一句话)):级别是**唯一真相源**,文件头表格与
 #    `--list-rules` 都从这里读。改级别只改这里。 ──
 RULE_META = {
@@ -989,7 +1014,7 @@ def lint_page(html_raw: str, file: str, only: set) -> list[dict]:
 
 
 def emit(obj: dict) -> None:
-    print(json.dumps(obj, ensure_ascii=False))
+    contract.emit_json(obj)
 
 
 def list_rules() -> None:
@@ -1007,6 +1032,11 @@ def main() -> int:
         except Exception:  # noqa: BLE001
             pass
 
+    handled, argv, _flags = contract.prehandle_argv(
+        list(sys.argv[1:]), script="check_slop.py", schema=SLOP_SCHEMA, example=SLOP_EXAMPLE)
+    if handled is not None:
+        return handled
+
     p = argparse.ArgumentParser(
         description="artboard AI 味与铁律机检(静态,零渲染)",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -1018,7 +1048,7 @@ def main() -> int:
                    help="甲方奇思妙想兜底:豁免可让渡 P1 审美项(记录为 EXEMPT-OVERRIDE),P0 永不豁免;"
                         "也可在 project.json 写 \"client_override\": true 自动生效")
     p.add_argument("--list-rules", action="store_true", help="列出全部规则与级别后退出")
-    args = p.parse_args()
+    args = p.parse_args(argv)
 
     if args.list_rules:
         list_rules()

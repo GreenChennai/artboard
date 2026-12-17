@@ -17,11 +17,13 @@ import sys
 import numpy as np
 from PIL import Image
 
+import _cli_contract as _contract
+
 EXIT_OK, EXIT_FAIL, EXIT_USAGE, EXIT_DEP = 0, 1, 2, 3
 
 
 def emit(obj: dict) -> None:
-    print(json.dumps(obj, ensure_ascii=False))
+    _contract.emit_json(obj)
 
 
 def fail(cmd: str, code: str, detail: str = "", hint: str = "") -> int:

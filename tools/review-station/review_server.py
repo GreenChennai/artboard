@@ -41,12 +41,16 @@
 `config.json` 的 `ffmpeg` / `ARTBOARD_FFMPEG` / PATH,经 `scripts/_img_core.ffmpeg_path()` 取)。
 """
 import argparse
+from collections import deque
 import io
 import json
 import os
+import queue
 import re
+import select
 import shutil
 import signal
+import socket
 import socketserver
 import subprocess
 import sys
@@ -106,6 +110,51 @@ SUB_EXT = (".srt", ".vtt", ".ass", ".ssa")
 MEDIA_EXT = (".mp3", ".m4a", ".wav", ".aac", ".ogg", ".flac", ".opus")
 JOBS = {}
 LOCK = threading.Lock()
+
+# ── V2.2.8 审阅台 SSE 实时事件（线程安全广播器 + 最近 20 条环形缓冲） ──
+SSE_LOCK = threading.Lock()
+SSE_SUBSCRIBERS = []            # [queue.Queue]
+SSE_HISTORY = deque(maxlen=20)
+EVENT_SEQ = 0
+
+
+def _iso_now():
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def sse_subscribe():
+    q = queue.Queue(maxsize=200)
+    with SSE_LOCK:
+        SSE_SUBSCRIBERS.append(q)
+    return q
+
+
+def sse_unsubscribe(q):
+    with SSE_LOCK:
+        try:
+            SSE_SUBSCRIBERS.remove(q)
+        except ValueError:
+            pass
+
+
+def broadcast_event(event):
+    """补齐 ts/event_id 并广播给全部 SSE 订阅者；返回 (payload, 活跃订阅者数)。"""
+    global EVENT_SEQ
+    payload = dict(event or {})
+    if not payload.get("ts"):
+        payload["ts"] = _iso_now()
+    with SSE_LOCK:
+        if not payload.get("event_id"):
+            EVENT_SEQ += 1
+            payload["event_id"] = "ev-%04d-%s" % (EVENT_SEQ, uuid.uuid4().hex[:8])
+        SSE_HISTORY.append(payload)
+        subs = list(SSE_SUBSCRIBERS)
+    for q in subs:
+        try:
+            q.put_nowait(payload)
+        except queue.Full:
+            pass
+    return payload, len(subs)
 
 
 def set_paths(root, work, audio, mp4, fps, title):
@@ -320,18 +369,74 @@ class Handler(__import__("http.server", fromlist=["SimpleHTTPRequestHandler"]).S
         return os.path.join(base, *parts)
 
     def end_headers(self):
-        """所有响应 no-store:审片台是开发工具,改完文件刷新就必须生效。"""
-        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
-        self.send_header("Pragma", "no-cache")
-        self.send_header("Expires", "0")
+        """所有响应 no-store:审片台是开发工具,改完文件刷新就必须生效。
+        SSE 长连接自行设置 Cache-Control: no-cache 与逐条 flush，不走 no-store。"""
+        if not getattr(self, "_skip_default_headers", False):
+            self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+            self.send_header("Pragma", "no-cache")
+            self.send_header("Expires", "0")
         super().end_headers()
 
     def log_message(self, fmt, *a):          # 静音访问日志
         pass
 
+    # ---- V2.2.8 SSE：GET /api/events ----
+    def serve_events(self):
+        """Server-Sent Events 长连接：: connected → agent 事件 → 15s keepalive。"""
+        q = sse_subscribe()
+        try:
+            self.protocol_version = "HTTP/1.1"
+            self._skip_default_headers = True
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Connection", "keep-alive")
+            self.send_header("X-Accel-Buffering", "no")
+            self.end_headers()
+            self.wfile.write(b": connected\n\n")
+            self.wfile.flush()
+            last_write = time.monotonic()
+            conn = self.connection
+            while True:
+                try:
+                    ev = q.get(timeout=0.5)
+                except queue.Empty:
+                    # 客户端断开探测（select + MSG_PEEK，避免等下一次写才清理订阅者）
+                    try:
+                        r, _, _ = select.select([conn], [], [], 0)
+                        if r:
+                            peek = conn.recv(1, getattr(socket, "MSG_PEEK", 2))
+                            if peek == b"":
+                                break
+                    except Exception:  # noqa: BLE001
+                        pass
+                    if time.monotonic() - last_write >= 15.0:
+                        self.wfile.write(b": keepalive\n\n")
+                        self.wfile.flush()
+                        last_write = time.monotonic()
+                    continue
+                if ev is None:
+                    break
+                line = "event: agent\ndata: " + json.dumps(ev, ensure_ascii=False, separators=(",", ":")) + "\n\n"
+                self.wfile.write(line.encode("utf-8"))
+                self.wfile.flush()
+                last_write = time.monotonic()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError, ValueError):
+            pass
+        finally:
+            sse_unsubscribe(q)
+            self.close_connection = True
+        return None
+
     # ---- Range:Chrome 的 <video> 拖动必须要 ----
     def do_GET(self):
         u = urllib.parse.urlsplit(self.path)
+        if (u.path.rstrip("/") or "/") == "/api/events":
+            try:
+                return self.serve_events()
+            except Exception as e:                      # noqa: BLE001
+                print("[review] SSE 异常:\n" + traceback.format_exc())
+                return None
         if os.path.basename(u.path) == API:
             try:
                 return self.api(u, "GET")
@@ -393,6 +498,19 @@ class Handler(__import__("http.server", fromlist=["SimpleHTTPRequestHandler"]).S
     # ---- POST 也走 API ----
     def do_POST(self):
         u = urllib.parse.urlsplit(self.path)
+        path = (u.path.rstrip("/") or "/")
+        if path == "/api/agent-event":
+            try:
+                return self.api_agent_event()
+            except Exception as e:                      # noqa: BLE001
+                print("[review] agent-event 异常:\n" + traceback.format_exc())
+                return self.j({"ok": False, "error": "%s" % e})
+        if path == "/api/agent-action":
+            try:
+                return self.api_agent_action()
+            except Exception as e:                      # noqa: BLE001
+                print("[review] agent-action 异常:\n" + traceback.format_exc())
+                return self.j({"ok": False, "error": "%s" % e})
         if os.path.basename(u.path) != API:
             return self.send_error(405)
         try:
@@ -501,6 +619,119 @@ class Handler(__import__("http.server", fromlist=["SimpleHTTPRequestHandler"]).S
             return self.j({"ok": False, "error": "unknown action: %s" % act})
         except Exception as e:                          # noqa: BLE001
             return self.j({"ok": False, "error": "%s: %s" % (type(e).__name__, e)})
+
+    # ---- V2.2.8 智能体事件与审阅动作 ----
+    def api_agent_event(self):
+        """POST /api/agent-event：补齐 ts/event_id 并广播给全部 SSE 订阅者。"""
+        body, bad = self.read_json_or_400()
+        if bad:
+            return
+        if not isinstance(body, dict):
+            return self.j({"ok": False, "error": "BAD_JSON",
+                           "hint": "请求体须为 JSON 对象"}, 400)
+        ev = dict(body)
+        defaults = {"project": ROOT, "target_id": "", "action": "", "revision": None,
+                    "summary": "", "diff_summary": ""}
+        for k, v in defaults.items():
+            if k not in ev or ev.get(k) is None and k != "revision":
+                ev[k] = v
+        payload, n = broadcast_event(ev)
+        return self.j({"ok": True, "subscribers": n, "event": payload,
+                       "event_id": payload.get("event_id")})
+
+    def api_agent_action(self):
+        """POST /api/agent-action：keep（广播确认事件）/ undo（调用 patch.py undo 并广播）。"""
+        body, bad = self.read_json_or_400()
+        if bad:
+            return
+        if not isinstance(body, dict):
+            return self.j({"ok": False, "error": "BAD_JSON",
+                           "hint": "请求体须为 JSON 对象"}, 400)
+        action = str(body.get("action") or "").strip().lower()
+        if action not in ("keep", "undo"):
+            return self.j({"ok": False, "error": "BAD_ACTION", "action": action,
+                           "hint": "action 须为 keep 或 undo"}, 400)
+        raw_project = body.get("project") or ""
+        if raw_project:
+            project = raw_project if os.path.isabs(raw_project) else os.path.abspath(os.path.join(ROOT, raw_project))
+        else:
+            project = ROOT
+        target_id = str(body.get("target_id") or "")
+        if action == "keep":
+            ev = {
+                "project": project, "target_id": target_id, "action": "keep",
+                "revision": body.get("revision"), "summary": body.get("summary") or "保留当前版本",
+                "diff_summary": body.get("diff_summary") or "Keep：确认保留当前修订",
+            }
+            if body.get("event_id"):
+                ev["ref_event_id"] = body.get("event_id")
+            payload, n = broadcast_event(ev)
+            print("[review] agent-action keep -> %s" % payload.get("event_id"))
+            return self.j({"ok": True, "action": "keep", "receipt": {"ok": True, "action": "keep",
+                                                                   "event_id": payload.get("event_id")},
+                           "event": payload, "subscribers": n})
+
+        # undo → 调用 scripts/patch.py undo <project> --steps <N>
+        try:
+            steps = int(body.get("steps") or 1)
+        except (TypeError, ValueError):
+            return self.j({"ok": False, "error": "BAD_STEPS",
+                           "hint": "steps 须为正整数"}, 400)
+        if steps < 1:
+            return self.j({"ok": False, "error": "BAD_STEPS",
+                           "hint": "steps 须为正整数"}, 400)
+        script = os.path.join(SKILL, "scripts", "patch.py")
+        if not os.path.isfile(script):
+            return self.j({"ok": False, "action": "undo", "error": "PATCH_SCRIPT_MISSING",
+                           "detail": script})
+        cmd = [sys.executable, script, "undo", "--project", project, "--steps", str(steps), "--brief"]
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
+                                  errors="replace", timeout=60, creationflags=_NO_WINDOW,
+                                  env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+        except subprocess.TimeoutExpired:
+            return self.j({"ok": False, "action": "undo", "error": "PATCH_TIMEOUT",
+                           "project": project, "steps": steps})
+        receipt = {}
+        for line in reversed((proc.stdout or "").strip().splitlines()):
+            line = line.strip()
+            if line.startswith("{"):
+                try:
+                    obj = json.loads(line)
+                    if isinstance(obj, dict):
+                        receipt = obj
+                        break
+                except ValueError:
+                    continue
+        if not receipt:
+            return self.j({"ok": False, "action": "undo", "error": "PATCH_FAILED",
+                           "project": project, "steps": steps, "returncode": proc.returncode,
+                           "stderr": (proc.stderr or "")[-500:],
+                           "stdout": (proc.stdout or "")[-500:]})
+        ok = bool(receipt.get("ok"))
+        if ok:
+            summary = "撤销 %d 步：rev %s → %s" % (
+                steps, receipt.get("previousRevision", "?"), receipt.get("revision", "?"))
+        else:
+            summary = "撤销失败：%s" % (receipt.get("error") or "UNDO_FAILED")
+        ev = {
+            "project": project, "target_id": target_id, "action": "undo",
+            "revision": receipt.get("revision"), "summary": summary,
+            "diff_summary": ("restoredFrom=%s; html=%s" % (receipt.get("restoredFrom", ""),
+                                                            receipt.get("htmlPath", ""))) if ok
+                            else str(receipt.get("error") or "UNDO_FAILED"),
+        }
+        if body.get("event_id"):
+            ev["ref_event_id"] = body.get("event_id")
+        payload, n = broadcast_event(ev)
+        resp = {"ok": ok, "action": "undo", "project": project, "steps": steps,
+                "receipt": receipt, "event": payload, "subscribers": n}
+        if not ok:
+            resp["error"] = receipt.get("error") or "UNDO_FAILED"
+            resp["returncode"] = proc.returncode
+        else:
+            print("[review] agent-action undo ok -> rev %s (%s)" % (receipt.get("revision"), payload.get("event_id")))
+        return self.j(resp)
 
     # ---- 各 action 的实现 ----
     def meta(self):

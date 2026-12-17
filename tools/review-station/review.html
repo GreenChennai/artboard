@@ -16,6 +16,24 @@
   <button id="rv-net-re">立即重试</button>
 </div>
 
+<!-- ══════════════ V2.2.8 智能体跟随状态条（默认隐藏；收到 SSE agent 事件浮现） ══════════════ -->
+<div id="rv-agent-bar" hidden>
+  <div class="rv-agent-head">
+    <span class="rv-agent-dot"></span><b>跟随智能体</b>
+    <span id="rv-agent-target" class="rv-chip">—</span>
+    <span id="rv-agent-rev" class="rv-chip">rev —</span>
+    <button id="rv-agent-close" type="button" title="关闭跟随状态条">✕</button>
+  </div>
+  <div id="rv-agent-summary"></div>
+  <div id="rv-agent-diff" class="rv-agent-dim"></div>
+  <div class="rv-agent-actions">
+    <button id="rv-agent-keep" type="button" class="rv-primary" title="保留当前修订">保留 Keep</button>
+    <button id="rv-agent-undo" type="button" title="撤销上一步修订">撤销 Undo</button>
+    <span id="rv-agent-status" class="rv-agent-dim"></span>
+  </div>
+  <iframe id="rv-agent-frame" title="智能体预览" hidden></iframe>
+</div>
+
 <div id="rv-left">
   <div id="rv-stale" hidden></div>
   <div id="rv-topbar">

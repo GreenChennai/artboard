@@ -3,6 +3,15 @@
   "generated_at": "2026-12-18",
   "scripts": [
     {
+      "name": "_cli_contract.py",
+      "group": "内部/维护",
+      "internal": true,
+      "purpose": "统一 CLI 自解释契约：--schema / --example / --brief。",
+      "used_by": [
+        "docs/scripts.md"
+      ]
+    },
+    {
       "name": "_config.py",
       "group": "内部/维护",
       "internal": true,
@@ -263,6 +272,18 @@
       ]
     },
     {
+      "name": "arachne_bridge.py",
+      "group": "脚本",
+      "internal": false,
+      "purpose": "Arachne 3D 进程外 CLI 桥接器（Artboard ACL-1.0 / Arachne GPL-3.0-only）。",
+      "used_by": [
+        "README.md",
+        "SKILL.md",
+        "docs/scripts.md",
+        "references/3d-arachne-bridge.md"
+      ]
+    },
+    {
       "name": "asset_hunt.py",
       "group": "脚本",
       "internal": false,
@@ -317,6 +338,7 @@
       "purpose": "artboard 能力探测:1 次输出本机可用的生图/素材/渲染能力 + 推荐素材路线(stdout 单行 JSON)。",
       "used_by": [
         "docs/scripts.md",
+        "references/3d-arachne-bridge.md",
         "references/ai-visual-assets.md"
       ]
     },
@@ -359,6 +381,18 @@
       "purpose": "artboard 渲染后量化审美质检(PIL + numpy 像素指标 + 可选 Playwright DOM 指标)。",
       "used_by": [
         "README.md",
+        "SKILL.md",
+        "docs/scripts.md"
+      ]
+    },
+    {
+      "name": "check_gamut.py",
+      "group": "脚本",
+      "internal": false,
+      "purpose": "artboard 2D 色域 / 通道诊断（纯 Python + Pillow/numpy；支持 --schema / --example / --brief）",
+      "used_by": [
+        "README.md",
+        "SKILL.md",
         "docs/scripts.md"
       ]
     },
@@ -510,6 +544,7 @@
       "purpose": "artboard AI 味与铁律机检(静态,零渲染)。",
       "used_by": [
         "README.md",
+        "SKILL.md",
         "components/registry/PIPELINE.md",
         "docs/gzh-cover-v2-plan.md",
         "docs/scripts.md",
@@ -581,6 +616,7 @@
       "purpose": "离线简报构图：生成可编辑的纯字、图文分栏或满版海报和缩略图。",
       "used_by": [
         "README.md",
+        "SKILL.md",
         "docs/failures.md",
         "docs/scripts.md",
         "references/compositing-and-tactile-craft.md",
@@ -699,6 +735,8 @@
       "internal": false,
       "purpose": "artboard 设计台账:记录每稿视觉指纹,防止连续出稿撞脸(stdout 单行 JSON)。",
       "used_by": [
+        "README.md",
+        "SKILL.md",
         "docs/scripts.md",
         "references/brand-system.md",
         "references/design-md-spec.md"
@@ -726,6 +764,7 @@
         "docs/setup.md",
         "docs/upstream-issues.md",
         "docs/v2.2-validation.md",
+        "references/3d-arachne-bridge.md",
         "references/animation.md",
         "references/dataviz.md",
         "references/depth-3d.md",
@@ -1025,6 +1064,7 @@
       "purpose": "Stitch a flat map PNG from XYZ raster tiles — artboard map asset generator.",
       "used_by": [
         "README.md",
+        "SKILL.md",
         "docs/scripts.md",
         "references/map-studio.md"
       ]
@@ -1063,11 +1103,23 @@
       ]
     },
     {
+      "name": "patch.py",
+      "group": "脚本",
+      "internal": false,
+      "purpose": "Artboard 修订补丁引擎：乐观锁 + data-ab-id 语义锚点原位替换 + 单步/多步回滚。",
+      "used_by": [
+        "README.md",
+        "SKILL.md",
+        "docs/scripts.md"
+      ]
+    },
+    {
       "name": "pixel.py",
       "group": "脚本",
       "internal": false,
       "purpose": "artboard 位图配方引擎(pixel):声明式配方 + PS 对照的调整/滤镜/图层能力。",
       "used_by": [
+        "SKILL.md",
         "docs/glossary.md",
         "docs/scripts.md",
         "references/image-language.md",
@@ -1112,6 +1164,7 @@
         "README.md",
         "docs/scripts.md",
         "docs/setup.md",
+        "references/3d-arachne-bridge.md",
         "references/depth-3d.md",
         "references/export.md",
         "references/pipeline.md"
@@ -1148,6 +1201,8 @@
       "internal": false,
       "purpose": "artboard 程序化 SVG 纹理/装饰生成器(纯 stdlib,--seed 可复现;stdout 单行 JSON)。",
       "used_by": [
+        "README.md",
+        "SKILL.md",
         "docs/scripts.md"
       ]
     },
@@ -1175,6 +1230,7 @@
       "used_by": [
         "SKILL.md",
         "docs/scripts.md",
+        "references/3d-arachne-bridge.md",
         "references/styles/acg-doujin.md"
       ]
     },
@@ -1323,6 +1379,7 @@
       "purpose": "Artboard's offline helper for the official upstream WebGPU shader bundle.",
       "used_by": [
         "README.md",
+        "SKILL.md",
         "docs/scripts.md",
         "references/shader-fx.md"
       ]
@@ -1364,6 +1421,7 @@
       "purpose": "GeoJSON vector layers -> fully classed, themeable SVG map (1:1 to OSM data).",
       "used_by": [
         "README.md",
+        "SKILL.md",
         "docs/scripts.md",
         "references/map-studio.md"
       ]
@@ -1407,7 +1465,9 @@
       "purpose": "artboard 真 3D 工作台：离线 Three.js 渲染 / 嵌入 / 预设目录。",
       "used_by": [
         "README.md",
+        "SKILL.md",
         "docs/scripts.md",
+        "references/3d-arachne-bridge.md",
         "references/compositing-and-tactile-craft.md",
         "references/depth-3d.md",
         "references/replicate.md"

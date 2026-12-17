@@ -220,12 +220,32 @@ def load_brief(path):
     return data
 
 
+COMPOSE_SCHEMA = {
+    "name": "compose.py", "description": "离线简报构图：生成可编辑的纯字/图文分栏/满版海报与缩略图",
+    "usage": "compose.py --brief <brief.json> --output <project_dir>",
+    "args": {"--brief": "输入简报 JSON 文件路径（必填）；无值时作为紧凑输出开关",
+             "--output": "目标工程目录（必填）"},
+    "flags": ["--schema", "--example", "--compact"],
+    "output": {"ok": "bool", "pass": "bool", "project": "str", "export": "str"},
+    "exit_codes": {"0": "成功", "1": "构图失败"},
+}
+COMPOSE_EXAMPLE = {
+    "command": "python scripts/compose.py --brief brief.json --output ./my_project",
+    "brief": {"title": "光影", "width": 1080, "height": 1440, "layout": "split", "focus": [0.3, 0.4]},
+    "contract": ["python scripts/compose.py --schema", "python scripts/compose.py --example"],
+}
+
 def main():
     if hasattr(sys.stdout,'reconfigure'): sys.stdout.reconfigure(encoding='utf8')
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--brief',required=True);p.add_argument('--output',required=True);a=p.parse_args()
+    from _cli_contract import prehandle_argv, emit_json
+    handled, argv, flags = prehandle_argv(list(sys.argv[1:]), script='compose.py',
+                                          schema=COMPOSE_SCHEMA, example=COMPOSE_EXAMPLE,
+                                          brief_takes_value=True)
+    if handled is not None: return handled
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--brief',required=True);p.add_argument('--output',required=True);a=p.parse_args(argv)
     try: result=compose(load_brief(a.brief),a.output)
     except Exception as e: result={'ok':False,'pass':False,'error':str(e)[:160] if isinstance(e,ValueError) else type(e).__name__}
-    print(json.dumps(result,ensure_ascii=False));return 0 if result['ok'] else 1
+    emit_json(result, brief=bool(flags.get('brief')));return 0 if result['ok'] else 1
 
 
 if __name__=='__main__':sys.exit(main())

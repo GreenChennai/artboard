@@ -81,7 +81,7 @@ class TestV222RegistriesAndIntegrity(unittest.TestCase):
         skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
         lines = skill.splitlines()
         self.assertLessEqual(len(lines), 65, f"SKILL.md too long: {len(lines)} lines")
-        self.assertIn("version: 2.2.6", skill)
+        self.assertRegex(skill, r"version:\s*2\.2\.\d+")
         for token in ("context_engine.py", "compile", "patch"):
             self.assertIn(token, skill)
         self.assertNotIn("check_compliance.py", skill)

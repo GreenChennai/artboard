@@ -198,7 +198,7 @@ def _frontmatter(text: str) -> tuple[dict[str, str], str]:
 def test_frontmatter_valid():
     data, body = _frontmatter(_text())
     assert data.get("name") == "artboard-ot"
-    assert data.get("version") == "2.2.3"
+    assert data.get("version") == "2.2.8"
     desc = data.get("description", "")
     assert desc.strip(), "description must not be empty"
     assert "Only Tool" in desc

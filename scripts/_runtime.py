@@ -25,6 +25,10 @@ def discover(config=None):
         'ffmpeg': ff,
         'chromium': [os.environ.get('VB_BROWSER_PATH'), find_edge(), find_chrome(), shutil.which('chromium'), shutil.which('google-chrome')],
         'studio_dir': [Path(c.near_workspace('artboard-studio'))],
+        'arachne_cli': [shutil.which('arachne'), shutil.which('arachne.exe'), os.environ.get('ARACHNE_BIN'),
+                        *(p / 'artboard-tools' / 'arachne.exe' for p in roots),
+                        *(p / 'arachne' / 'target/release/arachne.exe' for p in roots),
+                        *(p / 'arachne' / 'target/release/arachne' for p in roots)],
     }
     result = {}
     for key, candidates in options.items():

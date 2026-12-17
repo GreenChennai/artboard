@@ -33,10 +33,12 @@ ENV_MAP = {
     "vision_mode": "ARTBOARD_VISION_MODE",
     "vqa_path": "ARTBOARD_VQA",
     "ocr_path": "ARTBOARD_OCR",
+    "arachne_cli": "ARTBOARD_ARACHNE_CLI",
 }
 FIELDS = {
     'studio_dir': ('工作目录', 'dir'), 'kiln_cli_exe': ('Kiln', 'file'),
     'ffmpeg': ('FFmpeg', 'file'), 'chromium': ('浏览器', 'file'),
+    'arachne_cli': ('Arachne 3D CLI', 'file'),
     'vision_mode': ('视觉模式', 'mode'), 'vqa_path': ('本地 VQA', 'dir'), 'ocr_path': ('本地 OCR', 'dir'),
     'proxy_enabled': ('启用代理', 'bool'), 'proxy': ('代理地址', 'secret'),
     'mcp_enabled': ('启用 MCP', 'bool'), 'bridge_port': ('Bridge 端口', 'int'),

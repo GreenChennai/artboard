@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-ACL--1.0-1f2328" alt="License: ACL-1.0"></a>
-  <img src="https://img.shields.io/badge/version-2.2.1-d6402c" alt="version 2.2.1">
+  <img src="https://img.shields.io/badge/version-2.2.8-d6402c" alt="version 2.2.8">
   <a href="https://github.com/GreenChennai/Kiln/releases"><img src="https://img.shields.io/badge/Kiln-v0.16.0-0088cc" alt="Kiln v0.16.0"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-1f2328" alt="python 3.10+">
 </p>
@@ -21,6 +21,8 @@ Every deliverable is split into two clean, decoupled tracks:
 - **Visual assets**: illustrations, photography, and key art come from AI image generation or licensed stock libraries. When an image tool is available, artboard invokes it directly; otherwise it outputs a bilingual prompt card so you can generate and composite seamlessly.
 
 Entry routing and all ten hard rules live in [SKILL.md](SKILL.md).
+
+> **New in v2.2.8**: Task-0 baseline fixes (log cleanup, 65-line `SKILL.md`, version 2.2.8, regex version assertion in tests); **Path A Arachne integration** — `scripts/arachne_bridge.py` is a standalone pure-Python out-of-process bridge to the native 3D CLI under a strict license boundary (Artboard ACL-1.0 / Arachne GPL-3.0-only, zero GPL source copying) with graceful fallback to `scripts/three_studio.py`, `tools/material-viewer` and `references/depth-3d.md` (**VellumBench is explicitly not integrated**); **five toolchain refinements** — self-describing CLI contract (`--schema/--example/--brief`) plus MCP compact profile with 4 aggregate tools, `scripts/patch.py` optimistic-lock revision + nested-safe `data-ab-id` anchor replacement + checkpoint rollback, `procedural_svg.py` declarative `ticks/grid/array/waveform` primitives with `--spec`, review-station live SSE follow / highlight / Keep-Undo, `design_ledger.py` SET traces and `scripts/check_gamut.py` gamut/channel diagnostics; `tests/test_v223_craft_tools.py` now synthesizes deterministic Pillow fixtures so the full test suite is self-contained.
 
 ---
 

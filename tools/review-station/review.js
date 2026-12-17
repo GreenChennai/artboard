@@ -3067,6 +3067,154 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 
+  /* ══════════════ V2.2.8 审阅台：跟随智能体（SSE 实时事件 / 预览高亮 / Keep-Undo） ══════════════ */
+  var AGENT_FOLLOW = (function () {
+    var state = { es: null, last: null, lastRevision: null, frameRevision: null, frameLoaded: false };
+    function byId(id) { return document.getElementById(id); }
+    function setText(id, txt) { var e = byId(id); if (e) e.textContent = txt; }
+    function showFields(ev) {
+      var bar = byId("rv-agent-bar"); if (!bar) return;
+      bar.hidden = false;
+      setText("rv-agent-target", ev.target_id ? ev.target_id : "—");
+      setText("rv-agent-rev", "rev " + (ev.revision === undefined || ev.revision === null ? "—" : ev.revision));
+      setText("rv-agent-summary", ev.summary || ev.action || "智能体更新");
+      setText("rv-agent-diff", ev.diff_summary || "");
+    }
+    function ensurePulseStyle(doc) {
+      if (!doc || !doc.createElement || doc.getElementById("rv-agent-pulse-style")) return;
+      var st = doc.createElement("style");
+      st.id = "rv-agent-pulse-style";
+      st.textContent = "@keyframes rvAgentPulse{0%,100%{outline:4px solid rgba(255,196,107,.95);box-shadow:0 0 0 0 rgba(255,196,107,.65)}50%{outline:6px solid rgba(97,218,251,.95);box-shadow:0 0 0 12px rgba(97,218,251,0)}}.rv-agent-highlight{outline:4px solid #ffc46b !important;animation:rvAgentPulse 1.1s ease-in-out infinite !important;border-radius:6px}";
+      (doc.head || doc.documentElement).appendChild(st);
+    }
+    function highlight(doc, targetId) {
+      if (!doc || !targetId) return false;
+      ensurePulseStyle(doc);
+      try {
+        var old = doc.querySelectorAll(".rv-agent-highlight");
+        for (var i = 0; i < old.length; i++) old[i].classList.remove("rv-agent-highlight");
+        var esc = String(targetId).replace(/\\/g, "\\\\").replace(/"/g, "\\\"");
+        var el = doc.querySelector("[data-ab-id=\"" + esc + "\"]");
+        if (el) {
+          el.classList.add("rv-agent-highlight");
+          if (el.scrollIntoView) {
+            try { el.scrollIntoView({ block: "center", behavior: "smooth" }); }
+            catch (e2) { try { el.scrollIntoView(); } catch (e3) {} }
+          }
+          return true;
+        }
+      } catch (e4) {}
+      return false;
+    }
+    function refreshFrame(force) {
+      var frame = byId("rv-agent-frame"); if (!frame) return;
+      var target = (state.last && state.last.target_id) || "";
+      if (!target) { frame.hidden = true; return; }
+      frame.hidden = false;
+      var rev = state.last ? state.last.revision : null;
+      var changed = force || state.frameRevision !== rev || !state.frameLoaded;
+      if (changed) {
+        state.frameRevision = rev;
+        state.frameLoaded = false;
+        frame.onload = function () {
+          state.frameLoaded = true;
+          try {
+            var doc = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
+            highlight(doc, target);
+          } catch (e5) {}
+        };
+        try { frame.src = "/src/index.html?__ab=" + Date.now(); } catch (e6) {}
+      } else {
+        try {
+          var doc2 = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
+          highlight(doc2, target);
+        } catch (e7) {}
+      }
+    }
+    function onAgentEvent(ev) {
+      if (!ev || typeof ev !== "object") return;
+      var isAction = ev.action === "keep" || ev.action === "undo";
+      if (!isAction) {
+        state.last = ev;
+        var prevRev = state.lastRevision;
+        state.lastRevision = (ev.revision === undefined || ev.revision === null) ? state.lastRevision : ev.revision;
+        showFields(ev);
+        setText("rv-agent-status", "");
+        refreshFrame(prevRev !== null && state.lastRevision !== prevRev);
+        return;
+      }
+      if (ev.action === "undo") {
+        if (ev.revision !== undefined && ev.revision !== null) state.lastRevision = ev.revision;
+        var bar = byId("rv-agent-bar");
+        if (bar && bar.hidden && state.last) { showFields(state.last); }
+        else if (bar && bar.hidden) { showFields(ev); }
+        setText("rv-agent-rev", "rev " + (ev.revision === undefined || ev.revision === null ? "—" : ev.revision));
+        setText("rv-agent-status", "已撤销 → rev " + (ev.revision === undefined || ev.revision === null ? "—" : ev.revision));
+        refreshFrame(true);
+      } else {
+        var bar2 = byId("rv-agent-bar");
+        if (bar2) bar2.hidden = false;
+        setText("rv-agent-status", "已保留 ✓");
+      }
+    }
+    function postAction(action, extra) {
+      var payload = { action: action };
+      if (state.last) {
+        if (state.last.project) payload.project = state.last.project;
+        if (state.last.event_id) payload.event_id = state.last.event_id;
+      }
+      if (extra) {
+        for (var k in extra) {
+          if (Object.prototype.hasOwnProperty.call(extra, k)) payload[k] = extra[k];
+        }
+      }
+      setText("rv-agent-status", "提交中…");
+      fetch("/api/agent-action", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).then(function (r) {
+        return r.json().catch(function () { return { ok: false }; });
+      }).then(function (j) {
+        if (!j || !j.ok) {
+          var msg = j && (j.error || (j.receipt && j.receipt.error)) || "未知错误";
+          setText("rv-agent-status", "操作失败：" + msg);
+          return;
+        }
+        if (action === "keep") {
+          setText("rv-agent-status", "已保留 ✓");
+        } else {
+          var rev = j.receipt && j.receipt.revision !== undefined ? j.receipt.revision
+            : (j.event && j.event.revision);
+          setText("rv-agent-status", "已撤销 → rev " + (rev === undefined || rev === null ? "—" : rev));
+          refreshFrame(true);
+        }
+      }).catch(function (e) { setText("rv-agent-status", "请求失败：" + e); });
+    }
+    function bind() {
+      var close = byId("rv-agent-close");
+      if (close) close.onclick = function () { var bar = byId("rv-agent-bar"); if (bar) bar.hidden = true; };
+      var keep = byId("rv-agent-keep");
+      if (keep) keep.onclick = function () { postAction("keep"); };
+      var undo = byId("rv-agent-undo");
+      if (undo) undo.onclick = function () { postAction("undo", { steps: 1 }); };
+    }
+    function connect() {
+      if (!window.EventSource) return;
+      try {
+        state.es = new EventSource("/api/events");
+        state.es.addEventListener("agent", function (e) {
+          try { onAgentEvent(JSON.parse(e.data)); } catch (err) {}
+        });
+        state.es.onerror = function () { /* EventSource 自动重连 */ };
+      } catch (err2) {}
+    }
+    function show(ev) { state.last = ev; showFields(ev); refreshFrame(true); }
+    bind();
+    connect();
+    return { state: state, show: show, handle: onAgentEvent, highlight: highlight, post: postAction };
+  })();
+  window.__rvAgent = AGENT_FOLLOW;
+
   /* 供 tools/review_server.py 注入成片清单 */
   window.__setRefs = function (list) { window.__REFS = list; };
   /* 供无头测试 / 脚本化审片（tools 里的自检就是靠它驱动） */

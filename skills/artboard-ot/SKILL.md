@@ -1,7 +1,7 @@
 ---
 name: artboard-ot
-description: Pure tool-only mode (Only Tool) for artboard — provides deterministic CLI scripts for HTML/PNG/JPG/PDF/SVG/MP4/GIF export, perceptual gradients, Three.js 3D rendering, artistic glyph generation, procedural textures/halftones, multi-ROI pixel shaders, cutout/popout compositing, QR generation, and font management. Contains ZERO design methodology or aesthetic rules.
-version: 2.2.3
+description: Pure tool-only mode (Only Tool) for artboard — deterministic CLI scripts for HTML/PNG/JPG/PDF/SVG/MP4/GIF export, gradients, Three.js 3D, glyphs, textures, shaders, cutout, QR, fonts. ZERO design methodology.
+version: 2.2.8
 ---
 
 # artboard-ot — Only Tool Mode
@@ -20,7 +20,7 @@ python "$SCRIPTS/preflight.py"
 python "$SCRIPTS/<tool>.py" --help   # 所有脚本完整参数以 --help 为准
 ```
 
-**CLI 约定**：多数脚本在 stdout 输出单行 JSON（含 `ok`、输出路径、尺寸/字节数等）；失败返回非零退出码与 JSON 错误对象。产物写入 `--out` / `--output` 指定路径；标准输入 JSON 规格通过 `--rois`、`--stops`、`--script` 等参数传入。批量调用建议先跑 `preflight.py` 检查 Kiln、Playwright/浏览器、FFmpeg 与字体/vendor。
+**CLI 约定**：多数脚本 stdout 输出单行 JSON（`ok`、路径、尺寸/字节数）；失败返回非零退出码与 JSON 错误对象。核心脚本支持 `--schema` / `--example` / `--brief` 自解释契约。产物写入 `--out` / `--output`；标准输入 JSON 通过 `--rois`、`--stops`、`--script` 传入。批量调用先跑 `preflight.py` 检查 Kiln、浏览器、FFmpeg 与字体/vendor。
 
 ## 环境与工程脚手架
 
@@ -34,6 +34,8 @@ python "$SCRIPTS/<tool>.py" --help   # 所有脚本完整参数以 --help 为准
 | `add_font.py` | `<folder>`、`--name`、`--category`、`--tags`、`--weights` | 将 `fonts/` 下字体目录登记进清单 |
 | `offline_pack.py` | `--help` 查看参数 | 打包离线依赖/字体/vendor 资产 |
 | `pack.py` | `--help` 查看参数 | 项目便携打包（资源自包含） |
+| `patch.py` | `status` / `apply` / `undo`、`--project`、`--html-path`、`--if-revision`、`--replace-id`、`--set-token`、`--notify-review` | 修订乐观锁 + 锚点原位替换 + checkpoint 回滚（冲突退出码 4） |
+| `arachne_bridge.py` | `probe` / `run` / `material` / `compare`、`--schema` / `--example` / `--brief` | 进程外调用本机 Arachne 3D CLI；缺失返回码 2 并降级 `three_studio.py` |
 
 ## 导出与机械核验
 
@@ -53,15 +55,15 @@ python "$SCRIPTS/export.py" --source ./src/index.html --output ./export/poster.p
 
 ## 感知渐变引擎（V2.2.3）
 
-`gradient_engine.py`：8 种色彩空间 `oklch|lch|lchuv|okhsl|okhsv|hsl|hsv|srgb`，4 种色相路线 `short|long|increasing|decreasing`，8 种缓动可选。
+`gradient_engine.py`：8 种色彩空间 `oklch|lch|lchuv|okhsl|okhsv|hsl|hsv|srgb`，4 种色相路线 `short|long|increasing|decreasing`，8 种缓动。
 
 | 子命令 | 关键参数 | 契约 |
 |---|---|---|
-| `generate` | `--stops "#A,#B"` 或 `--preset G01`、`--space`、`--route`、`--shape`、`--angle`、`--samples`、`--uniform-lightness`、`--dither`、`--format css\|svg\|png\|json\|all`、`--width` `--height`、`--out` | 输出感知均匀渐变（CSS / SVG / PNG / JSON），`--fade-edge` 式透明端色标可直接用 `#RRGGBBAA`（如 `#0D1016FF,#0D101600`）导出渐隐 PNG |
+| `generate` | `--stops "#A,#B"` 或 `--preset G01`、`--space`、`--route`、`--shape`、`--angle`、`--samples`、`--uniform-lightness`、`--dither`、`--format css\|svg\|png\|json\|all`、`--width` `--height`、`--out` | 输出感知均匀渐变（CSS/SVG/PNG/JSON）；`--fade-edge` 式 `#RRGGBBAA` 透明端色标可导出渐隐 PNG |
 | `sample` | `--stops`、`--samples N`、`--space` | 输出 N 个采样色标及亮度/灰阶信息 |
 | `extract` | `--in img`、`--stops-count N`、`--space`、`--direction auto\|horizontal\|vertical`、`--region`、`--out-css` | 从图片提取候选渐变色标 |
 | `recolor` | `--in img`、`--stops`、`--mode skycolor\|tonal`、`--scope full\|top`、`--strength`、`--feather`、`--out` | 用渐变对图片重着色 |
-| `presets` | 无 | 列出内置预设 `G01–G24` / `M01–M04` |
+| `presets` | 无 | 列出预设 `G01–G24` / `M01–M04` |
 
 ```bash
 python "$SCRIPTS/gradient_engine.py" generate --stops "#9383CA,#F6E9BF" --space oklch --route short --uniform-lightness --dither --format all --width 1920 --height 1080 --out grad
@@ -70,7 +72,7 @@ python "$SCRIPTS/gradient_engine.py" extract --in cover.png --stops-count 5 --sp
 
 ## Three.js 3D Studio（V2.2.3）
 
-`three_studio.py`：8 个内置预设 `text-3d` / `glass-ring` / `chrome-blob` / `clay-shapes` / `wireframe-vortex` / `podium-stage` / `crystal-prism` / `piano-stage`；全部使用离线 `vendor/three/`（`three.min.js`、`three.module.min.js`、`RoomEnvironment.js`、`RoundedBoxGeometry.js`、`GLTFLoader.js`、`BufferGeometryUtils.js`、`SkeletonUtils.js`）。
+`three_studio.py`：8 个内置预设 `text-3d` / `glass-ring` / `chrome-blob` / `clay-shapes` / `wireframe-vortex` / `podium-stage` / `crystal-prism` / `piano-stage`；全部使用离线 `vendor/three/` 运行时与扩展。
 
 | 子命令 | 关键参数 | 契约 |
 |---|---|---|

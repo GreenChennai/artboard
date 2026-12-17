@@ -29,7 +29,30 @@ import tempfile
 import zlib
 from pathlib import Path
 
+SCRIPTS = os.path.dirname(os.path.abspath(__file__))
+if SCRIPTS not in sys.path:
+    sys.path.insert(0, SCRIPTS)
+
 import _proc
+import _cli_contract as contract
+
+SHADER_SCHEMA = {
+    "name": "shader_fx.py", "description": "官方 shader-effects-inc/shaders WebGPU 着色器特效离线封装",
+    "usage": "shader_fx.py (--list | --embed FX | --bake FX --out out.png)",
+    "args": {"--list": "列出效果", "--embed": "输出离线 canvas/script 片段", "--bake": "Kiln --webgpu 烘焙 PNG",
+             "--out": "烘焙输出路径", "--params": "参数 JSON", "--speed": "动效 speed 覆盖",
+             "--dynamic": "embed 动效模式", "--width": "烘培宽", "--height": "烘焙高", "--kiln": "Kiln CLI 路径"},
+    "flags": ["--schema", "--example", "--brief"],
+    "output": {"ok": "bool", "out": "str", "changed_ratio": "number"},
+}
+SHADER_EXAMPLE = {
+    "commands": [
+        "python scripts/shader_fx.py --list",
+        "python scripts/shader_fx.py --embed aurora --params '{\"colorA\":\"#16233d\",\"colorB\":\"#42b7c8\"}'",
+        "python scripts/shader_fx.py --bake halftone --out preview.png --width 900 --height 383",
+        "python scripts/shader_fx.py --schema",
+    ]
+}
 
 ROOT = Path(__file__).resolve().parent.parent
 RUNTIME = ROOT / "vendor" / "shaders" / "runtime.js"
@@ -519,6 +542,15 @@ def bake(fx: str, params: dict, out: Path, width: int, height: int,
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8")
+        except Exception:
+            pass
+    handled, argv, _flags = contract.prehandle_argv(
+        list(sys.argv[1:]), script="shader_fx.py", schema=SHADER_SCHEMA, example=SHADER_EXAMPLE)
+    if handled is not None:
+        return handled
     parser = argparse.ArgumentParser(description="使用官方 shader-effects-inc/shaders WebGPU runtime")
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--list", action="store_true", help="列出打包的官方 upstream 效果映射")
@@ -532,17 +564,11 @@ def main() -> int:
     parser.add_argument("--height", type=int, default=383, help="烘焙高度 CSS px (默认 383)")
     parser.add_argument("--overwrite", action="store_true", help="允许覆盖已有 PNG")
     parser.add_argument("--kiln", help="显式 Kiln CLI 路径(或设置 ARTBOARD_KILN_CLI)")
-    args = parser.parse_args()
-    for stream in (sys.stdout, sys.stderr):
-        try:
-            stream.reconfigure(encoding="utf-8")
-        except Exception:
-            pass
+    args = parser.parse_args(argv)
     try:
         effects = _effects()
         if args.list:
-            print(json.dumps([{"name": name, **metadata}
-                              for name, metadata in effects.items()], ensure_ascii=False, indent=2))
+            contract.emit_json([{"name": name, **metadata} for name, metadata in effects.items()])
             return 0
         fx = args.embed or args.bake
         if fx not in effects:
@@ -560,8 +586,8 @@ def main() -> int:
             raise ValueError("--bake requires --out <file.png>")
         if not 16 <= args.width <= 4096 or not 16 <= args.height <= 4096:
             raise ValueError("--width/--height must be in 16..4096")
-        print(json.dumps(bake(fx, params, args.out, args.width, args.height,
-                              args.overwrite, args.kiln), ensure_ascii=False))
+        contract.emit_json(bake(fx, params, args.out, args.width, args.height,
+                                args.overwrite, args.kiln))
         return 0
     except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

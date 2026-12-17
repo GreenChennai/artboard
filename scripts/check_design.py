@@ -17,9 +17,32 @@ import os
 import sys
 import tempfile
 
+SCRIPTS = os.path.dirname(os.path.abspath(__file__))
+if SCRIPTS not in sys.path:
+    sys.path.insert(0, SCRIPTS)
+
+import _cli_contract as contract
+
+DESIGN_SCHEMA = {
+    "name": "check_design.py", "description": "artboard 渲染后量化审美质检（像素指标 + 可选 DOM 指标）",
+    "usage": "check_design.py <成图.png|index.html> [--html <src/index.html>] [--density 0.5]",
+    "args": {"src": "成图 PNG 或 HTML", "--html": "对应 HTML（启用 DOM 指标）", "--density": "风格向量 density 目标 0–1"},
+    "flags": ["--schema", "--example", "--brief"],
+    "output": {"ok": "bool", "pass": "bool", "blocking": "list", "score": "number", "issues": "list"},
+    "exit_codes": {"0": "检查完成（pass 表示是否阻断）", "1": "输入缺失/依赖缺失/无法渲染"},
+}
+DESIGN_EXAMPLE = {
+    "commands": [
+        "python scripts/check_design.py export/poster.png",
+        "python scripts/check_design.py src/index.html --density 0.6",
+        "python scripts/check_design.py --schema",
+    ],
+    "output_sample": {"ok": True, "pass": True, "blocking": [], "score": 92},
+}
+
 
 def emit(o: dict) -> None:
-    print(json.dumps(o, ensure_ascii=False))
+    contract.emit_json(o)
 
 
 DOM_JS = r"""
@@ -96,7 +119,11 @@ def main() -> int:
     p.add_argument("src", help="成图 PNG 或 HTML")
     p.add_argument("--html", default="", help="对应 HTML(启用 DOM 指标)")
     p.add_argument("--density", type=float, default=0.5, help="风格向量 density 目标 0–1")
-    a = p.parse_args()
+    handled, argv, _flags = contract.prehandle_argv(
+        list(sys.argv[1:]), script="check_design.py", schema=DESIGN_SCHEMA, example=DESIGN_EXAMPLE)
+    if handled is not None:
+        return handled
+    a = p.parse_args(argv)
     if not os.path.isfile(a.src):
         emit({"ok": False, "error": "NOT_FOUND", "path": a.src})
         return 1

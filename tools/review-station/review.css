@@ -570,3 +570,36 @@ button.rv-zoom:active { background: #24334f; }
 .rv-panel.rv-flex > #sb-list::-webkit-scrollbar,
 .rv-panel.rv-flex > #pk-list::-webkit-scrollbar,
 .rv-panel.rv-flex > #mk-list::-webkit-scrollbar { width: 8px; }
+
+/* ══════════ V2.2.8 智能体跟随状态条（SSE / 高亮 / Keep-Undo） ══════════ */
+#rv-agent-bar {
+  position: fixed; right: 16px; bottom: 16px; z-index: 9998;
+  width: 330px; max-width: calc(100vw - 32px);
+  background: rgba(13, 18, 27, .96); color: #e8eef8;
+  border: 1px solid #31405a; border-radius: 12px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, .55);
+  padding: 10px 12px 12px;
+  font-size: 12px; line-height: 1.5;
+  animation: rvAgentIn .18s ease-out;
+}
+#rv-agent-bar[hidden] { display: none !important; }
+@keyframes rvAgentIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.rv-agent-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rv-agent-head b { color: #ffc46b; font-size: 12px; }
+.rv-agent-dot { width: 8px; height: 8px; border-radius: 50%; background: #61dafb; box-shadow: 0 0 0 0 rgba(97, 218, 251, .8); animation: rvAgentDot 1.4s ease-out infinite; }
+@keyframes rvAgentDot { 0% { box-shadow: 0 0 0 0 rgba(97, 218, 251, .8); } 70% { box-shadow: 0 0 0 8px rgba(97, 218, 251, 0); } 100% { box-shadow: 0 0 0 0 rgba(97, 218, 251, 0); } }
+#rv-agent-target { background: #18253a; color: #9ad8ff; border-color: #2d4666; }
+#rv-agent-rev { background: #2a2137; color: #ffc46b; border-color: #4a3a5e; }
+#rv-agent-close { margin-left: auto; background: transparent; border: 1px solid #31405a; color: #9fb0c8; border-radius: 6px; cursor: pointer; width: 24px; height: 22px; line-height: 18px; padding: 0; }
+#rv-agent-close:hover { color: #fff; border-color: #61dafb; }
+#rv-agent-summary { margin-top: 7px; color: #f3f6fb; font-size: 13px; word-break: break-word; }
+.rv-agent-dim { color: #8ea0ba; font-size: 11px; word-break: break-word; }
+#rv-agent-diff { margin-top: 3px; }
+.rv-agent-actions { display: flex; align-items: center; gap: 8px; margin-top: 9px; flex-wrap: wrap; }
+.rv-agent-actions button { border: 1px solid #31405a; background: #141d2b; color: #dbe6f6; border-radius: 7px; padding: 5px 10px; cursor: pointer; font-size: 12px; }
+.rv-agent-actions button.rv-primary { background: #1f5f8f; border-color: #2f88c7; color: #fff; }
+.rv-agent-actions button:hover { border-color: #61dafb; }
+#rv-agent-status { color: #7fd6a8; font-size: 11px; }
+#rv-agent-frame { display: block; width: 100%; height: 180px; margin-top: 9px; border: 1px solid #31405a; border-radius: 8px; background: #fff; }
+#rv-agent-frame[hidden] { display: none !important; }
+@media (max-width: 720px) { #rv-agent-bar { right: 8px; bottom: 8px; width: calc(100vw - 16px); } #rv-agent-frame { height: 140px; } }

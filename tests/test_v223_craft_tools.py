@@ -10,20 +10,126 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
 FONTS = ROOT / "fonts"
 
-ASSETS = Path(r"D:\Github\_research\v223_work\replications\assets")
-SAMPLES = Path(r"D:\Github\_research\v223_work\craft_samples")
+TMP = Path(tempfile.mkdtemp(prefix="artboard_v223_"))
+atexit.register(shutil.rmtree, TMP, ignore_errors=True)
+
+
+# --------------------------------------------------------------------------- #
+# 素材路径：外部实验目录存在时沿用；不存在（如干净检出/外部素材已清理）则
+# 在临时目录用 Pillow + numpy 确定性合成测试图，保证本测试文件零外部依赖。
+# --------------------------------------------------------------------------- #
+EXTERNAL_ASSETS = Path(r"D:\Github\_research\v223_work\replications\assets")
+EXTERNAL_SAMPLES = Path(r"D:\Github\_research\v223_work\craft_samples")
+
+
+def _synth_r2(path: Path, width: int = 864, height: int = 1152) -> None:
+    """R2 综合测试图：渐变 + 高对比主体/几何块，864×1152（ROI 像素坐标依赖此尺寸）。"""
+    yy, xx = np.mgrid[0:height, 0:width].astype(np.float32)
+    u, v = xx / width, yy / height
+    # 高变化渐变 + 周期性条纹，保证所有着色器在各 ROI 内都有明显输入差异
+    stripe = 26.0 * np.sin((xx + yy) * 0.085) + 18.0 * np.cos((xx - yy) * 0.045)
+    r = np.clip(40 + 175 * u + 55 * v + stripe, 0, 255)
+    g = np.clip(35 + 90 * np.sin(2.0 * np.pi * v * 1.7) + 120 * (1 - u) + stripe * 0.7, 0, 255)
+    b = np.clip(110 + 120 * np.sin(2.0 * np.pi * (u + v) * 0.9) + 45 * (1 - v) - stripe * 0.5, 0, 255)
+    base = np.stack([r, g, b], axis=-1).astype(np.uint8)
+    img = Image.fromarray(base, "RGB")
+    d = ImageDraw.Draw(img)
+    # 明亮太阳与深色山形（高对比几何/风景）
+    d.ellipse((520, 90, 800, 370), fill=(255, 196, 64))
+    d.polygon([(0, 760), (180, 520), (330, 700), (500, 430), (700, 690), (864, 500), (864, 760)],
+              fill=(26, 28, 48))
+    # 居中人物剪影：深发、暖肤、青蓝服装（与背景强对比）
+    d.ellipse((350, 520, 520, 680), fill=(36, 28, 46))          # hair
+    d.ellipse((383, 565, 502, 720), fill=(246, 205, 172))       # face
+    d.rounded_rectangle((330, 720, 545, 1030), radius=52, fill=(20, 132, 168))
+    d.rounded_rectangle((368, 760, 507, 850), radius=18, fill=(255, 92, 120))
+    # 左下与右下补充高对比条块（覆盖多 ROI 区域）
+    d.rectangle((40, 900, 430, 1090), fill=(238, 72, 110))
+    d.rectangle((470, 780, 834, 1030), fill=(60, 204, 224))
+    d.polygon([(60, 1040), (400, 820), (430, 1090), (100, 1120)], fill=(250, 208, 70))
+    d.ellipse((600, 300, 820, 520), outline=(255, 255, 255), width=14)
+    d.line((60, 60, 804, 1100), fill=(255, 255, 255), width=5)
+    img.save(path, "JPEG", quality=94, subsampling=0)
+
+
+def _synth_portrait(path: Path, width: int, height: int, bg, jacket, accent, hair=(30, 24, 38)) -> None:
+    """R4/R5 人像测试图：近纯色微渐变背景（可泛洪抠图）+ 大而清晰的前景人像主体。"""
+    yy, xx = np.mgrid[0:height, 0:width].astype(np.float32)
+    # 背景在角点颜色 ±10 内缓慢变化：边界泛洪(容差 46)可完整识别并去除
+    wave = 8.0 * np.sin(xx / width * np.pi) + 6.0 * np.cos(yy / height * np.pi)
+    base = np.empty((height, width, 3), dtype=np.float32)
+    for i in range(3):
+        base[..., i] = np.clip(bg[i] + wave, 0, 255)
+    img = Image.fromarray(base.astype(np.uint8), "RGB")
+    d = ImageDraw.Draw(img)
+    # 主体包围盒：约居中、四周保留明显背景边（供抠图/破框/阴影）
+    cx = width // 2
+    top = int(height * 0.11)
+    head_w = int(width * 0.34)
+    head_h = int(height * 0.30)
+    body_top = top + head_h - int(height * 0.06)
+    body_w = int(width * 0.58)
+    body_h = int(height * 0.56)
+    # 头发 + 脸 + 脖颈
+    d.ellipse((cx - head_w // 2, top, cx + head_w // 2, top + head_h), fill=hair)
+    d.ellipse((cx - int(head_w * 0.41), top + int(head_h * 0.18),
+               cx + int(head_w * 0.41), top + int(head_h * 0.96)), fill=(245, 202, 168))
+    d.rounded_rectangle((cx - int(head_w * 0.15), top + int(head_h * 0.78),
+                         cx + int(head_w * 0.15), body_top + 40), radius=24, fill=(232, 184, 150))
+    # 高对比五官（墨镜 + 唇 + 高光）
+    d.rounded_rectangle((cx - int(head_w * 0.33), top + int(head_h * 0.43),
+                         cx + int(head_w * 0.33), top + int(head_h * 0.62)), radius=20, fill=(16, 18, 26))
+    d.ellipse((cx - int(head_w * 0.24), top + int(head_h * 0.50),
+               cx - int(head_w * 0.05), top + int(head_h * 0.58)), fill=accent)
+    d.ellipse((cx + int(head_w * 0.05), top + int(head_h * 0.50),
+               cx + int(head_w * 0.24), top + int(head_h * 0.58)), fill=accent)
+    d.ellipse((cx - int(head_w * 0.10), top + int(head_h * 0.75),
+               cx + int(head_w * 0.10), top + int(head_h * 0.80)), fill=(206, 58, 92))
+    # 外套主体（大色块 + 高光/图案）
+    d.rounded_rectangle((cx - body_w // 2, body_top, cx + body_w // 2, body_top + body_h),
+                        radius=int(width * 0.10), fill=jacket)
+    d.rounded_rectangle((cx - int(body_w * 0.33), body_top + int(body_h * 0.08),
+                         cx + int(body_w * 0.33), body_top + int(body_h * 0.72)),
+                        radius=int(width * 0.05), fill=accent)
+    d.polygon([(cx, body_top + int(body_h * 0.14)),
+               (cx + int(body_w * 0.26), body_top + int(body_h * 0.38)),
+               (cx, body_top + int(body_h * 0.62)),
+               (cx - int(body_w * 0.26), body_top + int(body_h * 0.38))],
+              fill=(250, 248, 240))
+    # 手臂与胸前高光（连在主体上，不触边）
+    for sign in (-1, 1):
+        d.rounded_rectangle((cx + sign * int(body_w * 0.47) - 42, body_top + int(body_h * 0.12),
+                             cx + sign * int(body_w * 0.47) + 42, body_top + int(body_h * 0.72)),
+                            radius=40, fill=hair)
+    img.save(path, "JPEG", quality=94, subsampling=0)
+
+
+ASSETS = EXTERNAL_ASSETS
+SAMPLES = EXTERNAL_SAMPLES
 R2 = ASSETS / "r2_brain_cloud.jpg"
 R4 = ASSETS / "r4_singer.jpg"
 R5 = ASSETS / "r5_fashion_model.jpg"
-
-TMP = Path(tempfile.mkdtemp(prefix="artboard_v223_"))
-atexit.register(shutil.rmtree, TMP, ignore_errors=True)
+if not (R2.is_file() and R4.is_file() and R5.is_file()):
+    ASSETS = TMP / "assets"
+    ASSETS.mkdir(parents=True, exist_ok=True)
+    R2, R4, R5 = ASSETS / "r2_brain_cloud.jpg", ASSETS / "r4_singer.jpg", ASSETS / "r5_fashion_model.jpg"
+    if not R2.is_file():
+        _synth_r2(R2)
+    if not R4.is_file():
+        _synth_portrait(R4, 1200, 1600, bg=(238, 232, 220), jacket=(224, 48, 98),
+                        accent=(255, 214, 64))
+    if not R5.is_file():
+        _synth_portrait(R5, 1100, 1500, bg=(206, 224, 231), jacket=(250, 196, 56),
+                        accent=(214, 60, 150), hair=(44, 32, 58))
+if not SAMPLES.is_dir():
+    SAMPLES = TMP / "samples"
+    SAMPLES.mkdir(parents=True, exist_ok=True)
 
 
 def run_tool(script: str, *args, env: dict | None = None) -> subprocess.CompletedProcess:

@@ -4,8 +4,12 @@
   record  <html_or_png> [--project <name>] [--ledger <path>]  记录指纹(主色 OKLCH / 字体 / 版式标签 / 原型)
   check   <html_or_png> [--ledger <path>]                     与最近 3 条比对:主色相差 <18° 且同字体/同原型 → 警告
   compare <file1> <file2> [...]                               多稿两两比对相似度
+  trace   --project P --tool T --category C [--gate G] [--passed] [--duration-ms N] [--revision N] [--step N] [--note ...] [--trace-file PATH]
+          追加一行 SET 执行轨迹 JSONL（category: gate_failure_rework / aesthetic_refinement / initial_build / export）
+  trace-summary [--trace-file PATH] [--project P] [--brief]
+          统计总步数、返工/审美精修次数与占比、总耗时/平均耗时、各 gate 失败次数
 
-默认台账:.artboard/ledger.json(建议加入 .gitignore,不入库)。
+默认台账:.artboard/ledger.json；默认轨迹:.artboard/trace.jsonl（建议加入 .gitignore,不入库）。
 """
 from __future__ import annotations
 
@@ -17,12 +21,126 @@ import os
 import re
 import sys
 
+SCRIPTS = os.path.dirname(os.path.abspath(__file__))
+if SCRIPTS not in sys.path:
+    sys.path.insert(0, SCRIPTS)
+
+import _cli_contract as contract
+
+LEDGER_SCHEMA = {
+    "name": "design_ledger.py",
+    "description": "artboard 设计台账：record / check / compare 指纹与撞脸检测 + SET 执行轨迹 trace / trace-summary",
+    "usage": "design_ledger.py record|check|compare ... | trace --project P --tool T --category C ... | trace-summary [--trace-file PATH]",
+    "args": {"cmd": "record|check|compare|trace|trace-summary", "path": "待登记/检查图片",
+             "--project": "项目名/工程路径", "--ledger": "台账 JSON 路径（默认 .artboard/ledger.json）",
+             "--trace-file": "轨迹 JSONL 路径（默认 .artboard/trace.jsonl）"},
+    "trace_fields": ["ts", "project", "revision", "step", "tool", "category", "gate", "passed", "duration_ms", "note"],
+    "trace_categories": ["gate_failure_rework", "aesthetic_refinement", "initial_build", "export"],
+    "trace_args": {"--category": "四类之一", "--gate": "门禁名", "--passed": "true/false（可省略值）",
+                   "--duration-ms": "耗时毫秒", "--revision": "修订号", "--step": "步号（缺省自动递增）",
+                   "--note": "备注"},
+    "trace_summary_output": {"total_steps": "int", "categories": "dict[category->{count,pct}]",
+                             "total_duration_ms": "number", "avg_duration_ms": "number",
+                             "gate_failures": "dict[gate->count]"},
+    "flags": ["--schema", "--example", "--brief"],
+    "output": {"ok": "bool", "cmd": "str", "fingerprint": "object", "warnings": "list"},
+}
+LEDGER_EXAMPLE = {
+    "commands": [
+        "python scripts/design_ledger.py record export/poster.png --project spring_campaign",
+        "python scripts/design_ledger.py check export/poster_v2.png",
+        "python scripts/design_ledger.py compare export/a.png export/b.png",
+        "python scripts/design_ledger.py trace --project spring --revision 1 --step 2 --tool check_overflow.py --category gate_failure_rework --gate overflow --passed false --duration-ms 820 --note '标题溢出，重排'",
+        "python scripts/design_ledger.py trace --project spring --tool quick_render.py --category aesthetic_refinement --passed true --duration-ms 1400",
+        "python scripts/design_ledger.py trace-summary --trace-file .artboard/trace.jsonl",
+        "python scripts/design_ledger.py trace-summary --brief",
+        "python scripts/design_ledger.py --schema",
+    ],
+    "trace_categories": ["gate_failure_rework", "aesthetic_refinement", "initial_build", "export"],
+}
+
+TRACE_CATEGORIES = ("gate_failure_rework", "aesthetic_refinement", "initial_build", "export")
+
 DEFAULT_LEDGER = os.path.join(".artboard", "ledger.json")
+DEFAULT_TRACE = os.path.join(".artboard", "trace.jsonl")
 HEX_RE = re.compile(r"#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b")
 
 
 def emit(o: dict) -> None:
-    print(json.dumps(o, ensure_ascii=False))
+    contract.emit_json(o)
+
+
+def _flag(v) -> bool:
+    if isinstance(v, bool):
+        return v
+    if v is None:
+        return False
+    s = str(v).strip().lower()
+    if s in ("1", "true", "yes", "on", "y", "pass", "passed"):
+        return True
+    if s in ("0", "false", "no", "off", "n", "", "fail", "failed"):
+        return False
+    return bool(s)
+
+
+def _load_trace(path: str) -> list[dict]:
+    rows: list[dict] = []
+    if not os.path.isfile(path):
+        return rows
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                obj = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(obj, dict):
+                rows.append(obj)
+    return rows
+
+
+def _trace_summary(rows: list[dict]) -> dict:
+    total = len(rows)
+    cats = {c: 0 for c in TRACE_CATEGORIES}
+    gates: dict[str, int] = {}
+    total_ms = 0.0
+    ok_count = 0
+    for r in rows:
+        cat = str(r.get("category") or "")
+        if cat:
+            cats[cat] = cats.get(cat, 0) + 1
+        try:
+            total_ms += float(r.get("duration_ms") or 0)
+        except (TypeError, ValueError):
+            pass
+        passed = r.get("passed")
+        passed_bool = passed is True or (isinstance(passed, str) and passed.strip().lower() in ("1", "true", "yes"))
+        if passed_bool:
+            ok_count += 1
+        if not passed_bool:
+            gate = str(r.get("gate") or "")
+            key = gate if gate else "(ungated)"
+            gates[key] = gates.get(key, 0) + 1
+    categories = {}
+    for k, n in cats.items():
+        categories[k] = {"count": n, "pct": round(100.0 * n / total, 2) if total else 0.0}
+    avg = round(total_ms / total, 2) if total else 0.0
+    gfr = categories.get("gate_failure_rework", {})
+    aref = categories.get("aesthetic_refinement", {})
+    return {
+        "ok": True, "cmd": "trace-summary", "total": total, "total_steps": total, "steps": total,
+        "categories": categories,
+        "gate_failure_rework": gfr, "gate_failure_rework_count": gfr.get("count", 0),
+        "gate_failure_rework_pct": gfr.get("pct", 0.0),
+        "aesthetic_refinement": aref, "aesthetic_refinement_count": aref.get("count", 0),
+        "aesthetic_refinement_pct": aref.get("pct", 0.0),
+        "total_duration_ms": round(total_ms, 2), "total_duration": round(total_ms, 2),
+        "avg_duration_ms": avg, "average_duration_ms": avg,
+        "passed_steps": ok_count, "failed_steps": total - ok_count,
+        "gate_failures": gates, "gate_failure_counts": gates,
+    }
 
 
 def _hex_rgb(h: str):
@@ -135,12 +253,100 @@ def main() -> int:
     for s in (sys.stdout, sys.stderr):
         try: s.reconfigure(encoding="utf-8")
         except Exception: pass
-    p = argparse.ArgumentParser(description="artboard 设计台账:record / check / compare")
+    p = argparse.ArgumentParser(description="artboard 设计台账:record / check / compare / trace / trace-summary")
     sub = p.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("record"); r.add_argument("path"); r.add_argument("--project", default=""); r.add_argument("--ledger", default=DEFAULT_LEDGER)
     c = sub.add_parser("check"); c.add_argument("path"); c.add_argument("--ledger", default=DEFAULT_LEDGER)
     m = sub.add_parser("compare"); m.add_argument("paths", nargs="+")
-    a = p.parse_args()
+    t = sub.add_parser("trace", help="追加一行 SET 执行轨迹 JSONL")
+    t.add_argument("--project", default="", help="工程名或工程目录")
+    t.add_argument("--revision", type=int, default=None, help="修订号（缺省尝试读取工程 project.json，否则 0）")
+    t.add_argument("--step", type=int, default=None, help="步号（缺省按已有轨迹自动递增）")
+    t.add_argument("--tool", default="", help="工具/脚本名")
+    t.add_argument("--category", default="initial_build",
+                   help="gate_failure_rework | aesthetic_refinement | initial_build | export")
+    t.add_argument("--gate", default="", help="门禁/检查项名")
+    t.add_argument("--passed", nargs="?", const="true", default=None, help="是否通过：--passed / --passed true|false")
+    t.add_argument("--failed", action="store_true", help="等价于 --passed false")
+    t.add_argument("--duration-ms", "--duration", dest="duration_ms", type=float, default=0.0,
+                   help="耗时毫秒")
+    t.add_argument("--note", default="", help="备注")
+    t.add_argument("--trace-file", default=DEFAULT_TRACE, help="轨迹 JSONL 路径（默认 .artboard/trace.jsonl）")
+    ts = sub.add_parser("trace-summary", help="统计 SET 轨迹")
+    ts.add_argument("--trace-file", default=DEFAULT_TRACE, help="轨迹 JSONL 路径（默认 .artboard/trace.jsonl）")
+    ts.add_argument("--project", default="", help="可选：只统计该项目")
+    handled, argv, _flags = contract.prehandle_argv(
+        list(sys.argv[1:]), script="design_ledger.py", schema=LEDGER_SCHEMA, example=LEDGER_EXAMPLE)
+    if handled is not None:
+        return handled
+    a = p.parse_args(argv)
+
+    if a.cmd == "trace":
+        path = a.trace_file
+        rows = _load_trace(path)
+        proj = a.project or ""
+        revision = a.revision
+        if revision is None:
+            revision = 0
+            if proj and os.path.isdir(proj):
+                pj_path = os.path.join(proj, "project.json")
+                if os.path.isfile(pj_path):
+                    try:
+                        pj = json.load(open(pj_path, encoding="utf-8-sig"))
+                        if isinstance(pj, dict):
+                            revision = max(0, int(pj.get("revision") or 0))
+                    except (OSError, ValueError, TypeError):
+                        revision = 0
+        if a.step is None:
+            deps = [x for x in rows if not proj or str(x.get("project") or "") == proj]
+            step = len(deps) + 1
+        else:
+            step = int(a.step)
+        category = str(a.category or "").strip()
+        if category not in TRACE_CATEGORIES:
+            emit({"ok": False, "error": "BAD_CATEGORY", "detail": category,
+                  "hint": f"category 须为 {', '.join(TRACE_CATEGORIES)}"})
+            return 1
+        passed = False
+        if a.passed is not None:
+            passed = _flag(a.passed)
+        if a.failed:
+            passed = False
+        entry = {
+            "ts": _dt.datetime.now().isoformat(timespec="seconds"),
+            "project": proj,
+            "revision": int(revision),
+            "step": step,
+            "tool": str(a.tool or ""),
+            "category": category,
+            "gate": str(a.gate or ""),
+            "passed": bool(passed),
+            "duration_ms": round(float(a.duration_ms or 0), 2),
+            "note": str(a.note or ""),
+        }
+        try:
+            os.makedirs(os.path.dirname(os.path.abspath(path)) or ".", exist_ok=True)
+            with open(path, "a", encoding="utf-8") as f:
+                f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        except OSError as exc:
+            emit({"ok": False, "error": "WRITE_FAILED", "path": path, "detail": str(exc)})
+            return 1
+        emit({"ok": True, "cmd": "trace", "trace_file": path, "file": path,
+              "entries": len(rows) + 1, "entry": entry})
+        return 0
+
+    if a.cmd == "trace-summary":
+        rows = _load_trace(a.trace_file)
+        if a.project:
+            rows = [x for x in rows if str(x.get("project") or "") == a.project]
+        summary = _trace_summary(rows)
+        summary["trace_file"] = a.trace_file
+        summary["file"] = a.trace_file
+        if a.project:
+            summary["project"] = a.project
+        emit(summary)
+        return 0
+
     paths = a.paths if a.cmd == "compare" else [a.path]
     for x in paths:
         if not os.path.isfile(x):

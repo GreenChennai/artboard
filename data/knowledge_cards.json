@@ -243,6 +243,17 @@
       "why": "配合 tools/material-viewer/ Web 3D 分层材质浏览器进行多图层材质映射与物理光影检视"
     },
     {
+      "id": "arachne-3d-bridge",
+      "label": "Arachne 原生 3D 材质精修（进程外 Rust CLI 桥接）",
+      "keywords": ["arachne", "原生3d", "3d材质精修", "材质修订", "arcd", "exr", "多材质对比", "studio run", "material set", "compare-materials", "3d预览"],
+      "formats": [],
+      "handbooks": [
+        "references/3d-arachne-bridge.md",
+        "references/depth-3d.md"
+      ],
+      "why": "进程外调用本机 Arachne CLI 进行 3D 材质生成、乐观锁修订与多材质对比；未安装时优雅降级到 three_studio.py / material-viewer"
+    },
+    {
       "id": "gzh-cover-deep",
       "label": "公众号双封面深度精修",
       "keywords": ["公众号封面", "双封面", "头条封面", "次条封面", "gzh-cover"],

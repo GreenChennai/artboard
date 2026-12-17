@@ -30,6 +30,25 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _px_core as core  # noqa: E402
 import _px_layer as LAYER  # noqa: E402
 import _px_recipe as R  # noqa: E402
+import _cli_contract as contract  # noqa: E402
+
+PIXEL_SCHEMA = {
+    "name": "pixel.py", "description": "像素级读取/采样/修改工具（blend / ops / recipe / deps）",
+    "usage": "pixel.py <op> --in <img> -o <out> [--params JSON] [--mask …] [--allow-degrade]",
+    "subcommands": ["blend", "ops", "recipe validate|run|batch|save", "deps"],
+    "flags": ["--schema", "--example", "--brief"],
+    "output": {"ok": "bool", "cmd": "str", "out": "str", "degraded": "list"},
+    "exit_codes": {"0": "成功", "1": "业务失败", "2": "参数错误", "3": "依赖缺失"},
+}
+PIXEL_EXAMPLE = {
+    "commands": [
+        "python scripts/pixel.py blend --in base.png --top glow.png --mode screen -o out.png",
+        "python scripts/pixel.py levels --in src.jpg -o out.png --params '{\"black\":0.04,\"gamma\":1.05,\"white\":0.96}'",
+        "python scripts/pixel.py recipe validate rec.json",
+        "python scripts/pixel.py deps",
+        "python scripts/pixel.py --schema",
+    ]
+}
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -217,6 +236,10 @@ def main(argv=None) -> int:
         except Exception:
             pass
     argv = list(sys.argv[1:] if argv is None else argv)
+    handled, argv, _flags = contract.prehandle_argv(
+        argv, script="pixel.py", schema=PIXEL_SCHEMA, example=PIXEL_EXAMPLE)
+    if handled is not None:
+        return handled
     if not argv:
         core.emit({"ok": False, "cmd": "pixel", "error": "USAGE",
                    "hint": "pixel.py <op> --in x.jpg -o y.png [--params '{}'] [--mask …];"

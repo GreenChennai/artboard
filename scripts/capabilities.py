@@ -37,7 +37,8 @@ def detect(agent_native: bool = False, skill_mcp: bool = False) -> dict:
     from _runtime import discover
     local = discover()
     bins = {"codex": bool(shutil.which("codex")), "ffmpeg": local['ffmpeg']['available'],
-            "kiln": local['kiln_cli_exe']['available'], "chromium": local['chromium']['available']}
+            "kiln": local['kiln_cli_exe']['available'], "chromium": local['chromium']['available'],
+            "arachne": local['arachne_cli']['available']}
     gen = [p for p in ("openai", "gemini", "seedream", "together") if keys[p]]
     if agent_native:
         route = "agent-native"

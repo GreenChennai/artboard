@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-ACL--1.0-1f2328" alt="License: ACL-1.0"></a>
-  <img src="https://img.shields.io/badge/version-2.2.6-d6402c" alt="version 2.2.6">
+  <img src="https://img.shields.io/badge/version-2.2.7-d6402c" alt="version 2.2.7">
   <a href="https://github.com/GreenChennai/Kiln/releases"><img src="https://img.shields.io/badge/Kiln-v0.16.0-0088cc" alt="Kiln v0.16.0"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-1f2328" alt="python 3.10+">
 </p>
@@ -21,6 +21,8 @@
 - **视觉素材协同**：角色插画、主视觉与摄影底图由 AI 生图或授权图库提供；环境具备生图能力时自动调用，不具备时输出中英双语提示词卡，回传后无缝合成。
 
 入口路由与十条硬铁律见 [SKILL.md](SKILL.md)。
+
+> **v2.2.7 新增**：`--mode fast|deep` 快慢双轨路由（轻量任务秒级拼装，专项任务按需深读 12 册分册）；`tools/material-viewer/` 离线 Three.js 3D 分层材质浏览器（闪卡/镭射/炫彩/星点/闪光/烫金 6 大工艺 + 多光照预演）；`scripts/svg_painter.py` 纯 SVG 笔触引擎（Sfumato V2 残差罩染，零位图）；公众号 `1600×478` 手机端零缝隙一体双封面标准与 `seamless-proof` 真机缩略图实测；二次元/饭圈 9 项特种印刷工艺与三本权威手册。
 
 ---
 

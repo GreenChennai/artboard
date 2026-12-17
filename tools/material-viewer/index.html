@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>Artboard Material Lab · 3D 分层材质浏览器</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0d12'/%3E%3Cpath d='M32 9l5.6 17.4L55 32l-17.4 5.6L32 55l-5.6-17.4L9 32l17.4-5.6z' fill='%23e2c275'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/three.module.min.js",
+        "three/addons/": "/vendor/three/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M16 3l2.9 10.1L29 16l-10.1 2.9L16 29l-2.9-10.1L3 16l10.1-2.9z"/></svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-kicker">ARTBOARD · MATERIAL LAB</div>
+          <div class="brand-title">3D 材质工作台 <span>V2.2.7</span></div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="status-pill" id="statusPill"><i></i><span>初始化中</span></div>
+        <button class="tool-btn" id="btnReset" type="button" title="复位相机视角">
+          <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>
+          <span>复位视角</span>
+        </button>
+        <button class="tool-btn" id="btnSweep" type="button" title="自动扫光">
+          <svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3.2"/></svg>
+          <span>自动扫光</span>
+        </button>
+        <button class="tool-btn" id="btnSnapshot" type="button" title="导出当前 3D 预览 PNG">
+          <svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>
+          <span>导出 PNG</span>
+        </button>
+        <button class="tool-btn accent" id="btnSave" type="button" title="保存材质与灯光预设 JSON">
+          <svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 14h8v7H8z"/></svg>
+          <span>保存预设</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="stage-shell" id="stageShell">
+        <div class="stage" id="stage">
+          <canvas id="scene"></canvas>
+          <div class="stage-vignette" aria-hidden="true"></div>
+          <div class="stage-grain" aria-hidden="true"></div>
+
+          <div class="stage-head">
+            <div class="stage-eyebrow"><span class="live-dot"></span> LIVE MATERIAL PREVIEW</div>
+            <h1 id="stageTitle">Astral Voyage</h1>
+            <p id="stageSub">Ticket · 4 layers · Studio softbox</p>
+          </div>
+
+          <div class="light-badge" id="lightBadge">
+            <span class="lb-swatch" id="lbSwatch"></span>
+            <span><b>STUDIO</b><em>商业柔光影棚</em></span>
+          </div>
+
+          <div class="stage-toolbar">
+            <button class="stage-btn active" id="btnOrbit" type="button" title="自动巡航">
+              <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-13.5 5.8M4 12a8 8 0 0 1 13.5-5.8"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>
+              <span>Auto Orbit</span>
+            </button>
+            <button class="stage-btn icon-only" id="btnZoomOut" type="button" title="缩小">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4M8 11h6"/></svg>
+            </button>
+            <button class="stage-btn icon-only" id="btnZoomIn" type="button" title="放大">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4M8 11h6M11 8v6"/></svg>
+            </button>
+            <div class="gesture-hint">左键旋转 · 滚轮缩放 · 右键平移</div>
+          </div>
+
+          <div class="stage-progress" id="stageProgress">
+            <div class="spinner"></div>
+            <span>正在构建光场与材质…</span>
+          </div>
+
+          <div class="drop-overlay" id="dropOverlay">
+            <div class="drop-card">
+              <div class="drop-icon">
+                <svg viewBox="0 0 48 48"><path d="M24 8v22M15 17l9-9 9 9"/><path d="M8 29v8a4 4 0 0 0 4 4h24a4 4 0 0 0 4-4v-8"/></svg>
+              </div>
+              <h3>释放以导入图层</h3>
+              <p>多张透明 PNG 将自动叠层；单张海报将作为完整印面</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel" id="panel">
+        <div class="panel-grip" id="panelGrip" aria-hidden="true"><span></span></div>
+        <div class="panel-head">
+          <div>
+            <div class="panel-kicker">WORKBENCH / 工作台</div>
+            <h2>材质与光场</h2>
+          </div>
+          <button class="panel-collapse" id="btnCollapse" type="button" title="收起面板">
+            <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+
+        <div class="panel-scroll" id="panelScroll">
+          <section class="panel-section">
+            <div class="section-title"><span>01</span><b>载体形态</b><em>CARRIER</em></div>
+            <div class="carrier-grid" id="carrierGrid"></div>
+          </section>
+
+          <section class="panel-section">
+            <div class="section-title"><span>02</span><b>灯光环境</b><em>LIGHTING</em></div>
+            <div class="light-grid" id="lightGrid"></div>
+            <div class="env-note" id="envNote">柔光箱主光 + 冷调辅光 + 背部轮廓光</div>
+          </section>
+
+          <section class="panel-section">
+            <div class="section-title">
+              <span>03</span><b>分层材质</b><em>LAYERS</em>
+              <div class="title-actions">
+                <button class="mini-action accent" id="btnImport" type="button" title="导入 PNG 图层">
+                  <svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 8.5L12 4l4.5 4.5"/><path d="M4 15v4h16v-4"/></svg>
+                  导入
+                </button>
+                <button class="mini-action" id="btnReloadDemo" type="button" title="恢复内置 Demo">
+                  <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.5 6.3M20 5v6h-6"/></svg>
+                  Demo
+                </button>
+              </div>
+            </div>
+            <div class="layer-list" id="layerList"></div>
+            <div class="layer-empty" id="layerEmpty" hidden>
+              <p>还没有图层。拖入透明 PNG，或点击「导入」。</p>
+            </div>
+          </section>
+
+          <section class="panel-section">
+            <div class="section-title"><span>04</span><b>舞台参数</b><em>STAGE</em></div>
+            <div class="stage-controls">
+              <label class="range-field">
+                <span class="rf-top"><b>曝光</b><em>Exposure</em><output id="exposureOut">1.05</output></span>
+                <input type="range" id="exposureRange" min="0.65" max="1.6" step="0.01" value="1.05">
+              </label>
+              <label class="range-field">
+                <span class="rf-top"><b>环境反射</b><em>Env Reflection</em><output id="envOut">100%</output></span>
+                <input type="range" id="envRange" min="0.3" max="1.8" step="0.01" value="1">
+              </label>
+              <div class="toggle-line">
+                <div><b>分层视差</b><em>Layer Parallax</em></div>
+                <button class="switch active" id="btnParallax" type="button" role="switch" aria-checked="true"><span></span></button>
+              </div>
+            </div>
+          </section>
+
+          <footer class="panel-footer">
+            <div class="offline-chip"><i></i>100% OFFLINE · THREE.JS r187</div>
+            <p>拖入 PNG 可直接替换印面。所有 shader 与素材均在本机运行，不请求任何外网资源。</p>
+          </footer>
+        </div>
+      </aside>
+    </main>
+
+    <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+    <!-- Region Mask Studio -->
+    <div class="mask-modal" id="maskModal" aria-hidden="true">
+      <div class="mask-backdrop" id="maskBackdrop"></div>
+      <div class="mask-shell" role="dialog" aria-modal="true" aria-labelledby="maskTitle">
+        <header class="mask-head">
+          <div class="mask-title">
+            <span class="mask-kicker">REGION MASK STUDIO</span>
+            <h2 id="maskTitle">分区材质遮罩绘制器</h2>
+            <p id="maskLayerName">—</p>
+          </div>
+          <div class="mask-legend">
+            <span><i class="lg-white"></i>白色 = 工艺生效</span>
+            <span><i class="lg-black"></i>黑色 = 保留原画</span>
+          </div>
+          <button class="mask-close" id="maskClose" type="button" aria-label="关闭">
+            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </header>
+        <div class="mask-body">
+          <div class="mask-canvas-wrap" id="maskCanvasWrap">
+            <div class="mask-checker"></div>
+            <canvas id="maskCanvas"></canvas>
+            <div class="mask-brush-preview" id="maskBrushPreview"></div>
+            <div class="mask-empty" id="maskEmpty">请选择图层</div>
+          </div>
+          <aside class="mask-tools">
+            <div class="mt-group">
+              <div class="mt-label">绘制工具 <em>TOOL</em></div>
+              <div class="tool-grid">
+                <button class="mask-tool active" data-tool="brush" type="button">
+                  <svg viewBox="0 0 24 24"><path d="M4 20c2.5.3 4-.4 4.8-2.4.7-1.7 1.3-2.6 3.1-2.8L20 6.5 17.5 4 9.3 12.1c-.2 1.8-1.1 2.4-2.8 3.1C4.5 16 3.7 17.5 4 20z"/></svg>
+                  <span>画笔</span>
+                </button>
+                <button class="mask-tool" data-tool="rect" type="button">
+                  <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1.5"/></svg>
+                  <span>矩形</span>
+                </button>
+                <button class="mask-tool" data-tool="wand" type="button">
+                  <svg viewBox="0 0 24 24"><path d="M14 4l6 6M12.5 7.5l4 4M4 20l8-8"/><path d="M18 14v3M16.5 15.5h3M6 5v3M4.5 6.5h3"/></svg>
+                  <span>魔棒</span>
+                </button>
+              </div>
+            </div>
+            <div class="mt-group">
+              <div class="mt-label">绘制模式 <em>MODE</em></div>
+              <div class="segmented">
+                <button class="seg active" data-mode="paint" type="button">添加</button>
+                <button class="seg" data-mode="erase" type="button">擦除</button>
+              </div>
+            </div>
+            <label class="range-field compact">
+              <span class="rf-top"><b>笔刷尺寸</b><em>Size</em><output id="brushSizeOut">46 px</output></span>
+              <input type="range" id="brushSize" min="4" max="220" step="1" value="46">
+            </label>
+            <label class="range-field compact" id="toleranceField">
+              <span class="rf-top"><b>魔棒容差</b><em>Tolerance</em><output id="toleranceOut">34</output></span>
+              <input type="range" id="tolerance" min="4" max="140" step="1" value="34">
+            </label>
+            <div class="mt-group">
+              <div class="mt-label">快捷操作 <em>ACTIONS</em></div>
+              <div class="mask-action-grid">
+                <button class="mask-action" id="btnInvert" type="button">反选</button>
+                <button class="mask-action" id="btnClearMask" type="button">清空</button>
+                <button class="mask-action" id="btnFillMask" type="button">全选</button>
+                <button class="mask-action" id="btnUndoMask" type="button">撤销</button>
+              </div>
+            </div>
+            <div class="mask-tip">
+              <b>局部工艺提示</b>
+              <p>白色区域会应用当前图层的工艺材质。把同一图层复制两次并绘制不同遮罩，就能在单张印面上实现烫金 + 镭射的分区组合。</p>
+            </div>
+            <div class="mask-actions">
+              <button class="btn-ghost" id="maskCancel" type="button">取消</button>
+              <button class="btn-accent" id="maskApply" type="button">应用遮罩</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" multiple hidden>
+    <input type="file" id="maskFileInput" accept="image/png,image/jpeg,image/webp" hidden>
+
+    <div class="custom-menu" id="customMenu" hidden></div>
+  </div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

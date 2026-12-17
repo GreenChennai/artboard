@@ -1,6 +1,6 @@
 {
   "_comment": "generated, do not edit — 由 scripts/gen_script_index.py 重建",
-  "generated_at": "2026-12-17",
+  "generated_at": "2026-12-18",
   "scripts": [
     {
       "name": "_config.py",
@@ -213,11 +213,13 @@
       "name": "acg_craft.py",
       "group": "脚本",
       "internal": false,
-      "purpose": "二次元二创海报与谷子周边图像处理工具箱（抠图 / 双层贴纸描边 / 残影 / 装饰 SVG / 镭射与专色版）。",
+      "purpose": "二次元二创海报与谷子周边图像处理工具箱（抠图 / 双层贴纸描边 / 残影 / 装饰 SVG / 镭射与专色分版 / 邮票刀模 / 新艺术星盘 / 吧唧3D拱面 ",
       "used_by": [
         "README.md",
+        "SKILL.md",
         "docs/scripts.md",
         "references/formats/acg-merch.md",
+        "references/formats/fandom-support.md",
         "references/styles/acg-doujin.md"
       ]
     },
@@ -404,6 +406,7 @@
       "internal": false,
       "purpose": "artboard H5 交互页机检(模式 H;规范见 references/h5-interactive.md)。",
       "used_by": [
+        "SKILL.md",
         "docs/scripts.md",
         "references/h5-interactive.md"
       ]
@@ -562,6 +565,7 @@
       "internal": false,
       "purpose": "artboard 复刻比对:参考图 vs 复刻导出图并排拼接,供视觉逐项核对。",
       "used_by": [
+        "SKILL.md",
         "docs/glossary.md",
         "docs/scripts.md",
         "references/compositing-and-tactile-craft.md",
@@ -640,7 +644,7 @@
       "name": "context_engine.py",
       "group": "脚本",
       "internal": false,
-      "purpose": "artboard V2.2.4 动态按需上下文拼装与增量热切换引擎。",
+      "purpose": "artboard V2.2.7 快慢双轨动态上下文拼装、深度分册路由与增量热切换引擎。",
       "used_by": [
         "SKILL.md",
         "docs/scripts.md",
@@ -727,7 +731,6 @@
         "references/depth-3d.md",
         "references/export.md",
         "references/formats/a4p.md",
-        "references/formats/acg-merch.md",
         "references/formats/card.md",
         "references/formats/gzh-cover.md",
         "references/formats/ppt.md",
@@ -911,6 +914,7 @@
       "purpose": "公众号文章排版器:Markdown → 微信公众号编辑器可直接粘贴的全内联样式 HTML。",
       "used_by": [
         "README.md",
+        "SKILL.md",
         "docs/gzh-cover-v2-plan.md",
         "docs/gzh-guide.md",
         "docs/gzh-spec-summary.md",
@@ -928,6 +932,7 @@
       "purpose": "微信公众号双封面工作站:一次设计,三张产物(主封面/次条/合并预览图)。",
       "used_by": [
         "README.md",
+        "SKILL.md",
         "docs/gzh-cover-v2-plan.md",
         "docs/gzh-guide.md",
         "docs/scripts.md",
@@ -1152,7 +1157,6 @@
       "internal": false,
       "purpose": "artboard 二维码工具:生成(品牌色/内嵌 logo)+ 解析(本地 zxing,URL 走草料 API)。",
       "used_by": [
-        "SKILL.md",
         "docs/scripts.md",
         "references/china-aesthetic-system.md",
         "references/formats/a4p.md",
@@ -1170,7 +1174,8 @@
       "purpose": "artboard V2.2.4 极速高清渲染 + 同页 DOM 溢出检测合体工具。",
       "used_by": [
         "SKILL.md",
-        "docs/scripts.md"
+        "docs/scripts.md",
+        "references/styles/acg-doujin.md"
       ]
     },
     {
@@ -1361,6 +1366,18 @@
         "README.md",
         "docs/scripts.md",
         "references/map-studio.md"
+      ]
+    },
+    {
+      "name": "svg_painter.py",
+      "group": "脚本",
+      "internal": false,
+      "purpose": "artboard 纯 SVG 笔触绘图程序（v2.2.7）。",
+      "used_by": [
+        "README.md",
+        "SKILL.md",
+        "docs/scripts.md",
+        "references/svg-brushstroke-painting.md"
       ]
     },
     {

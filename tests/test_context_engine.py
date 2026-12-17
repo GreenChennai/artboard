@@ -111,6 +111,50 @@ class TestContextEngineV224(unittest.TestCase):
             self.assertEqual(p3["changed_fields"], ["mood"])
             self.assertGreater(p3["saved_pct"], 50.0)
 
+    def test_v227_dual_track_routing(self) -> None:
+        # 1. Fast track recommended for simple commercial poster
+        rc_f, out_f, err_f = run_engine(
+            "route",
+            "--brief", "咖啡店夏日新品海报",
+            "--format", "poster",
+            "--style", "现代商业海报",
+            "--mode", "fast",
+            "--json",
+        )
+        self.assertEqual(rc_f, 0, err_f)
+        df = json.loads(out_f)
+        self.assertTrue(df["ok"])
+        self.assertEqual(df["recommended_track"], "fast")
+
+        # 2. Deep track auto-detected for ACG laser ticket & pure SVG painting
+        rc_a, out_a, err_a = run_engine(
+            "route",
+            "--brief", "第五人格同人 70x210mm 双面逆向银镭射票",
+            "--format", "acg_merch",
+            "--style", "二次元同人",
+            "--json",
+        )
+        self.assertEqual(rc_a, 0, err_a)
+        da = json.loads(out_a)
+        self.assertEqual(da["recommended_track"], "deep")
+        hb_paths = [h["path"] for h in da["handbooks"]]
+        self.assertIn("references/formats/acg-merch.md", hb_paths)
+        self.assertIn("references/styles/acg-doujin.md", hb_paths)
+
+        # 3. Compile --mode deep emits handbook reading list
+        rc_d, out_d, err_d = run_engine(
+            "compile",
+            "--mode", "deep",
+            "--brief", "纯 SVG 笔触复刻蒙娜丽莎油画",
+            "--format", "svg_painting",
+            "--json",
+        )
+        self.assertEqual(rc_d, 0, err_d)
+        dd = json.loads(out_d)
+        self.assertEqual(dd["track"], "deep")
+        self.assertIn("references/svg-brushstroke-painting.md", dd["deep_handbooks"])
+        self.assertIn("深度分册路由", dd["prompt"])
+
 
 if __name__ == "__main__":
     unittest.main()

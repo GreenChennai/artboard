@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "title": "Astral Voyage · Midnight Atelier",
+  "carrier": "ticket",
+  "size": [
+    640,
+    1920
+  ],
+  "aspect": 0.333333,
+  "background": "#060814",
+  "layers": [
+    {
+      "id": "bg",
+      "name": "Midnight Atlas",
+      "nameZh": "午夜星图底纹",
+      "file": "bg.png",
+      "z": 0.0,
+      "material": "matte-paper",
+      "opacity": 1.0,
+      "strength": 0.3,
+      "metalness": 0.1,
+      "scale": 1.0,
+      "relief": 0.1,
+      "mask": null,
+      "thumb": "bg.png"
+    },
+    {
+      "id": "hero",
+      "name": "Astral Envoy",
+      "nameZh": "星界使者立绘",
+      "file": "hero.png",
+      "z": 0.34,
+      "material": "shimmer",
+      "opacity": 1.0,
+      "strength": 0.46,
+      "metalness": 0.05,
+      "scale": 1.0,
+      "relief": 0.18,
+      "mask": null,
+      "thumb": "hero.png"
+    },
+    {
+      "id": "frame",
+      "name": "Champagne Filigree",
+      "nameZh": "香槟金新艺术花框",
+      "file": "frame_foil.png",
+      "z": 0.7,
+      "material": "gold-foil",
+      "opacity": 1.0,
+      "strength": 0.82,
+      "metalness": 0.96,
+      "scale": 1.0,
+      "relief": 0.55,
+      "mask": "mask_foil.png",
+      "metal": "champagne",
+      "processOptions": {
+        "holoPattern": "rainbow"
+      },
+      "thumb": "frame_foil.png"
+    },
+    {
+      "id": "sparkles",
+      "name": "Star Dust",
+      "nameZh": "星尘双闪装饰",
+      "file": "sparkles.png",
+      "z": 1.0,
+      "material": "star-glitter",
+      "opacity": 1.0,
+      "strength": 0.86,
+      "metalness": 0.3,
+      "scale": 1.0,
+      "relief": 0.12,
+      "mask": null,
+      "metal": "silver",
+      "thumb": "sparkles.png"
+    }
+  ]
+}

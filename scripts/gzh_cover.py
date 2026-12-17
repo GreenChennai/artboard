@@ -3602,11 +3602,300 @@ def main() -> int:
     pl = sub.add_parser("layouts", help="列 6 套版式族与适用文案形态(同 new --list-layouts)")
     pl.set_defaults(func=lambda a: (print(_GL.layout_list_text()), 0)[1])
 
+    ps = sub.add_parser("seamless-proof",
+                        help="纯 PIL 离线自检:零缝隙双封面原稿→900/1283 精确裁切+手机端三层实测图")
+    ps.add_argument("--input", required=True,
+                    help="单图零缝隙双封面原稿(如 1600×478 或 @2x 3200×956)")
+    ps.add_argument("--outdir", default="", help="输出目录(默认与输入图同目录)")
+    ps.add_argument("--title", default="公众号双封面手机真机实测",
+                    help="手机模拟卡片里的文章标题(仅用于检验图,不改变裁切)")
+    ps.set_defaults(func=cmd_seamless_proof)
+
     args = p.parse_args()
     if getattr(args, "list_layouts", False):
         print(_GL.layout_list_text())
         return 0
     return args.func(args)
+
+
+def cmd_seamless_proof(args) -> int:
+    """零缝隙双封面原稿 → 主/次条精确裁切 + 手机端三层实景检验图(纯 PIL,离线)。"""
+    src = os.path.abspath(args.input)
+    if not os.path.isfile(src):
+        return fail("INPUT_NOT_FOUND",
+                    "传 1600×478 或 @2x 3200×956 的零缝隙双封面原稿(PNG/JPEG/WebP)",
+                    input=src)
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except Exception as exc:  # noqa: BLE001
+        return fail("PIL_MISSING", "pip install pillow", detail=str(exc))
+
+    try:
+        with Image.open(src) as im:
+            im.load()
+            base = im.convert("RGB")
+    except Exception as exc:  # noqa: BLE001
+        return fail("IMAGE_UNREADABLE", "确认文件是有效图片且未损坏", input=src, detail=str(exc))
+    W, H = base.size
+    if W < 2 or H < 2:
+        return fail("IMAGE_TOO_SMALL", "原稿至少 2×2 像素", size=[W, H])
+
+    target_ratio = 1283 / 383
+    ratio = W / H
+    ratio_warning = ""
+    if abs(ratio - target_ratio) > target_ratio * 0.05:
+        ratio_warning = (f"宽高比 {ratio:.3f} 偏离 1283/383≈{target_ratio:.3f} 超过 ±5%;"
+                         "分界线仍按 900/1283 精确切分,请先确认原稿确为零缝隙双封面拼接")
+
+    split_x = int(round(W * 900 / 1283))
+    split_x = max(1, min(W - 1, split_x))
+
+    outdir = os.path.abspath(args.outdir) if args.outdir else os.path.dirname(src)
+    try:
+        os.makedirs(outdir, exist_ok=True)
+    except OSError as exc:
+        return fail("OUTDIR_UNWRITABLE", "换一个可写目录", outdir=outdir, detail=str(exc))
+
+    main_img = base.crop((0, 0, split_x, H))
+    sub_img = base.crop((split_x, 0, W, H))
+    main_path = os.path.join(outdir, "cover-main.png")
+    sub_path = os.path.join(outdir, "cover-sub.png")
+    proof_path = os.path.join(outdir, "mobile-proof.jpg")
+    try:
+        main_img.save(main_path, "PNG")
+        sub_img.save(sub_path, "PNG")
+    except OSError as exc:
+        return fail("WRITE_FAILED", "检查输出目录权限", outdir=outdir, detail=str(exc))
+
+    bold_file = os.path.join(SKILL_DIR, "fonts", "alimama-shuheiti", "AlimamaShuHeiTi-Bold.ttf")
+    regular_file = os.path.join(SKILL_DIR, "fonts", "misans", "MiSans-Regular.ttf")
+
+    def _load_font(size: int, bold: bool = False):
+        for path in ([bold_file, regular_file] if bold else [regular_file, bold_file]):
+            if os.path.isfile(path):
+                try:
+                    return ImageFont.truetype(path, size)
+                except Exception:  # noqa: BLE001
+                    continue
+        try:
+            return ImageFont.load_default(size=size)
+        except Exception:  # noqa: BLE001
+            try:
+                return ImageFont.load_default()
+            except Exception:  # noqa: BLE001
+                return None
+
+    def _tw(target_draw, text, font):
+        try:
+            return int(target_draw.textlength(text, font=font))
+        except Exception:  # noqa: BLE001
+            return len(str(text)) * 10
+
+    def _draw(target_draw, xy, text, font, fill):
+        try:
+            target_draw.text(xy, text, font=font, fill=fill)
+        except Exception:  # noqa: BLE001
+            try:
+                fallback = str(text).encode("ascii", "ignore").decode("ascii")
+                target_draw.text(xy, fallback or "...", font=font, fill=fill)
+            except Exception:  # noqa: BLE001
+                pass
+
+    def _clip(target_draw, text, font, max_w):
+        if _tw(target_draw, text, font) <= max_w:
+            return text
+        out = ""
+        for ch in text:
+            if _tw(target_draw, out + ch + "…", font) > max_w:
+                break
+            out += ch
+        return out + "…" if out else text[:1]
+
+    def _wrap(target_draw, text, font, max_w, max_lines):
+        lines, cur = [], ""
+        for ch in str(text):
+            if ch == "\n":
+                lines.append(cur)
+                cur = ""
+            elif cur and _tw(target_draw, cur + ch, font) > max_w:
+                lines.append(cur)
+                cur = ch
+            else:
+                cur += ch
+        if cur or not lines:
+            lines.append(cur)
+        if len(lines) > max_lines:
+            lines = lines[:max_lines - 1] + [
+                _clip(target_draw, "".join(lines[max_lines - 1:]), font, max_w)]
+        return lines
+
+    resample = getattr(Image, "Resampling", Image).LANCZOS
+    bg = (243, 245, 248)
+    panel = (255, 255, 255)
+    border = (228, 231, 236)
+    ink = (24, 26, 28)
+    muted = (122, 128, 136)
+    marker = (227, 73, 72)
+    brand = (7, 193, 96)
+
+    CW, PAD = 1360, 40
+    INNER = CW - 2 * PAD
+    full_w = INNER
+    full_h = max(1, round(H * full_w / W))
+
+    crop_h = 250
+    scale2 = crop_h / H
+    if round(split_x * scale2) + round((W - split_x) * scale2) + 24 > INNER:
+        scale2 = (INNER - 24) / W
+        crop_h = max(1, round(H * scale2))
+    crop_main_w = max(1, round(split_x * scale2))
+    crop_sub_w = max(1, round((W - split_x) * scale2))
+
+    feed_w = 360
+    feed_im_w = feed_w - 24
+    feed_im_h = max(1, round(feed_im_w * H / split_x))
+    feed_h = 50 + feed_im_h + 12 + 44 + 10 + 18 + 14
+    chat_w, chat_h = 300, 120
+    mini_w, mini_h = 250, 96
+    cards_h = max(feed_h, chat_h, mini_h)
+
+    title_y = 36
+    sub_y = title_y + 34
+    s1_label_y = sub_y + 24
+    s1_img_top = s1_label_y + 26 + 20
+    s1_img_bottom = s1_img_top + full_h
+    s2_label_y = s1_img_bottom + 20 + 30
+    s2_img_top = s2_label_y + 26 + 22
+    s2_img_bottom = s2_img_top + crop_h
+    s3_label_y = s2_img_bottom + 32
+    s3_top = s3_label_y + 26
+    s3_bottom = s3_top + cards_h
+    footer_y = s3_bottom + 26 + 30
+    total_h = footer_y + 26 + 36
+
+    canvas = Image.new("RGB", (CW, max(total_h, 200)), bg)
+    draw = ImageDraw.Draw(canvas)
+
+    title_font = _load_font(24, bold=True)
+    sub_font = _load_font(14)
+    label_font = _load_font(19, bold=True)
+    caption_font = _load_font(12)
+    note_font = _load_font(13)
+    card_title_font = _load_font(16, bold=True)
+    card_meta_font = _load_font(11)
+    chat_title_font = _load_font(13, bold=True)
+    mini_title_font = _load_font(11, bold=True)
+    brand_font = _load_font(13, bold=True)
+
+    def _panel(box, radius=12, fill=panel, outline=border):
+        try:
+            draw.rounded_rectangle(box, radius=radius, fill=fill, outline=outline, width=1)
+        except Exception:  # noqa: BLE001
+            draw.rectangle(box, fill=fill, outline=outline, width=1)
+
+    def _paste(img, x, y, w, h):
+        w, h = max(1, w), max(1, h)
+        try:
+            piece = img.resize((w, h), resample)
+        except Exception:  # noqa: BLE001
+            piece = img.resize((w, h))
+        canvas.paste(piece, (x, y))
+
+    _draw(draw, (PAD, title_y), "零缝隙双封面 · 手机端实景检验", title_font, ink)
+    _draw(draw, (PAD, sub_y),
+          f"{W}×{H}  ·  分界线 x={split_x} = round(W×900/1283)  ·  {os.path.basename(src)}",
+          sub_font, muted)
+
+    _draw(draw, (PAD, s1_label_y),
+          f"① 全幅零缝隙原稿 + 图外上下分界三角标(x = {split_x})", label_font, ink)
+    _paste(base, PAD, s1_img_top, full_w, full_h)
+    draw.rectangle((PAD, s1_img_top, PAD + full_w, s1_img_bottom), outline=border, width=1)
+    split_px = PAD + round(full_w * split_x / W)
+    draw.polygon([(split_px - 9, s1_img_top - 2), (split_px + 9, s1_img_top - 2),
+                  (split_px, s1_img_top - 18)], fill=marker)
+    draw.polygon([(split_px - 9, s1_img_bottom + 2), (split_px + 9, s1_img_bottom + 2),
+                  (split_px, s1_img_bottom + 18)], fill=marker)
+    _draw(draw, (min(split_px + 14, PAD + full_w - 130), s1_img_top - 18),
+          f"x={split_x}(900/1283)", caption_font, marker)
+    dash_y = s1_img_top
+    while dash_y < s1_img_bottom:
+        draw.line((split_px, dash_y, split_px, min(dash_y + 5, s1_img_bottom)),
+                  fill=marker, width=1)
+        dash_y += 10
+
+    _draw(draw, (PAD, s2_label_y),
+          "② 独立裁切产物:cover-main.png(左·主封面)/ cover-sub.png(右·次条)",
+          label_font, ink)
+    _draw(draw, (PAD, s2_img_top - 22),
+          f"左 · 0..{split_x}({crop_main_w}×{crop_h})", caption_font, muted)
+    sub_x = PAD + crop_main_w + 24
+    _draw(draw, (sub_x, s2_img_top - 22),
+          f"右 · {split_x}..{W}({crop_sub_w}×{crop_h})", caption_font, muted)
+    _paste(main_img, PAD, s2_img_top, crop_main_w, crop_h)
+    draw.rectangle((PAD, s2_img_top, PAD + crop_main_w, s2_img_top + crop_h),
+                   outline=border, width=1)
+    _paste(sub_img, sub_x, s2_img_top, crop_sub_w, crop_h)
+    draw.rectangle((sub_x, s2_img_top, sub_x + crop_sub_w, s2_img_top + crop_h),
+                   outline=border, width=1)
+
+    _draw(draw, (PAD, s3_label_y),
+          "③ 手机端真实尺寸模拟(px 原尺寸):信息流 360 · 聊天转发 88×88 · 极限缩略 64×64",
+          label_font, ink)
+
+    fx, fy = PAD, s3_top
+    _panel((fx, fy, fx + feed_w, fy + feed_h))
+    draw.ellipse((fx + 16, fy + 14, fx + 44, fy + 42), fill=brand)
+    _draw(draw, (fx + 25, fy + 21), "公", brand_font, panel)
+    _draw(draw, (fx + 52, fy + 15), "公众号", brand_font, ink)
+    _draw(draw, (fx + 52, fy + 32), "刚刚", card_meta_font, muted)
+    _paste(main_img, fx + 12, fy + 50, feed_im_w, feed_im_h)
+    feed_ty = fy + 50 + feed_im_h + 12
+    for line in _wrap(draw, args.title, card_title_font, feed_im_w, 2):
+        _draw(draw, (fx + 12, feed_ty), line, card_title_font, ink)
+        feed_ty += 22
+    _draw(draw, (fx + 12, fy + feed_h - 32), "阅读 10万+  ·  赞  ·  在看",
+          card_meta_font, muted)
+
+    cx = fx + feed_w + 24
+    _panel((cx, fy, cx + chat_w, fy + chat_h))
+    _paste(sub_img, cx + 16, fy + 16, 88, 88)
+    draw.rectangle((cx + 16, fy + 16, cx + 104, fy + 104), outline=border, width=1)
+    chat_ty = fy + 22
+    for line in _wrap(draw, args.title, chat_title_font, chat_w - 140, 2):
+        _draw(draw, (cx + 116, chat_ty), line, chat_title_font, ink)
+        chat_ty += 18
+    _draw(draw, (cx + 116, chat_ty + 4), "公众号", card_meta_font, muted)
+
+    mx = cx + chat_w + 24
+    _panel((mx, fy, mx + mini_w, fy + mini_h))
+    _paste(sub_img, mx + 16, fy + 16, 64, 64)
+    draw.rectangle((mx + 16, fy + 16, mx + 80, fy + 80), outline=border, width=1)
+    mini_ty = fy + 22
+    for line in _wrap(draw, args.title, mini_title_font, mini_w - 106, 2):
+        _draw(draw, (mx + 90, mini_ty), line, mini_title_font, ink)
+        mini_ty += 15
+    _draw(draw, (mx + 90, mini_ty + 2), "公众号", card_meta_font, muted)
+
+    cap_y = s3_bottom + 8
+    _draw(draw, (fx, cap_y), "① 信息流卡片 360px 宽", caption_font, muted)
+    _draw(draw, (cx, cap_y), "② 聊天转发卡片 88×88px", caption_font, muted)
+    _draw(draw, (mx, cap_y), "③ 极限次条/转发缩略图 64×64px", caption_font, muted)
+
+    _draw(draw, (PAD, footer_y),
+          "分界线按 900/1283 精确计算:右侧原样即次条,左侧原样即主封面,两图拼接零白缝;"
+          "红色三角与虚线仅为检验标记,不写入任何产物。", note_font, muted)
+
+    try:
+        canvas.save(proof_path, "JPEG", quality=92, optimize=True)
+    except OSError as exc:
+        return fail("WRITE_FAILED", "检查输出目录权限", outdir=outdir, detail=str(exc))
+
+    payload = {"ok": True, "input": src, "size": [W, H], "split_x": split_x,
+               "main": main_path, "sub": sub_path, "mobile_proof": proof_path}
+    if ratio_warning:
+        payload["ratio_warning"] = ratio_warning
+    emit(payload)
+    return 0
 
 
 if __name__ == "__main__":

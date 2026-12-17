@@ -1,3 +1,11 @@
+## [2.2.7] - 2026-12-18
+
+- **快慢双轨路由**：`SKILL.md` 与 `scripts/context_engine.py` 升级 `--mode fast|deep` 与 `route` 子命令——常规轻量任务继续秒级动态拼装设计包，高复杂度/专项任务按需精准查阅 12 册深度分册，兼顾首轮速度与硬核专项深度。
+- **二次元 / 饭圈物料专项**：完成 72 份真实样本全量拆解与 8 大母题归并，`scripts/acg_craft.py` 扩展至 9 项特种印刷工艺（新增 `spot-plates` / `ticket-die` / `nouveau-frame` / `badge-mockup` / `dither-fx` 及碎玻璃镭射），沉淀 `references/styles/acg-doujin.md`、`references/formats/acg-merch.md`、`references/formats/fandom-support.md` 三本权威手册；6 组 7 页高拟真仿制全员 **≥92/100 PASS（92.0–95.1）**。
+- **Web 端 3D 分层材质浏览器**：新增纯离线 Three.js PBR/GLSL 浏览器 `tools/material-viewer/`，支持分层导入、画笔分区遮罩，以及闪卡/镭射/炫彩/星点/闪光/烫金 6 大特种工艺与多光照 3D 交互预演。
+- **纯 SVG 笔触绘图引擎**：新增 `scripts/svg_painter.py`（Sfumato V2 实时残差罩染 + 零位图/零占位严格 `verify`）与 `references/svg-brushstroke-painting.md`，通过 9/9 单测与 `1200×1600` 8,000 笔触《蒙娜丽莎》基准验证（90/100 PASS）。
+- **公众号手机端零缝隙一体双封面标准反哺**：基于 22 份真实商业案例重构 `references/formats/gzh-cover.md`、`references/gzh-cover-layouts.md` 与 `data/knowledge_cards.json` 为 `1600×478`（`1283×383`）零缝隙单图模式——左大封面强压缩巨字 + 右小封面 2×2 四字占 80%–88% + 零微缩废字；并在 `scripts/gzh_cover.py` 新增 `seamless-proof` 手机真机缩略图实测工具（《城市夜跑》实测 97/100 PASS）。
+
 ## [2.2.6] - 2026-12-17
 
 - **根治单字重伪粗体（Faux Bold）糊笔画与印章溢字**：在 `scripts/quick_render.py` 新增 `faux_bold_alerts`（同页自动捕获单字重字体被设为 `bold/≥600` 且未写 `font-synthesis: none` 的元素）与 `badge-overflow`（捕获固定小高印章/徽章掉字出框）；在 `scripts/context_engine.py` 强制输出 `font-synthesis: none;` 基线，彻底消除楷体/展示体“像路径偏移般发厚糊边”的渲染缺陷。

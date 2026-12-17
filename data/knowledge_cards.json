@@ -1,5 +1,5 @@
 {
-  "version": "2.2.6",
+  "version": "2.2.7",
   "first_principles": [
     "世界观、字形与零伪粗体（铁律）：中英文字体严守同一风格体系；根容器必写 font-synthesis: none; 且单字重字体（含 h1/h2/h3/b/strong）显式写 font-weight: 400，严禁触发浏览器伪粗体导致笔画发厚糊边；暗底 Logo 直接反白融底禁白底贴纸框。",
     "物理落位与无缝衔接：严禁浅底硬贴局部黑拱门块、底座底边平齐稳落展台交界线绝不悬空；长图暗/亮区块优先用 procedural_fx.py torn-paper 真实纤维手撕纸边严丝合缝衔接（绝无双层白缝或廉价数码黑雾渐变）。",
@@ -41,9 +41,12 @@
     },
     "gzh": {
       "label": "公众号双封面",
-      "default_size": "900x383",
+      "default_size": "1600x478",
       "rhythm": [
-        "核心主体与主标题稳落中央 383×383 方形安全框内，两侧自然延展背景氛围，一条画布同时兼容头条与分享缩略图。"
+        "单图零缝隙无缝一体画布（1600×478 / 1283×383 等比，左大封面 x:0..1122 占 70.125%，右小封面 x:1122..1600 占 29.875%），中间绝对零白缝、零显式分割线，供微信后台单图导入后分别左右框选。",
+        "底层背景（渐变、网格、流光带、宣纸肌理等）跨 x=1122 无缝连续延展；前景严格分区——左大封面主视觉与文字止步于 x≤1090（留 ≥30px 裁切安全缓冲，绝不侵入右小封面）。",
+        "手机端极限抗缩思维（绝不做桌面端 Banner/海报排版）：彻底清零一切 10–18px 微缩文字、英文段落、期号、页脚与细碎角标；左大封面只留 2–8 字超粗巨字压缩主标 + 单一高反差主视觉 + 至多 1 条大号高对比色块胶囊副标（6–10 字）。",
+        "右小封面（478×478）彻底去掉人物/复杂主体与副标，主动提纯为 4 字核心词的 2×2 四字格（两字一换行，正向超粗字体占正方形宽高 80%–88%），确保微信聊天转发缩至 64×64px 时 0.5 秒一眼必看清；交付前可用 scripts/gzh_cover.py seamless-proof 输出真机 360px/88px/64px 实测看板。"
       ]
     },
     "default": {
@@ -173,8 +176,119 @@
       "avoid": [
         "避免滥用廉价矢量祥云/灯笼边框，用材质与留白表现东方高级感。"
       ]
+    },
+    "acg-doujin-merch": {
+      "name": "二次元同人 / 谷子周边 / 饭圈物料",
+      "aliases": ["二次元", "同人", "谷子", "吧唧", "徽章", "镭射票", "票根", "色纸", "拍立得", "亚克力", "饭圈", "手幅", "应援", "生贺", "二游", "漫展", "痛卡", "acg", "doujin", "fandom", "merch", "badge", "ticket"],
+      "cluster": "acg-craft",
+      "soul": [
+        "尊重二次元/饭圈专属视觉语法：通过角色破框穿插、多层 Z 轴叠压（底纹→主视觉→定制字效→前景贴纸/线框）与精准的实体工艺隐喻（白墨遮底/逆向UV/局部烫金/邮票齿孔/硫酸纸透叠）建立高级感，绝不用僵硬常规商业框套用。",
+        "印前与实体规格严谨：58mm 吧唧留 70mm 卷边出血且面部锁在 Ø50mm 内；1:3 镭射票配半圆撕裂豁口与真实像素级白墨/烫金专色分版；1:3 饭圈手幅讲究正反强反差与现场高识别度。"
+      ],
+      "palette_hint": "从角色原画或官方应援色精准吸取 1 主色 + 1 点缀色，配合低饱和基底（冷雾白/深靛蓝/炭黑/浅丁香紫）实现 70/20/10 呼吸感。",
+      "fonts_pref": {
+        "display_zh": ["AlimamaShuHeiTi-Bold.ttf", "SmileySans-Oblique.ttf", "AlimamaDongFangDaKai-Regular.ttf"],
+        "body_zh": ["MiSans-Regular.ttf", "NotoSansSC-VF.ttf"],
+        "accent_en": ["EBGaramond-Regular.ttf", "RobotoFlex-VF.ttf", "MissFajardose-Regular.ttf"]
+      },
+      "recommended_tools": ["acg_craft", "material_viewer", "popout_compose", "qr"],
+      "avoid": [
+        "严禁粗黑网游风三层描边，严禁在人物脸部铺满全版镭射糊脸，严禁用虚线方框假装印前专色版。"
+      ]
     }
   },
+  "deep_routes": [
+    {
+      "id": "acg-doujin",
+      "label": "二次元 / 同人海报与谷子周边",
+      "keywords": ["二次元", "同人", "谷子", "吧唧", "徽章", "镭射票", "票根", "色纸", "拍立得", "立牌", "二游", "漫展", "acg", "doujin", "merch", "badge", "ticket"],
+      "formats": ["acg_merch"],
+      "handbooks": [
+        "references/styles/acg-doujin.md",
+        "references/formats/acg-merch.md"
+      ],
+      "why": "加载二次元 8 大视觉原型、IP 原生母题推导、印前白墨/烫金/逆向UV分版与 58mm 吧唧/1:3 镭射票实操规范"
+    },
+    {
+      "id": "fandom-support",
+      "label": "饭圈应援手幅与偶像物料",
+      "keywords": ["饭圈", "应援", "手幅", "站姐", "生贺", "应援色", "透扇", "小卡", "丝带", "fandom", "slogan", "banner"],
+      "formats": ["fandom_banner"],
+      "handbooks": [
+        "references/formats/fandom-support.md",
+        "references/styles/acg-doujin.md"
+      ],
+      "why": "加载 420×140mm/450×150mm 应援手幅双面反差架构、应援色法则、局部镭射避脸与烫银工艺规范"
+    },
+    {
+      "id": "svg-brushstroke",
+      "label": "纯 SVG 笔触艺术绘画 / 油画矢量",
+      "keywords": ["纯svg", "纯 svg", "笔触", "油画矢量", "罩染", "晕涂", "sfumato", "蒙娜丽莎", "矢量绘画", "tapered stroke", "svg_painter", "svg painting"],
+      "formats": ["svg_painting"],
+      "handbooks": [
+        "references/svg-brushstroke-painting.md",
+        "references/vector-drawing.md"
+      ],
+      "why": "加载结构张量切线流场、多遍油画罩染笔触算法、OKLab 邻近色抖动与零位图纯矢量红线"
+    },
+    {
+      "id": "material-3d-viewer",
+      "label": "3D 分层材质预览（闪卡/镭射/炫彩/星点/烫金）",
+      "keywords": ["3d材质", "材质浏览器", "闪卡", "镭射效果", "炫彩", "星点", "烫金预览", "双闪", "立体打光", "material-viewer", "holo", "foil"],
+      "formats": [],
+      "handbooks": [
+        "references/depth-3d.md",
+        "references/formats/acg-merch.md"
+      ],
+      "why": "配合 tools/material-viewer/ Web 3D 分层材质浏览器进行多图层材质映射与物理光影检视"
+    },
+    {
+      "id": "gzh-cover-deep",
+      "label": "公众号双封面深度精修",
+      "keywords": ["公众号封面", "双封面", "头条封面", "次条封面", "gzh-cover"],
+      "formats": ["gzh"],
+      "handbooks": [
+        "references/formats/gzh-cover.md",
+        "references/gzh-cover-layouts.md",
+        "references/gzh-cover-assets.md"
+      ],
+      "why": "加载 900×383 主封 + 383×383 次条双图联动、安全框几何与高质感非模板化构图经验"
+    },
+    {
+      "id": "replicate-deep",
+      "label": "高拟真照图复刻 / 像素级还原",
+      "keywords": ["复刻", "仿制", "照图", "还原", "临摹", "replicate", "pixel-match"],
+      "formats": [],
+      "handbooks": [
+        "references/replicate.md",
+        "references/compositing-and-tactile-craft.md"
+      ],
+      "why": "加载拆层还原方法、材质光影校准与高拟真视觉比对协议"
+    },
+    {
+      "id": "print-exhibition",
+      "label": "印刷 CMYK / 展览整包 / 折页手册",
+      "keywords": ["印刷", "cmyk", "出血", "刀模", "易拉宝", "三折页", "画册", "展览整包", "print"],
+      "formats": ["a4p", "rollup", "card"],
+      "handbooks": [
+        "references/print-production.md",
+        "references/platform-print-specs.md"
+      ],
+      "why": "加载 300DPI 印前出血、专色/富黑、刀模安全线与成品导出规范"
+    },
+    {
+      "id": "deep-craft-general",
+      "label": "通用复杂精修 / 深度定制兜底",
+      "keywords": ["深度定制", "深度精修", "精雕", "极致质感", "复杂版式", "高端定制", "深挖", "慢轨", "deep"],
+      "formats": [],
+      "handbooks": [
+        "references/design-core.md",
+        "references/composition.md",
+        "references/compositing-and-tactile-craft.md"
+      ],
+      "why": "补充完整版式架构、视觉重心平衡与高级物理肌理融合方法论"
+    }
+  ],
   "tool_snippets": {
     "qr": {
       "label": "真二维码生成",
@@ -225,6 +339,21 @@
       "label": "离线 Three.js 真 3D 透明元素",
       "when": "需真 3D 立体字/玻璃环/金属雕塑透明图时按需使用",
       "cmd": "python \"{SCRIPTS}/three_studio.py\" render --preset glass-ring --transparent --trim --width 1000 --height 1000 --out \"<dir>/obj3d.png\""
+    },
+    "acg_craft": {
+      "label": "二次元/饭圈专项工艺引擎（抠图/贴纸/专色分版/邮票刀模/星盘花框/吧唧3D/1-bit抖动）",
+      "when": "制作二次元海报、吧唧、镭射票、手幅或需要真实印前红黑专色分版时使用",
+      "cmd": "python \"{SCRIPTS}/acg_craft.py\" --help"
+    },
+    "svg_painter": {
+      "label": "纯 SVG 笔触油画矢量生成器 + 纯矢量红线机检",
+      "when": "需要数千条锥形笔触/短弧线模拟油画罩染且严禁内嵌位图时使用",
+      "cmd": "python \"{SCRIPTS}/svg_painter.py\" paint --in \"<ref.jpg>\" --out \"<dir>/painting.svg\" --width 1200 --height 1600 --strokes 3200"
+    },
+    "material_viewer": {
+      "label": "Web 端 3D 分层材质浏览器（闪卡/镭射/炫彩/星点/闪光/烫金 + 物理打光）",
+      "when": "需要在浏览器中 3D 旋转检视分层海报/镭射票/吧唧特种工艺反光效果时使用",
+      "cmd": "python \"{ROOT}/tools/material-viewer/viewer_server.py\" --layers \"<dir/layers.json>\" --open"
     }
   }
 }

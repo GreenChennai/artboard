@@ -404,7 +404,7 @@ def _render_full_prompt(state: dict[str, Any], cards: dict[str, Any]) -> str:
     scripts_posix = str(SCRIPTS_DIR).replace("\\", "/")
 
     parts: list[str] = []
-    parts.append(f"# Artboard V2.2.5 专属设计简报 [{fmt['label']} · {state['size']}]")
+    parts.append(f"# Artboard V2.2.6 专属设计简报 [{fmt['label']} · {state['size']}]")
     parts.append("")
     parts.append("## 1. 创意方向与视觉世界观（风格高度统一，拒绝生硬割裂与套路剧本）")
     parts.append(f"- **核心风格锚点**：{style['user_intent']}（匹配谱系：{style['name']}）")
@@ -427,7 +427,7 @@ def _render_full_prompt(state: dict[str, Any], cards: dict[str, Any]) -> str:
         parts.append(f"- {r}")
 
     parts.append("")
-    parts.append("## 3. 本机直用字体（直接复制至项目 `src/fonts/` 或 `@font-face` 引用，无需另找）")
+    parts.append("## 3. 本机直用字体（直接复制至项目 `src/fonts/` 或 `@font-face` 引用；根容器必写 `font-synthesis: none;` 防伪粗体糊边！）")
     parts.extend(_format_font_lines(state["fonts"]))
 
     parts.append("")
@@ -461,7 +461,7 @@ def _render_patch_prompt(
     unchanged = [k for k in ("format", "size", "style", "mood", "assets", "exclude") if k not in changed]
 
     parts: list[str] = []
-    parts.append(f"# Artboard V2.2.5 增量热切换补丁（Turn {old_state.get('turn', 1)} → {new_state.get('turn', 2)}）")
+    parts.append(f"# Artboard V2.2.6 增量热切换补丁（Turn {old_state.get('turn', 1)} → {new_state.get('turn', 2)}）")
     parts.append("")
     parts.append("## [UNCHANGED — 直接沿用，无需重查]")
     if unchanged:
@@ -563,7 +563,7 @@ def _build_state(
 
     safe_area = fmt_data.get("safe_area") or {}
     state = {
-        "version": "2.2.5",
+        "version": "2.2.6",
         "turn": turn,
         "brief": brief,
         "format": fmt_key,

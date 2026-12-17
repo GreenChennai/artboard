@@ -56,13 +56,38 @@ OVERFLOW_JS = r"""
   const issues = [];
   const physicsAlerts = [];
   const orphanRisks = [];
+  const fauxBoldAlerts = [];
   const root = document.querySelector('.poster, .canvas, .longform, .stage, main') || document.body;
   const rRect = root.getBoundingClientRect();
   const maxX = Math.max(W, rRect.right);
   const maxY = Math.max(H, rRect.bottom);
   const textRects = [];
 
-  const nodes = document.querySelectorAll('h1,h2,h3,h4,p,span,li,div,a,section,article');
+  // Collect @font-face families that only declare a single non-variable regular weight (400)
+  const faceWeights = {};
+  for (const sheet of Array.from(document.styleSheets || [])) {
+    try {
+      for (const rule of Array.from(sheet.cssRules || [])) {
+        if (rule.type === CSSRule.FONT_FACE_RULE) {
+          const fam = (rule.style.fontFamily || '').replace(/['"]/g, '').trim().toLowerCase();
+          const fw = (rule.style.fontWeight || '400').trim();
+          const src = (rule.style.src || '').toLowerCase();
+          if (!fam) continue;
+          if (!faceWeights[fam]) faceWeights[fam] = { weights: new Set(), isVF: false };
+          if (/\s/.test(fw) || src.includes('-vf')) faceWeights[fam].isVF = true;
+          else faceWeights[fam].weights.add(parseInt(fw, 10) || 400);
+        }
+      }
+    } catch (e) {}
+  }
+  const singleRegularFams = new Set();
+  for (const [fam, info] of Object.entries(faceWeights)) {
+    if (!info.isVF && info.weights.size === 1 && info.weights.has(400)) {
+      singleRegularFams.add(fam);
+    }
+  }
+
+  const nodes = document.querySelectorAll('h1,h2,h3,h4,p,span,li,div,a,section,article,b,strong');
   for (const el of nodes) {
     if (el.dataset && el.dataset.allowOverflow !== undefined) continue;
     const st = getComputedStyle(el);
@@ -73,6 +98,21 @@ OVERFLOW_JS = r"""
     if (hasChildTextBlock) continue;
     const rect = el.getBoundingClientRect();
     if (rect.width < 1 || rect.height < 1) continue;
+
+    // Detect browser-synthesized faux-bold (causes ugly offset/thick blurry strokes on CJK display/kai fonts!)
+    const fwNum = parseInt(st.fontWeight, 10) || 400;
+    const synthWeight = st.fontSynthesisWeight || st.fontSynthesis || 'auto';
+    const primaryFam = (st.fontFamily || '').split(',')[0].replace(/['"]/g, '').trim().toLowerCase();
+    const looksSingleRegular = singleRegularFams.has(primaryFam) || /wenkai|dongfang|daoli|smiley|kuaile|maicai|trochut|rozha|frijole|chewy|ranchers|sigmar/i.test(primaryFam);
+    if (fwNum >= 600 && looksSingleRegular && synthWeight !== 'none' && fauxBoldAlerts.length < 6) {
+      fauxBoldAlerts.push({
+        tag: el.tagName.toLowerCase(),
+        font: primaryFam,
+        font_weight: fwNum,
+        text: text.slice(0, 24),
+        hint: '致命排版缺陷（浏览器伪粗体/笔画发厚糊边）：单字重字体被设为 bold/≥600 且未禁用 font-synthesis！请在根容器加 font-synthesis: none; 并将该元素改为 font-weight: 400'
+      });
+    }
 
     textRects.push({el, rect, text, fs: parseFloat(st.fontSize) || 16});
 
@@ -93,6 +133,21 @@ OVERFLOW_JS = r"""
         scroll: [el.scrollWidth, el.scrollHeight],
         client: [el.clientWidth, el.clientHeight]
       });
+    } else {
+      // Catch text spilling outside fixed-size badges/stamps/boxes even without overflow:hidden
+      const bg = st.backgroundColor || '';
+      const hasBox = (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') || parseFloat(st.borderWidth) > 0;
+      if (hasBox && rect.width <= 320 && rect.height <= 320 && (el.scrollHeight > el.clientHeight + 4 || el.scrollWidth > el.clientWidth + 4)) {
+        issues.push({
+          kind: 'badge-overflow',
+          tag: el.tagName.toLowerCase(),
+          cls: (el.className && typeof el.className === 'string') ? el.className.slice(0, 40) : '',
+          text: text.slice(0, 24),
+          scroll: [el.scrollWidth, el.scrollHeight],
+          client: [el.clientWidth, el.clientHeight],
+          hint: '印章/徽章/标签文字溢出框外！请改用自动撑开 padding 或缩小字号，严禁固定小高度导致文字掉出框外'
+        });
+      }
     }
 
     // Detect narrow CJK column wrapping / orphan risk (e.g., 3-col cramped lineup)
@@ -197,6 +252,7 @@ OVERFLOW_JS = r"""
     brokenImgs,
     physicsAlerts,
     orphanRisks,
+    fauxBoldAlerts,
     bodyScroll: [document.documentElement.scrollWidth, document.documentElement.scrollHeight]
   };
 }
@@ -318,11 +374,12 @@ def main() -> int:
         "broken_images": check.get("brokenImgs") or [],
         "physics_alerts": check.get("physicsAlerts") or [],
         "orphan_risks": check.get("orphanRisks") or [],
+        "faux_bold_alerts": check.get("fauxBoldAlerts") or [],
         "visual_audit_checklist": [
-            "主体物理落位：产品底座/雕塑是否踩实投影自然、绝无悬浮或跨越明暗分界线穿帮？",
-            "风格统一与过渡：字体气质是否匹配主题？暗/亮分区衔接是否柔和自然无割裂？",
-            "核心转化锚点：价格与二维码是否整合为一眼锁定的高对比焦点模块？",
-            "均衡与减法：上下留白是否饱满不空荡？是否已删光边角无意义杂字？"
+            "字形锐利无伪粗：确认根容器已设 font-synthesis:none，单字重楷体/展示体笔画纤细清晰绝无路径偏移般发厚糊边？",
+            "主体物理落位与材质衔接：产品底座是否稳落无穿帮？手撕纸边/暗亮过渡是否严丝合缝无双层残缝？",
+            "核心转化与耐看度：价格与二维码是否聚焦突出？长图/复古题材是否具备手账邮戳/徽章/纹饰巧思而绝不干白单薄？",
+            "无溢出与干净收口：文字与 SVG Logo 均无裁切，无假网址、无重复车轱辘文案？"
         ],
         "preview": preview_path,
         "ms": ms,

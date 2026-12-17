@@ -1016,7 +1016,9 @@ def cmd_torn_paper(args) -> dict:
     bottom_on = edge in ("all", "horizontal", "bottom")
     left_on = edge in ("all", "vertical", "left")
     right_on = edge in ("all", "vertical", "right")
-    straight = mdim * margin_frac * 0.72
+    # 单边撕纸条带（top/bottom/left/right）的非撕裂边必须 100% 满幅贴齐画布边缘（0 透明缝），
+    # 才能与相邻同色面板严丝合缝咬合；仅 all/horizontal/vertical 整张纸片保留边缘留白。
+    straight = -1.0 if edge in ("top", "bottom", "left", "right") else (mdim * margin_frac * 0.72)
     top_off = edge_offsets(W, 1) if top_on else np.zeros(W)
     bot_off = edge_offsets(W, 2) if bottom_on else np.zeros(W)
     left_off = edge_offsets(H, 3) if left_on else np.zeros(H)
@@ -1063,19 +1065,21 @@ def cmd_torn_paper(args) -> dict:
         fiber_mod = 0.30 + 0.70 * np.clip((fiber_noise - 0.22) / 0.60, 0.0, 1.0)
         fringe_alpha = (fringe * fiber_mod * 0.86).astype(np.float32)
 
-    # 纸张底色 + 揉皱光照 + 轻微云状色差
+    # 纸张底色 + 揉皱光照 + 轻微云状色差（crumple==0 时保持精确纯色零偏色，确保与同色背景无缝衔接零横带断层）
     if crumple > 0:
         shade = crumple_shade(W, H, seed + 5, strength=crumple, folds=26)
+        mottle = 0.965 + 0.07 * value_noise_2d((H, W), seed + 9, cells=(6, 5), octaves=3)
     else:
         shade = np.ones((H, W), dtype=np.float32)
-    mottle = 0.965 + 0.07 * value_noise_2d((H, W), seed + 9, cells=(6, 5), octaves=3)
+        mottle = np.ones((H, W), dtype=np.float32)
     paper_rgb = np.zeros((H, W, 3), dtype=np.float32)
     for c in range(3):
         paper_rgb[..., c] = (paper[c] / 255.0) * shade * mottle
-    # 极细纸纹
-    rng = np.random.default_rng(seed + 17)
-    grain = rng.normal(0.0, 0.010, (H, W)).astype(np.float32)
-    paper_rgb = np.clip(paper_rgb + grain[..., None], 0.0, 1.0)
+    # 极细纸纹（仅在 crumple > 0 时叠加，避免纯色撕纸边与相邻纯色块产生色差接缝）
+    if crumple > 0:
+        rng = np.random.default_rng(seed + 17)
+        grain = rng.normal(0.0, 0.010, (H, W)).astype(np.float32)
+        paper_rgb = np.clip(paper_rgb + grain[..., None], 0.0, 1.0)
 
     # --in：把有机撕裂 alpha 遮罩直接套用到任意纹理 / 报纸 / 照片
     if src_img is not None:

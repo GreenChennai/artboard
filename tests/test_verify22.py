@@ -56,7 +56,7 @@ class Acceptance(unittest.TestCase):
 
     def test_routes(self):
         s=(ROOT/'SKILL.md').read_text(encoding='utf8')
-        for word in ['2.2.5','context_engine.py','compile','patch','check_overflow.py','export.py','map-studio.md','wechat-article.md','h5-interactive.md','review-loop.md']:
+        for word in ['2.2.6','context_engine.py','compile','patch','check_overflow.py','export.py','map-studio.md','wechat-article.md','h5-interactive.md','review-loop.md']:
             self.assertIn(word,s[:12000],word)
         self.assertNotIn('check_compliance.py', s)
         self.assertLess(len(s.encode()),5000)

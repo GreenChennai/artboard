@@ -54,10 +54,14 @@ def _serve(directory: str) -> tuple[http.server.ThreadingHTTPServer, str]:
 OVERFLOW_JS = r"""
 ({W, H, tol}) => {
   const issues = [];
+  const physicsAlerts = [];
+  const orphanRisks = [];
   const root = document.querySelector('.poster, .canvas, .longform, .stage, main') || document.body;
   const rRect = root.getBoundingClientRect();
   const maxX = Math.max(W, rRect.right);
   const maxY = Math.max(H, rRect.bottom);
+  const textRects = [];
+
   const nodes = document.querySelectorAll('h1,h2,h3,h4,p,span,li,div,a,section,article');
   for (const el of nodes) {
     if (el.dataset && el.dataset.allowOverflow !== undefined) continue;
@@ -65,11 +69,13 @@ OVERFLOW_JS = r"""
     if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) === 0) continue;
     const text = (el.innerText || '').trim();
     if (!text) continue;
-    // Only check leaf-ish text containers to avoid noisy parent duplicates
     const hasChildTextBlock = Array.from(el.children).some(c => (c.innerText || '').trim().length > 0 && getComputedStyle(c).display !== 'inline');
     if (hasChildTextBlock) continue;
     const rect = el.getBoundingClientRect();
     if (rect.width < 1 || rect.height < 1) continue;
+
+    textRects.push({el, rect, text, fs: parseFloat(st.fontSize) || 16});
+
     if (rect.right > maxX + tol || rect.bottom > maxY + tol || rect.left < -tol || rect.top < -tol) {
       issues.push({
         kind: 'canvas-clip',
@@ -88,16 +94,111 @@ OVERFLOW_JS = r"""
         client: [el.clientWidth, el.clientHeight]
       });
     }
+
+    // Detect narrow CJK column wrapping / orphan risk (e.g., 3-col cramped lineup)
+    const cjkCount = (text.match(/[\u4e00-\u9fff]/g) || []).length;
+    const lh = parseFloat(st.lineHeight) || (parseFloat(st.fontSize) * 1.4);
+    const estLines = lh > 0 ? Math.round(rect.height / lh) : 1;
+    if (cjkCount >= 11 && rect.width < W * 0.33 && estLines >= 2 && orphanRisks.length < 6) {
+      orphanRisks.push({
+        text: text.slice(0, 32),
+        width: Math.round(rect.width),
+        est_lines: estLines,
+        hint: '窄栏折行易出孤文寡字，建议改用宽幅单列竖排提升阅读体验'
+      });
+    }
     if (issues.length >= 12) break;
   }
-  // Check unloaded images
-  const brokenImgs = [];
-  for (const img of document.querySelectorAll('img')) {
-    if (!img.complete || img.naturalWidth === 0) {
-      brokenImgs.push(img.getAttribute('src') || '(no src)');
+
+  // Detect background section seams (major horizontal color OR gradient bands)
+  const seamYs = [];
+  for (const sec of document.querySelectorAll('section, div, header, footer')) {
+    const sr = sec.getBoundingClientRect();
+    const stSec = getComputedStyle(sec);
+    const bg = stSec.backgroundColor || '';
+    const bgi = stSec.backgroundImage || 'none';
+    const hasBg = (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') || (bgi && bgi !== 'none');
+    if (sr.width >= W * 0.85 && sr.height >= 120 && sr.height < H * 0.88 && hasBg) {
+      if (sr.top > 80 && sr.top < H - 80) seamYs.push(Math.round(sr.top));
+      if (sr.bottom > 80 && sr.bottom < H - 80) seamYs.push(Math.round(sr.bottom));
     }
   }
-  return {issues, brokenImgs, bodyScroll: [document.documentElement.scrollWidth, document.documentElement.scrollHeight]};
+  const uniqueSeams = Array.from(new Set(seamYs));
+
+  // Check unloaded images + foreground subject physics (clipping, text collision, seam straddling)
+  const brokenImgs = [];
+  for (const img of document.querySelectorAll('img')) {
+    const src = img.getAttribute('src') || '(no src)';
+    if (!img.complete || img.naturalWidth === 0) {
+      brokenImgs.push(src);
+      continue;
+    }
+    const st = getComputedStyle(img);
+    if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) < 0.15) continue;
+    const ir = img.getBoundingClientRect();
+    // Skip full-bleed / large ambient backdrop photos, tiny icons/logos, and QR codes
+    const areaRatio = (ir.width * ir.height) / Math.max(1, W * H);
+    const isBackdrop = (ir.width >= W * 0.85 && ir.height >= H * 0.45) || (areaRatio > 0.42 && /\.jpe?g$/i.test(src));
+    const isSmall = ir.width < 180 || ir.height < 180;
+    const isQrOrLogo = /qr|logo|icon|grain|noise|paper/i.test(src + ' ' + (img.className || ''));
+    if (isBackdrop || isSmall || isQrOrLogo) continue;
+
+    // 1. Subject hard-clipped off canvas edge
+    if (!img.dataset || img.dataset.allowEdgeCrop === undefined) {
+      const clipRight = Math.round(ir.right - W);
+      const clipLeft = Math.round(-ir.left);
+      if (clipRight > 24 || clipLeft > 24) {
+        physicsAlerts.push({
+          kind: 'subject-edge-clip',
+          src: src.slice(-40),
+          clip_px: Math.max(clipRight, clipLeft),
+          hint: '独立主体图超出画布边缘被硬切，请缩小或内移保留呼吸空间'
+        });
+      }
+    }
+
+    // 2. Subject base protruding far past a dark/light horizontal seam (floating overhang)
+    // Note: base bottom resting flush ON the seam (within 20px) is valid plinth grounding!
+    const baseTop = ir.bottom - ir.height * 0.28;
+    for (const sy of uniqueSeams) {
+      if (sy > baseTop + 8 && sy < ir.bottom - 24) {
+        physicsAlerts.push({
+          kind: 'subject-seam-straddle',
+          src: src.slice(-40),
+          seam_y: sy,
+          img_bottom: Math.round(ir.bottom),
+          hint: '致命穿帮预警：主体底座悬垂突出跨越明暗分界线超过 24px！请让底座底边精准平齐于展台分界线，勿悬空突入下方区域，也勿画局部黑拱门块硬垫'
+        });
+        break;
+      }
+    }
+
+    // 3. Foreground subject colliding with body text
+    if (!img.dataset || img.dataset.allowOverlap === undefined) {
+      for (const tr of textRects) {
+        if (tr.fs >= 44) continue; // Allow large display title artistic interlock
+        const ix = Math.max(0, Math.min(ir.right, tr.rect.right) - Math.max(ir.left, tr.rect.left));
+        const iy = Math.max(0, Math.min(ir.bottom, tr.rect.bottom) - Math.max(ir.top, tr.rect.top));
+        if (ix * iy > 120) {
+          physicsAlerts.push({
+            kind: 'img-text-overlap',
+            src: src.slice(-40),
+            text: tr.text.slice(0, 28),
+            hint: '前景主体与正文区域发生重叠，请检查避让或隔离带宽度'
+          });
+          break;
+        }
+      }
+    }
+  }
+
+  return {
+    issues,
+    brokenImgs,
+    physicsAlerts,
+    orphanRisks,
+    bodyScroll: [document.documentElement.scrollWidth, document.documentElement.scrollHeight]
+  };
 }
 """
 
@@ -215,6 +316,14 @@ def main() -> int:
         "overflow_count": len(check.get("issues") or []),
         "overflows": check.get("issues") or [],
         "broken_images": check.get("brokenImgs") or [],
+        "physics_alerts": check.get("physicsAlerts") or [],
+        "orphan_risks": check.get("orphanRisks") or [],
+        "visual_audit_checklist": [
+            "主体物理落位：产品底座/雕塑是否踩实投影自然、绝无悬浮或跨越明暗分界线穿帮？",
+            "风格统一与过渡：字体气质是否匹配主题？暗/亮分区衔接是否柔和自然无割裂？",
+            "核心转化锚点：价格与二维码是否整合为一眼锁定的高对比焦点模块？",
+            "均衡与减法：上下留白是否饱满不空荡？是否已删光边角无意义杂字？"
+        ],
         "preview": preview_path,
         "ms": ms,
     }

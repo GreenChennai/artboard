@@ -404,9 +404,9 @@ def _render_full_prompt(state: dict[str, Any], cards: dict[str, Any]) -> str:
     scripts_posix = str(SCRIPTS_DIR).replace("\\", "/")
 
     parts: list[str] = []
-    parts.append(f"# Artboard V2.2.4 专属设计简报 [{fmt['label']} · {state['size']}]")
+    parts.append(f"# Artboard V2.2.5 专属设计简报 [{fmt['label']} · {state['size']}]")
     parts.append("")
-    parts.append("## 1. 创意方向与视觉灵魂（放开审美直觉，拒绝老气模板）")
+    parts.append("## 1. 创意方向与视觉世界观（风格高度统一，拒绝生硬割裂与套路剧本）")
     parts.append(f"- **核心风格锚点**：{style['user_intent']}（匹配谱系：{style['name']}）")
     if mood["slug"] != "auto":
         parts.append(f"- **氛围情绪**：{mood['label']}" + (f" — {mood['hint']}" if mood["hint"] else ""))
@@ -435,7 +435,7 @@ def _render_full_prompt(state: dict[str, Any], cards: dict[str, Any]) -> str:
     for t in state["tools"]:
         parts.append(f"- **{t['label']}**（{t['when']}）：`{t['cmd']}`")
     parts.append(
-        f"- **一键 2× 高清导出 + 同页溢出与断图检测（静态 PNG/JPG 唯一首选，~6s）**：\n"
+        f"- **一键 2× 高清导出 + 溢出/物理穿帮/孤字机检（静态 PNG/JPG 唯一首选，~6s）**：\n"
         f"  `python \"{scripts_posix}/quick_render.py\" --source <proj>/src/index.html --output <最终成品路径.png> --width {state['w']} --height {state['h']} --scale 2`"
     )
     parts.append(
@@ -443,8 +443,9 @@ def _render_full_prompt(state: dict[str, Any], cards: dict[str, Any]) -> str:
     )
 
     parts.append("")
-    parts.append("## 5. 商稿托底 4 条底线与极速节拍（其余审美完全自由发挥）")
-    for idx, rule in enumerate(cards.get("commercial_floor") or [], 1):
+    parts.append("## 5. 顶级设计总监 6 条第一性原理（天然比无技能更专业美观的核心壁垒）")
+    rules = cards.get("first_principles") or cards.get("commercial_floor") or []
+    for idx, rule in enumerate(rules, 1):
         parts.append(f"{idx}. {rule}")
 
     return "\n".join(parts) + "\n"
@@ -460,7 +461,7 @@ def _render_patch_prompt(
     unchanged = [k for k in ("format", "size", "style", "mood", "assets", "exclude") if k not in changed]
 
     parts: list[str] = []
-    parts.append(f"# Artboard V2.2.4 增量热切换补丁（Turn {old_state.get('turn', 1)} → {new_state.get('turn', 2)}）")
+    parts.append(f"# Artboard V2.2.5 增量热切换补丁（Turn {old_state.get('turn', 1)} → {new_state.get('turn', 2)}）")
     parts.append("")
     parts.append("## [UNCHANGED — 直接沿用，无需重查]")
     if unchanged:
@@ -562,7 +563,7 @@ def _build_state(
 
     safe_area = fmt_data.get("safe_area") or {}
     state = {
-        "version": "2.2.4",
+        "version": "2.2.5",
         "turn": turn,
         "brief": brief,
         "format": fmt_key,

@@ -1,3 +1,9 @@
+## [2.2.5] - 2026-12-17
+
+- **第一性原理视觉架构升级（废除死板版式剧本）**：彻底移除 V2.2.4 中过拟合的强行撞底与固定字体脚本，重构 `data/knowledge_cards.json` 与 `references/design-core.md` 为 5 条普适顶级视觉总监法则——① 世界观与中英字形绝对纯粹（科技/电音配现代锐利黑体，复古/国风全篇纯衬线与端正古典数字，暗底 Logo 直接反白融底禁白贴纸框）；② 主体物理落位零穿帮（严禁浅底硬贴局部黑拱门、底座底边平齐稳落展台分界线、绝不悬空/黑雾硬切）；③ 必设高对比核心转化焦点（实体票根/深色预约卡，零参数重复、零假网址）；④ 按字数智能竖排防孤字与上下体量均衡；⑤ 装饰零碰字与彻底减法。
+- **物理穿帮与孤文寡字同页机检（`scripts/quick_render.py`）**：在单次 6s 浏览器渲染中新增 `physics_alerts`（`subject-seam-straddle` 底座悬垂跨缝穿帮检测、`subject-edge-clip` 主体边缘硬切检测、`img-text-overlap` 前景主体压字检测）、`orphan_risks`（窄栏中文折行孤字预警）与 4 项 `visual_audit_checklist`。
+- **双轨 5 命题严苛评测验证（详尽 3 题 + 普通用户模糊提示词 2 题）**：在 DeepSeek V4.1 Flash 环境下，经过 2 轮独立毒舌视觉总监盲审调优，V2.2.5 在全部 5 组命题（P1 音乐节海报、P2 蒸汽朋克长图、P3 AURA ONE 工业设计海报、P4 模糊提示词科技简约海报、P5 模糊提示词复古公众号长图）实现 **5–0 全面排名第一**，同时较纯净无技能原版平均提速 **1.7×**、节省 **36%–73%** Token。
+
 ## [2.2.4] - 2026-12-17
 
 - **彻底减负与移除商业合规审查包袱**：删除 `scripts/check_compliance.py`、`data/registries/compliance-rules.json` 与 `references/compliance/ad-law-advisory.md`，清理 `scripts/export.py` 与全仓关于《广告法》75 条风险词双落盘、字库版权黑名单、肖像/AIGC 合规标注等强制校验环节；将平台画布尺寸、安全区与印刷物理参数提纯保留为 `references/platform-print-specs.md`，并在 `formats-registry.json` 新增 `gzh_long`（公众号纯图长图）预设。

@@ -52,7 +52,7 @@
 | gen_image.py | artboard AI 生图统一入口(stdlib urllib;stdout 单行 JSON)。 | docs/scripts.md、references/ai-visual-assets.md、references/prompt-reverse.md、references/replicate.md |
 | glyph.py | artboard 字形轮廓导出(fontTools;stdout 单行 JSON)。 | docs/scripts.md |
 | glyph_art.py | artboard V2.2.3 艺术字形引擎（稳定 --seed；stdout 单行 JSON）。 | README.md、docs/scripts.md、references/compositing-and-tactile-craft.md、references/formats/gzh-cover.md、references/formats/xhs-series.md、references/replicate.md… |
-| gradient_engine.py | artboard 感知渐变引擎 v2.2.3 —— 感知色彩空间插值 / 统一色域映射 / 跨引擎烘焙 / 图像取色与染色。 | README.md、docs/scripts.md、references/compositing-and-tactile-craft.md、references/design-core.md、references/effects.md、references/gradient-background-system.md… |
+| gradient_engine.py | artboard 感知渐变引擎 v2.2.3 —— 感知色彩空间插值 / 统一色域映射 / 跨引擎烘焙 / 图像取色与染色。 | README.md、docs/scripts.md、references/compositing-and-tactile-craft.md、references/effects.md、references/gradient-background-system.md、references/replicate.md |
 | gzh_article.py | 公众号文章排版器:Markdown → 微信公众号编辑器可直接粘贴的全内联样式 HTML。 | README.md、docs/gzh-cover-v2-plan.md、docs/gzh-guide.md、docs/gzh-spec-summary.md、docs/scripts.md、references/gzh-cover-backgrounds.md… |
 | gzh_cover.py | 微信公众号双封面工作站:一次设计,三张产物(主封面/次条/合并预览图)。 | README.md、docs/gzh-cover-v2-plan.md、docs/gzh-guide.md、docs/scripts.md、references/china-aesthetic-system.md、references/formats/gzh-cover.md… |
 | gzh_preview_copy.py | Build a self-contained WeChat article preview-and-copy page. | docs/gzh-guide.md、docs/scripts.md、references/wechat-article.md |
@@ -68,9 +68,9 @@
 | popout_compose.py | artboard V2.2.3 Z 轴破框与模切贴纸合成器（单行 JSON stdout，失败退出码 1）。 | README.md、docs/scripts.md、references/compositing-and-tactile-craft.md、references/effects.md、references/formats/gzh-cover.md、references/formats/xhs-series.md… |
 | preflight.py | artboard 任务预检:渲染环境一次查清,输出人类可读清单 + 单行 JSON。 | README.md、docs/scripts.md、docs/setup.md、references/depth-3d.md、references/export.md、references/pipeline.md |
 | probe_tiles.py | Probe reachable basemap tile sources with CORRECT slippy-map tile math. | docs/scripts.md、references/map-studio.md |
-| procedural_fx.py | artboard V2.2.3 手工印刷质感与程序化纹理工具箱（稳定 --seed；stdout 单行 JSON）。 | README.md、docs/scripts.md、references/compositing-and-tactile-craft.md、references/design-core.md、references/effects.md、references/formats/gzh-cover.md… |
+| procedural_fx.py | artboard V2.2.3 手工印刷质感与程序化纹理工具箱（稳定 --seed；stdout 单行 JSON）。 | README.md、docs/scripts.md、references/compositing-and-tactile-craft.md、references/effects.md、references/formats/gzh-cover.md、references/formats/xhs-series.md… |
 | procedural_svg.py | artboard 程序化 SVG 纹理/装饰生成器(纯 stdlib,--seed 可复现;stdout 单行 JSON)。 | docs/scripts.md |
-| qr.py | artboard 二维码工具:生成(品牌色/内嵌 logo)+ 解析(本地 zxing,URL 走草料 API)。 | SKILL.md、docs/scripts.md、references/china-aesthetic-system.md、references/design-core.md、references/formats/a4p.md、references/formats/card.md… |
+| qr.py | artboard 二维码工具:生成(品牌色/内嵌 logo)+ 解析(本地 zxing,URL 走草料 API)。 | SKILL.md、docs/scripts.md、references/china-aesthetic-system.md、references/formats/a4p.md、references/formats/card.md、references/formats/rollup.md… |
 | quick_render.py | artboard V2.2.4 极速高清渲染 + 同页 DOM 溢出检测合体工具。 | SKILL.md、docs/scripts.md |
 | ref_card.py | artboard 参考卡:把参考图量成数,做完并排对回去(PIL + numpy;stdout 单行 JSON)。 | docs/scripts.md、references/prompt-reverse.md、references/replicate.md |
 | render_3d.py | Render a pitched 2.5D/3D map (raster basemap + OSM building extrusions) to PNG. | docs/scripts.md、references/map-studio.md |
@@ -88,7 +88,7 @@
 | svg_map.py | GeoJSON vector layers -> fully classed, themeable SVG map (1:1 to OSM data). | README.md、docs/scripts.md、references/map-studio.md |
 | svg_preview.py | Render an SVG (or HTML) to PNG via headless browser — QA preview + PNG delivery. | docs/scripts.md、references/map-studio.md |
 | test_v7.py | 地图播放器自动化验收 V1-V12(依据 docs/map/research-v7-route-ants.md §四)。 | docs/scripts.md、references/map-studio.md |
-| three_studio.py | artboard 真 3D 工作台：离线 Three.js 渲染 / 嵌入 / 预设目录。 | README.md、docs/scripts.md、references/compositing-and-tactile-craft.md、references/depth-3d.md、references/design-core.md、references/replicate.md |
+| three_studio.py | artboard 真 3D 工作台：离线 Three.js 渲染 / 嵌入 / 预设目录。 | README.md、docs/scripts.md、references/compositing-and-tactile-craft.md、references/depth-3d.md、references/replicate.md |
 | to_vector.py | 按 --formats 清单批量导出矢量并输出核验结果。 | docs/scripts.md、references/vector-export.md |
 | typeset.py | artboard 排版烘焙器(stdlib + Playwright;stdout 单行 JSON;默认 dry-run,--write 才写回)。 | docs/scripts.md、references/cjk-typography-css.md、references/modern-css-craft.md |
 | upload_imgchr.py | upload_imgchr.py — 上传图片到图床(imgchr / 路过图床, Chevereto 内核)并拿到直链 | docs/scripts.md、references/wechat-article.md |

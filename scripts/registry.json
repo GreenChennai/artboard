@@ -899,7 +899,6 @@
         "README.md",
         "docs/scripts.md",
         "references/compositing-and-tactile-craft.md",
-        "references/design-core.md",
         "references/effects.md",
         "references/gradient-background-system.md",
         "references/replicate.md"
@@ -966,7 +965,6 @@
         "references/ai-visual-assets.md",
         "references/compositing-and-tactile-craft.md",
         "references/depth-3d.md",
-        "references/design-core.md",
         "references/formats/gzh-cover.md",
         "references/image-language.md",
         "references/imaging.md",
@@ -1133,7 +1131,6 @@
         "README.md",
         "docs/scripts.md",
         "references/compositing-and-tactile-craft.md",
-        "references/design-core.md",
         "references/effects.md",
         "references/formats/gzh-cover.md",
         "references/formats/xhs-series.md",
@@ -1158,7 +1155,6 @@
         "SKILL.md",
         "docs/scripts.md",
         "references/china-aesthetic-system.md",
-        "references/design-core.md",
         "references/formats/a4p.md",
         "references/formats/card.md",
         "references/formats/rollup.md",
@@ -1397,7 +1393,6 @@
         "docs/scripts.md",
         "references/compositing-and-tactile-craft.md",
         "references/depth-3d.md",
-        "references/design-core.md",
         "references/replicate.md"
       ]
     },

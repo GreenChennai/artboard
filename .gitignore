@@ -10,6 +10,11 @@ __pycache__/
 .DS_Store
 Thumbs.db
 dist/
+# Artboard Studio 前端预编译静态产物进库（零 Node 运行时依赖），node_modules 排除
+!tools/studio/dist/
+!tools/studio/dist/**
+tools/studio/frontend/node_modules/
+*.tsbuildinfo
 
 # 地图模块运行期产物:瓦片缓存 / OSM 矢量底料 / 临时渲染页 / 源探测图,全部可重建
 work/

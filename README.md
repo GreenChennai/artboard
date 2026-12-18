@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-ACL--1.0-1f2328" alt="License: ACL-1.0"></a>
-  <img src="https://img.shields.io/badge/version-2.2.8-d6402c" alt="version 2.2.8">
+  <img src="https://img.shields.io/badge/version-2.2.9-d6402c" alt="version 2.2.9">
   <a href="https://github.com/GreenChennai/Kiln/releases"><img src="https://img.shields.io/badge/Kiln-v0.16.0-0088cc" alt="Kiln v0.16.0"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-1f2328" alt="python 3.10+">
 </p>
@@ -21,6 +21,8 @@
 - **视觉素材协同**：角色插画、主视觉与摄影底图由 AI 生图或授权图库提供；环境具备生图能力时自动调用，不具备时输出中英双语提示词卡，回传后无缝合成。
 
 入口路由与十条硬铁律见 [SKILL.md](SKILL.md)。
+
+> **v2.2.9 新增**：**审美灵感激发体系**（解除 `SKILL.md` 65 行人为压缩限制，`SKILL.md` 与 `context_engine.py` 注入「导演创意火花」+ 5 条极简物理/事实底线 +「惊艳度追问」门禁，去模板化风格 DNA，兼顾商稿规范与惊艳创意）；**统一独立网页前端 `Artboard Studio`**（`tools/studio/`，Vite + React + TS + `moveable` 预编译静态托管，纯 Python 零 Node 依赖运行；简约高雅黑白亮暗双主题 + Gemini 渐变点缀，集成 **Miora 风格成品画廊/AB对比/框选批注**、**微调轻编辑台/写回/Undo/SSE跟随** 与 **3D 材质台**）；**该重则重专业引擎**（`check_gamut.py` 升级 LittleCMS 真实 ICC/CMYK 软打样与色域遮罩、新增 `typo_shaper.py` fontTools 排版测宽与 OpenType 分析、新增 `material_assets.py` 六大物理材质资产生成器及 `requirements-heavy.txt`）。
 
 > **v2.2.8 新增**：任务 0 基线修复（清理残留日志、`SKILL.md` 精简至 65 行、版本 2.2.8、测试版本断言正则化）；**路径 A 接入 Arachne**（`scripts/arachne_bridge.py` 纯 Python 进程外调用原生 3D CLI，Artboard ACL-1.0 / Arachne GPL-3.0-only 零源码拷贝边界，缺失时降级 `three_studio.py` / `material-viewer` / `depth-3d.md`；**显式暂不接入 VellumBench**）；**五大工具链精华**——统一 CLI `--schema/--example/--brief` 契约 + MCP compact 4 聚合工具、`scripts/patch.py` 修订乐观锁/`data-ab-id` 嵌套安全锚点替换/检查点回滚、`procedural_svg.py` `ticks/grid/array/waveform` 声明式精密装饰 + `--spec`、审阅台 SSE 实时跟随/高亮/Keep-Undo、`design_ledger.py` SET 轨迹 + `scripts/check_gamut.py` 色域通道诊断；`tests/test_v223_craft_tools.py` 外部素材依赖改为 Pillow 确定性合成，全量测试独立通过。
 

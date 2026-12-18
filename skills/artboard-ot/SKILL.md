@@ -1,7 +1,7 @@
 ---
 name: artboard-ot
 description: Pure tool-only mode (Only Tool) for artboard — deterministic CLI scripts for HTML/PNG/JPG/PDF/SVG/MP4/GIF export, gradients, Three.js 3D, glyphs, textures, shaders, cutout, QR, fonts. ZERO design methodology.
-version: 2.2.8
+version: 2.2.9
 ---
 
 # artboard-ot — Only Tool Mode

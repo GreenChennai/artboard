@@ -9,6 +9,11 @@ requests>=2.31
 # 说明:
 # 2.2 正式交付需要 Playwright、Pillow、NumPy；PDF/AI 核验还需要 pypdfium2。
 numpy>=1.26
+# ---- V2.2.9 推荐核心依赖（高质量成品效果默认装）----
+# opencv-python-headless: material_assets.py 物理材质/光效合成；imageops.py probe 清晰度降级
+# fonttools: typo_shaper.py 真实 hmtx 字宽/可变轴/OpenType 特性分析；check_gamut 以外排版引擎基础
+opencv-python-headless>=4.9
+fonttools>=4.50
 # - requests 用于地图模块取瓦片/OSM(fetch_osm_data / map_tiles / probe_tiles);
 #   WGS-84 ↔ GCJ-02 已是本地实现(scripts/_map_mercator.py),**不需要** eviltransform
 
@@ -18,4 +23,4 @@ numpy>=1.26
 # zxing-cpp   >=2.2   qr.py 本地识别
 # ---- 位图工序可选增强(references/imaging.md,缺则自动降级)----
 # smartcrop   >=0.5   imageops.py smartcrop(智能裁切;MIT)
-# opencv-python-headless >=4.9  imageops.py probe 清晰度 / smartcrop 降级
+# 完整重型重装栈见 requirements-heavy.txt（opencv/scipy/uharfbuzz/rembg 等）

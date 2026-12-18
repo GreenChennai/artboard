@@ -1,4 +1,4 @@
-"""V2.2.8 收官测试套件：Arachne 桥接 / CLI 契约 / MCP compact / patch / procedural_svg 新原语 /
+"""V2.2.8 收官测试套件（V2.2.9 版本适配）：Arachne 桥接 / CLI 契约 / MCP compact / patch / procedural_svg 新原语 /
 审阅台 SSE / design_ledger SET trace / check_gamut 色域诊断。
 """
 from __future__ import annotations
@@ -240,7 +240,7 @@ class TestMcpCompactV228(unittest.TestCase):
             self._req(1, "initialize", protocolVersion="2024-11-05"),
             self._req(2, "tools/list", _meta=MODERN),
         ], profile="full")
-        self.assertEqual(out[0]["result"]["serverInfo"], {"name": "artboard-mcp", "version": "2.2.8"})
+        self.assertEqual(out[0]["result"]["serverInfo"], {"name": "artboard-mcp", "version": "2.2.9"})
         names = [t["name"] for t in out[1]["result"]["tools"]]
         self.assertEqual(len(names), 11)
         self.assertIn("artboard_export", names)
@@ -263,7 +263,7 @@ class TestMcpCompactV228(unittest.TestCase):
                     out = self._send(msgs, profile="compact")
                 else:
                     out = self._send(msgs, argv=["--profile", "compact"])
-                self.assertEqual(out[0]["result"]["_meta"]["io.modelcontextprotocol/serverInfo"]["version"], "2.2.8")
+                self.assertEqual(out[0]["result"]["_meta"]["io.modelcontextprotocol/serverInfo"]["version"], "2.2.9")
                 tools = [t["name"] for t in out[1]["result"]["tools"]]
                 self.assertEqual(tools, ["artboard_find", "artboard_info", "artboard_execute", "artboard_job"])
                 find = json.loads(out[2]["result"]["content"][0]["text"])

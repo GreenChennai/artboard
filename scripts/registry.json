@@ -1,6 +1,6 @@
 {
   "_comment": "generated, do not edit — 由 scripts/gen_script_index.py 重建",
-  "generated_at": "2026-12-18",
+  "generated_at": "2026-12-19",
   "scripts": [
     {
       "name": "_cli_contract.py",
@@ -389,7 +389,7 @@
       "name": "check_gamut.py",
       "group": "脚本",
       "internal": false,
-      "purpose": "artboard 2D 色域 / 通道诊断（纯 Python + Pillow/numpy；支持 --schema / --example / --brief）",
+      "purpose": "artboard 2D 色域 / 通道诊断（V2.2.9 真实 LittleCMS 色彩管理；支持 --schema / --example / --brief",
       "used_by": [
         "README.md",
         "SKILL.md",
@@ -682,6 +682,7 @@
       "internal": false,
       "purpose": "artboard V2.2.7 快慢双轨动态上下文拼装、深度分册路由与增量热切换引擎。",
       "used_by": [
+        "README.md",
         "SKILL.md",
         "docs/scripts.md",
         "references/design-core.md",
@@ -939,6 +940,7 @@
       "purpose": "artboard 感知渐变引擎 v2.2.3 —— 感知色彩空间插值 / 统一色域映射 / 跨引擎烘焙 / 图像取色与染色。",
       "used_by": [
         "README.md",
+        "SKILL.md",
         "docs/scripts.md",
         "references/compositing-and-tactile-craft.md",
         "references/effects.md",
@@ -1070,6 +1072,18 @@
       ]
     },
     {
+      "name": "material_assets.py",
+      "group": "脚本",
+      "internal": false,
+      "purpose": "artboard V2.2.9 高分辨率物理材质与光效资产生成器（numpy + cv2 + Pillow，确定性 seed）。",
+      "used_by": [
+        "README.md",
+        "SKILL.md",
+        "docs/scripts.md",
+        "references/design-review-rubric.md"
+      ]
+    },
+    {
       "name": "mux_video.py",
       "group": "脚本",
       "internal": false,
@@ -1110,7 +1124,8 @@
       "used_by": [
         "README.md",
         "SKILL.md",
-        "docs/scripts.md"
+        "docs/scripts.md",
+        "tools/studio/README.md"
       ]
     },
     {
@@ -1187,6 +1202,7 @@
       "purpose": "artboard V2.2.3 手工印刷质感与程序化纹理工具箱（稳定 --seed；stdout 单行 JSON）。",
       "used_by": [
         "README.md",
+        "SKILL.md",
         "docs/scripts.md",
         "references/compositing-and-tactile-craft.md",
         "references/effects.md",
@@ -1212,6 +1228,7 @@
       "internal": false,
       "purpose": "artboard 二维码工具:生成(品牌色/内嵌 logo)+ 解析(本地 zxing,URL 走草料 API)。",
       "used_by": [
+        "SKILL.md",
         "docs/scripts.md",
         "references/china-aesthetic-system.md",
         "references/formats/a4p.md",
@@ -1231,7 +1248,8 @@
         "SKILL.md",
         "docs/scripts.md",
         "references/3d-arachne-bridge.md",
-        "references/styles/acg-doujin.md"
+        "references/styles/acg-doujin.md",
+        "tools/studio/README.md"
       ]
     },
     {
@@ -1492,6 +1510,17 @@
         "docs/scripts.md",
         "references/cjk-typography-css.md",
         "references/modern-css-craft.md"
+      ]
+    },
+    {
+      "name": "typo_shaper.py",
+      "group": "脚本",
+      "internal": false,
+      "purpose": "artboard V2.2.9 专业排版测宽与字形特征分析引擎（fontTools + 可选 uharfbuzz）。",
+      "used_by": [
+        "README.md",
+        "SKILL.md",
+        "docs/scripts.md"
       ]
     },
     {

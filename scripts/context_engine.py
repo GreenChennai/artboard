@@ -504,35 +504,45 @@ def _render_full_prompt(state: dict[str, Any], cards: dict[str, Any]) -> str:
     scripts_posix = str(SCRIPTS_DIR).replace("\\", "/")
 
     parts: list[str] = []
-    track_tag = "慢轨·深度分册" if state.get("mode") == "deep" else "快轨·极速拼装"
-    parts.append(f"# Artboard V2.2.7 专属设计简报 [{fmt['label']} · {state['size']} · {track_tag}]")
+    track_tag = "慢轨·深度分册" if state.get("mode") == "deep" else "快轨·灵感直出"
+    parts.append(f"# Artboard V2.2.9 专属艺术总监简报 [{fmt['label']} · {state['size']} · {track_tag}]")
     parts.append("")
-    parts.append("## 1. 创意方向与视觉世界观（风格高度统一，拒绝生硬割裂与套路剧本）")
+
+    spark = cards.get("creative_spark") or {}
+    if spark:
+        parts.append("## 1. 导演创意火花（Director's Spark — 写 HTML 前先锁定惊艳点，拒绝平庸安全模版）")
+        if spark.get("mantra"):
+            parts.append(f"> {spark['mantra']}")
+        for q in spark.get("three_questions") or []:
+            parts.append(f"- {q}")
+        parts.append("")
+
+    parts.append("## 2. 风格美学基因与情绪张力（构图自由发挥，仅借气质与质感，绝不套死剧本）")
     parts.append(f"- **核心风格锚点**：{style['user_intent']}（匹配谱系：{style['name']}）")
     if mood["slug"] != "auto":
         parts.append(f"- **氛围情绪**：{mood['label']}" + (f" — {mood['hint']}" if mood["hint"] else ""))
     for s in style.get("soul") or []:
         parts.append(f"- {s}")
     if style.get("palette_hint"):
-        parts.append(f"- **色彩方向**：{style['palette_hint']}")
+        parts.append(f"- **色彩张力方向**：{style['palette_hint']}")
     if state.get("exclude"):
         parts.append(f"- **明确避让**：{state['exclude']}")
     for av in (style.get("avoid") or [])[:2]:
-        parts.append(f"- **防踩坑**：{av}")
+        parts.append(f"- **避坑提示**：{av}")
 
     parts.append("")
-    parts.append(f"## 2. 载体规格与构图节奏（{fmt['label']} · {state['w']}×{state['h']}）")
+    parts.append(f"## 3. 载体规格与构图节奏（{fmt['label']} · {state['w']}×{state['h']}）")
     safe = fmt.get("safe_note") or "四边留白 ≥6%"
     parts.append(f"- **画布与导出**：逻辑画布 `{state['w']}×{state['h']}px`，建议 `2×` 导出高清 PNG；安全区：{safe}")
     for r in fmt_card.get("rhythm") or []:
         parts.append(f"- {r}")
 
     parts.append("")
-    parts.append("## 3. 本机直用字体（直接复制至项目 `src/fonts/` 或 `@font-face` 引用；根容器必写 `font-synthesis: none;` 防伪粗体糊边！）")
+    parts.append("## 4. 本机直用字体（复制至项目 `src/fonts/` 并 `@font-face` 引用；根容器写 `font-synthesis: none;`）")
     parts.extend(_format_font_lines(state["fonts"]))
 
     parts.append("")
-    parts.append("## 4. 极速工具箱（只调必需工具，严禁自己手写渲染脚本或去读 scripts/ 源码）")
+    parts.append("## 5. 质感与工艺工具箱（按需调用真物理材质/矢量/测宽工具拉高上限，严禁手写 Playwright 截图脚本）")
     for t in state["tools"]:
         parts.append(f"- **{t['label']}**（{t['when']}）：`{t['cmd']}`")
     parts.append(
@@ -540,20 +550,22 @@ def _render_full_prompt(state: dict[str, Any], cards: dict[str, Any]) -> str:
         f"  `python \"{scripts_posix}/quick_render.py\" --source <proj>/src/index.html --output <最终成品路径.png> --width {state['w']} --height {state['h']} --scale 2`"
     )
     parts.append(
-        f"- （仅当需 PDF/AI/SVG/CMYK/MP4 时再用 `export.py`）"
+        f"- （PDF/AI/SVG/CMYK/MP4 用 `export.py`；交互式浏览对照、微调元素位置/文案或 3D 预览用 `tools/studio/studio_server.py`）"
     )
 
     parts.append("")
-    parts.append("## 5. 顶级设计总监 6 条第一性原理（天然比无技能更专业美观的核心壁垒）")
+    parts.append("## 6. 仅此 5 条物理与事实底线（其余审美表达完全开放，大胆创作）")
     rules = cards.get("first_principles") or cards.get("commercial_floor") or []
     for idx, rule in enumerate(rules, 1):
         parts.append(f"{idx}. {rule}")
+    if spark.get("wow_factor_gate"):
+        parts.append(f"- **惊艳度自检（Wow-Factor Gate）**：{spark['wow_factor_gate']}")
 
     deep_info = state.get("deep_route") or {}
     hbs = deep_info.get("handbooks") or []
     if state.get("mode") == "deep" and hbs:
         parts.append("")
-        parts.append("## 6. 深度分册路由（慢轨按需精读清单 — 仅读下列精准命中分册，禁止漫游全库）")
+        parts.append("## 7. 深度分册路由（慢轨按需精读清单 — 精准精读下列分册，不漫游无关文件）")
         for hb in hbs:
             parts.append(f"- `{hb['path']}`（{hb['reason']}）")
     elif state.get("mode") == "fast" and deep_info.get("recommended_track") == "deep" and hbs:
@@ -574,7 +586,7 @@ def _render_patch_prompt(
     unchanged = [k for k in ("format", "size", "style", "mood", "assets", "exclude") if k not in changed]
 
     parts: list[str] = []
-    parts.append(f"# Artboard V2.2.7 增量热切换补丁（Turn {old_state.get('turn', 1)} → {new_state.get('turn', 2)}）")
+    parts.append(f"# Artboard V2.2.9 增量热切换补丁（Turn {old_state.get('turn', 1)} → {new_state.get('turn', 2)}）")
     parts.append("")
     parts.append("## [UNCHANGED — 直接沿用，无需重查]")
     if unchanged:
@@ -685,7 +697,7 @@ def _build_state(
 
     safe_area = fmt_data.get("safe_area") or {}
     state = {
-        "version": "2.2.7",
+        "version": "2.2.9",
         "mode": mode,
         "turn": turn,
         "brief": brief,

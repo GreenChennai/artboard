@@ -1,0 +1,20 @@
+# artboard V2.2.9 重型依赖栈（完整高质量成品效果增强）
+#   pip install -r requirements.txt -r requirements-heavy.txt
+#
+# 说明：
+# - 本文件是「重型增强」清单，不是最小运行必需；未安装时对应脚本会自动降级或明确报缺依赖。
+# - 全部包均为开源/宽松许可（OpenCV Apache-2.0 / SciPy BSD / fontTools MIT /
+#   uharfbuzz MIT / smartcrop MIT / rembg MIT），不引入任何 GPL/AGPL 依赖。
+# - Windows 优先使用 headless 轮子，避免 GUI 冲突。
+
+# ── 图像处理与物理材质 ─────────────────────────────────────────────
+opencv-python-headless>=4.9   # material_assets.py 物理材质/光效合成；imageops.py 清晰度探测/智能裁切降级
+scipy>=1.10                   # 高阶信号/滤波（材质纹理与频域处理增强；未装时 material_assets 用 numpy 实现）
+
+# ── 专业排版与字形分析 ─────────────────────────────────────────────
+fonttools>=4.50               # typo_shaper.py 真实 hmtx 字宽 / fvar 可变轴 / GSUB·GPOS 特性读取
+uharfbuzz>=0.39               # typo_shaper.py 可选:真实字形整形与断行 shaping（未装时退回 fontTools 前进宽）
+
+# ── 素材与抠图增强 ─────────────────────────────────────────────────
+smartcrop>=0.5                # imageops.py smartcrop 智能裁切（MIT）
+rembg[cpu]>=2.0               # cutout.py 主体抠图（CPU 版；未装时 cutout 报 NO_REMBG，可继续手工抠图流程）

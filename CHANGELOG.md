@@ -1,3 +1,17 @@
+## [2.2.9] - 2026-12-18
+
+- **释放入口字数限制与「审美灵感激发」提示词体系重构**：解除 `SKILL.md` 65 行人为压缩限制（同步解除 `tests/test_v222_routing_and_compliance.py` 中 `<= 65` 行断言，同时严格保留 `/artboard-ot` `<= 12,288` 字节纯粹上限）；在 `SKILL.md`、`scripts/context_engine.py`（快慢双轨）与 `data/knowledge_cards.json` 顶部注入 **导演创意火花（Director's Spark）**（视觉装置 Visual Device、一个压倒性主动作 One Dominant Move、反套模板本能），将防守性规则精炼为 **5 条极简物理与事实底线**，去模板化 `music-digital-art / steampunk-retro / tech-minimal` 风格 DNA，并在 `references/design-review-rubric.md` E 维升级 **惊艳度追问（Wow-Factor Gate）**，让 Agent 在守住商稿底线的同时重获大胆、惊艳的视觉创意爆发力。
+- **统一独立网页前端 `Artboard Studio`（`tools/studio/`）**：放弃重造全功能在线 Illustrator，采用 **Vite + React 18 + TypeScript + `daybrush/moveable`（MIT）** 预编译静态产物（`tools/studio/dist/`）并由纯 Python 标准库 `tools/studio/studio_server.py` 零 Node 依赖静态托管；提供 **简约高雅黑白亮暗双主题 + 克制 Gemini 渐变点缀** UI，一站整合三大核心工作台：
+  1. **成品画廊（Miora 风格）**：自动扫描项目成品与归档作品，支持瀑布流展示、**滑块卷帘 / 并排双栏 AB 对比**、以及**区域框选审片批注**（原子持久化至 `review/审片意见.json`）；
+  2. **轻编辑台（微调 + SSE 实时跟随）**：缩放预览 `src/index.html`、`moveable` 拖拽/缩放/智能对齐参考线、双击改字、快捷检查器（字号/颜色/透明度/显隐）、一键写回源码并自动落盘检查点（支持确定性 Undo）+ 2× `quick_render.py` 重渲 + SSE `/api/events` 实时跟随 Agent 变更与 Keep/Undo；
+  3. **3D 材质台（Material Lab）**：无缝内嵌离线 Three.js r187 `material-viewer` 并展示 Arachne CLI 探测状态。
+- **「该重则重」专业渲染 / 排版 / 色彩 / 材质重型工具链**：
+  - `requirements.txt` 升级核心重库（纳入 `opencv-python-headless`、`fonttools`），新增可选重装清单 `requirements-heavy.txt`；
+  - `scripts/check_gamut.py` 升级真实 **LittleCMS（`PIL.ImageCms`）** ICC Profile 解析、CMYK 软打样（`--soft-proof`）与色域外热力图遮罩（`--gamut-mask`）；
+  - 新增 `scripts/typo_shaper.py`（基于 `fontTools` + 可选 `uharfbuzz`，提供 `features / measure / balance` 字重、可变轴、OpenType 特性与行宽视觉平衡测算）；
+  - 新增 `scripts/material_assets.py`（基于 `numpy + cv2 + Pillow`，确定性 seed 程序化生成 `fine-paper / linen-weave / brushed-foil-normal / film-grain / glass-caustics / holo-diffraction` 六大高分辨率物理材质与光效资产）；
+  - 以上工具均接入 `_cli_contract.py`（`--schema / --example / --brief`）并同步注册至 `scripts/registry.json` 与 `docs/scripts.md`。
+
 ## [2.2.8] - 2026-12-18
 
 - **任务 0 · 基线遗留修复**：清理 `.playwright-mcp` 残留日志与 `tmp/pytest_batch*.log`；`SKILL.md` 精简至 65 行并升级 `version: 2.2.8`（保留快慢双轨与深度分册路由表，纳入 Arachne 桥接、`scripts/patch.py`、`scripts/check_gamut.py` 与 `--schema/--example/--brief`）；`skills/artboard-ot/SKILL.md` 同步 2.2.8（≤12,288 字节）；MCP `SERVER_INFO` 升级 2.2.8；路由测试版本断言改为正则。

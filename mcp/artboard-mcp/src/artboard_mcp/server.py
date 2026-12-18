@@ -14,7 +14,7 @@ import plan
 import sources
 import capabilities
 
-SERVER_INFO={'name':'artboard-mcp','version':'2.2.8'}
+SERVER_INFO={'name':'artboard-mcp','version':'2.2.9'}
 PROFILE=(os.environ.get('ARTBOARD_MCP_PROFILE') or 'full').strip().lower()
 if PROFILE not in ('full','compact'): PROFILE='full'
 JOBS={}

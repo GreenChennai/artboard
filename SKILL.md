@@ -1,10 +1,10 @@
 ---
 name: artboard
 description: Use when the user asks for a finished poster, banner, KV, cover, infographic or motion graphic, or says 做海报、出图、改稿、照图复刻、小红书封面、公众号图文、二次元周边、镭射票、吧唧、饭圈手幅、纯SVG笔触画、3D材质预览、展览、印刷、易拉宝、名片、PPT 页面、矢量工程文件、批量换尺寸、抠图融版、地图、营销 H5、动态海报、口播卡、片头转场、GIF、MP4、审片、逐帧返修。Not for application UI or general video editing.
-version: 2.2.9
+version: 2.3.0
 ---
 
-# Artboard 2.2.9 — 艺术总监级视觉创作引擎（高审美激发 × 物理硬底线 × 双轨精修）
+# Artboard 2.3.0 — 艺术总监级视觉创作引擎（统一 Studio 桌面工作台 × 二次元装饰体系 × 双轨精修）
 
 > **核心信条**：你的目标不是交出一张“零报错但平庸像模板”的安全稿，而是用真实文字、本地专业字体与确定性工艺工具，做出**第一眼就能让人停下来多看三秒、兼具惊喜感与商业落地精度的艺术总监级成品**。
 >
@@ -74,7 +74,8 @@ python "<SKILL_DIR>/scripts/quick_render.py" --source "<proj>/src/index.html" --
 
 - **中途改风格/载体/尺寸或升慢轨**：`context_engine.py patch --state "<proj>/artboard_state.json" --style "…" --format … --copy-fonts "<proj>/src/fonts"`。
 - **锚点级原位修订与确定性回滚**：`scripts/patch.py`（`status`/`apply --if-revision N`/`undo`，`project.json` 乐观锁冲突退出码 4，支持 `data-ab-id` 精准替换与 `--notify-review` 实时推送）。
-- **统一独立前端 `Artboard Studio`**：`python "<SKILL_DIR>/tools/studio/studio_server.py" --root "<proj>" --open`，集成 **Miora 风格成品画廊与 AB 对照/框选批注**、**DOM 轻编辑微调（挪位置/改文案直写源码 + SSE 实时跟随 + Keep/Undo）**、**3D 材质工作台** 三大视图。
+- **统一收口前端 `Artboard Studio V2.3.0` + Go 原生托盘**：推荐直接启动原生桌面托盘 `tools/studio-tray/artboard-studio-tray.exe`（或 `python "<SKILL_DIR>/tools/studio/studio_server.py" --root "<proj>" --open`），一站式集成六大工作区：**项目制 Miora 成品画廊（外层仅显成品、一键复制文件流直拖微信/企微/QQ）**、**轻编辑与图层树（挪位置/改文案/调图层顺序 + 点/框/位移目标视觉批注直写 `review/annotations.json`）**、**3D 材质台（支持谷子与商业海报/包装盒/礼盒/自立袋/瓶贴）**、**动画审片台**、**微信公众号一键复制（直贴 mp.weixin.qq.com）**、**Artboard 全局设置与 Hub 连通状态**。
+- **二次元装饰与风格化标题工具组**：`scripts/board_splitter.py`（拼板自动拆图与主色提取）、`scripts/title_forge.py`（5 种纯 SVG 风格化变形标题 + 可换肤色槽）、`scripts/vector_ornaments.py`（6 种纯矢量极光/HUD/票券/星芒/棋盘格装饰元件）、`scripts/annotations.py`（读取/核销 Studio 视觉批注）。
 - **核心 CLI 自解释契约**：`compose.py`、`pixel.py`、`shader_fx.py`、`procedural_svg.py`、`check_design.py`、`check_overflow.py`、`check_slop.py`、`design_ledger.py`、`arachne_bridge.py`、`patch.py`、`check_gamut.py`、`typo_shaper.py`、`material_assets.py` 均支持 `--schema` / `--example` / `--brief`。
 
 ---
@@ -84,9 +85,9 @@ python "<SKILL_DIR>/scripts/quick_render.py" --source "<proj>/src/index.html" --
 | 高阶专项场景 | 按需精读完整分册 | 配套核心工具 |
 | :--- | :--- | :--- |
 | **缺乏灵感 / 想要更强设计感与记忆点** | `references/design-thinking.md`、`references/design-review-rubric.md` | `scripts/material_assets.py`、`scripts/typo_shaper.py` |
-| **二次元海报 / 吧唧 / 镭射票 / 色纸** | `references/styles/acg-doujin.md`、`references/formats/acg-merch.md` | `scripts/acg_craft.py` |
-| **饭圈应援手幅 / 偶像物料** | `references/formats/fandom-support.md`、`references/styles/acg-doujin.md` | `scripts/acg_craft.py` |
-| **3D 分层材质预览（闪卡/镭射/炫彩/星点/烫金）** | `references/depth-3d.md`、`references/formats/acg-merch.md` | `tools/studio/studio_server.py` / `tools/material-viewer/` |
+| **二次元海报 / 吧唧 / 镭射票 / 色纸 / 风格化标题** | `references/acg-decorative-design-system.md`、`references/styles/acg-doujin.md`、`references/formats/acg-merch.md` | `scripts/board_splitter.py`、`scripts/title_forge.py`、`scripts/vector_ornaments.py`、`scripts/acg_craft.py` |
+| **饭圈应援手幅 / 偶像物料** | `references/acg-decorative-design-system.md`、`references/formats/fandom-support.md` | `scripts/title_forge.py`、`scripts/acg_craft.py` |
+| **3D 分层材质与包装预览（谷子/海报/彩盒/礼盒/袋/瓶贴）** | `references/depth-3d.md`、`references/formats/acg-merch.md` | `tools/studio/studio_server.py`（统一从 Studio 启动） |
 | **Arachne 原生 3D 材质精修（进程外 CLI）** | `references/3d-arachne-bridge.md`、`references/depth-3d.md` | `scripts/arachne_bridge.py`（缺失降级 `three_studio.py`） |
 | **纯 SVG 笔触绘图 / 油画罩染矢量** | `references/svg-brushstroke-painting.md`、`references/vector-drawing.md` | `scripts/svg_painter.py` |
 | **公众号双封面深度精修** | `references/formats/gzh-cover.md`、`references/gzh-cover-layouts.md` | `scripts/gzh_cover.py` |

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Build a self-contained WeChat article preview-and-copy page.
+"""Build a self-contained WeChat Official Account article preview-and-copy page.
 
-The page is a lightweight bridge to the official 135 editor, not an editor clone:
-it previews one or more HTML fragments in a sandboxed iframe and copies the
-selected fragment as text/html + text/plain for pasting into 135/WeChat.
+The page is a lightweight bridge to the WeChat Official Account (微信公众号)
+editor: it previews one or more HTML fragments at mobile width in a sandboxed
+iframe and copies the selected fragment as text/html + text/plain for direct
+pasting into the WeChat Official Account editor.
 """
 from __future__ import annotations
 
@@ -18,7 +19,7 @@ from string import Template
 
 MAX_DOCS = 100
 MAX_TOTAL_BYTES = 64 * 1024 * 1024
-EDITOR_URL = "https://www.135editor.com/"
+EDITOR_URL = "https://mp.weixin.qq.com/"
 
 PAGE_TEMPLATE = Template(r'''<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
@@ -26,34 +27,34 @@ PAGE_TEMPLATE = Template(r'''<!doctype html>
 <title>$page_title</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#edf2f6;color:#263445;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
-.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #dce4eb;padding:16px 22px;box-shadow:0 3px 12px rgba(18,45,68,.08)}
+body{margin:0;background:#f5f6f8;color:#1d2430;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #e5e8ee;padding:16px 22px;box-shadow:0 3px 12px rgba(18,45,68,.06)}
 .wrap{max-width:980px;margin:0 auto}
-.title{font-size:22px;font-weight:800;line-height:1.4}
-.sub{margin-top:5px;color:#667787;font-size:14px;line-height:1.7}
+.title{font-size:20px;font-weight:700;line-height:1.4}
+.sub{margin-top:5px;color:#667085;font-size:13px;line-height:1.6}
 .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
-.select{min-width:280px;max-width:100%;height:42px;padding:0 12px;border:1px solid #cbd7e1;border-radius:8px;background:#fff;color:#263445;font-size:14px}
-.button{min-height:42px;padding:0 18px;border:0;border-radius:8px;background:#166ec8;color:#fff;font-size:14px;font-weight:700;cursor:pointer}
-.button.secondary{background:#eef4f8;color:#2d5877;border:1px solid #d6e1e9}
+.select{min-width:280px;max-width:100%;height:38px;padding:0 12px;border:1px solid #d0d7e2;border-radius:8px;background:#fff;color:#1d2430;font-size:13px}
+.button{min-height:38px;padding:0 16px;border:0;border-radius:8px;background:#1a73e8;color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+.button.secondary{background:#f2f4f7;color:#344054;border:1px solid #d0d7e2}
 .button:focus-visible,.select:focus-visible{outline:3px solid #78baff;outline-offset:2px}
-.status{max-width:980px;margin:10px auto 0;padding:0 22px;color:#24704a;font-size:14px;line-height:1.6}
-.hint{max-width:980px;margin:12px auto 0;padding:12px 15px;border:1px solid #ead9b7;border-radius:8px;background:#fff9e9;color:#6b5638;font-size:13px;line-height:1.7}
-.preview-shell{max-width:780px;margin:22px auto 48px;padding:10px;background:#dce5ed;border-radius:10px;box-shadow:0 10px 30px rgba(18,45,68,.12)}
-iframe{display:block;width:100%;height:calc(100vh - 250px);min-height:700px;border:0;background:#fff;border-radius:4px}
+.status{max-width:980px;margin:10px auto 0;padding:0 22px;color:#15803d;font-size:13px;line-height:1.6}
+.hint{max-width:980px;margin:12px auto 0;padding:12px 15px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;color:#475467;font-size:12.5px;line-height:1.7}
+.preview-shell{max-width:430px;margin:22px auto 48px;padding:10px;background:#e5e8ee;border-radius:16px;box-shadow:0 10px 30px rgba(18,45,68,.1)}
+iframe{display:block;width:100%;height:calc(100vh - 250px);min-height:700px;border:0;background:#fff;border-radius:10px}
 @media(max-width:700px){.top{position:static;padding:14px}.select{width:100%;min-width:0}.button{flex:1}.status,.hint{margin-left:12px;margin-right:12px;padding-left:12px;padding-right:12px}.preview-shell{margin:14px 8px 30px;padding:5px}iframe{height:78vh;min-height:620px}}
 </style></head><body>
 <header class="top"><div class="wrap">
-  <div class="title">公众号文章预览 · 复制到 135</div>
-  <div class="sub">选择篇目/品牌版本，在手机宽度预览；点击复制后粘贴到 135 编辑区，再使用 135 的“复制使用”粘到公众号。</div>
+  <div class="title">公众号文章预览 · 一键复制到微信公众号</div>
+  <div class="sub">选择篇目/版本在手机宽度下预览；点击复制后可直接粘贴到微信公众号图文编辑器。</div>
   <div class="controls">
     <label class="select-label" for="pick">当前版本</label>
     <select id="pick" class="select" aria-label="选择文章版本"></select>
-    <button class="button" id="copy" type="button">复制当前篇目</button>
-    <button class="button secondary" id="open135" type="button">打开 135 编辑器</button>
+    <button class="button" id="copy" type="button">一键复制到微信公众号</button>
+    <button class="button secondary" id="openWechatOA" type="button">打开微信公众号后台</button>
   </div>
 </div></header>
 <div id="status" class="status" role="status" aria-live="polite">请选择文章版本。</div>
-<div class="hint"><b>复制流程：</b>选择版本 → 复制当前篇目 → 粘贴到 135 编辑区（不要粘在源码模式）→ 检查排版后点 135“复制使用” → 粘到公众号编辑器。<br><b>发布前检查：</b>预览页不会替你上传图片；外链/本地图片在 135 和公众号中能否显示，需实际检查。复制未成功时会显示明确提示。</div>
+<div class="hint"><b>复制流程：</b>选择版本 → 点击「一键复制到微信公众号」→ 直接粘贴到微信公众号图文编辑区（正文区域，无需切换源码模式）。<br><b>发布前检查：</b>预览页不会替你上传本地图片；如含本地图片，建议先在公众号素材库上传或确保图片外链可访问。</div>
 <main class="preview-shell"><iframe id="preview" title="公众号文章预览" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe></main>
 <script>
 'use strict';
@@ -181,11 +182,11 @@ async function copyCurrent() {
       'text/html': new Blob([safeHtml], {type: 'text/html'}),
       'text/plain': new Blob([text], {type: 'text/plain'})
     })]);
-    status.textContent = '已复制 HTML 与纯文本：' + doc.title + '。现在可粘贴到 135 编辑区。';
+    status.textContent = '已复制富文本与纯文本：' + doc.title + '。现在可直接粘贴到微信公众号编辑区。';
   } catch (_) {
     try {
       fallbackCopy(safeHtml);
-      status.textContent = '已用兼容方式复制：' + doc.title + '。现在可粘贴到 135 编辑区。';
+      status.textContent = '已用兼容方式复制：' + doc.title + '。现在可直接粘贴到微信公众号编辑区。';
     } catch (error) {
       status.textContent = '复制失败：' + String(error && error.message || error);
     }
@@ -193,7 +194,7 @@ async function copyCurrent() {
 }
 select.addEventListener('change', show);
 copyButton.addEventListener('click', copyCurrent);
-document.getElementById('open135').addEventListener('click', () => window.open(editorUrl, '_blank', 'noopener,noreferrer'));
+document.getElementById('openWechatOA').addEventListener('click', () => window.open(editorUrl, '_blank', 'noopener,noreferrer'));
 show();
 </script></body></html>
 ''')

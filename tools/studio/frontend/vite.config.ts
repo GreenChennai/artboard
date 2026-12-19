@@ -6,6 +6,9 @@ const apiOrigin = process.env.STUDIO_API || ['http:', '', 'localhost:8890'].join
 export default defineConfig({
   plugins: [react()],
   base: './',
+  resolve: {
+    preserveSymlinks: true,
+  },
   build: {
     outDir: '../dist',
     emptyOutDir: true,
@@ -15,8 +18,12 @@ export default defineConfig({
     proxy: {
       '/api': apiOrigin,
       '/project': apiOrigin,
+      '/workspace': apiOrigin,
       '/archive': apiOrigin,
       '/material-viewer': apiOrigin,
+      '/demo': apiOrigin,
+      '/static': apiOrigin,
+      '/presets': apiOrigin,
       '/vendor': apiOrigin,
     },
   },

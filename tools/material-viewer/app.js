@@ -16,24 +16,49 @@ const PLATFORM_TOP = 0.22;
 
 const CARRIERS = {
   ticket: {
-    zh: '镭射票', en: 'Ticket', hint: '1:3 镭射票 · 厚边倒角',
+    zh: '镭射票', en: 'Ticket', group: 'acg', hint: '1:3 镭射票 · 厚边倒角',
     ratio: 1 / 3, height: 4.62, depth: 0.048, radius: 0.12, kind: 'flat',
     icon: `<svg viewBox="0 0 32 32"><rect x="9" y="3" width="14" height="26" rx="2.4"/><path d="M12 8h8M12 24h8" stroke-dasharray="2 2"/><path d="M9 15h14"/></svg>`,
   },
   badge: {
-    zh: '马口铁吧唧', en: 'Badge', hint: '58mm 拱面 · 金属包边',
+    zh: '马口铁吧唧', en: 'Badge', group: 'acg', hint: '58mm 拱面 · 金属包边',
     ratio: 1, height: 3.12, depth: 0.13, radius: 1.56, kind: 'badge',
     icon: `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="8.2" stroke-dasharray="1.5 2"/><path d="M8 23c2.5-1.5 5.2-2.2 8-2.2s5.5.7 8 2.2"/></svg>`,
   },
   poster: {
-    zh: '海报卡片', en: 'Poster', hint: '3:4 竖版 · 烫金色纸',
+    zh: '色纸卡片', en: 'Shikishi', group: 'acg', hint: '3:4 竖版 · 烫金色纸',
     ratio: 3 / 4, height: 4.38, depth: 0.055, radius: 0.05, kind: 'flat',
     icon: `<svg viewBox="0 0 32 32"><rect x="6.5" y="3.5" width="19" height="25" rx="1.6"/><path d="M9.5 8h13M9.5 11.5h8"/><circle cx="16" cy="19" r="4.4"/></svg>`,
   },
   acrylic: {
-    zh: '亚克力立牌', en: 'Acrylic', hint: '3mm 透光切边 · 底座',
+    zh: '亚克力立牌', en: 'Acrylic', group: 'acg', hint: '3mm 透光切边 · 底座',
     ratio: 2 / 3, height: 4.24, depth: 0.18, radius: 0.09, kind: 'acrylic',
     icon: `<svg viewBox="0 0 32 32"><path d="M10 3.5h12v20H10z"/><path d="M7.5 23.5h17l1.5 5h-20z"/><path d="M13 7h6M13 10h4"/></svg>`,
+  },
+  poster_print: {
+    zh: '商业海报', en: 'Print Poster', group: 'print', hint: '2:3 印刷海报 · 铜版/哑粉/棉纸 · 局部UV',
+    ratio: 2 / 3, height: 4.72, depth: 0.022, radius: 0.015, kind: 'flat',
+    icon: `<svg viewBox="0 0 32 32"><rect x="6" y="3" width="20" height="26" rx="1"/><path d="M9 8h14M9 12h9M9 24h14"/></svg>`,
+  },
+  folding_box: {
+    zh: '包装折盒', en: 'Folding Box', group: 'packaging', hint: '3D 立体折盒 · 商业包装打样',
+    ratio: 0.68, height: 3.85, depth: 1.25, radius: 0.035, kind: 'box',
+    icon: `<svg viewBox="0 0 32 32"><path d="M6 10l10-5 10 5v12l-10 5-10-5z"/><path d="M6 10l10 5 10-5M16 15v12"/></svg>`,
+  },
+  gift_box: {
+    zh: '精装礼盒', en: 'Gift Box', group: 'packaging', hint: '天地盖硬壳礼盒 · 烫金压纹',
+    ratio: 1.18, height: 3.15, depth: 0.88, radius: 0.03, kind: 'giftbox',
+    icon: `<svg viewBox="0 0 32 32"><rect x="4" y="9" width="24" height="16" rx="1.5"/><path d="M4 14h24M16 9v16"/></svg>`,
+  },
+  pouch: {
+    zh: '自立包装袋', en: 'Stand Pouch', group: 'packaging', hint: '磨砂/铝箔自立袋 · 食品/日化包装',
+    ratio: 0.66, height: 4.10, depth: 0.56, radius: 0.06, kind: 'pouch',
+    icon: `<svg viewBox="0 0 32 32"><path d="M9 4h14l2 22c0 1.2-1.5 2-9 2s-9-.8-9-2L9 4z"/><path d="M8.5 9h15"/></svg>`,
+  },
+  bottle_label: {
+    zh: '瓶身贴标', en: 'Bottle Label', group: 'packaging', hint: '磨砂圆柱瓶身 · 环绕标签印刷',
+    ratio: 0.72, height: 4.25, depth: 1.48, radius: 0.74, kind: 'bottle',
+    icon: `<svg viewBox="0 0 32 32"><path d="M13 4h6v4l3 4v15a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2V12l3-4z"/><rect x="10" y="14" width="12" height="9"/></svg>`,
   },
 };
 
@@ -855,6 +880,18 @@ function buildBody(m) {
     buildAcrylicBody(m);
     return;
   }
+  if (m.kind === 'box' || m.kind === 'giftbox') {
+    buildBoxBody(m);
+    return;
+  }
+  if (m.kind === 'pouch') {
+    buildPouchBody(m);
+    return;
+  }
+  if (m.kind === 'bottle') {
+    buildBottleBody(m);
+    return;
+  }
 
   const isPoster = state.carrier === 'poster';
   const isTicket = state.carrier === 'ticket';
@@ -1033,14 +1070,135 @@ function buildAcrylicBody(m) {
   accentMaterials.push(plaque.material);
 }
 
+function buildBoxBody(m) {
+  const isGift = m.kind === 'giftbox';
+  const cardboardMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color(isGift ? '#1e222d' : '#edeae2'),
+    metalness: isGift ? 0.14 : 0.04,
+    roughness: isGift ? 0.36 : 0.52,
+    clearcoat: isGift ? 0.38 : 0.16,
+    clearcoatRoughness: 0.28,
+    envMapIntensity: 0.72,
+  });
+  const box = new THREE.Mesh(
+    new RoundedBoxGeometry(m.w, m.h, m.depth, 4, m.radius),
+    cardboardMat,
+  );
+  bodyGroup.add(box);
+
+  if (isGift) {
+    const lidMat = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color('#272c3a'),
+      metalness: 0.18,
+      roughness: 0.30,
+      clearcoat: 0.45,
+      envMapIntensity: 0.85,
+    });
+    const lid = new THREE.Mesh(
+      new RoundedBoxGeometry(m.w + 0.055, m.h + 0.055, m.depth * 0.34, 4, m.radius + 0.008),
+      lidMat,
+    );
+    lid.position.z = m.depth * 0.34;
+    bodyGroup.add(lid);
+  }
+
+  const edge = new THREE.LineSegments(
+    new THREE.EdgesGeometry(box.geometry, 26),
+    new THREE.LineBasicMaterial({
+      color: isGift ? 0xe2c275 : 0xb5aea0, transparent: true, opacity: 0.22, depthWrite: false,
+    }),
+  );
+  bodyGroup.add(edge);
+}
+
+function buildPouchBody(m) {
+  const pouchMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#e4e7ec'),
+    metalness: 0.36,
+    roughness: 0.34,
+    clearcoat: 0.42,
+    clearcoatRoughness: 0.24,
+    envMapIntensity: 1.05,
+  });
+  const bodyGeo = new THREE.BoxGeometry(m.w, m.h, m.depth, 16, 20, 6);
+  const pos = bodyGeo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const yn = (y + m.h / 2) / m.h;
+    const xn = Math.abs(x) / (m.w / 2);
+    const pinchTop = yn > 0.84 ? 0.12 : (1 - Math.pow(yn, 1.5) * 0.65);
+    const pinchEdge = Math.max(0.14, 1 - Math.pow(xn, 2.6) * 0.86);
+    const bulge = Math.sin(Math.min(1, yn) * Math.PI) * 0.16;
+    pos.setZ(i, z * pinchTop * pinchEdge + Math.sign(z) * bulge * pinchEdge);
+  }
+  bodyGeo.computeVertexNormals();
+  const pouch = new THREE.Mesh(bodyGeo, pouchMat);
+  bodyGroup.add(pouch);
+
+  const sealMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#cfd6e0'),
+    metalness: 0.55,
+    roughness: 0.28,
+  });
+  const seal = new THREE.Mesh(new THREE.BoxGeometry(m.w + 0.02, 0.26, 0.03), sealMat);
+  seal.position.set(0, m.h / 2 - 0.13, 0);
+  bodyGroup.add(seal);
+}
+
+function buildBottleBody(m) {
+  const R = m.depth / 2;
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#e9eef5'),
+    metalness: 0.06,
+    roughness: 0.16,
+    transmission: 0.35,
+    transparent: true,
+    opacity: 0.92,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.06,
+    envMapIntensity: 1.4,
+  });
+  const cylH = m.h * 0.72;
+  const cyl = new THREE.Mesh(new THREE.CylinderGeometry(R, R * 0.98, cylH, 72, 1), glassMat);
+  cyl.position.y = -m.h * 0.14;
+  bodyGroup.add(cyl);
+
+  const shoulder = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.38, R, m.h * 0.14, 72, 1), glassMat);
+  shoulder.position.y = m.h * 0.29;
+  bodyGroup.add(shoulder);
+
+  const capMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#1a1d24'),
+    metalness: 0.72,
+    roughness: 0.24,
+    clearcoat: 0.65,
+    envMapIntensity: 1.25,
+  });
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.40, R * 0.40, m.h * 0.15, 64, 1), capMat);
+  cap.position.y = m.h * 0.43;
+  bodyGroup.add(cap);
+}
+
+function makeCurvedLabelGeometry(radius, height, arcAngle = Math.PI * 0.82) {
+  const geo = new THREE.CylinderGeometry(radius, radius, height, 64, 1, true, -arcAngle / 2, arcAngle);
+  return geo;
+}
+
 function buildLayerMeshes(m) {
-  const flatInset = 0.022;
-  const artW = m.kind === 'badge' ? m.w : m.w - flatInset * 2;
-  const artH = m.kind === 'badge' ? m.h : m.h - flatInset * 2;
+  const flatInset = m.kind === 'box' || m.kind === 'giftbox' ? 0.035 : 0.022;
+  const artW = m.kind === 'badge' ? m.w : m.kind === 'bottle' ? (m.depth * 0.5 * Math.PI * 0.82) : m.w - flatInset * 2;
+  const artH = m.kind === 'badge' ? m.h : m.kind === 'bottle' ? (m.h * 0.52) : m.kind === 'pouch' ? (m.h * 0.76) : m.h - flatInset * 2;
   const targetAspect = m.kind === 'badge' ? 1 : artW / artH;
-  const geo = m.kind === 'badge'
-    ? makeDomeDisc(m.w * 0.492, 0.155, 128)
-    : makeRoundedPlane(artW, artH, Math.max(0.02, m.radius - flatInset * 0.4), 10);
+  let geo;
+  if (m.kind === 'badge') {
+    geo = makeDomeDisc(m.w * 0.492, 0.155, 128);
+  } else if (m.kind === 'bottle') {
+    geo = makeCurvedLabelGeometry(m.depth / 2 + 0.014, artH, Math.PI * 0.82);
+  } else {
+    geo = makeRoundedPlane(artW, artH, Math.max(0.015, Math.min(m.radius, 0.12) - flatInset * 0.3), 10);
+  }
   currentLayerGeometry = geo;
 
   state.layers.forEach((layer) => {
@@ -1050,6 +1208,8 @@ function buildLayerMeshes(m) {
     mesh.visible = layer.visible !== false;
     mesh.frustumCulled = false;
     mesh.userData.layerId = layer.id;
+    if (m.kind === 'bottle') mesh.position.y = -m.h * 0.14;
+    if (m.kind === 'pouch') mesh.position.y = -m.h * 0.04;
     layer.mesh = mesh;
     layerGroup.add(mesh);
   });
@@ -1076,14 +1236,30 @@ function updateLayerUv(layer, targetAspect) {
 function updateLayerTransforms() {
   if (!currentMetrics) return;
   const m = currentMetrics;
-  const base = m.kind === 'flat'
-    ? m.depth / 2 + 0.007
-    : m.kind === 'badge' ? 0.032 : 0.006;
-  const range = m.kind === 'badge' ? 0.052 : m.kind === 'acrylic' ? 0.06 : 0.135;
+  if (m.kind === 'bottle') {
+    const sorted = [...state.layers].sort((a, b) => (a.z - b.z) || (a.index - b.index));
+    sorted.forEach((layer, i) => {
+      if (!layer.mesh) return;
+      const s = 1 + i * 0.003;
+      layer.mesh.scale.set(s, 1, s);
+      layer.mesh.position.z = 0;
+      layer.mesh.renderOrder = 30 + i;
+      layer.mesh.visible = layer.visible !== false;
+    });
+    return;
+  }
+  const base = m.kind === 'flat' || m.kind === 'box'
+    ? m.depth / 2 + 0.009
+    : m.kind === 'giftbox'
+      ? m.depth * 0.51 + 0.012
+      : m.kind === 'pouch'
+        ? m.depth * 0.42 + 0.12
+        : m.kind === 'badge' ? 0.032 : 0.006;
+  const range = m.kind === 'badge' ? 0.052 : m.kind === 'acrylic' ? 0.06 : 0.095;
   const sorted = [...state.layers].sort((a, b) => (a.z - b.z) || (a.index - b.index));
   sorted.forEach((layer, i) => {
     if (!layer.mesh) return;
-    const offset = state.parallax ? layer.z * range : i * 0.0012;
+    const offset = state.parallax ? layer.z * range : i * 0.0015;
     layer.mesh.position.z = base + offset;
     layer.mesh.renderOrder = 30 + i;
     layer.mesh.visible = layer.visible !== false;
@@ -1268,10 +1444,42 @@ function disposeCurrentLayers() {
   state.selectedLayerId = null;
 }
 
-async function loadProject() {
+function applyStudioEmbedMode() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('embed') === '1') {
+    document.documentElement.classList.add('studio-embed');
+  }
+  const theme = params.get('theme');
+  if (theme === 'light' || theme === 'dark') {
+    document.documentElement.setAttribute('data-theme', theme);
+  }
+}
+applyStudioEmbedMode();
+
+window.addEventListener('message', async (ev) => {
+  const msg = ev.data;
+  if (!msg || typeof msg !== 'object') return;
+  if (msg.type === 'studio:setTheme' && (msg.theme === 'light' || msg.theme === 'dark')) {
+    document.documentElement.setAttribute('data-theme', msg.theme);
+  }
+  if (msg.type === 'studio:setCarrier' && msg.carrier && CARRIERS[msg.carrier]) {
+    setCarrier(msg.carrier);
+  }
+  if (msg.type === 'studio:loadImage' && msg.image) {
+    await loadProject(msg.image, msg.carrier || state.carrier, msg.title || '');
+  }
+});
+
+async function loadProject(overrideImage = '', overrideCarrier = '', overrideTitle = '') {
   setStatus('载入图层…', true);
   try {
-    const res = await fetch('/api/manifest', { cache: 'no-store' });
+    const params = new URLSearchParams(window.location.search);
+    if (overrideImage) params.set('image', overrideImage);
+    if (overrideCarrier) params.set('carrier', overrideCarrier);
+    if (overrideTitle) params.set('title', overrideTitle);
+    const q = params.toString();
+    const url = q ? `/api/manifest?${q}` : '/api/manifest';
+    const res = await fetch(url, { cache: 'no-store' });
     if (!res.ok) throw new Error(`manifest HTTP ${res.status}`);
     const data = await res.json();
     if (!data.ok || !Array.isArray(data.layers)) throw new Error('manifest 无有效图层');

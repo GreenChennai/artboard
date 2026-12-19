@@ -603,3 +603,50 @@ button.rv-zoom:active { background: #24334f; }
 #rv-agent-frame { display: block; width: 100%; height: 180px; margin-top: 9px; border: 1px solid #31405a; border-radius: 8px; background: #fff; }
 #rv-agent-frame[hidden] { display: none !important; }
 @media (max-width: 720px) { #rv-agent-bar { right: 8px; bottom: 8px; width: calc(100vw - 16px); } #rv-agent-frame { height: 140px; } }
+
+/* ══════════ Artboard Studio 嵌入态 + 亮色主题适配 (V2.3.0) ══════════ */
+html.rv-embed #rv-topbar {
+  padding: 5px 12px;
+}
+html[data-theme="light"], html[data-theme="light"] body.rv {
+  background: #f5f6f8;
+  color: #1e2430;
+}
+html[data-theme="light"] #rv-topbar {
+  background: #ffffff;
+  border-bottom-color: #e4e7ee;
+}
+html[data-theme="light"] .rv-title {
+  color: #1e2430;
+}
+html[data-theme="light"] .rv-sub {
+  color: #6b7280;
+}
+html[data-theme="light"] .rv-chip {
+  background: #f3f5f8;
+  border-color: #dde2ec;
+  color: #374151;
+}
+html[data-theme="light"] #rv-right {
+  background: #ffffff;
+  border-left-color: #e4e7ee;
+  color: #1e2430;
+}
+html[data-theme="light"] #rv-ctrl,
+html[data-theme="light"] #rv-bar,
+html[data-theme="light"] #rv-strip {
+  background: #ffffff;
+  border-top-color: #e4e7ee;
+  color: #1e2430;
+}
+html[data-theme="light"] button,
+html[data-theme="light"] input,
+html[data-theme="light"] textarea,
+html[data-theme="light"] select {
+  background: #f8f9fb;
+  color: #1e2430;
+  border-color: #d7dce6;
+}
+html[data-theme="light"] button:hover {
+  background: #eef1f7;
+}

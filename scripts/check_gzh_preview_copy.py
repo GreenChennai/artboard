@@ -89,7 +89,7 @@ def main() -> int:
                 "rich_and_plain_clipboard": "text/html" in page and "text/plain" in page
                     and "navigator.clipboard.write" in page,
                 "legacy_copy_fallback": "document.execCommand('copy')" in page,
-                "open_135": "https://www.135editor.com/" in page,
+                "open_wechat_oa": "https://mp.weixin.qq.com/" in page,
                 "script_safe_data": "\\u003c/script\\u003e" in page
                     and "</script><script>alert(1)" not in page,
                 "active_markup_sanitizer": "function sanitizeMarkup" in page

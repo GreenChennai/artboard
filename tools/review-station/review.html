@@ -5,6 +5,17 @@
 <title>world.execute(me); — 审片台</title>
 <link rel="stylesheet" href="/src/film.css">
 <link rel="stylesheet" href="/__rv/review.css">
+<script>
+(function(){
+  var q = new URLSearchParams(window.location.search);
+  var apply = function(t){ if(t==='light'||t==='dark'){ document.documentElement.setAttribute('data-theme', t); } };
+  apply(q.get('theme'));
+  if(q.get('embed')==='1'){ document.documentElement.classList.add('rv-embed'); }
+  window.addEventListener('message', function(ev){
+    if(ev.data && ev.data.type==='studio:setTheme'){ apply(ev.data.theme); }
+  });
+})();
+</script>
 </head>
 <body class="rv">
 

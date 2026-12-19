@@ -610,3 +610,56 @@ input[type="range"]::-moz-range-thumb { width: 9px; height: 9px; border-radius: 
   .light-grid { grid-template-columns: 1fr; }
   .light-btn:last-child { grid-column: auto; }
 }
+
+/* ── Artboard Studio V2.3.0 Unified Embed & Light/Dark Theme Sync ─────── */
+html.studio-embed .topbar { display: none !important; }
+html.studio-embed .app { height: 100vh; }
+html.studio-embed .workbench { height: 100vh; }
+html.studio-embed .carrier-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+
+html.studio-embed[data-theme="dark"] {
+  --bg: #0f1115;
+  --bg-elev: #15181e;
+  --panel: #15181e;
+  --panel-2: #1c2028;
+  --panel-3: #242934;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --text: #f3f4f6;
+  --text-soft: #d1d5db;
+  --muted: #9ca3af;
+  --muted-2: #6b7280;
+  --accent: #7aa7ff;
+  --accent-rgb: 122, 167, 255;
+  --accent-ink: #0b1020;
+}
+
+html.studio-embed[data-theme="light"] {
+  --bg: #f6f7f9;
+  --bg-elev: #ffffff;
+  --panel: #ffffff;
+  --panel-2: #f4f6f9;
+  --panel-3: #eaeef5;
+  --line: rgba(15, 23, 42, 0.08);
+  --line-strong: rgba(15, 23, 42, 0.16);
+  --text: #111827;
+  --text-soft: #374151;
+  --muted: #6b7280;
+  --muted-2: #9ca3af;
+  --accent: #4285f4;
+  --accent-rgb: 66, 133, 244;
+  --accent-ink: #ffffff;
+}
+
+html.studio-embed[data-theme="light"] .panel,
+html.studio-embed[data-theme="light"] .sidebar,
+html.studio-embed[data-theme="light"] .inspector {
+  background: var(--panel);
+  border-color: var(--line);
+}
+html.studio-embed .carrier-btn.active,
+html.studio-embed .light-btn.active {
+  border-color: transparent;
+  background: linear-gradient(135deg, rgba(66, 133, 244, 0.18), rgba(155, 114, 203, 0.18), rgba(217, 101, 112, 0.14));
+  box-shadow: inset 0 0 0 1px rgba(122, 167, 255, 0.55);
+}

@@ -11,27 +11,42 @@
   python setup_kiln.py --from <url>   # 首次部署:从指定 URL 下载后写入
   python setup_kiln.py --force        # 升级:忽略已装引擎,重新下载覆盖
   python setup_kiln.py --exe <路径>   # 用手动下载的 exe(可与 --force 并用)
+  python setup_kiln.py --allow-prerelease --exe <路径>  # 显式允许预发布候选
+  python setup_kiln.py --config <临时配置> ...          # 隔离测试,不碰正式 config.json
 
-发行同步(v0.14.1 轮):发行资产带 sha256,这里**强制校验**再写 config.json。
-`download()` 只保证字节流落盘,不保证落的是 exe —— 代理截断、把 404 的 HTML
-存成 .exe、CDN 半截文件,都会得到一个"下载成功"的坏引擎,而 `--version` 探测
-失败只报「继续自检」,于是坏引擎被写进 config,后续每次导出才炸。
-更糟的是 GB 镜像正式版**故意不给 sha256**(只承诺可复现),所以拿别的构建冒充
-本版也校验不出来 —— 这条只能靠记 baseline 版本号兜(见 BASELINE)。
+安全升级(v2.3.1):
+  下载/复制必须先落入目标同目录的隔离候选文件 *.staging-<pid>.<ext>，依次通过
+  4 道门禁后才原子替换目标并保留 .prev.bak 备份，配置只在全部通过后原子写入:
+    1) SHA-256 校验（官方发行或显式 --sha256）
+    2) 完整 SemVer 与预发布门槛校验（低于 BASELINE / 预发布未显式允许均拒绝）
+    3) export --help 与 selfcheck 退出码校验
+    4) 只读代表 HTML 夹具最小导出试跑（PNG 解码且尺寸非空）
+  任一门禁失败：原可用二进制与原 config 逐字节保持不变，候选文件留在隔离位置供诊断。
 """
 
 import argparse
 import hashlib
 import json
 import os
+from pathlib import Path
 import re
 import shutil
+import subprocess
 import sys
+import tempfile
+import time
 
 _SCRIPTS = os.path.dirname(os.path.abspath(__file__))
 if _SCRIPTS not in sys.path:
     sys.path.insert(0, _SCRIPTS)
-from _config import cfg, write_config, near_workspace  # noqa: E402
+from _config import cfg, write_config, near_workspace, read_config  # noqa: E402
+from _runtime import (  # noqa: E402
+    BASELINE,
+    env_allows_prerelease,
+    extract_semver,
+    parse_semver,
+    probe_kiln_capabilities,
+)
 
 CANDIDATES = [
     near_workspace(os.path.join("Kiln", "target", "release", "kiln-cli.exe")),
@@ -44,108 +59,366 @@ CANDIDATES = [
 SELF_CHECK = ["--help"]
 
 # ── 发行同步(改版本时三处同改:URL / SHA256 / BASELINE)────────────────────
-KILN_VERSION = "0.16.0"
+KILN_VERSION = "0.17.0"
 RELEASE_URL = ("https://github.com/GreenChennai/Kiln/releases/download/"
                "v" + KILN_VERSION + "/Kiln-noGUI-CLI.exe")
 # 正式版才承诺 sha256(GB 镜像「可复现但无 sha256」是另一条路,见文档头注)
-RELEASE_SHA256 = "945d3c65d9da8c00779bc9f096e108eb3099ab390fe202e19397ae7dff257cbc"
-# 已知基线:低于它 export.py 的参数面/语义对不上(KILN_TOO_OLD 判定用)
-BASELINE = (0, 16, 0)
+RELEASE_SHA256 = "caa39986c8ff5446daa0e338dc8cab53d6ab1daa2eaa9a8cab744ee891a5341f"
+
+# 只读代表夹具：不含外链、字体与脚本依赖，仅用于验证候选引擎最小导出链路。
+SAMPLE_FIXTURE_HTML = """<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;padding:0;width:160px;height:120px;background:#f4f0e6;overflow:hidden}
+#sample{width:160px;height:120px;display:flex;align-items:center;justify-content:center;
+font:16px sans-serif;color:#123a5a;box-sizing:border-box}
+</style></head>
+<body><div id="sample">KILN SAMPLE 样张</div></body></html>
+"""
+
+SAMPLE_SIZE = (160, 120)
 
 
-def probe() -> str:
-    from _runtime import tool
-    return tool('kiln_cli_exe')
-
-
-def sha256_of(path: str) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for blk in iter(lambda: f.read(1 << 20), b""):
-            h.update(blk)
-    return h.hexdigest()
-
-
-def read_version(exe: str) -> str:
-    """`Kiln-noGUI-cli 0.14.1` → `0.14.1`;探不到返回空串(不猜)。"""
+def probe(config_path=""):
+    """解析当前选定引擎路径（尊重环境变量 > 指定/正式配置，不修改任何文件）。"""
+    env_path = os.environ.get("ARTBOARD_KILN_CLI", "")
+    if env_path:
+        return env_path if os.path.isfile(env_path) else ""
     try:
-        r = subprocess_run([exe, "--version"])
-    except Exception:  # noqa: BLE001 —— 探不到版本不是致命错,交给基线判定
+        data = read_config(config_path or None)
+    except (OSError, ValueError):
         return ""
-    m = re.search(r"(\d+)\.(\d+)\.(\d+)", r)
-    return m.group(0) if m else ""
+    value = data.get("kiln_cli_exe", "")
+    if isinstance(value, str) and value and os.path.isfile(value):
+        return value
+    return ""
 
 
-def vtuple(v: str):
+def sha256_of(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as stream:
+        for block in iter(lambda: stream.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def _run_capture(cmd, timeout=120, env=None):
+    started = time.monotonic()
     try:
-        return tuple(int(x) for x in v.split(".")[:3])
+        proc = subprocess.run(cmd, capture_output=True, timeout=timeout, env=env)
+        return {
+            "returncode": proc.returncode,
+            "timed_out": False,
+            "stdout": proc.stdout.decode("utf-8", errors="replace"),
+            "stderr": proc.stderr.decode("utf-8", errors="replace"),
+            "seconds": round(time.monotonic() - started, 3),
+        }
+    except subprocess.TimeoutExpired:
+        return {"returncode": 124, "timed_out": True, "stdout": "", "stderr": "timeout",
+                "seconds": round(time.monotonic() - started, 3)}
+    except OSError as exc:
+        return {"returncode": 127, "timed_out": False, "stdout": "", "stderr": str(exc),
+                "seconds": round(time.monotonic() - started, 3)}
+
+
+def read_version(exe):
+    """`Kiln-noGUI-cli 0.16.0-rc.1` → `0.16.0-rc.1`(完整 SemVer,保留预发布后缀)。"""
+    result = _run_capture([exe, "--version"], timeout=30)
+    if result["returncode"] != 0:
+        return ""
+    semver = extract_semver(result["stdout"] or result["stderr"])
+    return str(semver) if semver else ""
+
+
+def vtuple(v):
+    try:
+        semver = parse_semver(v)
+        return semver.core
+    except (ValueError, TypeError):
+        try:
+            return tuple(int(x) for x in str(v).split(".")[:3])
+        except Exception:  # noqa: BLE001
+            return (0, 0, 0)
+
+
+def subprocess_run(cmd):
+    result = _run_capture(cmd, timeout=120)
+    text = (result["stdout"] or result["stderr"] or "").strip()
+    return text or "(无输出)"
+
+
+def staging_path_for(dest):
+    """同目录隔离候选路径（保留原扩展名以便 Windows 可直接执行 .exe/.cmd）。"""
+    dest = os.path.abspath(dest)
+    ext = os.path.splitext(dest)[1]
+    base = dest + f".staging-{os.getpid()}"
+    candidate = base + ext
+    index = 1
+    while os.path.exists(candidate):
+        candidate = f"{base}-{index}{ext}"
+        index += 1
+    return candidate
+
+
+def sample_export_check(exe, timeout=180):
+    """门禁 4：只读代表 HTML 夹具最小导出，解码 PNG 校验尺寸非空。"""
+    try:
+        import _delivery
+        env = _delivery.engine_env()
     except Exception:  # noqa: BLE001
-        return (0, 0, 0)
+        env = os.environ.copy()
+    with tempfile.TemporaryDirectory(prefix="artboard-kiln-sample-") as tmp:
+        fixture = Path(tmp) / "sample.html"
+        fixture.write_text(SAMPLE_FIXTURE_HTML, encoding="utf-8")
+        try:
+            os.chmod(fixture, 0o444)  # 引擎仅可读；夹具本身保持只读
+        except OSError:
+            pass
+        output = Path(tmp) / "sample.png"
+        cmd = [
+            exe, "export", "--source", str(fixture), "--output", str(output),
+            "--format", "PNG", "--width", str(SAMPLE_SIZE[0]),
+            "--height", str(SAMPLE_SIZE[1]), "--scale", "1",
+        ]
+        try:
+            result = _run_capture(cmd, timeout=timeout, env=env)
+        finally:
+            try:
+                os.chmod(fixture, 0o666)
+            except OSError:
+                pass
+        if result["returncode"] != 0:
+            detail = (result["stderr"] or result["stdout"] or "").strip()[-300:]
+            return {"ok": False, "error": "sample_export_failed",
+                    "detail": detail or f"exit={result['returncode']}",
+                    "exit_code": result["returncode"], "timed_out": result["timed_out"]}
+        if not output.is_file() or output.stat().st_size <= 0:
+            return {"ok": False, "error": "sample_no_output"}
+        try:
+            from PIL import Image
+            with Image.open(output) as image:
+                image.load()
+                image_format = image.format
+                width, height = image.size
+                pixels = image.convert("RGB").getextrema()
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": "sample_image_undecodable", "detail": str(exc)[:200]}
+        if image_format != "PNG":
+            return {"ok": False, "error": "sample_bad_format", "detail": str(image_format)}
+        if width <= 0 or height <= 0:
+            return {"ok": False, "error": "sample_empty_image",
+                    "detail": f"{width}x{height}"}
+        if not any(lo != hi for lo, hi in pixels):
+            return {"ok": False, "error": "sample_blank_image", "detail": "uniform pixels"}
+        return {"ok": True, "width": width, "height": height,
+                "bytes": output.stat().st_size, "seconds": result["seconds"]}
 
 
-def main() -> int:
+def validate_candidate(exe, expected_sha256="", allow_prerelease=False, sample_timeout=180):
+    """依次执行 4 道门禁；返回结构化结果（不修改任何目标文件）。"""
+    report = {"ok": False, "error": "", "gate": "", "sha256": "",
+              "expected_sha256": (expected_sha256 or "").lower(), "version": "",
+              "probe": None, "sample": None}
+    # 门禁 1: SHA-256
+    try:
+        got = sha256_of(exe)
+    except OSError as exc:
+        report.update(gate="sha256", error="hash_failed", detail=str(exc)[:200])
+        return report
+    report["sha256"] = got
+    if expected_sha256:
+        if got.lower() != expected_sha256.lower():
+            report.update(gate="sha256", error="sha256_mismatch",
+                          detail=f"expected={expected_sha256.lower()} actual={got.lower()}")
+            return report
+    # 门禁 2/3: 完整 SemVer + 预发布门槛 + export --help + selfcheck
+    probe_result = probe_kiln_capabilities(exe, allow_prerelease=allow_prerelease)
+    report["probe"] = probe_result
+    report["version"] = probe_result.get("version", "")
+    status = probe_result.get("status")
+    if status == "version_failed":
+        report.update(gate="semver", error="invalid_semver",
+                      detail=probe_result.get("error", ""))
+        return report
+    if probe_result.get("below_baseline"):
+        report.update(gate="semver", error="below_baseline",
+                      detail=f"version={report['version']} baseline={'.'.join(map(str, BASELINE))}")
+        return report
+    if probe_result.get("prerelease_blocked"):
+        report.update(gate="semver", error="prerelease_requires_opt_in",
+                      detail=f"version={report['version']} is prerelease")
+        return report
+    if not probe_result.get("help_ok"):
+        report.update(gate="selfcheck", error="export_help_failed")
+        return report
+    if not probe_result.get("selfcheck_ok"):
+        report.update(gate="selfcheck", error="selfcheck_failed")
+        return report
+    # 门禁 4: 代表夹具最小导出
+    sample = sample_export_check(exe, timeout=sample_timeout)
+    report["sample"] = sample
+    if not sample.get("ok"):
+        report.update(gate="sample_export", error=sample.get("error", "sample_export_failed"),
+                      detail=sample.get("detail", ""))
+        return report
+    report.update(ok=True, error="", gate="")
+    return report
+
+
+def _backup_and_replace(staging, dest):
+    """保留 .prev.bak 备份后原子替换目标；返回备份路径（无旧文件时为空串）。"""
+    backup = ""
+    if os.path.exists(dest):
+        backup = dest + ".prev.bak"
+        tmp_backup = backup + f".tmp-{os.getpid()}"
+        shutil.copy2(dest, tmp_backup)
+        os.replace(tmp_backup, backup)
+    os.replace(staging, dest)
+    return backup
+
+
+def _resolve_target_from_config(config_path, candidate_exe=""):
+    """升级目标：配置文件里的旧引擎路径（忽略环境变量，绝不改写外部 env 构建）或默认安装位。"""
+    try:
+        data = read_config(config_path or None)
+    except (OSError, ValueError):
+        data = {}
+    configured = data.get("kiln_cli_exe", "") if isinstance(data, dict) else ""
+    if isinstance(configured, str) and configured and os.path.isfile(configured):
+        return os.path.abspath(configured)
+    if candidate_exe:
+        return os.path.abspath(candidate_exe)
+    return near_workspace(os.path.join("artboard-tools", "Kiln-noGUI-CLI.exe"))
+
+
+def _print_candidate_failure(report, staging, dest, config_path):
+    print(f"[X] 候选引擎校验失败(门禁: {report.get('gate')})：{report.get('error')}")
+    detail = report.get("detail") or ""
+    if detail:
+        print(f"    {str(detail)[:400]}")
+    if report.get("version"):
+        print(f"    候选版本: {report['version']}")
+    if report.get("sha256"):
+        print(f"    候选 sha256: {report['sha256']}")
+    if report.get("expected_sha256"):
+        print(f"    期望 sha256: {report['expected_sha256']}")
+    if staging and os.path.isfile(staging):
+        print(f"    隔离候选已保留供诊断: {staging}")
+    print(f"    原引擎未被改动: {dest}")
+    print(f"    配置未被改动: {config_path or 'config.json'}")
+    gate = report.get("gate")
+    return {"sha256": 3, "semver": 4, "selfcheck": 5, "sample_export": 6}.get(gate, 1)
+
+
+def _describe_probe(probe_result):
+    version = probe_result.get("version") or "?"
+    status = probe_result.get("status")
+    if status == "below_baseline":
+        print(f"[!] 引擎版本 {version} 低于已知基线 {'.'.join(map(str, BASELINE))}"
+              f"(当前发行版 {KILN_VERSION})。")
+        print("    export.py 会按 below_baseline 禁用不支持的参数(如 --sampling)并给出降级提示；")
+        print("    升级:python scripts/setup_kiln.py --force")
+    else:
+        print(f"[OK] 引擎版本 {version}(基线 {'.'.join(map(str, BASELINE))}，状态 {status})")
+    if probe_result.get("is_prerelease"):
+        print("[i] 预发布版已通过显式允许门槛启用")
+    if probe_result.get("sha256"):
+        print(f"    sha256: {probe_result['sha256']}")
+    flags = probe_result.get("flags") or {}
+    if flags:
+        enabled = [name for name in ("sampling", "webgpu", "vector", "encoder") if flags.get(name)]
+        print(f"    能力: {', '.join(enabled) if enabled else '仅基础导出'}")
+
+
+def main(argv=None):
     for stream in (sys.stdout, sys.stderr):
         try:
             stream.reconfigure(encoding="utf-8")
-        except Exception:
+        except Exception:  # noqa: BLE001
             pass
     ap = argparse.ArgumentParser(description="Kiln 引擎部署 / 升级")
     ap.add_argument("--from", dest="from_url", default=RELEASE_URL,
                     help="从 URL 下载 Kiln-noGUI-CLI.exe(默认 Kiln 仓库发行页最新资产)")
     ap.add_argument("--exe", dest="exe", default="",
-                    help="指向已手动下载的 Kiln-noGUI-CLI.exe(跳过下载,写 config 并自检)")
+                    help="指向已手动下载的 Kiln-noGUI-CLI.exe(跳过下载,校验后写入 config)")
     ap.add_argument("--sha256", dest="sha256", default="",
-                    help="配合 --from 校验下载产物(默认:内置 RELEASE_SHA256;"
-                         "发行资产换版时同步更新)")
+                    help="配合 --from/--exe 校验候选文件(默认:官方发行 URL 用内置 RELEASE_SHA256)")
     ap.add_argument("--force", action="store_true",
                     help="已装可用引擎时也重新下载/覆盖(升级路径)")
-    args = ap.parse_args()
+    ap.add_argument("--allow-prerelease", action="store_true",
+                    help="显式允许预发布版 Kiln(等价 ARTBOARD_ALLOW_PRERELEASE_KILN=1)")
+    ap.add_argument("--config", default="",
+                    help="隔离使用的配置文件路径(默认正式 config.json)")
+    args = ap.parse_args(argv)
+    allow_prerelease = bool(args.allow_prerelease) or env_allows_prerelease()
+    config_path = args.config or ""
 
-    # probe() 命中即返回,会让 --from 下载分支被短路,于是永远只能首次部署、
-    # 升不上去。--force 时直接跳过探测走覆盖路径。
-    found = "" if args.force else probe()
+    found = "" if args.force else probe(config_path)
     if args.force:
         print("[i] --force:忽略已装引擎,按 --exe / --from 重新部署")
+
+    # ── 路径 A：使用手动指定的 --exe（隔离候选 + 4 门禁 + 原子替换）──────────
     if args.exe:
-        if os.path.isfile(args.exe):
-            found = os.path.abspath(args.exe)
-        else:
+        if not os.path.isfile(args.exe):
             print(f"[X] --exe 指向的文件不存在: {args.exe}")
             return 2
-    elif not found and args.from_url:
-        # 升级就地覆盖已配置的那份;首次部署落默认 artboard-tools
-        dest = cfg("kiln_cli_exe") or ""
-        if not (dest and os.path.isfile(dest)):
-            dest = near_workspace(os.path.join("artboard-tools", "Kiln-noGUI-CLI.exe"))
-        os.makedirs(os.path.dirname(dest), exist_ok=True)
-        # 只对**内置发行 URL** 用内置校验值:用户自带 --from 的资产没有承诺过
-        # sha256,拿官方值去比对第三方构建必然误报。
-        want = (args.sha256 or "").strip().lower()
-        if not want and args.from_url.rstrip("/") == RELEASE_URL.rstrip("/"):
-            want = RELEASE_SHA256
-        if want:
-            print(f"下载 {args.from_url} → {dest}")
+        candidate_src = os.path.abspath(args.exe)
+        dest = _resolve_target_from_config(config_path, candidate_src)
+        if os.path.normcase(dest) != os.path.normcase(candidate_src) and os.path.isfile(dest):
+            staging = staging_path_for(dest)
+            try:
+                shutil.copy2(candidate_src, staging)
+            except OSError as exc:
+                print(f"[X] 复制候选到隔离位置失败: {exc}")
+                return 1
+            validate_target = staging
         else:
-            print(f"下载 {args.from_url} → {dest}(非官方发行资产,跳过 sha256 校验)")
-        try:
-            from _download import download
-            download(args.from_url, dest)
-        except Exception as exc:  # noqa: BLE001
-            print(f"[X] 下载失败: {exc}")
-            return 1
-        if want:
-            got = sha256_of(dest)
-            if got != want:
-                # 不删:留着好比对与复现。只**拒绝写 config**,免得坏引擎生效。
-                print(f"[X] sha256 不符,已拒绝写入 config(产物保留在 {dest})")
-                print(f"    期望 {want}")
-                print(f"    实际 {got}")
-                print("    多为下载被截断/代理改写/CDN 半截文件;重试,或用 --sha256 <值> 覆盖")
-                return 3
-            print(f"[OK] sha256 校验通过({got[:16]}…)")
-        found = dest
+            dest = candidate_src
+            staging = ""
+            validate_target = candidate_src
+        expected = (args.sha256 or "").strip().lower()
+        print(f"[i] 隔离候选: {validate_target}")
+        report = validate_candidate(validate_target, expected_sha256=expected,
+                                    allow_prerelease=allow_prerelease)
+        if not report["ok"]:
+            return _print_candidate_failure(report, staging, dest, config_path)
+        backup = ""
+        if validate_target != dest:
+            backup = _backup_and_replace(validate_target, dest)
+        write_config({"kiln_cli_exe": dest}, config_path)
+        probe_result = report.get("probe") or {}
+        print(f"[OK] sha256: {report.get('sha256')}" +
+              ("（已与期望值一致）" if expected else "（已记录实际指纹，未提供期望值）"))
+        print(f"[OK] 门禁 2/3/4 全部通过：SemVer/预发布门槛、export --help + selfcheck、样张导出")
+        if report.get("sample"):
+            print(f"[OK] 样张试跑: {report['sample'].get('width')}x{report['sample'].get('height')} "
+                  f"PNG ({report['sample'].get('bytes')} 字节)")
+        if backup:
+            print(f"[OK] 旧引擎已备份: {backup}")
+        print(f"[OK] 已原子切换引擎: {dest}")
+        print(f"[OK] 已原子写入配置: {config_path or 'config.json'}")
+        _describe_probe(probe_result)
+        return 0
 
-    if not found:
+    # ── 路径 B：无 --exe，不强制升级且已有选中引擎 ──────────────────────────
+    if not args.force and found:
+        probe_result = probe_kiln_capabilities(found, allow_prerelease=allow_prerelease)
+        if probe_result.get("prerelease_blocked"):
+            print(f"[X] 预发布版引擎 {probe_result.get('version')} 默认不启用；"
+                  "需显式 --allow-prerelease 或 ARTBOARD_ALLOW_PRERELEASE_KILN=1")
+            return 4
+        if probe_result.get("status") == "version_failed":
+            print(f"[!] 引擎版本无法解析: {probe_result.get('error')}")
+        elif probe_result.get("status") == "selfcheck_failed":
+            print("[!] 引擎 selfcheck 未通过(通常仍可导出，建议人工确认)")
+        _describe_probe(probe_result)
+        write_config({"kiln_cli_exe": found}, config_path)
+        print(f"[OK] Kiln 引擎:{found}")
+        print(f"[OK] 已写入配置: {config_path or 'config.json'} (kiln_cli_exe)")
+        return 0
+
+    # ── 路径 C：下载安装 / 升级（先隔离候选，门禁通过才原子替换+写配置）──────
+    if not args.from_url:
         print("[X] 未找到 Kiln 引擎。任选其一:")
         print("    1) 克隆上游并构建:git clone https://github.com/GreenChennai/Kiln")
         print("       cd Kiln && cargo build -p vb_kiln --release --bin kiln-cli")
@@ -153,38 +426,38 @@ def main() -> int:
         print("    2) 从 Kiln 仓库发行页(https://github.com/GreenChennai/Kiln/releases)下载 Kiln-noGUI-CLI.exe 后:")
         print("       python setup_kiln.py --force --from <exe 直链>")
         return 1
-
-    # 引擎版本 vs 基线:低版本**照样能用**(能导 PNG),但参数面/语义对不上 ——
-    # 0.14.1 起 --max-wait 从静默忽略变成真总预算,拿老引擎配新参数会静默出废图。
-    # 这里只告警不拦(用户可能故意用老版对比),但要说清差在哪。
-    ver = read_version(found)
-    if ver and vtuple(ver) < BASELINE:
-        print(f"[!] 引擎版本 {ver} 低于已知基线 {'.'.join(map(str, BASELINE))}"
-              f"(当前发行版 {KILN_VERSION})。")
-        print("    export.py 会按参数面报 KILN_TOO_OLD 而不是静默用错语义;")
-        print("    升级:python scripts/setup_kiln.py --force")
-    elif ver:
-        print(f"[OK] 引擎版本 {ver}(基线 {'.'.join(map(str, BASELINE))})")
-
-    write_config({"kiln_cli_exe": found})
-    print(f"[OK] Kiln 引擎:{found}")
-    print("[OK] 已写入 config.json:kiln_cli_exe")
-    # 超时/执行失败分报,不再宽 except 一律「跳过」
-    import subprocess as _sp
+    dest = _resolve_target_from_config(config_path)
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    staging = staging_path_for(dest)
+    want = (args.sha256 or "").strip().lower()
+    if not want and args.from_url.rstrip("/") == RELEASE_URL.rstrip("/"):
+        want = RELEASE_SHA256.lower()
+    print(f"下载 {args.from_url} → 隔离候选 {staging}")
+    if not want:
+        print("  (非官方发行资产且未给 --sha256，将在门禁 1 记录实际指纹)")
     try:
-        r = subprocess_run([found, "selfcheck"])
-        print(f"[OK] 引擎自检:{r}")
-    except _sp.TimeoutExpired:
-        print("△ 引擎自检超时(120s),已跳过:引擎通常仍可导出,建议人工跑一次 selfcheck")
+        from _download import download
+        download(args.from_url, staging)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[X] 下载失败: {exc}")
+        return 1
+    report = validate_candidate(staging, expected_sha256=want,
+                                allow_prerelease=allow_prerelease)
+    if not report["ok"]:
+        return _print_candidate_failure(report, staging, dest, config_path)
+    try:
+        backup = _backup_and_replace(staging, dest)
     except OSError as exc:
-        print(f"△ 引擎自检执行失败({exc}):检查 {found} 是否完整,必要时重跑 setup_kiln.py")
+        print(f"[X] 原子替换失败: {exc}（原引擎保持不变）")
+        return 1
+    write_config({"kiln_cli_exe": dest}, config_path)
+    print(f"[OK] sha256: {report.get('sha256')}")
+    if backup:
+        print(f"[OK] 旧引擎已备份: {backup}")
+    print(f"[OK] Kiln 引擎:{dest}")
+    print(f"[OK] 已原子写入配置: {config_path or 'config.json'} (kiln_cli_exe)")
+    _describe_probe(report.get("probe") or {})
     return 0
-
-
-def subprocess_run(cmd):
-    import subprocess
-    r = subprocess.run(cmd, capture_output=True, timeout=120)
-    return r.stdout.decode("utf-8", errors="replace").strip() or "(无输出)"
 
 
 if __name__ == "__main__":

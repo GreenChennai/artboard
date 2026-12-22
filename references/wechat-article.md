@@ -17,7 +17,7 @@
 | 尺寸 | 由画布决定,像素级控制 | 由内容撑开(长文可达 16000px+) |
 | 样式 | 可用 `<style>` / class / CSS 动画 | **只能全内联**;`<style>`、`@keyframes`、JS 全被剥离 |
 | 动效 | GIF / MP4(`animation.md` 的模式 P/S) | **只能内联 SVG + SMIL** |
-| 导出 | `export.py` → Kiln(v1.9 起唯一引擎) | **不直接发布**;需要时可选官方 135 编辑器中转,实际粘贴/渲染须在目标账号实测;当前版本还原率未独立复核,不作保证 |
+| 导出 | `export.py` → Kiln(v1.9 起唯一引擎) | **不直接发布**;预览复制后直接粘贴到微信公众号后台,实际粘贴/渲染须在目标账号实测;当前版本还原率未独立复核,不作保证 |
 | 自检 | `check_overflow.py`+`design-review-rubric` | `check_wechat_svg.py`+本册 §十一 清单 |
 
 **共同点**(可直接复用 artboard 已有资产):一图一个焦点、层级 ≤3、强调 ≤2、
@@ -343,7 +343,7 @@ font-family:'Source Han Serif SC','Noto Serif SC','Source Han Serif CN','Noto Se
 
 **这一类 bug 只在真机出现,桌面预览完全正常** —— 因为公众号正文容器 `max-width:677px`,
 桌面窗口宽,单元格有 ~155px;真机只有 300–430px,单元格剩 62–85px。
-最典型的症状就是用户描述的那句:**「电脑版和网页以及 135 编辑器看着正常,手机预览被顶出右边的屏幕」**。
+典型症状：桌面网页显示正常，手机预览时内容超出右边界。
 
 ### 三条必须遵守的写法
 
@@ -530,7 +530,7 @@ python scripts/upload_imgchr.py out/*.jpg --api-key "…"
 ```
 
 写出的 `urls.json` 正好喂给生成器的「外链优先」通道(见 6.4),形成闭环:
-**上传 → 拿直链 → 写 urls.json → 重新生成 → 粘进 135 → 粘进公众号**,全程不用在微信里插图。
+**上传 → 拿直链 → 写 urls.json → 重新生成 → 粘进公众号**,全程不用在微信里插图。
 
 **取 cookie**:F12 → Application/Storage → Cookies → `https://imgchr.com` → 复制全部为
 `k=v; k=v` 形式(`document.cookie` 取不到 HttpOnly 的,要用 Application 面板)。
@@ -590,36 +590,13 @@ if im.size != want: im.crop((0, 0, *want)).save(p, optimize=True)
 
 ---
 
-## §八 135 预览复制页与官方编辑器中转
+## §八 微信公众号预览复制页
 
-### 8.1 为什么要中转
-
-历史用户反馈(**2026-09-22;当前版本未独立复测**):
-
-| 发布路径 | 还原度 |
-|---|---|
-| **① 本地 HTML → 135 编辑器 → 从 135「复制使用」→ 粘进公众号** | **约 98%+**(历史用户反馈;非通用保证) |
-| ② 本地 HTML → 秀米(粘贴/上传) → 公众号 | 明显差 |
-| ③ 本地 HTML → 直接粘进公众号 | 明显差 |
-
-这条流程仅来自历史用户反馈，不是对当前 135 线上版本或还原率的行为保证。
-135 可能会整理其编辑区内容，但 Artboard 不承诺它是白名单清洗器或兼容性证明；当前生成的预览复制页只负责预览与复制，实际粘贴结果必须在用户自己的 135/公众号账号中检查。
-
-### 8.2 本次集成边界（不重建 135）
-
-> 用户报告完整 135 编辑器在另一台电脑；当前工作区没有该编辑器源码，因此没有声称接入它。Artboard 只生成通用正文、预览与复制中转页，实际编辑仍在官方 135 网站。**不要把这份文档当作 135 API/DOM 规范，也不得新建本地编辑器或仿制其私有结构。**
-
-当前预览复制页不读取或依赖任何 135 内部结构；若将来真要接入另一台电脑上的既有编辑器，先让用户提供其源码并明确授权，再设计 adapter。
-
-### 8.3 预览复制页的职责边界
-
-Artboard 的复制页只对用户提供的通用 HTML 做本地预览与净化，提供复制 HTML/纯文本的浏览器能力和打开官方 135 的链接。它不调用、解析或仿制 135 内部 JavaScript/DOM，不上传图片、不操作账号、不发布内容。测试只覆盖 Artboard 自己的页面行为；真实 135 账号中的粘贴与最终呈现仍须由用户检查。
-
-
+本地执行样式内联和安全清洗，预览与富文本剪贴板使用同一份正文。检查兼容性差异、图片清单和三档宽度后，直接粘贴到微信公众号后台。工具不登录、不上传、不发布；保存草稿后重开和手机预览仍需单独验收。
 
 ### 8.4 常驻预览复制页的使用流程
 
-Artboard 提供的是“预览 + 剪贴板传递”工具，不是 135 编辑器克隆，也不替用户操作账号或发布。`gzh_article.py convert --preview` 输出通用全内联正文 HTML 与 `*.preview-copy.html`；实际编辑始终使用官方 135 网站。`--cover-layout auto` 在提供 `--cover-sub` 时先试适合多层级文案的 `band-editorial`，未提供时选择无需副题的 `center-band`；若 band-editorial 的主/次标题断点不适配，auto 会回退 center-band，显式指定版式仍 fail closed。可用六族或 `legacy` 显式覆盖。可用 `--cover-kicker`、`--cover-sub`、`--cover-sub-title`、`--cover-sub-sub` 分别提供眉题、主封面副题、次条标题与次条副题。`--cover-fx auto` 使用版式默认的上游 MIT shader，`none` 显式关闭。封面导出前会运行静态检查；若 `COVER_CHECK_FAILED`，正文与预览页已产出但封面不导出。按 `cover_hint` 改写标题/断点或换版式后重跑，不能把检查失败的封面当成可交付物。
+`gzh_article.py convert --preview` 输出通用全内联正文 HTML 与 `*.preview-copy.html`；实际编辑在微信公众号后台完成。`--cover-layout auto` 在提供 `--cover-sub` 时先试适合多层级文案的 `band-editorial`，未提供时选择无需副题的 `center-band`；若 band-editorial 的主/次标题断点不适配，auto 会回退 center-band，显式指定版式仍 fail closed。可用六族或 `legacy` 显式覆盖。可用 `--cover-kicker`、`--cover-sub`、`--cover-sub-title`、`--cover-sub-sub` 分别提供眉题、主封面副题、次条标题与次条副题。`--cover-fx auto` 使用版式默认的上游 MIT shader，`none` 显式关闭。封面导出前会运行静态检查；若 `COVER_CHECK_FAILED`，正文与预览页已产出但封面不导出。按 `cover_hint` 改写标题/断点或换版式后重跑，不能把检查失败的封面当成可交付物。
 
 ```powershell
 # auto 会因主封副题选择 band-editorial；只出正文时显式 --no-cover
@@ -632,7 +609,7 @@ python scripts/gzh_preview_copy.py --doc "品牌A=output/a.html" --doc "品牌B=
 
 1. 浏览器打开生成的 `*.preview-copy.html`；用版本选择框切换篇目/品牌，在 iframe 中预览。
 2. 点击“复制当前篇目”。页面先移除 script/iframe、事件属性和 `javascript:` URL，再优先写入剪贴板 `text/html` + `text/plain`；Clipboard API 不可用时使用 `execCommand('copy')` 兼容回退，并显示结果。
-3. 点击“打开 135 编辑器”，在官方编辑区粘贴（不是源码模式）；核对排版后用 135 的“复制使用”，再粘贴到公众号。
+3. 在微信公众号后台富文本编辑区粘贴，核对标题、段距、图片和表格。
 4. 图片不由该页面上传；本地/外链图片需在 135/公众号中实际确认，必要时重新上传。发布前用手机预览排版、图片和动画。
 
 剪贴板权限受浏览器、文件 URL 安全策略影响；如果两种复制路径均失败，页面会给出提示。不得据静态自检声称已登录 135 实测，也不得声称排版还原率或 SMIL 动画在所有客户端均有保证。改稿回到 Markdown/源 HTML 后重建并重新复制。
@@ -793,7 +770,7 @@ $PY $S/upload_imgchr.py out/*.jpg --cookie "…" --urls-out urls.json --key-pref
   `position` 整段被删、`id` 全剥、SVG 内 `<image>` 仅认 mmbiz 素材库链,
   <https://www.axtonliu.ai/newsletters/ai-2/posts/wechat-article-html-css-support>
 - **官方文档**:草稿箱 API <https://developers.weixin.qq.com/doc/offiaccount/Draft_Box/Add_draft.html>;
-  135 编辑器 SVG 教程 <https://www.135editor.com>
+  SVG 动画请在微信公众号手机预览中验证。
 - **同类轮子**(对照参考):lyricat/wechat-format(4.5k★,停更,「ul/ol 被重置→文末参考文献索引」的解法仍有效)、
   mdnice/markdown-nice(停更)、jaywcjlove/wxmp、laogou717/md-wechat;
   Skill 类:gzh-design-skill(含 validate_gzh_html.py 合规校验思路)。

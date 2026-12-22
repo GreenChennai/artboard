@@ -28,6 +28,7 @@ SCRIPTS = Path(__file__).resolve().parent
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 from _runtime import tool  # noqa: E402
+import _artifact_registry as artifact_registry  # noqa: E402
 
 if hasattr(sys.stdout, "reconfigure"):
     try:
@@ -57,6 +58,8 @@ OVERFLOW_JS = r"""
   const physicsAlerts = [];
   const orphanRisks = [];
   const fauxBoldAlerts = [];
+  const exemptions = [];
+  const failedFonts = [];
   const root = document.querySelector('.poster, .canvas, .longform, .stage, main') || document.body;
   const rRect = root.getBoundingClientRect();
   const maxX = Math.max(W, rRect.right);
@@ -89,7 +92,13 @@ OVERFLOW_JS = r"""
 
   const nodes = document.querySelectorAll('h1,h2,h3,h4,p,span,li,div,a,section,article,b,strong');
   for (const el of nodes) {
-    if (el.dataset && el.dataset.allowOverflow !== undefined) continue;
+    if (el.dataset && (el.dataset.allowOverflow !== undefined || el.dataset.allowBleed !== undefined)) {
+      exemptions.push({kind: 'overflow', tag: el.tagName.toLowerCase(),
+                       cls: (el.className && typeof el.className === 'string') ? el.className.slice(0, 40) : '',
+                       text: (el.innerText || '').trim().slice(0, 36),
+                       attr: el.dataset.allowOverflow !== undefined ? 'data-allow-overflow' : 'data-allow-bleed'});
+      continue;
+    }
     const st = getComputedStyle(el);
     if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) === 0) continue;
     const text = (el.innerText || '').trim();
@@ -199,7 +208,11 @@ OVERFLOW_JS = r"""
     if (isBackdrop || isSmall || isQrOrLogo) continue;
 
     // 1. Subject hard-clipped off canvas edge
-    if (!img.dataset || img.dataset.allowEdgeCrop === undefined) {
+    const allowEdgeCrop = img.dataset && (img.dataset.allowEdgeCrop !== undefined || img.dataset.allowBleed !== undefined);
+    if (allowEdgeCrop) {
+      exemptions.push({kind: 'edge-clip', src: src.slice(-40),
+                       attr: img.dataset.allowEdgeCrop !== undefined ? 'data-allow-edge-crop' : 'data-allow-bleed'});
+    } else {
       const clipRight = Math.round(ir.right - W);
       const clipLeft = Math.round(-ir.left);
       if (clipRight > 24 || clipLeft > 24) {
@@ -229,7 +242,11 @@ OVERFLOW_JS = r"""
     }
 
     // 3. Foreground subject colliding with body text
-    if (!img.dataset || img.dataset.allowOverlap === undefined) {
+    const allowOverlap = img.dataset && (img.dataset.allowOverlap !== undefined || img.dataset.allowBleed !== undefined);
+    if (allowOverlap) {
+      exemptions.push({kind: 'overlap', src: src.slice(-40),
+                       attr: img.dataset.allowOverlap !== undefined ? 'data-allow-overlap' : 'data-allow-bleed'});
+    } else {
       for (const tr of textRects) {
         if (tr.fs >= 44) continue; // Allow large display title artistic interlock
         const ix = Math.max(0, Math.min(ir.right, tr.rect.right) - Math.max(ir.left, tr.rect.left));
@@ -247,12 +264,25 @@ OVERFLOW_JS = r"""
     }
   }
 
+  // Missing font detection: declared @font-face that failed to load is a hard defect.
+  try {
+    if (document.fonts && document.fonts.forEach) {
+      document.fonts.forEach(f => {
+        if (f.status === 'error' && failedFonts.length < 8) {
+          failedFonts.push({family: f.family, weight: f.weight || '', style: f.style || '', status: f.status});
+        }
+      });
+    }
+  } catch (e) {}
+
   return {
     issues,
     brokenImgs,
     physicsAlerts,
     orphanRisks,
     fauxBoldAlerts,
+    failedFonts,
+    exemptions,
     bodyScroll: [document.documentElement.scrollWidth, document.documentElement.scrollHeight]
   };
 }
@@ -281,6 +311,9 @@ def main() -> int:
     ap.add_argument("--transparent", action="store_true")
     ap.add_argument("--tol", type=int, default=4, help="溢出容差 px")
     ap.add_argument("--preview", default="", help="可选：另存 1× 轻量预览图（供快速审片）")
+    ap.add_argument("--approve", action="store_true",
+                    help="人工确认通过（仅在 quality_pass 时晋升 approved，绝不可豁免硬伤）")
+    ap.add_argument("--registry", default="", help="显式成品登记表路径（默认仅新工程自动登记）")
     args = ap.parse_args()
 
     t0 = time.time()
@@ -353,14 +386,87 @@ def main() -> int:
     finally:
         srv.shutdown()
 
+    issues = check.get("issues") or []
+    broken = check.get("brokenImgs") or []
+    physics = check.get("physicsAlerts") or []
+    orphans = check.get("orphanRisks") or []
+    faux = check.get("fauxBoldAlerts") or []
+    failed_fonts = check.get("failedFonts") or []
+    exemptions = check.get("exemptions") or []
+
+    expected_size = (args.width * args.scale, args.height * args.scale)
+    try:
+        from PIL import Image
+        with Image.open(out_path) as im:
+            im.load()
+            actual_format = im.format
+            actual_size = im.size
+    except Exception as exc:  # noqa: BLE001
+        print(json.dumps({"ok": False, "error": "INVALID_OUTPUT",
+                          "detail": str(exc)[:200], "path": str(out_path)}, ensure_ascii=False))
+        return 1
+
+    hard_defects = []
+    blocking = []
+    if broken:
+        hard_defects.append({"kind": "broken_images", "items": broken})
+        blocking.append("BROKEN_IMAGE")
+    if issues:
+        hard_defects.append({"kind": "overflow", "items": issues})
+        blocking.append("OVERFLOW")
+    if failed_fonts:
+        hard_defects.append({"kind": "missing_font", "items": failed_fonts})
+        blocking.append("MISSING_FONT")
+    if faux:
+        hard_defects.append({"kind": "faux_bold", "items": faux})
+        blocking.append("FAUX_BOLD")
+    if physics:
+        hard_defects.append({"kind": "physics_alerts", "items": physics})
+        blocking.append("PHYSICS_ALERT")
+    if tuple(actual_size) != expected_size or actual_format not in ("PNG", "JPEG"):
+        hard_defects.append({"kind": "output_mismatch",
+                             "detail": f"decoded={actual_format}:{actual_size} expected={expected_size}"})
+        blocking.append("OUTPUT_MISMATCH")
+    quality_pass = not hard_defects
+    approved = bool(getattr(args, "approve", False)) and quality_pass
+    verification_status = ("approved" if approved
+                           else "quality_pass" if quality_pass else "rendered")
+    gate_warnings = []
+    if orphans:
+        gate_warnings.append({"kind": "orphan_risks", "items": orphans})
+    delivery_gate = {
+        "rendered": True,
+        "quality_pass": quality_pass,
+        "approved": approved,
+        "verification_status": verification_status,
+        "blocking": blocking,
+        "hard_defects": hard_defects,
+        "warnings": gate_warnings,
+        "exemptions": exemptions,
+        "checked": ["broken_images", "overflow", "missing_font", "faux_bold",
+                    "physics_alerts", "output_decode"],
+    }
+
     preview_path = ""
     if args.preview:
-        from PIL import Image
         pv = Path(args.preview).resolve()
         pv.parent.mkdir(parents=True, exist_ok=True)
         with Image.open(out_path) as im:
             im.resize((args.width, args.height), Image.Resampling.LANCZOS).save(pv)
         preview_path = str(pv)
+
+    project_root = html_path.parent.parent if html_path.parent.name.lower() == "src" else html_path.parent
+    try:
+        entry_html = html_path.relative_to(project_root).as_posix()
+    except ValueError:
+        entry_html = html_path.name
+    try:
+        registry_record = artifact_registry.try_record_artifact(
+            project_root, out_path, role=("final" if quality_pass else "preview"),
+            purpose="derived", verification_status=verification_status,
+            registry_path=getattr(args, "registry", "") or None, entry_html=entry_html)
+    except Exception as exc:  # noqa: BLE001
+        registry_record = {"recorded": False, "reason": f"{type(exc).__name__}:{exc}"}
 
     ms = int((time.time() - t0) * 1000)
     res = {
@@ -369,12 +475,22 @@ def main() -> int:
         "css_size": [args.width, args.height],
         "pixel_size": [args.width * args.scale, args.height * args.scale],
         "scale": args.scale,
-        "overflow_count": len(check.get("issues") or []),
-        "overflows": check.get("issues") or [],
-        "broken_images": check.get("brokenImgs") or [],
-        "physics_alerts": check.get("physicsAlerts") or [],
-        "orphan_risks": check.get("orphanRisks") or [],
-        "faux_bold_alerts": check.get("fauxBoldAlerts") or [],
+        "overflow_count": len(issues),
+        "overflows": issues,
+        "broken_images": broken,
+        "physics_alerts": physics,
+        "orphan_risks": orphans,
+        "faux_bold_alerts": faux,
+        "failed_fonts": failed_fonts,
+        "exemptions": exemptions,
+        "rendered": True,
+        "quality_pass": quality_pass,
+        "approved": approved,
+        "pass": quality_pass,
+        "verification_status": verification_status,
+        "delivery_gate": delivery_gate,
+        "registry": registry_record,
+        "decoded": {"format": actual_format, "size": list(actual_size)},
         "visual_audit_checklist": [
             "字形锐利无伪粗：确认根容器已设 font-synthesis:none，单字重楷体/展示体笔画纤细清晰绝无路径偏移般发厚糊边？",
             "主体物理落位与材质衔接：产品底座是否稳落无穿帮？手撕纸边/暗亮过渡是否严丝合缝无双层残缝？",

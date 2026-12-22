@@ -62,19 +62,28 @@ SEEK_JS = '''async t=>{
 }'''
 
 
-def frame_count(dur,fps,policy=None):
-    import math
-    if policy not in ('hold','loop',None) or not all(math.isfinite(v) and v>0 for v in (dur,fps)) or dur*fps>10000000:
+def frame_count(dur, fps, policy=None):
+    """共享帧数契约：统一复用 `_delivery.frame_count()`（V2.3.1 7.5.3(5)）。
+
+    - 默认采样(None) = ceil(dur*fps)（与 Kiln legacy 实测一致）；
+    - loop/hold = 秒域半帧边界取整（round-half-up）。
+    `scripts/_delivery.py` 是唯一实现，本模块不再保留 `round` 分支，消除
+    export.py / 审片时间轴 / render_video_seek 三处取整分歧。
+    """
+    from _delivery import frame_count as _shared_frame_count
+    try:
+        return _shared_frame_count(dur, fps, policy)
+    except (TypeError, ValueError):
         raise ValueError('BAD_TIMING')
-    if not policy: return max(1,round(dur*fps))
-    # 在秒域比较半帧边界，与 Kiln 一致，避免 0.58*25 略小于 14.5。
-    whole=math.floor(dur*fps)
-    return max(1,whole+int(dur >= (whole+.5)/fps))
 
 
-def samples(dur,fps,policy=None):
-    n=frame_count(dur,fps,policy)
-    return [dur if policy=='hold' and n>1 and i==n-1 else i/fps for i in range(n)]
+def samples(dur, fps, policy=None):
+    """采样时刻表：复用 `_delivery.sample_times()`，与 frame_count 同一契约。"""
+    from _delivery import sample_times as _shared_sample_times
+    try:
+        return _shared_sample_times(dur, fps, policy)
+    except (TypeError, ValueError):
+        raise ValueError('BAD_TIMING')
 
 
 def review_times(dur, fps, policy, step, start=0, end=None):

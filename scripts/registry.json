@@ -1,7 +1,16 @@
 {
   "_comment": "generated, do not edit — 由 scripts/gen_script_index.py 重建",
-  "generated_at": "2026-12-19",
+  "generated_at": "2026-12-22",
   "scripts": [
+    {
+      "name": "_artifact_registry.py",
+      "group": "内部/维护",
+      "internal": true,
+      "purpose": "Artboard 成品与交付登记表（共享契约 artifact_identity_v1 第 2 节）。",
+      "used_by": [
+        "docs/scripts.md"
+      ]
+    },
     {
       "name": "_cli_contract.py",
       "group": "内部/维护",
@@ -9,6 +18,17 @@
       "purpose": "统一 CLI 自解释契约：--schema / --example / --brief。",
       "used_by": [
         "docs/scripts.md"
+      ]
+    },
+    {
+      "name": "_collision_layout.py",
+      "group": "内部/维护",
+      "internal": true,
+      "purpose": "Artboard V2.3.1 (R15) — Real-Alpha SDF, Per-Glyph & Multi-Candidate Collision En",
+      "used_by": [
+        "docs/scripts.md",
+        "references/acg-case-playbook.md",
+        "references/acg-decorative-design-system.md"
       ]
     },
     {
@@ -37,6 +57,28 @@
       "purpose": "artboard 共享下载器:带超时、带重试、带进度、临时文件必清理。",
       "used_by": [
         "docs/scripts.md"
+      ]
+    },
+    {
+      "name": "_evidence_schema.py",
+      "group": "内部/维护",
+      "internal": true,
+      "purpose": "Artboard V2.3.1 (R15) — Strict Evidence, Provenance & Measurement Semantics",
+      "used_by": [
+        "docs/scripts.md",
+        "references/acg-case-playbook.md",
+        "references/acg-decorative-design-system.md"
+      ]
+    },
+    {
+      "name": "_gem_shader.py",
+      "group": "内部/维护",
+      "internal": true,
+      "purpose": "Artboard V2.5.1 — True Cut-Crystal & Liquid-Gemstone Optical Shader Engine.",
+      "used_by": [
+        "README.md",
+        "docs/scripts.md",
+        "references/acg-decorative-design-system.md"
       ]
     },
     {
@@ -213,9 +255,46 @@
       "name": "_runtime.py",
       "group": "内部/维护",
       "internal": true,
-      "purpose": "本地工具路径探测（工作目录、Kiln、浏览器与 FFmpeg）。",
+      "purpose": "本地工具路径探测（工作目录、Kiln、浏览器与 FFmpeg）与 Kiln 能力握手。",
       "used_by": [
         "docs/scripts.md"
+      ]
+    },
+    {
+      "name": "_title_v9.py",
+      "group": "内部/维护",
+      "internal": true,
+      "purpose": "Artboard V2.4 Stylized Title Engine V9 (commercial agency typography & material ",
+      "used_by": [
+        "README.md",
+        "docs/scripts.md",
+        "references/acg-decorative-design-system.md"
+      ]
+    },
+    {
+      "name": "_vector_artist.py",
+      "group": "内部/维护",
+      "internal": true,
+      "purpose": "R11 anti-trace vector engine for Artboard (`--blend-mode artist`).",
+      "used_by": [
+        "docs/scripts.md",
+        "references/acg-decorative-design-system.md",
+        "references/vector-drawing.md"
+      ]
+    },
+    {
+      "name": "acg_color.py",
+      "group": "脚本",
+      "internal": false,
+      "purpose": "Artboard V2.3.0 — 权威 PCCS 二次元配色体系与色彩体检工具。",
+      "used_by": [
+        "README.md",
+        "SKILL.md",
+        "docs/scripts.md",
+        "references/acg-case-playbook.md",
+        "references/acg-color-system.md",
+        "references/acg-decorative-design-system.md",
+        "references/vector-drawing.md"
       ]
     },
     {
@@ -272,6 +351,16 @@
       ]
     },
     {
+      "name": "annotations.py",
+      "group": "脚本",
+      "internal": false,
+      "purpose": "Artboard Agent Visual Annotations CLI & shared protocol (V2.3.1).",
+      "used_by": [
+        "SKILL.md",
+        "docs/scripts.md"
+      ]
+    },
+    {
       "name": "arachne_bridge.py",
       "group": "脚本",
       "internal": false,
@@ -304,6 +393,18 @@
         "docs/scripts.md",
         "references/review-loop.md",
         "references/video-motion.md"
+      ]
+    },
+    {
+      "name": "board_splitter.py",
+      "group": "脚本",
+      "internal": false,
+      "purpose": "Artboard Showcase Board Splitter & Visual Analyzer (V2.3.1 / V1).",
+      "used_by": [
+        "SKILL.md",
+        "docs/scripts.md",
+        "references/acg-case-playbook.md",
+        "references/acg-decorative-design-system.md"
       ]
     },
     {
@@ -340,6 +441,18 @@
         "docs/scripts.md",
         "references/3d-arachne-bridge.md",
         "references/ai-visual-assets.md"
+      ]
+    },
+    {
+      "name": "character_stage.py",
+      "group": "脚本",
+      "internal": false,
+      "purpose": "角色破框截断、边缘逆光、多画风变体与宝石画框舞台引擎（V2.5）。",
+      "used_by": [
+        "README.md",
+        "SKILL.md",
+        "docs/scripts.md",
+        "references/acg-decorative-design-system.md"
       ]
     },
     {
@@ -569,6 +682,7 @@
       "used_by": [
         "docs/glossary.md",
         "docs/scripts.md",
+        "references/acg-case-playbook.md",
         "references/materials.md",
         "references/vector-drawing.md"
       ]
@@ -637,16 +751,6 @@
       "used_by": [
         "docs/scripts.md",
         "references/map-studio.md"
-      ]
-    },
-    {
-      "name": "config_gui.py",
-      "group": "内部/维护",
-      "internal": true,
-      "purpose": "Artboard 快速设置。--locate 输出配置位置，不启动界面。",
-      "used_by": [
-        "docs/scripts.md",
-        "docs/setup.md"
       ]
     },
     {
@@ -942,6 +1046,8 @@
         "README.md",
         "SKILL.md",
         "docs/scripts.md",
+        "references/acg-case-playbook.md",
+        "references/acg-decorative-design-system.md",
         "references/compositing-and-tactile-craft.md",
         "references/effects.md",
         "references/gradient-background-system.md",
@@ -977,6 +1083,7 @@
         "docs/gzh-cover-v2-plan.md",
         "docs/gzh-guide.md",
         "docs/scripts.md",
+        "references/acg-case-playbook.md",
         "references/china-aesthetic-system.md",
         "references/formats/gzh-cover.md",
         "references/gzh-cover-assets.md",
@@ -991,11 +1098,22 @@
       "name": "gzh_preview_copy.py",
       "group": "脚本",
       "internal": false,
-      "purpose": "Build a self-contained WeChat article preview-and-copy page.",
+      "purpose": "Build a self-contained WeChat Official Account (微信公众号) article preview-and-copy ",
       "used_by": [
         "docs/gzh-guide.md",
         "docs/scripts.md",
         "references/wechat-article.md"
+      ]
+    },
+    {
+      "name": "halftone_craft.py",
+      "group": "脚本",
+      "internal": false,
+      "purpose": "Artboard V2.3.1 — 多色纯平波普半调小球构成引擎（Halftone Craft R10）.",
+      "used_by": [
+        "docs/scripts.md",
+        "references/acg-decorative-design-system.md",
+        "references/vector-drawing.md"
       ]
     },
     {
@@ -1104,6 +1222,19 @@
       ]
     },
     {
+      "name": "omnisvg_bridge.py",
+      "group": "脚本",
+      "internal": false,
+      "purpose": "OmniSVG 可选高配矢量引擎桥接（本地 GPU / 远端端点；未启用或失败时回退 Artboard 原生矢量管线）。",
+      "used_by": [
+        "SKILL.md",
+        "docs/scripts.md",
+        "docs/setup.md",
+        "references/acg-decorative-design-system.md",
+        "references/vector-drawing.md"
+      ]
+    },
+    {
       "name": "pack.py",
       "group": "脚本",
       "internal": false,
@@ -1120,12 +1251,22 @@
       "name": "patch.py",
       "group": "脚本",
       "internal": false,
-      "purpose": "Artboard 修订补丁引擎：乐观锁 + data-ab-id 语义锚点原位替换 + 单步/多步回滚。",
+      "purpose": "Artboard 修订补丁引擎：乐观锁 + data-ab-id 语义锚点原位替换 + 线性历史与确定性回滚。",
       "used_by": [
         "README.md",
         "SKILL.md",
         "docs/scripts.md",
         "tools/studio/README.md"
+      ]
+    },
+    {
+      "name": "perfect_pixel.py",
+      "group": "脚本",
+      "internal": false,
+      "purpose": "Artboard V2.3.0 — Perfect Pixel (像素资产精修引擎).",
+      "used_by": [
+        "docs/scripts.md",
+        "references/acg-decorative-design-system.md"
       ]
     },
     {
@@ -1137,6 +1278,7 @@
         "SKILL.md",
         "docs/glossary.md",
         "docs/scripts.md",
+        "references/acg-decorative-design-system.md",
         "references/image-language.md",
         "references/imaging.md",
         "references/materials.md",
@@ -1168,6 +1310,18 @@
         "references/formats/gzh-cover.md",
         "references/formats/xhs-series.md",
         "references/replicate.md"
+      ]
+    },
+    {
+      "name": "poster_craft.py",
+      "group": "脚本",
+      "internal": false,
+      "purpose": "Theme-agnostic tactile poster & collectible merch craft engine.",
+      "used_by": [
+        "README.md",
+        "SKILL.md",
+        "docs/scripts.md",
+        "references/acg-decorative-design-system.md"
       ]
     },
     {
@@ -1245,9 +1399,11 @@
       "internal": false,
       "purpose": "artboard V2.2.4 极速高清渲染 + 同页 DOM 溢出检测合体工具。",
       "used_by": [
+        "README.md",
         "SKILL.md",
         "docs/scripts.md",
         "references/3d-arachne-bridge.md",
+        "references/acg-decorative-design-system.md",
         "references/styles/acg-doujin.md",
         "tools/studio/README.md"
       ]
@@ -1350,7 +1506,10 @@
       "purpose": "artboard 仓库自检:拦住\"文档说有、代码没有\"与\"同一事实多处不一致\"这一类缺陷。",
       "used_by": [
         "docs/scripts.md",
-        "docs/v2.2-validation.md"
+        "docs/v2.2-validation.md",
+        "references/acg-case-playbook.md",
+        "references/acg-decorative-design-system.md",
+        "references/vector-drawing.md"
       ]
     },
     {
@@ -1467,6 +1626,17 @@
       ]
     },
     {
+      "name": "svg_vectorize.py",
+      "group": "脚本",
+      "internal": false,
+      "purpose": "Artboard V2.3.1 — SVG Vectorize & Sticker Pipeline (vtracer + skia-pathops + rec",
+      "used_by": [
+        "docs/scripts.md",
+        "references/acg-decorative-design-system.md",
+        "references/vector-drawing.md"
+      ]
+    },
+    {
       "name": "test_v7.py",
       "group": "脚本",
       "internal": false,
@@ -1489,6 +1659,21 @@
         "references/compositing-and-tactile-craft.md",
         "references/depth-3d.md",
         "references/replicate.md"
+      ]
+    },
+    {
+      "name": "title_forge.py",
+      "group": "脚本",
+      "internal": false,
+      "purpose": "Artboard V2.3.0 — Title Forge (风格化标题矢量生成器)",
+      "used_by": [
+        "README.md",
+        "SKILL.md",
+        "docs/scripts.md",
+        "references/acg-case-playbook.md",
+        "references/acg-color-system.md",
+        "references/acg-decorative-design-system.md",
+        "references/vector-drawing.md"
       ]
     },
     {
@@ -1531,6 +1716,21 @@
       "used_by": [
         "docs/scripts.md",
         "references/wechat-article.md"
+      ]
+    },
+    {
+      "name": "vector_ornaments.py",
+      "group": "脚本",
+      "internal": false,
+      "purpose": "Artboard V2.3.0 — Vector Ornaments Generator (二次元装饰矢量元件生成器)",
+      "used_by": [
+        "SKILL.md",
+        "docs/scripts.md",
+        "docs/setup.md",
+        "references/acg-case-playbook.md",
+        "references/acg-color-system.md",
+        "references/acg-decorative-design-system.md",
+        "references/vector-drawing.md"
       ]
     },
     {

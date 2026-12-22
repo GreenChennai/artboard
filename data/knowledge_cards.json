@@ -58,6 +58,38 @@
         "右小封面（478×478）彻底去掉人物/复杂主体与副标，主动提纯为 4 字核心词的 2×2 四字格（两字一换行，正向超粗字体占正方形宽高 80%–88%），确保微信聊天转发缩至 64×64px 时 0.5 秒一眼必看清；交付前可用 scripts/gzh_cover.py seamless-proof 输出真机 360px/88px/64px 实测看板。"
       ]
     },
+    "map": {
+      "label": "商业地图 / 区位图",
+      "default_size": "1200x1600",
+      "rhythm": [
+        "以地理真实性与空间层级为第一优先：底图路网/水系/地块降饱和退后，核心区位与标注点高对比突出。",
+        "图例、比例尺、指北针与关键地名必须在手机缩略尺寸下仍可辨认，核心信息避开四边裁切安全区。"
+      ]
+    },
+    "h5": {
+      "label": "交互式营销 H5 / 落地页",
+      "default_size": "390x844",
+      "rhythm": [
+        "按 375–430px 移动端视口设计单列交互流：首屏 3 秒内交代核心利益点与主动作按钮，触控目标不小于 44px。",
+        "顶部容器允许纵向滚动但禁止 position:fixed / 100vw / 100vh 破坏内嵌预览；动效仅作节奏提示且可降级为静态可读。"
+      ]
+    },
+    "animation": {
+      "label": "动效视频 / 动态海报",
+      "default_size": "1920x1080",
+      "rhythm": [
+        "按时间轴组织入场（0–0.5s）、停留阅读、转场与末帧：每段关键文案至少保留 1.5–2s 可读停留，末帧必须完整收束。",
+        "关键文字与 Logo 留在四边 ≥80px 安全区，动效检查需同时核对首帧、峰值帧与末帧可读性。"
+      ]
+    },
+    "wechat_article": {
+      "label": "公众号正文富文本排版",
+      "default_size": "677x1200",
+      "rhythm": [
+        "正文 15–16px、行高 1.75–1.9、段间距 ≥1em，适配 375/430/677px 三档手机宽度；标题、引用、图片说明与列表缩进层级清晰。",
+        "正文输出为可粘贴到公众号后台的富文本 HTML：样式内联到外层 section，复杂布局转线性阅读，保留字号/段距/边框/图片尺寸。"
+      ]
+    },
     "default": {
       "label": "通用固定画布平面",
       "default_size": "1080x1440",
@@ -185,21 +217,40 @@
     },
     "acg-doujin-merch": {
       "name": "二次元同人 / 谷子周边 / 饭圈物料",
-      "aliases": ["二次元", "同人", "谷子", "吧唧", "徽章", "镭射票", "票根", "色纸", "拍立得", "亚克力", "饭圈", "手幅", "应援", "生贺", "二游", "漫展", "痛卡", "acg", "doujin", "fandom", "merch", "badge", "ticket"],
+      "aliases": ["二次元", "同人", "谷子", "吧唧", "徽章", "镭射票", "票根", "色纸", "拍立得", "亚克力", "立牌", "挂件", "饭圈", "手幅", "应援", "生贺", "二游", "漫展", "痛卡", "盲盒", "联名周边", "acg", "doujin", "fandom", "merch", "badge", "ticket", "standee"],
       "cluster": "acg-craft",
       "soul": [
-        "尊重二次元/饭圈专属视觉语法：通过角色破框穿插、多层 Z 轴叠压（底纹→主视觉→定制字效→前景贴纸/线框）与精准的实体工艺隐喻（白墨遮底/逆向UV/局部烫金/邮票齿孔/硫酸纸透叠）建立高级感，绝不用僵硬常规商业框套用。",
-        "印前与实体规格严谨：58mm 吧唧留 70mm 卷边出血且面部锁在 Ø50mm 内；1:3 镭射票配半圆撕裂豁口与真实像素级白墨/烫金专色分版；1:3 饭圈手幅讲究正反强反差与现场高识别度。"
+        "严格遵循『5层 Z 轴纵深三明治』而非平淡极简白板：Z0 氛围底图（低饱和暗夜/暖炭/奶油柔雾 + 12-22% 淡化主图底纹 + 对角渐隐半调网点）→ Z1 结构外框（实色/6站全息虹彩箔/蕾丝扇贝带）+ 三栏编辑部刊头页脚或垫后巨型衬线背景字 → Z2 实体周边与容器（真亚克力立牌底座+45°玻璃高光、星形/圆形吧唧、扇贝贴纸、社交UI卡、镭射票、CD盒，配彩色硬偏移或柔弥散投影）→ Z3 破框主体 + V9 风格化主标（10大异质原型，绝不千篇一律粉绿贴纸）→ Z4 跨层统一前景（三阶四角凹星芒、流星速度线、前后穿插轨道流光）。",
+        "色彩与字体铁律：用『色相深墨』彻底替代死黑 #000000（暖粉底用暖可可棕 #5A3B2E、暗甜系用暖炭浓缩 #2E2625、潮酷波普用深靛紫 #4B3F8A、暗夜全息用纯白）；暖色盘注入 10% 冷色反差描边防甜腻；英文连笔花体严禁全大写；副标题绝不复制主标贴纸层，必须改用高对比胶囊徽标（• TAG •）或宽字距极简编辑部体。"
       ],
-      "palette_hint": "从角色原画或官方应援色精准吸取 1 主色 + 1 点缀色，配合低饱和基底（冷雾白/深靛蓝/炭黑/浅丁香紫）实现 70/20/10 呼吸感。",
+      "palette_hint": "先用 scripts/acg_color.py --derive-system 从角色/主题 1-3 色自动推导出完整 12 槽 OKLCH 和谐色盘（含色相墨、10% 冷暖反差描边、4 角色对比度契约与 6 站全息渐进色带）。",
       "fonts_pref": {
-        "display_zh": ["AlimamaShuHeiTi-Bold.ttf", "SmileySans-Oblique.ttf", "AlimamaDongFangDaKai-Regular.ttf"],
+        "display_zh": ["ZCOOLKuaiLe-Regular.ttf", "AlimamaShuHeiTi-Bold.ttf", "SmileySans-Oblique.ttf"],
         "body_zh": ["MiSans-Regular.ttf", "NotoSansSC-VF.ttf"],
-        "accent_en": ["EBGaramond-Regular.ttf", "RobotoFlex-VF.ttf", "MissFajardose-Regular.ttf"]
+        "accent_en": ["PlayfairDisplay-VF.ttf", "GreatVibes-Regular.ttf", "Syne-VF.ttf", "CherryBombOne-Regular.ttf"]
       },
-      "recommended_tools": ["acg_craft", "material_viewer", "popout_compose", "qr"],
+      "recommended_tools": ["poster_craft", "title_forge", "acg_color", "gradient_engine"],
       "avoid": [
-        "严禁粗黑网游风三层描边，严禁在人物脸部铺满全版镭射糊脸，严禁用虚线方框假装印前专色版。"
+        "严禁空荡 PPT 极简白板，严禁在标题上硬贴风格割裂的写实位图小道具，严禁全大写连笔花体，严禁在浅粉/奶油底用纯黑 #000000 文字，严禁跨互补色 sRGB 直插产生脏灰带。"
+      ]
+    },
+    "editorial-pop-showcase": {
+      "name": "潮流波普 / 视觉陈列 / IP 企划展示",
+      "aliases": ["波普", "潮流海报", "y2k", "糖果", "甜酷", "快闪", "周边展示", "企划", "视觉陈列", "杂志拼贴", "lookbook", "pop-rock", "street-idol", "kawaii", "editorial-pop"],
+      "cluster": "acg-craft",
+      "soul": [
+        "高反差街头 × 编辑部张力：把表现力极强的波普/镀铬/霓虹/切纸主标与锋利宽字距高对比衬线（Playfair Display / Syne）和微排版信息带碰撞，搭配对角撞色半调网点与主体前后夹心构图（背景巨字 → 破框主体 → 前景主标与收藏卡）。",
+        "多轮廓节奏与材质叙事：每张展示板混搭 3–4 种异形轮廓（宽条票券、竖幅书签、星形/圆形徽章、社交UI卡或透明CD盒），用统一光源的 45° 玻璃反光和色相硬偏移投影建立商业级实物质感。"
+      ],
+      "palette_hint": "用 acg_color.py --derive-system --mode pop_rock|sweet_editorial|nocturnal_holo|airy_craft 自动生成色相锚点、10% 反差色与零灰带 OKLCH 多站渐变。",
+      "fonts_pref": {
+        "display_zh": ["DouyinSansBold.ttf", "AlimamaShuHeiTi-Bold.ttf", "ZCOOLKuaiLe-Regular.ttf"],
+        "body_zh": ["MiSans-Regular.ttf", "NotoSansSC-VF.ttf"],
+        "accent_en": ["Bungee-Regular.ttf", "Syne-VF.ttf", "PlayfairDisplay-VF.ttf", "GreatVibes-Regular.ttf"]
+      },
+      "recommended_tools": ["poster_craft", "title_forge", "acg_color", "gradient_engine"],
+      "avoid": [
+        "避免单调均分白卡片墙、避免默认无个性的黑体大标题、避免死黑投影与平淡双色 CSS 线性渐变。"
       ]
     }
   },
@@ -207,24 +258,30 @@
     {
       "id": "acg-doujin",
       "label": "二次元 / 同人海报与谷子周边",
-      "keywords": ["二次元", "同人", "谷子", "吧唧", "徽章", "镭射票", "票根", "色纸", "拍立得", "立牌", "二游", "漫展", "acg", "doujin", "merch", "badge", "ticket"],
+      "keywords": ["二次元", "同人", "谷子", "吧唧", "徽章", "镭射票", "票根", "色纸", "拍立得", "立牌", "挂件", "二游", "漫展", "周边", "盲盒", "acg", "doujin", "merch", "badge", "ticket", "standee"],
       "formats": ["acg_merch"],
       "handbooks": [
+        "references/acg-decorative-design-system.md",
         "references/styles/acg-doujin.md",
         "references/formats/acg-merch.md"
       ],
-      "why": "加载二次元 8 大视觉原型、IP 原生母题推导、印前白墨/烫金/逆向UV分版与 58mm 吧唧/1:3 镭射票实操规范"
+      "why": "加载 V2.4 五层 Z 轴纵深三明治、色相墨与 10% 反差法则、10 大 V9 风格化标题原型、poster_craft 物理周边引擎与印前规格"
     },
     {
       "id": "fandom-support",
       "label": "饭圈应援手幅与偶像物料",
-      "keywords": ["饭圈", "应援", "手幅", "站姐", "生贺", "应援色", "透扇", "小卡", "丝带", "fandom", "slogan", "banner"],
-      "formats": ["fandom_banner"],
+      "keywords": ["饭圈", "应援", "应援手幅", "手幅", "站姐", "生贺", "生日企划", "角色生日", "偶像", "爱豆", "应援色", "透扇", "应援扇", "小卡", "丝带", "fandom", "slogan", "fanchant", "偶像物料"],
+      "formats": [],
       "handbooks": [
         "references/formats/fandom-support.md",
         "references/styles/acg-doujin.md"
       ],
-      "why": "加载 420×140mm/450×150mm 应援手幅双面反差架构、应援色法则、局部镭射避脸与烫银工艺规范"
+      "why": "加载 420×140mm/450×150mm 应援手幅双面反差架构、应援色法则、局部镭射避脸与烫银工艺规范",
+      "typography": [
+        "应援手幅主标与角色名保持远距离识别：关键文字占幅宽 ≥60%，远距观看仍能一眼读出主体应援语。",
+        "双面手幅正反强反差排版，握持四周留 ≥10mm 安全区，面部与核心文字避开镭射加工/裁切区。"
+      ],
+      "delivery_types": ["fandom_banner_print"]
     },
     {
       "id": "svg-brushstroke",
@@ -292,6 +349,68 @@
         "references/platform-print-specs.md"
       ],
       "why": "加载 300DPI 印前出血、专色/富黑、刀模安全线与成品导出规范"
+    },
+    {
+      "id": "map",
+      "label": "地图 / 区位图 / 城市三维",
+      "keywords": ["地图", "区位图", "区位", "城市地图", "城市三维", "导览图", "路线图", "交通图", "地理信息", "测绘", "gis", "cartography", "map"],
+      "formats": ["map"],
+      "handbooks": [
+        "references/map-studio.md"
+      ],
+      "why": "加载地图瓦片/矢量地图工程、区位标注、图例比例尺、指北针与城市三维制图规范",
+      "typography": [
+        "底图路网/水系/地块降饱和退后，核心区位点与关键商圈标注高对比突出。",
+        "图例、比例尺、指北针与关键地名必须清晰可读，核心标注避开四边裁切安全区。"
+      ],
+      "delivery_types": ["map_svg", "map_tiles_html"]
+    },
+    {
+      "id": "h5",
+      "label": "交互式营销 H5 / 落地页",
+      "keywords": ["h5", "交互h5", "营销h5", "交互式", "落地页", "互动页", "活动页", "答题", "抽奖", "表单页", "预约页", "landing page", "interactive"],
+      "formats": ["h5"],
+      "handbooks": [
+        "references/h5-interactive.md"
+      ],
+      "why": "加载移动端交互 H5 视口规范、首屏利益点与 CTA、滚动叙事、触控安全区与 check_h5 校验流程",
+      "typography": [
+        "按 375–430px 移动端视口单列排版，触控目标 ≥44px，首屏 3 秒内呈现核心卖点与主动作按钮。",
+        "H5 允许纵向滚动但禁止 position:fixed / 100vw / 100vh 破坏内嵌预览，动效需可降级为静态可读。"
+      ],
+      "delivery_types": ["h5_interactive_html"]
+    },
+    {
+      "id": "animation",
+      "label": "动效视频 / MP4 / GIF / 审片返修",
+      "keywords": ["动效", "视频", "mp4", "gif", "片头", "转场", "逐帧", "帧率", "口播卡", "动态海报", "动画", "审片", "motion", "animation", "keyframe"],
+      "formats": ["animation"],
+      "handbooks": [
+        "references/animation.md",
+        "references/review-loop.md"
+      ],
+      "why": "加载动效时间轴、入场/停留/转场/末帧可读节奏、MP4/GIF 导出与 Studio/审片台逐帧返修规范",
+      "typography": [
+        "按 30/60fps 时间轴检查入场（0–0.5s）、停留阅读、转场与末帧，关键文案至少保留 1.5–2s 可读停留。",
+        "首帧与末帧必须独立可读，关键文字与 Logo 留在四边 ≥80px 安全区。"
+      ],
+      "delivery_types": ["mp4", "gif"]
+    },
+    {
+      "id": "wechat_article",
+      "label": "公众号正文富文本排版",
+      "keywords": ["公众号正文", "正文排版", "公众号技术长文", "技术长文", "长文正文", "富文本", "公众号排版", "微信正文", "图文排版", "wechat article", "gzh article"],
+      "formats": ["wechat_article"],
+      "handbooks": [
+        "references/wechat-article.md",
+        "references/gzh-typography.md"
+      ],
+      "why": "加载公众号正文富文本排版规范：正文 15–16px、行高 1.75–1.9、段距与标题层级、内联样式转换与 375/430/677px 手机预览",
+      "typography": [
+        "正文 15–16px、行高 1.75–1.9、段间距 ≥1em，标题/引用/图片说明/列表缩进层级清晰，适配 375/430/677px 三档手机宽度。",
+        "正文输出为可粘贴到公众号后台的富文本 HTML：样式内联到外层 section，复杂布局转线性阅读并保留字号/段距/边框/图片尺寸。"
+      ],
+      "delivery_types": ["wechat_article_html"]
     },
     {
       "id": "deep-craft-general",
@@ -381,6 +500,31 @@
       "label": "专业字形测宽与 OpenType 特性分析（fontTools/HarfBuzz）",
       "when": "大字标题精准排宽、核验单字重或评估多行断行平衡度时使用",
       "cmd": "python \"{SCRIPTS}/typo_shaper.py\" measure --font \"<font.ttf>\" --text \"<主标题>\" --size 120 --max-width {W}"
+    },
+    "acg_color": {
+      "label": "OKLCH 12 槽商业配色推导器（色相墨+10%冷暖反差+4角色对比契约）",
+      "when": "为任意主题/角色主色自动生成零死黑、零灰带的完整背景/边框/标题/投影色盘时必用",
+      "cmd": "python \"{SCRIPTS}/acg_color.py\" --derive-system \"#F06584,#69E6FF\" --mode pop_rock"
+    },
+    "title_forge": {
+      "label": "V10 小海报花体与五层宝石光学标题引擎（10 大异质原型：首字1.5x放大+虚词嵌套+锥形连笔花体尾迹+宝石折射高光）",
+      "when": "制作商业级主标（自动双行小海报构图、首字特化放大、纤细花体连笔、星点替换、5层宝石晶体高光）时必用",
+      "cmd": "python \"{SCRIPTS}/title_forge.py\" --text \"<主标题>\" --subtitle \"<副标>\" --style holo_jelly --engine v9 --layout mini_poster --composition floating --out \"<dir>/title.svg\""
+    },
+    "poster_craft": {
+      "label": "实体周边与高密华丽排版工艺引擎（光斑焦散底图+对角半调+流星速度线/外框刊头/亚克力立牌/星形吧唧/社交卡/CD盒/曲字印章/丝带条码/四层花框）",
+      "when": "搭建高密度商业海报氛围底图、物理亚克力/吧唧周边载体、华丽装饰外框、曲字印章、色盘丝带条与矢量星芒时必用",
+      "cmd": "python \"{SCRIPTS}/poster_craft.py\" --help"
+    },
+    "character_stage": {
+      "label": "角色破框截断与多画风联动舞台引擎（破框截断popout/同色相逆光rim_light/漫格特写剪影双色变体variants/宝石折射画框gem_frame）",
+      "when": "打破单张立绘平铺感：制作角色破框穿插、边缘逆光融底、局部眼部漫格/剪影/双色多风格变体及宝石画框时必用",
+      "cmd": "python \"{SCRIPTS}/character_stage.py\" --help"
+    },
+    "vector_ornaments": {
+      "label": "纯矢量装饰与丝带/蕾丝/格纹/星轨生成器",
+      "when": "需要 3D 翻折丝带、格纹底板、星环轨道或印前工艺示意层时使用",
+      "cmd": "python \"{SCRIPTS}/vector_ornaments.py\" --list-presets"
     }
   }
 }

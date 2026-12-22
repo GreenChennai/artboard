@@ -59,10 +59,12 @@ def main() -> int:
     path = resolve(a.font)
     if not path:
         emit({"ok": False, "error": "FONT_NOT_FOUND", "font": a.font, "hint": "传字体文件路径或 fonts/ 下的 slug;缺失时 fetch_font.py <slug>"}); return 1
-    f = TTFont(path)
+    f = TTFont(path, fontNumber=0)  # same first face as Pillow for .ttc inputs
     upm = f["head"].unitsPerEm; cmap = f.getBestCmap() or {}; gs = f.getGlyphSet()
     hhea = f["hhea"]; scale = a.size / upm; asc = hhea.ascent
     x, groups, glyphs, missing = 0.0, [], [], []
+    left = top = right = 0.0
+    bottom = (asc - hhea.descent) * scale
     for i, ch in enumerate(a.text):
         gname = cmap.get(ord(ch))
         if gname is None:
@@ -73,15 +75,23 @@ def main() -> int:
         d = sp.getCommands()
         bp = BoundsPen(gs); g.draw(bp)
         b = bp.bounds
+        if b:
+            # Advance and line metrics do not bound accents or italic overhangs.
+            left = min(left, x + b[0] * scale)
+            right = max(right, x + b[2] * scale)
+            top = min(top, (asc - b[3]) * scale)
+            bottom = max(bottom, (asc - b[1]) * scale)
+        elif not ch.isspace():
+            missing.append(ch)
         paths = _split(d) if a.split_contours else [d]
         inner = "".join(f'<path d="{pp}"/>' for pp in paths if pp)
         groups.append(f'<g data-char="{ch}" data-index="{i}">{inner}</g>')
         glyphs.append({"char": ch, "index": i, "glyph": gname, "advance": round(g.width * scale, 2), "x": round(x, 2),
                        "contours": len(paths), "bbox": [round(v * scale, 2) for v in b] if b else None})
         x += g.width * scale
-    H = (hhea.ascent - hhea.descent) * scale
+    x, H = max(right, x) - left, bottom - top
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" data-kind="diagram" width="{x:.0f}" height="{H:.0f}" '
-           f'viewBox="0 0 {x:.2f} {H:.2f}" fill="currentColor">' + "".join(groups) + "</svg>\n")
+           f'viewBox="{left:g} {top:g} {x} {H}" fill="currentColor">' + "".join(groups) + "</svg>\n")
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     open(a.out, "w", encoding="utf-8").write(svg)
     emit({"ok": not missing and bool(glyphs), "cmd": "extract", "font": path, "units_per_em": upm, "size": a.size,

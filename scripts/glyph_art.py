@@ -325,7 +325,7 @@ class FontData:
         from fontTools.ttLib import TTFont
 
         self.path = path
-        self.tt = TTFont(path)
+        self.tt = TTFont(path, fontNumber=0)
         self.upm = float(self.tt["head"].unitsPerEm)
         self.cmap = self.tt.getBestCmap() or {}
         self.gs = self.tt.getGlyphSet()
@@ -439,8 +439,31 @@ def check_output_format(out: str) -> str:
     raise CliError("BAD_OUTPUT", f"输出文件需以 .svg 或 .png 结尾: {out}")
 
 
-def pil_font(path: str, size_px: float) -> ImageFont.FreeTypeFont:
-    return ImageFont.truetype(path, max(1, int(round(size_px))))
+def pil_font(path: str, size_px: float, text: str = "") -> ImageFont.FreeTypeFont:
+    size = max(1, int(round(size_px)))
+    font = ImageFont.truetype(path, size)
+    # 已知问题字库在不同字号下损坏的字不同，不能用单字探针判定整行安全。
+    if font.getname() == ('Microsoft YaHei', 'Bold'):
+        safe = os.path.join(ROOT, 'fonts', 'source-han-sans', 'NotoSansSC-VF.ttf')
+        if os.path.isfile(safe):
+            replacement = ImageFont.truetype(str(safe), size)
+            replacement.set_variation_by_axes([700])
+            return replacement
+        return ImageFont.truetype('simhei.ttf', size)
+    return font
+
+
+def _ink_bounds(font, text, tracking):
+    """Line box expanded to contain ink, in supersampled baseline coordinates."""
+    asc, desc = font.getmetrics()
+    left, top, right, bottom = 0.0, -asc, 0.0, desc
+    cursor = 0.0
+    for ch in text:
+        l, t, r, b = font.getbbox(ch, anchor="ls")
+        left, top = min(left, cursor + l), min(top, t)
+        right, bottom = max(right, cursor + r), max(bottom, b)
+        cursor += font.getlength(ch) + tracking
+    return left, top, right, bottom
 
 
 def draw_glyph_centered(draw: ImageDraw.ImageDraw, ch: str, font, cx: float, cy: float,
@@ -698,7 +721,7 @@ def cmd_ransom(args) -> dict:
         poly = [(tcx + x * ss, tcy + y * ss) for x, y in g["patch_pts"]]
         fill_rgba = g["patch_fill"]
         d.polygon(poly, fill=fill_rgba[:3] + (255,))
-        pfont = pil_font(g["font_path"], size * g["scale_var"] * ss)
+        pfont = pil_font(g["font_path"], size * g["scale_var"] * ss, g["char"])
         sw = int(round(g["bold_px"] * ss))
         draw_glyph_centered(d, g["char"], pfont, tcx, tcy, g["ink"][:3] + (255,),
                             stroke_width=sw, stroke_fill=g["ink"][:3] + (255,))
@@ -778,14 +801,22 @@ def _sticker_svg(args, out_kind_svg=True):
     text_h = (fd.asc - fd.desc) * s
     pad_x = max(border, inner_border) + max(shadow_dx, 0) + 16.0
     pad_y = max(border, inner_border) + max(shadow_dy, 0) + 16.0
-    baseline_y = pad_y + fd.asc * s
-    W = int(math.ceil(total_w + 2 * pad_x))
-    H = int(math.ceil(text_h + 2 * pad_y))
+    # Keep layout advances; grow the viewport for actual ink, including accents.
+    left = top = 0.0
+    for it in glyph_items:
+        l, b, r, t = it["info"]["bounds"]
+        left = min(left, it["x"] + l * s)
+        top = min(top, (fd.asc - t) * s)
+        total_w = max(total_w, it["x"] + r * s)
+        text_h = max(text_h, (fd.asc - b) * s)
+    baseline_y = pad_y + fd.asc * s - top
+    W = int(math.ceil(total_w - left + 2 * pad_x))
+    H = int(math.ceil(text_h - top + 2 * pad_y))
     W, H = max(W, 2), max(H, 2)
 
     def tf_factory(ox):
         def tf(x, y):
-            return (pad_x + ox + x * s, baseline_y - y * s)
+            return (pad_x - left + ox + x * s, baseline_y - y * s)
         return tf
 
     ds_by_color: dict[tuple, list[tuple[str, str]]] = {}
@@ -873,24 +904,14 @@ def cmd_sticker(args, out_kind: str) -> dict:
     bg = parse_color(args.bg)
 
     ss = 2
-    # 先用 1x 字号估算文字宽度，再转 ss 画布
-    probe_font = pil_font(main_path, size)
-    total_w_1x = 0.0
-    for i, (ch, _hot) in enumerate(parsed):
-        total_w_1x += probe_font.getlength(ch) + (tracking if i < len(parsed) - 1 else 0.0)
-    asc_1x, desc_1x = probe_font.getmetrics()
-    text_h_1x = asc_1x + desc_1x
-    pad_l_1x = max(border, inner_border) + max(shadow_dx, 0) + 16.0
-    pad_r_1x = max(border, inner_border) + max(-shadow_dx, 0) + 16.0
-    pad_t_1x = max(border, inner_border) + max(shadow_dy, 0) + 16.0
-    pad_b_1x = max(border, inner_border) + max(-shadow_dy, 0) + 16.0
-    W = int(math.ceil(total_w_1x + pad_l_1x + pad_r_1x))
-    H = int(math.ceil(text_h_1x + pad_t_1x + pad_b_1x))
-    W, H = max(W, 2), max(H, 2)
+    # Measure ink at the actual render size, not the nominal 1x line height.
+    font_ss = pil_font(main_path, size * ss, args.text)
+    left, top, right, bottom = _ink_bounds(font_ss, (ch for ch, _ in parsed), tracking * ss)
+    pad = border + 16.0
+    W = math.ceil((right - left) / ss + 2 * pad + abs(shadow_dx))
+    H = math.ceil((bottom - top) / ss + 2 * pad + abs(shadow_dy))
     Ws, Hs = W * ss, H * ss
-    font_ss = pil_font(main_path, size * ss)
-    asc_ss, _desc_ss = font_ss.getmetrics()
-    baseline_ss = pad_t_1x * ss + asc_ss
+    baseline_ss = (pad + max(-shadow_dy, 0)) * ss - top
 
     # 每种颜色一张掩码
     colors = {}
@@ -901,7 +922,7 @@ def cmd_sticker(args, out_kind: str) -> dict:
     for col in colors:
         color_masks[col] = Image.new("L", (Ws, Hs), 0)
     draws = {col: ImageDraw.Draw(im) for col, im in color_masks.items()}
-    x_ss = pad_l_1x * ss
+    x_ss = (pad + max(-shadow_dx, 0)) * ss - left
     for i, (ch, hot) in enumerate(parsed):
         col = fill_hi if hot else fill_main
         if not ch.isspace():
@@ -975,25 +996,17 @@ def cmd_halftone_word(args, out_kind: str) -> dict:
     max_dot_ratio = max(0.2, min(0.95, float(args.max_dot_ratio)))
     angle = float(args.angle)
 
-    probe = pil_font(main_path, size)
-    asc1, desc1 = probe.getmetrics()
-    text_w = 0.0
-    for i, ch in enumerate(args.text):
-        text_w += probe.getlength(ch) + (tracking if i < len(args.text) - 1 else 0.0)
-    text_h = asc1 + desc1
-    pad = halo_px * 1.25 + pitch * 0.9 + 8.0
-    W = int(math.ceil(text_w + 2 * pad))
-    H = int(math.ceil(text_h + 2 * pad))
-    W, H = max(W, 8), max(H, 8)
-
     ss = 2
+    font_ss = pil_font(main_path, size * ss, args.text)
+    left, top, right, bottom = _ink_bounds(font_ss, args.text, tracking * ss)
+    pad = halo_px * 1.25 + pitch * 0.9 + 8.0
+    W = max(8, math.ceil((right - left) / ss + 2 * pad))
+    H = max(8, math.ceil((bottom - top) / ss + 2 * pad))
     Ws, Hs = W * ss, H * ss
-    font_ss = pil_font(main_path, size * ss)
-    asc_ss, _ = font_ss.getmetrics()
     mask_img = Image.new("L", (Ws, Hs), 0)
     md = ImageDraw.Draw(mask_img)
-    x = pad * ss
-    y = pad * ss + asc_ss
+    x = pad * ss - left
+    y = pad * ss - top
     for i, ch in enumerate(args.text):
         if not ch.isspace():
             md.text((x, y), ch, font=font_ss, fill=255, anchor="ls")
@@ -1284,7 +1297,7 @@ def cmd_arch_extrude(args, out_kind: str) -> dict:
     ss = 2
     Ws, Hs = W * ss, H * ss
     ol_ss = outline * ss
-    font_ss = pil_font(main_path, size * ss)
+    font_ss = pil_font(main_path, size * ss, args.text)
     outline_mask = np.zeros((Hs, Ws), dtype=np.float32)
     fill_mask = np.zeros((Hs, Ws), dtype=np.float32)
     for it in items:

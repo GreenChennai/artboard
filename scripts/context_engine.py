@@ -38,6 +38,7 @@ if hasattr(sys.stdout, "reconfigure"):
         pass
 
 ROOT = Path(__file__).resolve().parents[1]
+PRODUCT_VERSION = re.search(r'(?m)^version:\s*(\d+\.\d+\.\d+)$', (ROOT / 'SKILL.md').read_text(encoding='utf-8')).group(1)
 SCRIPTS_DIR = ROOT / "scripts"
 DATA_DIR = ROOT / "data"
 REG_DIR = DATA_DIR / "registries"
@@ -101,12 +102,29 @@ FORMAT_ALIASES = {
     "svg_painting": "svg_painting",
     "纯svg": "svg_painting",
     "笔触svg": "svg_painting",
+    "地图": "map",
+    "区位图": "map",
+    "map": "map",
+    "h5": "h5",
+    "交互h5": "h5",
+    "交互 h5": "h5",
+    "落地页": "h5",
+    "animation": "animation",
+    "动效": "animation",
+    "动效视频": "animation",
+    "wechat_article": "wechat_article",
+    "公众号正文": "wechat_article",
+    "正文排版": "wechat_article",
 }
 
 VIRTUAL_FORMATS = {
     "acg_merch": {"name_zh": "二次元谷子周边", "w": 1200, "h": 1600, "scale": 2, "safe_area": {"note": "58mm 吧唧留 Ø70mm 卷边出血，1:3 镭射票四边留 4mm 安全距"}},
     "fandom_banner": {"name_zh": "饭圈双面应援手幅", "w": 1800, "h": 600, "scale": 2, "safe_area": {"note": "1:3 比例（450×150mm / 420×140mm），四周留 10mm 握持安全区"}},
     "svg_painting": {"name_zh": "纯 SVG 笔触绘画", "w": 1200, "h": 1600, "scale": 1, "safe_area": {"note": "纯矢量零位图，严禁内嵌 base64 或外链图片"}},
+    "map": {"name_zh": "商业地图 / 区位图", "w": 1200, "h": 1600, "scale": 2, "safe_area": {"note": "图例、比例尺、指北针与关键地名避开四边 ≥48px 安全区"}},
+    "h5": {"name_zh": "交互式营销 H5 / 落地页", "w": 390, "h": 844, "scale": 2, "safe_area": {"note": "375–430px 移动端视口，触控目标 ≥44px，底部避让安全区"}},
+    "animation": {"name_zh": "动效视频 / 动态海报", "w": 1920, "h": 1080, "scale": 1, "safe_area": {"note": "16:9 时间轴构图，关键文字与 Logo 距四边 ≥80px"}},
+    "wechat_article": {"name_zh": "公众号正文富文本排版", "w": 677, "h": 1200, "scale": 1, "safe_area": {"note": "适配 375/430/677px 三档手机宽度，正文左右留白 16–24px"}},
 }
 
 SINGLE_WEIGHT_HINTS = {
@@ -133,6 +151,14 @@ SINGLE_WEIGHT_HINTS = {
     "RobotoFlex-VF.ttf": (400, False),
     "AlimamaAgileVF-Thin.ttf": (400, False),
     "AlimamaFangYuanTiVF-Thin.ttf": (400, False),
+    "GreatVibes-Regular.ttf": (400, True),
+    "PlayfairDisplay-VF.ttf": (400, False),
+    "PlayfairDisplay-Italic-VF.ttf": (400, False),
+    "Syne-VF.ttf": (700, False),
+    "CherryBombOne-Regular.ttf": (400, True),
+    "Bungee-Regular.ttf": (400, True),
+    "PressStart2P-Regular.ttf": (400, True),
+    "fusion-pixel-12px-proportional-zh_hans.ttf": (400, True),
 }
 
 
@@ -198,6 +224,45 @@ def _resolve_format(raw_fmt: str | None, brief: str, formats_reg: dict[str, Any]
     return "poster", formats.get("poster", {"name_zh": "竖版海报", "w": 1080, "h": 1440, "scale": 2})
 
 
+STYLE_ROUTER_FORMAT_MAP = {
+    "gzh_long": "poster",
+    "acg_merch": "square",
+    "fandom_banner": "banner",
+    "svg_painting": "poster",
+    "map": "poster",
+    "h5": "vertical",
+    "animation": "vertical",
+    "wechat_article": "poster",
+}
+
+
+def _keyword_hit(keyword: str, text: str) -> bool:
+    """中文按子串匹配；纯 ASCII 关键词按词边界匹配，避免 map 误中 bitmap。"""
+    k = str(keyword or "").strip().lower()
+    if not k:
+        return False
+    if re.fullmatch(r"[a-z0-9][a-z0-9 \-_/]*", k):
+        return re.search(r"(?<![a-z0-9])" + re.escape(k) + r"(?![a-z0-9])", text) is not None
+    return k in text
+
+
+def _compat_route_format(fmt_key: str, formats_reg: dict[str, Any]) -> tuple[str, str | None]:
+    """把 context_engine 的虚拟/扩展载体映射为 style_router 可识别的 25 套格式。"""
+    fmts = formats_reg.get("formats") or {}
+    # gzh_long 虽在 formats-registry 中存在，但 52 套风格未声明该 format，统一按同媒介家族映射为 poster
+    if fmt_key in STYLE_ROUTER_FORMAT_MAP:
+        mapped = STYLE_ROUTER_FORMAT_MAP[fmt_key]
+        if mapped not in fmts:
+            mapped = next(iter(fmts), "poster")
+        return mapped, f"载体 {fmt_key} 按同媒介家族映射为 {mapped}"
+    if fmt_key in fmts:
+        return fmt_key, None
+    mapped = STYLE_ROUTER_FORMAT_MAP.get(fmt_key, "poster")
+    if mapped not in fmts:
+        mapped = next(iter(fmts), "poster")
+    return mapped, f"载体 {fmt_key} 按同媒介家族映射为 {mapped}"
+
+
 def _resolve_style(
     raw_style: str | None,
     brief: str,
@@ -205,68 +270,170 @@ def _resolve_style(
     mood_raw: str | None,
     cards: dict[str, Any],
     styles_reg: dict[str, Any],
-) -> dict[str, Any]:
+    formats_reg: dict[str, Any],
+) -> tuple[dict[str, Any], dict[str, Any]]:
     profiles = cards.get("style_profiles") or {}
-    query = f"{raw_style or ''} {brief or ''}".lower()
     style_input = (raw_style or "").strip()
+    query = f"{style_input} {brief or ''}".lower()
 
-    # 1. Score curated high-aesthetic style profiles first (explicit style input weighted 3x)
+    # 1. 先评估本地高审美风格画像（显式 style 输入加权，brief 别名次之）
     best_key = None
     best_score = 0
+    best_terms: list[str] = []
     for key, prof in profiles.items():
         score = 0
+        terms: list[str] = []
         if style_input and style_input.lower() == key:
             score += 100
+            terms.append(f"exact:{key}")
         for alias in prof.get("aliases") or []:
             al = alias.lower()
             if style_input and al in style_input.lower():
                 score += 30 + len(al)
+                terms.append(f"style:{alias}")
             elif al in query:
                 score += 10 + len(al)
+                terms.append(f"brief:{alias}")
         if score > best_score:
             best_score = score
             best_key = key
+            best_terms = terms
 
-    # 2. Also consult 52-style registry for fine-grained palette/DNA enrichment
-    reg_hit = None
+    style_routing: dict[str, Any] = {
+        "engine": "style_router.route_style",
+        "ok": False,
+        "source": None,
+        "slug": None,
+        "name_zh": None,
+        "profile_key": None,
+        "recommendations": [],
+        "routing_reason": "",
+        "fallback_reason": None,
+        "degraded": False,
+        "error": None,
+        "query": "",
+        "format": None,
+        "domain": None,
+        "mood": None,
+    }
+    reg_hit: dict[str, Any] | None = None
+
+    # 2. 接入真实 style_router.route_style 并读取 stage2.recommendations[].slug
     try:
         if str(SCRIPTS_DIR) not in sys.path:
             sys.path.insert(0, str(SCRIPTS_DIR))
         import style_router
 
-        if style_input:
-            slug = style_router.resolve_style_slug(style_input, styles_reg)
-            if slug:
-                for st in styles_reg.get("styles", []):
-                    if st.get("slug") == slug:
-                        reg_hit = st
-                        break
+        slug = style_router.resolve_style_slug(style_input, styles_reg) if style_input else None
+        if slug:
+            for st in styles_reg.get("styles", []):
+                if st.get("slug") == slug:
+                    reg_hit = st
+                    break
+            if reg_hit is not None:
+                style_routing.update({
+                    "ok": True,
+                    "source": "explicit_registry_slug",
+                    "slug": slug,
+                    "name_zh": reg_hit.get("name_zh"),
+                    "routing_reason": f"显式风格 '{style_input}' 命中风格注册表 slug={slug}（{reg_hit.get('name_zh', '')}）",
+                })
+
         if reg_hit is None:
             route_query = f"{style_input} {brief or ''}".strip() or "现代海报"
-            routed = style_router.route_styles(
+            route_fmt, fmt_note = _compat_route_format(fmt_key, formats_reg)
+            style_routing["query"] = route_query
+            style_routing["format"] = route_fmt
+            routed = style_router.route_style(
                 brief=route_query,
-                fmt="poster" if fmt_key == "gzh_long" else fmt_key,
-                mood=mood_raw or "",
-                top_n=1,
+                format=route_fmt,
+                mood=mood_raw or None,
+                top=1,
             )
-            top = (routed.get("top3") or routed.get("candidates") or [])
-            if top:
-                slug = top[0].get("style_slug")
+            if not isinstance(routed, dict):
+                raise TypeError("route_style returned non-dict")
+            stage1 = routed.get("stage1") or {}
+            stage2 = routed.get("stage2") or {}
+            recs = stage2.get("recommendations") or []
+            if not isinstance(recs, list):
+                recs = []
+            rec_summary = [
+                {
+                    "rank": rec.get("rank"),
+                    "slug": rec.get("slug"),
+                    "name_zh": rec.get("name_zh"),
+                    "score": rec.get("score"),
+                    "reason": rec.get("reason", ""),
+                }
+                for rec in recs
+                if isinstance(rec, dict)
+            ]
+            style_routing["recommendations"] = rec_summary
+            style_routing["domain"] = stage1.get("domain")
+            style_routing["mood"] = stage2.get("mood")
+            if not rec_summary:
+                style_routing.update({
+                    "ok": False,
+                    "degraded": True,
+                    "error": "NO_RECOMMENDATION",
+                    "fallback_reason": "style_router.route_style 返回空 recommendations",
+                    "routing_reason": "style_router.route_style 无推荐结果，回落本地风格画像/兜底画像",
+                })
+            else:
+                rec0 = rec_summary[0]
+                slug = rec0.get("slug")
                 for st in styles_reg.get("styles", []):
                     if st.get("slug") == slug:
                         reg_hit = st
                         break
-    except Exception:
-        reg_hit = None
+                if reg_hit is None:
+                    style_routing.update({
+                        "ok": False,
+                        "degraded": True,
+                        "error": "UNKNOWN_RECOMMENDED_SLUG",
+                        "fallback_reason": f"style_router.route_style 推荐 slug={slug} 未在 styles-registry 中找到",
+                        "routing_reason": "style_router 推荐结果无法解析，回落本地风格画像/兜底画像",
+                    })
+                else:
+                    note = f"；{fmt_note}" if fmt_note else ""
+                    reason = rec0.get("reason") or ""
+                    name_zh = rec0.get("name_zh") or reg_hit.get("name_zh")
+                    style_routing.update({
+                        "ok": True,
+                        "source": "style_router.route_style",
+                        "slug": slug,
+                        "name_zh": name_zh,
+                        "routing_reason": f"style_router.route_style 推荐 {slug}（{name_zh or ''}）" + (f"：{reason}" if reason else "") + note,
+                    })
+                    if fmt_note:
+                        style_routing["format_note"] = fmt_note
+    except Exception as exc:
+        code = getattr(exc, "code", type(exc).__name__)
+        hint = getattr(exc, "hint", "")
+        msg = f"{code}: {exc}" + (f"（{hint}）" if hint else "")
+        style_routing.update({
+            "ok": False,
+            "degraded": True,
+            "error": code,
+            "fallback_reason": f"style_router.route_style 调用失败: {msg}",
+            "routing_reason": "style_router 路由异常，回落本地风格画像/兜底画像",
+        })
 
     if best_key and best_score >= 12:
         prof = dict(profiles[best_key])
         prof["profile_key"] = best_key
         prof["user_intent"] = style_input or prof["name"]
+        prof["profile_basis"] = f"本地风格画像命中 {best_key}（score={best_score}，依据={', '.join(best_terms[:4])}）"
+        if style_routing.get("routing_reason"):
+            prof["routing_reason"] = f"{prof['profile_basis']}；{style_routing['routing_reason']}"
+        else:
+            prof["routing_reason"] = prof["profile_basis"]
         if reg_hit:
             prof["registry_slug"] = reg_hit.get("slug")
             prof["registry_palette"] = reg_hit.get("palette")
-        return prof
+        style_routing["profile_key"] = best_key
+        style_routing["routing_reason"] = prof["routing_reason"]
+        return prof, style_routing
 
     # Fallback: distill directly from 52-style registry hit or modern-brand-product
     fallback = dict(profiles.get("modern-brand-product", {}))
@@ -283,27 +450,50 @@ def _resolve_style(
         dna = reg_hit.get("signature_dna") or []
         if isinstance(dna, list) and dna:
             fallback["soul"] = [str(x) for x in dna[:3]] + fallback.get("soul", [])[:1]
-    return fallback
+        if not style_routing.get("routing_reason"):
+            style_routing["routing_reason"] = f"采用 style_router 推荐风格 {reg_hit.get('slug')} 作为兜底画像"
+    else:
+        if not style_routing.get("routing_reason"):
+            style_routing["routing_reason"] = "使用通用商业品牌画像 modern-brand-product 兜底"
+        if not style_routing.get("fallback_reason"):
+            style_routing["fallback_reason"] = "未命中风格注册表且本地风格画像无足够匹配，回落 modern-brand-product 通用画像"
+        style_routing["degraded"] = True
+    style_routing["profile_key"] = fallback["profile_key"]
+    fallback["routing_reason"] = style_routing.get("routing_reason", "")
+    return fallback, style_routing
 
 
-def _resolve_mood(raw_mood: str | None, moods_reg: dict[str, Any]) -> dict[str, Any]:
-    if not raw_mood or not raw_mood.strip():
-        return {"slug": "auto", "label": "随题材与风格自然呈现", "hint": ""}
+def _resolve_mood(raw_mood: str | None, moods_reg: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    raw = (raw_mood or "").strip()
+    if not raw:
+        return {"slug": "auto", "label": "随题材与风格自然呈现", "hint": ""}, {
+            "resolved": True, "raw": raw, "source": "default", "error": None, "degraded": False,
+        }
     try:
         if str(SCRIPTS_DIR) not in sys.path:
             sys.path.insert(0, str(SCRIPTS_DIR))
         import style_router
 
-        m, _ = style_router.resolve_mood(raw_mood, moods_reg)
+        m, match = style_router.resolve_mood(raw, moods_reg)
         if m:
+            name_zh = m.get("name_zh", raw)
+            label = f"{name_zh} ({raw})" if name_zh != raw else raw
             return {
-                "slug": m.get("slug", raw_mood),
-                "label": f"{m.get('name_zh', raw_mood)} ({raw_mood})",
-                "hint": m.get("shadow_note") or m.get("hsb_target", {}).get("note", ""),
-            }
-    except Exception:
-        pass
-    return {"slug": raw_mood.strip(), "label": raw_mood.strip(), "hint": ""}
+                "slug": m.get("slug", raw),
+                "label": label,
+                "hint": m.get("shadow_note") or (m.get("hsb_target") or {}).get("note", ""),
+            }, {"resolved": True, "raw": raw, "source": match or "keyword", "error": None, "degraded": False}
+        return {"slug": raw, "label": raw, "hint": ""}, {
+            "resolved": False, "raw": raw, "source": None,
+            "error": f"UNKNOWN_MOOD: 未在 moods-registry 中识别氛围 '{raw}'",
+            "degraded": True,
+        }
+    except Exception as exc:
+        return {"slug": raw, "label": raw, "hint": ""}, {
+            "resolved": False, "raw": raw, "source": None,
+            "error": f"mood 解析异常: {type(exc).__name__}: {exc}",
+            "degraded": True,
+        }
 
 
 def _resolve_fonts(style_prof: dict[str, Any], local_fonts: dict[str, Path]) -> list[dict[str, Any]]:
@@ -404,40 +594,109 @@ def _resolve_deep_route(
     style_raw: str | None,
     style_prof: dict[str, Any],
     cards: dict[str, Any],
-    explicit_mode: str = "fast",
+    requested_mode: str | None = None,
 ) -> dict[str, Any]:
-    """根据需求、载体与风格解析深度分册路由（慢轨最小必要分册组合）。"""
+    """根据内容语义、载体与显式模式解析深度分册路由。
+
+    优先级：显式用户意图（--mode / 显式 style） > 内容专项（brief/style 关键词） > 载体形状。
+    banner 等泛化载体形状不能单独触发饭圈应援/手幅专项；显式 --mode 必须被尊重。
+    """
     routes = cards.get("deep_routes") or []
-    blob = f"{brief or ''} {style_raw or ''} {style_prof.get('name', '')} {fmt_key}".lower()
+    brief_low = (brief or "").lower()
+    style_low = (style_raw or "").lower()
     matched: list[dict[str, Any]] = []
+    domain_triggers: list[dict[str, Any]] = []
+
     for r in routes:
-        rid = r.get("id", "")
+        rid = str(r.get("id", ""))
         if rid == "deep-craft-general":
             continue
-        hit = fmt_key in (r.get("formats") or [])
-        if not hit:
-            for kw in r.get("keywords") or []:
-                if kw.lower() in blob:
-                    hit = True
-                    break
-        if hit:
+        route_triggers: list[dict[str, Any]] = []
+        for kw in r.get("keywords") or []:
+            kw_s = str(kw)
+            in_brief = _keyword_hit(kw_s, brief_low)
+            in_style = _keyword_hit(kw_s, style_low)
+            if in_brief or in_style:
+                source = "brief+style" if (in_brief and in_style) else ("brief" if in_brief else "style")
+                route_triggers.append({
+                    "route_id": rid,
+                    "label": r.get("label", ""),
+                    "kind": "keyword",
+                    "trigger": kw_s,
+                    "source": source,
+                })
+        # 载体形状只作辅助触发：banner / 手幅形状不能单独触发饭圈应援专项，必须由 brief/style 内容语义触发。
+        if rid != "fandom-support" and fmt_key in (r.get("formats") or []):
+            route_triggers.append({
+                "route_id": rid,
+                "label": r.get("label", ""),
+                "kind": "format",
+                "trigger": fmt_key,
+                "source": "format",
+            })
+        if route_triggers:
             matched.append(r)
+            domain_triggers.extend(route_triggers)
 
-    # Check explicit deep-craft keywords
     general_route = next((r for r in routes if r.get("id") == "deep-craft-general"), None)
-    explicit_deep_kw = False
+    general_triggers: list[dict[str, Any]] = []
     if general_route:
-        explicit_deep_kw = any(kw.lower() in blob for kw in (general_route.get("keywords") or []))
+        for kw in general_route.get("keywords") or []:
+            kw_s = str(kw)
+            in_brief = _keyword_hit(kw_s, brief_low)
+            in_style = _keyword_hit(kw_s, style_low)
+            if in_brief or in_style:
+                source = "brief+style" if (in_brief and in_style) else ("brief" if in_brief else "style")
+                general_triggers.append({
+                    "route_id": "deep-craft-general",
+                    "label": general_route.get("label", ""),
+                    "kind": "keyword",
+                    "trigger": kw_s,
+                    "source": source,
+                })
+    explicit_deep_kw = bool(general_triggers)
 
-    recommended_track = "deep" if (explicit_mode == "deep" or bool(matched) or explicit_deep_kw) else "fast"
-    if explicit_mode == "deep" and not matched and general_route:
-        matched.append(general_route)
-    elif explicit_deep_kw and not matched and general_route:
-        matched.append(general_route)
+    mode_explicit = requested_mode in ("fast", "deep")
+    if mode_explicit:
+        mode = str(requested_mode)
+        mode_source = "explicit"
+    else:
+        mode = "deep" if (matched or explicit_deep_kw) else "fast"
+        mode_source = "auto"
+    recommended_track = mode
+    specialist_matched = bool(matched)
 
-    # Deduplicate handbooks (cap at 4 minimal-necessary files)
-    handbooks: list[dict[str, str]] = []
+    upgrade_suggestion: dict[str, Any] | None = None
+    if mode_explicit and mode == "fast" and (specialist_matched or explicit_deep_kw):
+        why_bits = []
+        if specialist_matched:
+            why_bits.append("命中内容专项：" + "、".join(str(r.get("label", "")) for r in matched))
+        if explicit_deep_kw:
+            why_bits.append("命中复杂度关键词：" + "、".join(t["trigger"] for t in general_triggers[:3]))
+        upgrade_suggestion = {
+            "suggested_mode": "deep",
+            "reason": "；".join(why_bits) + "。当前显式 --mode fast 已被尊重，轨道保持 fast；如需按专项工艺深修可改用 --mode deep。",
+            "matched_routes": [str(r.get("id", "")) for r in matched],
+        }
+
+    if mode == "deep" and not specialist_matched and general_route:
+        matched.append(general_route)
+        if general_triggers:
+            domain_triggers.extend(general_triggers)
+        else:
+            domain_triggers.append({
+                "route_id": "deep-craft-general",
+                "label": general_route.get("label", ""),
+                "kind": "explicit_mode" if mode_explicit else "auto",
+                "trigger": "--mode deep" if mode_explicit else "auto_deep",
+                "source": "explicit_mode" if mode_explicit else "auto",
+            })
+
+    handbooks: list[dict[str, Any]] = []
     seen_hb: set[str] = set()
+    typography_constraints: list[str] = []
+    seen_typo: set[str] = set()
+    delivery_types: list[str] = []
     for r in matched:
         for rel_hb in r.get("handbooks") or []:
             if rel_hb in seen_hb:
@@ -453,15 +712,72 @@ def _resolve_deep_route(
             })
             if len(handbooks) >= 4:
                 break
+        for t in r.get("typography") or []:
+            ts = str(t)
+            if ts and ts not in seen_typo:
+                seen_typo.add(ts)
+                typography_constraints.append(ts)
+        for d in r.get("delivery_types") or []:
+            ds = str(d)
+            if ds and ds not in delivery_types:
+                delivery_types.append(ds)
         if len(handbooks) >= 4:
             break
 
+    fmt_card = (cards.get("format_cards") or {}).get(fmt_key) or (cards.get("format_cards") or {}).get("default", {})
+    for item in fmt_card.get("rhythm") or []:
+        label = f"载体排版[{fmt_key}]：{item}"
+        if label not in seen_typo:
+            seen_typo.add(label)
+            typography_constraints.append(label)
+    if not delivery_types:
+        delivery_types = [f"{fmt_key}_static"]
+
+    missing_hb = [h["path"] for h in handbooks if not h.get("exists")]
+    domain_degraded = bool(missing_hb)
+    domain_fallback_reason = f"命中的专项分册缺失: {', '.join(missing_hb)}" if missing_hb else None
+
+    if specialist_matched:
+        trigger_summary = []
+        for t in domain_triggers:
+            if t.get("route_id") == "deep-craft-general":
+                continue
+            item = f"{t['trigger']}({t['source']}/{t['kind']})"
+            if item not in trigger_summary:
+                trigger_summary.append(item)
+        base_reason = (
+            f"内容专项命中：{'、'.join(str(r.get('label', '')) for r in matched)}；"
+            f"触发依据：{', '.join(trigger_summary[:6])}"
+        )
+    elif mode == "deep":
+        if explicit_deep_kw:
+            base_reason = "命中通用复杂度关键词，加载 deep-craft-general"
+        else:
+            base_reason = "显式 --mode deep 但未命中内容专项关键词，加载通用深度分册 deep-craft-general"
+    else:
+        base_reason = "未命中内容专项与复杂度关键词，按默认规则选择快轨"
+
+    if upgrade_suggestion:
+        routing_reason = f"{base_reason}；显式 --mode fast 被尊重，轨道=fast，并附升级建议 --mode deep"
+    else:
+        routing_reason = f"{base_reason}；轨道={mode}（{mode_source}）"
+
     return {
-        "mode": explicit_mode,
+        "mode": mode,
+        "mode_explicit": mode_explicit,
+        "mode_source": mode_source,
+        "requested_mode": requested_mode,
         "recommended_track": recommended_track,
         "matched_routes": [r.get("id") for r in matched],
         "matched_labels": [r.get("label") for r in matched],
         "handbooks": handbooks,
+        "domain_triggers": domain_triggers,
+        "typography_constraints": typography_constraints,
+        "delivery_types": delivery_types,
+        "upgrade_suggestion": upgrade_suggestion,
+        "routing_reason": routing_reason,
+        "fallback_reason": domain_fallback_reason,
+        "degraded": domain_degraded,
     }
 
 
@@ -505,7 +821,7 @@ def _render_full_prompt(state: dict[str, Any], cards: dict[str, Any]) -> str:
 
     parts: list[str] = []
     track_tag = "慢轨·深度分册" if state.get("mode") == "deep" else "快轨·灵感直出"
-    parts.append(f"# Artboard V2.2.9 专属艺术总监简报 [{fmt['label']} · {state['size']} · {track_tag}]")
+    parts.append(f"# Artboard V{PRODUCT_VERSION} 专属艺术总监简报 [{fmt['label']} · {state['size']} · {track_tag}]")
     parts.append("")
 
     spark = cards.get("creative_spark") or {}
@@ -536,6 +852,13 @@ def _render_full_prompt(state: dict[str, Any], cards: dict[str, Any]) -> str:
     parts.append(f"- **画布与导出**：逻辑画布 `{state['w']}×{state['h']}px`，建议 `2×` 导出高清 PNG；安全区：{safe}")
     for r in fmt_card.get("rhythm") or []:
         parts.append(f"- {r}")
+    route_typo = [c for c in (state.get("typography_constraints") or []) if not str(c).startswith("载体排版[")]
+    if route_typo:
+        parts.append("- **专项排版约束**：")
+        for c in route_typo:
+            parts.append(f"  - {c}")
+    if state.get("delivery_types"):
+        parts.append(f"- **交付类型**：{', '.join(state['delivery_types'])}")
 
     parts.append("")
     parts.append("## 4. 本机直用字体（复制至项目 `src/fonts/` 并 `@font-face` 引用；根容器写 `font-synthesis: none;`）")
@@ -568,7 +891,10 @@ def _render_full_prompt(state: dict[str, Any], cards: dict[str, Any]) -> str:
         parts.append("## 7. 深度分册路由（慢轨按需精读清单 — 精准精读下列分册，不漫游无关文件）")
         for hb in hbs:
             parts.append(f"- `{hb['path']}`（{hb['reason']}）")
-    elif state.get("mode") == "fast" and deep_info.get("recommended_track") == "deep" and hbs:
+    elif state.get("mode") == "fast" and (
+        (deep_info.get("recommended_track") == "deep" and hbs)
+        or (deep_info.get("upgrade_suggestion") and hbs)
+    ):
         hb_list = "、".join(f"`{h['path']}`" for h in hbs[:2])
         parts.append("")
         parts.append(f"> **深度分册提示**：本任务命中专项高阶工艺（{', '.join(deep_info.get('matched_labels') or [])}）；如需精细打磨，可追加 `--mode deep` 或直接按需精读 {hb_list}。")
@@ -583,14 +909,15 @@ def _render_patch_prompt(
     cards: dict[str, Any],
 ) -> str:
     scripts_posix = str(SCRIPTS_DIR).replace("\\", "/")
-    unchanged = [k for k in ("format", "size", "style", "mood", "assets", "exclude") if k not in changed]
+    unchanged = [k for k in ("brief", "format", "size", "style", "mood", "assets", "exclude") if k not in changed]
 
     parts: list[str] = []
-    parts.append(f"# Artboard V2.2.9 增量热切换补丁（Turn {old_state.get('turn', 1)} → {new_state.get('turn', 2)}）")
+    parts.append(f"# Artboard V{PRODUCT_VERSION} 增量热切换补丁（Turn {old_state.get('turn', 1)} → {new_state.get('turn', 2)}）")
     parts.append("")
     parts.append("## [UNCHANGED — 直接沿用，无需重查]")
     if unchanged:
         summary_map = {
+            "brief": f"主题={new_state.get('brief') or '沿用'}",
             "format": f"载体={new_state['resolved_format']['label']}",
             "size": f"尺寸={new_state['size']}",
             "style": f"风格={new_state['resolved_style']['user_intent']}",
@@ -604,6 +931,8 @@ def _render_patch_prompt(
 
     parts.append("")
     parts.append("## [REVOKE — 立即解除以下旧参数]")
+    if "brief" in changed:
+        parts.append(f"- 废弃旧主题 brief「{old_state.get('brief', '')}」及其内容专项、排版与交付假设。")
     if "style" in changed:
         parts.append(
             f"- 废弃旧风格「{old_state['resolved_style']['user_intent']}」的色板、视觉手法与风格定位。"
@@ -612,6 +941,21 @@ def _render_patch_prompt(
         parts.append(
             f"- 废弃旧画布 `{old_state['resolved_format']['label']} ({old_state['size']})` 的版面结构与比例假设。"
         )
+    if "brief" in changed or "domain" in changed:
+        old_labels = (old_state.get("deep_route") or {}).get("matched_labels") or []
+        old_hbs = [h.get("path") for h in (old_state.get("deep_route") or {}).get("handbooks") or []]
+        if old_labels:
+            parts.append(f"- 清除旧专项领域：{'、'.join(old_labels)}。")
+        if old_hbs:
+            parts.append(f"- 不再沿用旧必读分册：{', '.join(old_hbs)}。")
+    if "typography" in changed or "brief" in changed or "format" in changed:
+        old_typo = old_state.get("typography_constraints") or []
+        if old_typo:
+            parts.append(f"- 废弃旧排版约束 {len(old_typo)} 条（含旧载体节奏与专项排版规范）。")
+    if "delivery" in changed or "brief" in changed or "format" in changed:
+        old_del = old_state.get("delivery_types") or []
+        if old_del:
+            parts.append(f"- 废弃旧交付类型：{', '.join(old_del)}。")
     if "mood" in changed:
         parts.append(f"- 废弃旧氛围「{old_state['resolved_mood']['label']}」。")
     if "exclude" in changed and old_state.get("exclude"):
@@ -644,6 +988,29 @@ def _render_patch_prompt(
             f"- **新一键渲染命令**：`python \"{scripts_posix}/quick_render.py\" --source <proj>/src/index.html --output <out.png> --width {new_state['w']} --height {new_state['h']} --scale 2`"
         )
 
+    if "brief" in changed:
+        parts.append(f"### 新主题 brief\n- {new_state.get('brief', '')}")
+
+    domain_section_emitted = False
+    if "brief" in changed or "domain" in changed or "typography" in changed or "delivery" in changed:
+        deep = new_state.get("deep_route") or {}
+        if deep.get("matched_routes"):
+            parts.append(f"### 新专项领域：{'、'.join(deep.get('matched_labels') or [])}")
+            for tr in new_state.get("domain_triggers") or []:
+                parts.append(f"- 触发 {tr.get('trigger')}（{tr.get('source')}/{tr.get('kind')}）→ {tr.get('label')}")
+            for hb in deep.get("handbooks") or []:
+                parts.append(f"- `{hb['path']}`（{hb['reason']}）")
+            domain_section_emitted = True
+        elif "brief" in changed or "domain" in changed:
+            parts.append("### 新专项领域：无（未命中内容专项/复杂度关键词）")
+        route_typo = [c for c in (new_state.get("typography_constraints") or []) if not str(c).startswith("载体排版[")]
+        if route_typo:
+            parts.append("### 新专项排版约束")
+            for c in route_typo:
+                parts.append(f"- {c}")
+        if new_state.get("delivery_types"):
+            parts.append(f"### 新交付类型：{', '.join(new_state['delivery_types'])}")
+
     old_font_files = {f["file"] for f in old_state.get("fonts") or []}
     new_fonts_delta = [f for f in new_state["fonts"] if f["file"] not in old_font_files]
     if new_fonts_delta:
@@ -660,7 +1027,7 @@ def _render_patch_prompt(
     if "exclude" in changed and new_state.get("exclude"):
         parts.append(f"### 新避让约束\n- {new_state['exclude']}")
 
-    if "mode" in changed and new_state.get("mode") == "deep":
+    if "mode" in changed and new_state.get("mode") == "deep" and not domain_section_emitted:
         hbs = (new_state.get("deep_route") or {}).get("handbooks") or []
         if hbs:
             parts.append("### 升级为慢轨深度精修：按需精读以下分册")
@@ -679,7 +1046,7 @@ def _build_state(
     assets_raw: str | None,
     exclude_raw: str | None,
     turn: int,
-    mode: str = "fast",
+    mode: str | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     cards = _load_json(CARDS_PATH)
     formats_reg = _load_json(REG_DIR / "formats-registry.json")
@@ -689,23 +1056,45 @@ def _build_state(
 
     fmt_key, fmt_data = _resolve_format(fmt_raw, brief, formats_reg)
     w, h, size_norm = _parse_size(size_raw, fmt_data)
-    style_prof = _resolve_style(style_raw, brief, fmt_key, mood_raw, cards, styles_reg)
-    mood_obj = _resolve_mood(mood_raw, moods_reg)
+    style_prof, style_routing = _resolve_style(style_raw, brief, fmt_key, mood_raw, cards, styles_reg, formats_reg)
+    mood_obj, mood_routing = _resolve_mood(mood_raw, moods_reg)
     fonts = _resolve_fonts(style_prof, local_fonts)
     tools = _select_tools(style_prof, assets_raw, brief, cards, w=w, h=h)
-    deep_route = _resolve_deep_route(brief, fmt_key, style_raw, style_prof, cards, explicit_mode=mode)
+    deep_route = _resolve_deep_route(brief, fmt_key, style_raw, style_prof, cards, requested_mode=mode)
+
+    fallback_parts: list[str] = []
+    if style_routing.get("fallback_reason"):
+        fallback_parts.append(str(style_routing["fallback_reason"]))
+    if deep_route.get("fallback_reason"):
+        fallback_parts.append(str(deep_route["fallback_reason"]))
+    if not mood_routing.get("resolved"):
+        fallback_parts.append(str(mood_routing.get("error") or f"UNKNOWN_MOOD: {mood_raw}"))
+    degraded = bool(
+        style_routing.get("degraded")
+        or deep_route.get("degraded")
+        or not mood_routing.get("resolved")
+    )
+
+    routing_bits: list[str] = []
+    style_basis = style_routing.get("routing_reason") or style_prof.get("profile_key") or ""
+    routing_bits.append(f"风格：{style_basis}")
+    routing_bits.append(f"领域：{deep_route.get('routing_reason', '')}")
+    routing_reason = "；".join(b for b in routing_bits if b)
 
     safe_area = fmt_data.get("safe_area") or {}
     state = {
-        "version": "2.2.9",
-        "mode": mode,
+        "version": PRODUCT_VERSION,
+        "mode": deep_route["mode"],
+        "mode_explicit": deep_route["mode_explicit"],
+        "mode_source": deep_route["mode_source"],
+        "requested_mode": deep_route["requested_mode"],
         "turn": turn,
         "brief": brief,
         "format": fmt_key,
         "size": size_norm,
         "w": w,
         "h": h,
-        "style": style_raw or style_prof["user_intent"],
+        "style": style_raw or "",
         "mood": mood_raw or "",
         "assets": assets_raw or "",
         "exclude": exclude_raw or "",
@@ -717,6 +1106,15 @@ def _build_state(
         },
         "resolved_style": style_prof,
         "resolved_mood": mood_obj,
+        "style_routing": style_routing,
+        "mood_routing": mood_routing,
+        "routing_reason": routing_reason,
+        "fallback_reason": "；".join(fallback_parts) if fallback_parts else None,
+        "degraded": degraded,
+        "domain_triggers": deep_route["domain_triggers"],
+        "typography_constraints": deep_route["typography_constraints"],
+        "delivery_types": deep_route["delivery_types"],
+        "upgrade_suggestion": deep_route["upgrade_suggestion"],
         "fonts": fonts,
         "tools": tools,
         "deep_route": deep_route,
@@ -751,12 +1149,27 @@ def cmd_compile(args: argparse.Namespace) -> int:
         op.write_text(prompt_text, encoding="utf-8")
 
     if args.json:
+        dr = state["deep_route"]
         print(json.dumps({
             "ok": True,
+            "cmd": "compile",
             "mode": "compile",
             "track": state["mode"],
-            "recommended_track": state["deep_route"]["recommended_track"],
-            "deep_handbooks": [h["path"] for h in state["deep_route"]["handbooks"]],
+            "requested_mode": state["requested_mode"],
+            "mode_explicit": state["mode_explicit"],
+            "mode_source": state["mode_source"],
+            "recommended_track": dr["recommended_track"],
+            "upgrade_suggestion": state["upgrade_suggestion"],
+            "routing_reason": state["routing_reason"],
+            "fallback_reason": state["fallback_reason"],
+            "degraded": state["degraded"],
+            "style_routing": state["style_routing"],
+            "matched_routes": dr["matched_routes"],
+            "matched_labels": dr["matched_labels"],
+            "domain_triggers": state["domain_triggers"],
+            "typography_constraints": state["typography_constraints"],
+            "delivery_types": state["delivery_types"],
+            "deep_handbooks": [h["path"] for h in dr["handbooks"]],
             "format": state["format"],
             "size": state["size"],
             "style_profile": state["resolved_style"]["profile_key"],
@@ -791,19 +1204,38 @@ def cmd_route(args: argparse.Namespace) -> int:
     payload = {
         "ok": True,
         "cmd": "route",
+        "mode": state["mode"],
+        "track": state["mode"],
+        "requested_mode": state["requested_mode"],
+        "mode_explicit": state["mode_explicit"],
+        "mode_source": state["mode_source"],
         "recommended_track": dr["recommended_track"],
+        "upgrade_suggestion": state["upgrade_suggestion"],
+        "routing_reason": state["routing_reason"],
+        "fallback_reason": state["fallback_reason"],
+        "degraded": state["degraded"],
+        "style_routing": state["style_routing"],
+        "domain_triggers": state["domain_triggers"],
+        "typography_constraints": state["typography_constraints"],
+        "delivery_types": state["delivery_types"],
         "format": state["format"],
         "size": state["size"],
         "style_profile": state["resolved_style"]["profile_key"],
         "matched_routes": dr["matched_routes"],
         "matched_labels": dr["matched_labels"],
         "handbooks": dr["handbooks"],
+        "deep_handbooks": [h["path"] for h in dr["handbooks"]],
         "tools": [t["key"] for t in state["tools"]],
     }
     if args.json:
         print(json.dumps(payload, ensure_ascii=False))
     else:
         print(f"Recommended Track: {dr['recommended_track'].upper()} ({state['format']} / {state['resolved_style']['profile_key']})")
+        print(f"Routing Reason: {state['routing_reason']}")
+        if state["fallback_reason"]:
+            print(f"Fallback/Upgrade: {state['fallback_reason']}")
+        if state.get("upgrade_suggestion"):
+            print(f"Upgrade Suggestion: {state['upgrade_suggestion'].get('reason')}")
         if dr["handbooks"]:
             print("Deep Handbooks:")
             for h in dr["handbooks"]:
@@ -834,7 +1266,14 @@ def cmd_patch(args: argparse.Namespace) -> int:
     new_mood = args.mood if args.mood is not None else old_state.get("mood")
     new_assets = args.assets if args.assets is not None else old_state.get("assets")
     new_exclude = args.exclude if args.exclude is not None else old_state.get("exclude")
-    new_mode = args.mode if args.mode is not None else old_state.get("mode", "fast")
+    if args.mode is not None:
+        new_mode: str | None = args.mode
+    elif old_state.get("mode_explicit"):
+        # 旧快照是用户显式指定的轨道，热切换时继续尊重显式意图
+        new_mode = old_state.get("mode", "fast")
+    else:
+        # 旧轨道来自默认/自动判定：brief 或 format 变更后按新内容重新选轨
+        new_mode = None
 
     new_state, cards = _build_state(
         brief=new_brief,
@@ -849,6 +1288,8 @@ def cmd_patch(args: argparse.Namespace) -> int:
     )
 
     changed: list[str] = []
+    if new_state["brief"] != old_state.get("brief", ""):
+        changed.append("brief")
     if new_state["format"] != old_state.get("format"):
         changed.append("format")
     if new_state["size"] != old_state.get("size"):
@@ -866,6 +1307,28 @@ def cmd_patch(args: argparse.Namespace) -> int:
         changed.append("exclude")
     if new_state["mode"] != old_state.get("mode", "fast"):
         changed.append("mode")
+    old_dr = old_state.get("deep_route") or {}
+    new_dr = new_state.get("deep_route") or {}
+    old_domain_sig = (
+        tuple(old_dr.get("matched_routes") or []),
+        tuple(h.get("path") for h in (old_dr.get("handbooks") or [])),
+    )
+    new_domain_sig = (
+        tuple(new_dr.get("matched_routes") or []),
+        tuple(h.get("path") for h in (new_dr.get("handbooks") or [])),
+    )
+    if old_domain_sig != new_domain_sig:
+        changed.append("domain")
+    if "typography_constraints" in old_state:
+        if old_state.get("typography_constraints") != new_state.get("typography_constraints"):
+            changed.append("typography")
+    elif "brief" in changed or "format" in changed:
+        changed.append("typography")
+    if "delivery_types" in old_state:
+        if old_state.get("delivery_types") != new_state.get("delivery_types"):
+            changed.append("delivery")
+    elif "brief" in changed or "format" in changed:
+        changed.append("delivery")
 
     old_font_files = {f["file"] for f in old_state.get("fonts") or []}
     delta_fonts = [f for f in new_state["fonts"] if f["file"] not in old_font_files]
@@ -884,14 +1347,33 @@ def cmd_patch(args: argparse.Namespace) -> int:
         op.write_text(patch_text, encoding="utf-8")
 
     if args.json:
+        dr = new_state["deep_route"]
         print(json.dumps({
             "ok": True,
             "mode": "patch",
             "turn": new_state["turn"],
+            "brief": new_state["brief"],
+            "track": new_state["mode"],
+            "requested_mode": new_state["requested_mode"],
+            "mode_explicit": new_state["mode_explicit"],
+            "mode_source": new_state["mode_source"],
+            "recommended_track": dr["recommended_track"],
+            "upgrade_suggestion": new_state["upgrade_suggestion"],
+            "routing_reason": new_state["routing_reason"],
+            "fallback_reason": new_state["fallback_reason"],
+            "degraded": new_state["degraded"],
+            "style_routing": new_state["style_routing"],
             "changed_fields": changed,
             "format": new_state["format"],
             "size": new_state["size"],
             "style_profile": new_state["resolved_style"]["profile_key"],
+            "matched_routes": dr["matched_routes"],
+            "matched_labels": dr["matched_labels"],
+            "domain_triggers": new_state["domain_triggers"],
+            "deep_handbooks": [h["path"] for h in dr["handbooks"]],
+            "handbooks": dr["handbooks"],
+            "typography_constraints": new_state["typography_constraints"],
+            "delivery_types": new_state["delivery_types"],
             "delta_fonts": [f["file"] for f in delta_fonts],
             "copied_fonts": copied,
             "patch_chars": len(patch_text),
@@ -915,11 +1397,18 @@ def cmd_inspect(args: argparse.Namespace) -> int:
     print(json.dumps({
         "ok": True,
         "turn": st.get("turn"),
+        "brief": st.get("brief"),
+        "mode": st.get("mode"),
+        "mode_source": st.get("mode_source"),
         "format": st.get("format"),
         "size": st.get("size"),
         "style": st.get("resolved_style", {}).get("user_intent"),
         "style_profile": st.get("resolved_style", {}).get("profile_key"),
         "mood": st.get("resolved_mood", {}).get("label"),
+        "matched_routes": (st.get("deep_route") or {}).get("matched_routes", []),
+        "routing_reason": st.get("routing_reason"),
+        "fallback_reason": st.get("fallback_reason"),
+        "degraded": st.get("degraded"),
         "fonts": [f["file"] for f in st.get("fonts") or []],
         "tools": [t["key"] for t in st.get("tools") or []],
     }, ensure_ascii=False, indent=2))
@@ -938,7 +1427,7 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--mood", default="", help="氛围情绪关键词（可选）")
     c.add_argument("--assets", default="", help="已有素材类型，如 photo,logo,qr（可选）")
     c.add_argument("--exclude", default="", help="明确不要出现的元素（可选）")
-    c.add_argument("--mode", choices=["fast", "deep"], default="fast", help="路由轨道：fast（极速低Token）或 deep（深度分册路由）")
+    c.add_argument("--mode", choices=["fast", "deep"], default=None, help="路由轨道：显式 fast/deep 会被严格尊重；省略时按内容专项自动选轨")
     c.add_argument("--state", default="", help="保存状态快照的 JSON 路径（支持后续 patch 热切换）")
     c.add_argument("--copy-fonts", default="", help="自动将命中的本地字体拷贝到指定目录（如 proj/src/fonts）")
     c.add_argument("--out", default="", help="将拼装后的提示词同时写入指定文件")
@@ -951,7 +1440,7 @@ def build_parser() -> argparse.ArgumentParser:
     rt.add_argument("--style", default="", help="风格")
     rt.add_argument("--mood", default="", help="氛围")
     rt.add_argument("--assets", default="", help="素材类型")
-    rt.add_argument("--mode", choices=["fast", "deep"], default="deep", help="强制输出深度分册时设为 deep")
+    rt.add_argument("--mode", choices=["fast", "deep"], default=None, help="省略时按内容专项自动选轨；显式 fast/deep 会被严格尊重")
     rt.add_argument("--json", action="store_true")
 
     pt = sub.add_parser("patch", help="中途局部改风格/改载体/改氛围，仅输出差量补丁")

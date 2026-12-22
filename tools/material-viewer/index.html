@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="light dark">
   <title>Artboard Material Lab · 3D 分层材质浏览器</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0d12'/%3E%3Cpath d='M32 9l5.6 17.4L55 32l-17.4 5.6L32 55l-5.6-17.4L9 32l17.4-5.6z' fill='%23e2c275'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23151517'/%3E%3Cpath d='M32 9l5.6 17.4L55 32l-17.4 5.6L32 55l-5.6-17.4L9 32l17.4-5.6z' fill='%238FAEFF'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/style.css">
   <script type="importmap">
     {
@@ -78,8 +78,19 @@
             <button class="stage-btn icon-only" id="btnZoomIn" type="button" title="放大">
               <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4M8 11h6M11 8v6"/></svg>
             </button>
+            <button class="stage-btn active" id="btnEffects" type="button" title="开关特效：关闭后查看原始底图">
+              <svg viewBox="0 0 24 24"><path d="M12 3l2 4.5L19 9l-3.5 3.1L16.4 17 12 14.4 7.6 17l.9-4.9L5 9l5-1.5z"/></svg>
+              <span>特效</span>
+            </button>
+            <button class="stage-btn" id="btnFit" type="button" title="切换完整适配 / 填满预览裁切">
+              <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+              <span>适配</span>
+            </button>
             <div class="gesture-hint">左键旋转 · 滚轮缩放 · 右键平移</div>
           </div>
+
+          <div class="crop-guide" id="cropGuide" hidden aria-hidden="true"></div>
+          <div class="fallback-note" id="fallbackNote" hidden></div>
 
           <div class="stage-progress" id="stageProgress">
             <div class="spinner"></div>
@@ -111,7 +122,7 @@
         </div>
 
         <div class="panel-scroll" id="panelScroll">
-          <section class="panel-section">
+          <section class="panel-section" id="carrierSection">
             <div class="section-title"><span>01</span><b>载体形态</b><em>CARRIER</em></div>
             <div class="carrier-grid" id="carrierGrid"></div>
           </section>
@@ -120,6 +131,70 @@
             <div class="section-title"><span>02</span><b>灯光环境</b><em>LIGHTING</em></div>
             <div class="light-grid" id="lightGrid"></div>
             <div class="env-note" id="envNote">柔光箱主光 + 冷调辅光 + 背部轮廓光</div>
+          </section>
+
+          <section class="panel-section fx-section" id="fxSection" hidden>
+            <div class="section-title"><span>★</span><b id="fxSectionTitle">专属交互</b><em id="fxSectionEn">SPECIAL</em></div>
+            <div id="quicksandControls" class="fx-group" hidden>
+              <div class="fx-top-row">
+                <button class="fx-primary" id="btnShakeQuicksand" type="button">摇一摇打散</button>
+                <span class="fx-hint">倾斜砖体 · 流沙随重力流动</span>
+              </div>
+              <div class="fx-label">流沙色系 <em>SAND PALETTE</em></div>
+              <div class="fx-chip-grid" id="qPaletteGrid">
+                <button class="fx-chip active" data-qpalette="cherry" type="button">樱桃粉金</button>
+                <button class="fx-chip" data-qpalette="iceblue" type="button">星空冰蓝</button>
+                <button class="fx-chip" data-qpalette="mint" type="button">薄荷晴空</button>
+                <button class="fx-chip" data-qpalette="blackgold" type="button">黑金流沙</button>
+              </div>
+              <label class="range-field">
+                <span class="rf-top"><b>流沙密度</b><em>Density</em><output id="qDensityOut">900</output></span>
+                <input type="range" id="qDensity" min="600" max="1200" step="20" value="900">
+              </label>
+              <label class="range-field">
+                <span class="rf-top"><b>液体流速</b><em>Flow / Viscosity</em><output id="qFlowOut">1.00×</output></span>
+                <input type="range" id="qFlow" min="0.4" max="1.8" step="0.01" value="1">
+              </label>
+              <label class="range-field">
+                <span class="rf-top"><b>亮片闪度</b><em>Glitter Shimmer</em><output id="qShimmerOut">100%</output></span>
+                <input type="range" id="qShimmer" min="0" max="1.6" step="0.01" value="1">
+              </label>
+              <label class="range-field">
+                <span class="rf-top"><b>腔体厚度</b><em>Cavity Depth</em><output id="qCavityOut">0.22</output></span>
+                <input type="range" id="qCavity" min="0.14" max="0.28" step="0.01" value="0.22">
+              </label>
+            </div>
+            <div id="parallaxControls" class="fx-group" hidden>
+              <div class="fx-top-row">
+                <button class="fx-primary" id="btnFlipCard" type="button">翻面查看背面（180°）</button>
+              </div>
+              <div class="fx-label">卡面质感 <em>CARD FINISH</em></div>
+              <div class="fx-chip-grid fx-chip-grid-4" id="pFinishGrid">
+                <button class="fx-chip active" data-cardfinish="gold" type="button">烫金</button>
+                <button class="fx-chip" data-cardfinish="silver" type="button">银箔</button>
+                <button class="fx-chip" data-cardfinish="pearl" type="button">珠光</button>
+                <button class="fx-chip" data-cardfinish="original" type="button">原画</button>
+              </div>
+              <label class="range-field">
+                <span class="rf-top"><b>视差景深强度</b><em>Parallax Depth</em><output id="pParallaxOut">1.00×</output></span>
+                <input type="range" id="pParallax" min="0" max="2" step="0.01" value="1">
+              </label>
+              <label class="range-field">
+                <span class="rf-top"><b>全息流光强度</b><em>Holo Sheen</em><output id="pHoloOut">1.00×</output></span>
+                <input type="range" id="pHolo" min="0" max="2" step="0.01" value="1">
+              </label>
+              <label class="range-field">
+                <span class="rf-top"><b>星光密度</b><em>Sparkle Density</em><output id="pSparkleOut">62%</output></span>
+                <input type="range" id="pSparkle" min="0" max="1" step="0.01" value="0.62">
+              </label>
+              <div class="fx-hint">拖动画面可左右倾斜卡面，查看四层 UV 视差与视角全息流光。</div>
+            </div>
+            <div id="flatFlipControls" class="fx-group" hidden>
+              <div class="fx-top-row">
+                <button class="fx-primary" id="btnFlipFlat" type="button">翻面查看背面（180°）</button>
+                <span class="fx-hint">单面印刷卡 · 背面为哑光纯白纸背</span>
+              </div>
+            </div>
           </section>
 
           <section class="panel-section">
@@ -145,6 +220,14 @@
           <section class="panel-section">
             <div class="section-title"><span>04</span><b>舞台参数</b><em>STAGE</em></div>
             <div class="stage-controls">
+              <div class="toggle-line">
+                <div><b>特效 / 原始底图</b><em>Effects / Raw</em></div>
+                <button class="switch active" id="btnEffectsPanel" type="button" role="switch" aria-checked="true" title="关闭后查看原始底图"><span></span></button>
+              </div>
+              <div class="toggle-line">
+                <div><b>填满预览裁切</b><em>Fit Mode</em></div>
+                <button class="switch" id="btnFitPanel" type="button" role="switch" aria-checked="false" title="关闭=完整适配（默认）；开启=填满预览并裁切"><span></span></button>
+              </div>
               <label class="range-field">
                 <span class="rf-top"><b>曝光</b><em>Exposure</em><output id="exposureOut">1.05</output></span>
                 <input type="range" id="exposureRange" min="0.65" max="1.6" step="0.01" value="1.05">
@@ -160,10 +243,13 @@
             </div>
           </section>
 
-          <footer class="panel-footer">
-            <div class="offline-chip"><i></i>100% OFFLINE · THREE.JS r187</div>
-            <p>拖入 PNG 可直接替换印面。所有 shader 与素材均在本机运行，不请求任何外网资源。</p>
-          </footer>
+          <details class="panel-footer panel-footer-details" id="panelFooter">
+            <summary>技术提示 · 离线说明</summary>
+            <div class="panel-footer-body">
+              <div class="offline-chip"><i></i>100% OFFLINE · THREE.JS r187</div>
+              <p>拖入 PNG 可直接替换印面。所有 shader 与素材均在本机运行，不请求任何外网资源。</p>
+            </div>
+          </details>
         </div>
       </aside>
     </main>

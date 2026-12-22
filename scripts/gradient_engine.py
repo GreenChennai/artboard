@@ -2230,6 +2230,191 @@ PRESETS = _build_presets()
 PRESET_BY_ID = {p["id"]: p for p in PRESETS}
 
 
+# V2.4 Commercial Material & Atmospheric Shaders (separate from G01-G24/M01-M04 PRESETS)
+MATERIAL_SHADERS = [
+    {
+        "id": "iridescent_foil",
+        "name": "全息虹彩箔",
+        "note": "6站同向OKLCH高明度全息扫光，零互补灰带，适用于镭射边框/全息糖果字",
+        "stops": ["#FF9CE3", "#C79CFF", "#8AA8FF", "#69E6FF", "#8CFFD9", "#B6FFE0"],
+        "space": "oklch",
+        "route": "short",
+        "easing": "none",
+        "uniform_lightness": False,
+        "shape": "linear",
+        "angle": 135,
+    },
+    {
+        "id": "chrome_horizon",
+        "name": "Y2K金属地平线铬",
+        "note": "48.5%->51.5%锐利地平线明暗断层反射，真镀铬高光+暗部地面反光+底部回光",
+        "stops": ["#2A6BFF@0", "#D8F0FF@0.44", "#FFFFFF@0.485", "#1B2A7A@0.515", "#5145D8@0.78", "#9D7BFF@1"],
+        "space": "srgb",
+        "route": "short",
+        "easing": "none",
+        "uniform_lightness": False,
+        "shape": "linear",
+        "angle": 180,
+    },
+    {
+        "id": "candy_gloss",
+        "name": "糖果果冻亮釉",
+        "note": "顶部奶白高光过渡至高饱和莓果中段，适合二次元/甜品贴纸字面",
+        "stops": ["#FFF8FA@0", "#FFB3C9@0.32", "#FF6E99@0.72", "#D93860@1"],
+        "space": "oklch",
+        "route": "short",
+        "easing": "none",
+        "uniform_lightness": False,
+        "shape": "linear",
+        "angle": 180,
+    },
+    {
+        "id": "nocturnal_twilight",
+        "name": "暗夜星场承托",
+        "note": "15-32%低明度低饱和梅紫->靛蓝->深岩青，专为托起全息发光主视觉设计",
+        "stops": ["#5A4368@0", "#2B3046@0.52", "#162A35@1"],
+        "space": "oklch",
+        "route": "short",
+        "easing": "smoothstep",
+        "uniform_lightness": True,
+        "shape": "linear",
+        "angle": 155,
+    },
+    {
+        "id": "pastel_veil",
+        "name": "日光奶油柔雾",
+        "note": "88-97%高明度通透柔光基底，配暖可可棕字色避免纯黑生硬感",
+        "stops": ["#FFFDF9@0", "#FFF3F5@0.5", "#EAF7FD@1"],
+        "space": "oklch",
+        "route": "short",
+        "easing": "smoothstep",
+        "uniform_lightness": True,
+        "shape": "linear",
+        "angle": 140,
+    },
+    {
+        "id": "peach_mint_pop",
+        "name": "蜜桃青柠潮流双铬",
+        "note": "粉->纯白中脊->电光青三段波普气刷，避开跨互补脏灰带",
+        "stops": ["#FF6E9D@0", "#FFB8D0@0.30", "#FFFFFF@0.50", "#9CF0F5@0.72", "#3BC8D6@1"],
+        "space": "oklch",
+        "route": "short",
+        "easing": "none",
+        "uniform_lightness": False,
+        "shape": "linear",
+        "angle": 165,
+    },
+    {
+        "id": "sunset_halftone",
+        "name": "复古日落半调",
+        "note": "暖蜜金->珊瑚朱->焦糖陶红，适合复古70s/海报大字与半调点阵",
+        "stops": ["#FFE46B@0", "#FF8C42@0.48", "#D13B2F@1"],
+        "space": "oklch",
+        "route": "short",
+        "easing": "none",
+        "uniform_lightness": False,
+        "shape": "linear",
+        "angle": 175,
+    },
+    {
+        "id": "warm_charcoal_stage",
+        "name": "暖炭浓缩展台",
+        "note": "暖可可深炭展台取代死黑，专为透明亚克力立牌与白色刀模反光设计",
+        "stops": ["#382E2C@0", "#2E2625@0.55", "#211A19@1"],
+        "space": "oklch",
+        "route": "short",
+        "easing": "smoothstep",
+        "uniform_lightness": True,
+        "shape": "radial",
+        "angle": 180,
+    },
+    {
+        "id": "gem_prism_holo",
+        "name": "幻彩欧泊极光晶",
+        "note": "V2.5.1 零白雾高彩度欧泊极光：薄荷青→电光冰蓝→长春花紫→兰花粉→玫粉（绝无白雾发灰）",
+        "stops": ["#72FFD8@0", "#38E4FF@0.26", "#859BFF@0.56", "#EE8CEB@0.82", "#FF94D2@1"],
+        "space": "oklch",
+        "route": "short",
+        "easing": "none",
+        "uniform_lightness": False,
+        "shape": "linear",
+        "angle": 125,
+    },
+    {
+        "id": "gem_ruby_cherry",
+        "name": "熔融红宝石液态晶",
+        "note": "V2.5.1 零白雾液态红宝石：亮玫瑰顶光→高饱和品红→深红宝石壁→底部亮粉焦散反光",
+        "stops": ["#FF98C6@0", "#FF2478@0.28", "#B8084C@0.62", "#FF3D8E@0.88", "#FFC8E4@1"],
+        "space": "oklch",
+        "route": "short",
+        "easing": "none",
+        "uniform_lightness": False,
+        "shape": "linear",
+        "angle": 175,
+    },
+    {
+        "id": "gem_aqua_sapphire",
+        "name": "切割海蓝宝石钻",
+        "note": "V2.5.1 锐利地平线切面蓝宝石：冰青→天蓝→47.5%纯白切面→50%深钴蓝折返→电光紫蓝→冰青",
+        "stops": ["#B8F4FF@0", "#52C8FF@0.24", "#FFFFFF@0.475", "#1E36C4@0.50", "#5A4EF4@0.74", "#70F2FF@1"],
+        "space": "oklch",
+        "route": "short",
+        "easing": "none",
+        "uniform_lightness": False,
+        "shape": "linear",
+        "angle": 180,
+    },
+    {
+        "id": "gem_peach_opal",
+        "name": "蜜桃欧泊双色棱晶",
+        "note": "V2.5.1 高彩度蜜桃欧泊：樱花粉→热玫粉→电光冰青→香槟暖金透光（零白雾零灰带）",
+        "stops": ["#FFA8DE@0", "#FF4892@0.32", "#5CE6F8@0.72", "#FFE896@1"],
+        "space": "oklch",
+        "route": "short",
+        "easing": "none",
+        "uniform_lightness": False,
+        "shape": "linear",
+        "angle": 135,
+    },
+    {
+        "id": "gem_honey_citrine",
+        "name": "琥珀蜜糖黄晶",
+        "note": "V2.5.1 高饱和焦糖琉璃黄晶：香槟金→蜂蜜琥珀→焦糖赤橙→莓红折返→柠檬晶底光",
+        "stops": ["#FFF0A8@0", "#FFC442@0.24", "#F07818@0.56", "#E84858@0.82", "#FFF4B8@1"],
+        "space": "oklch",
+        "route": "short",
+        "easing": "none",
+        "uniform_lightness": False,
+        "shape": "linear",
+        "angle": 168,
+    },
+    {
+        "id": "gem_amethyst_star",
+        "name": "星光紫水晶极光",
+        "note": "V2.5.1 零白雾星光紫水晶：电光兰花粉→紫晶核→冰蓝→薄荷星光焦散",
+        "stops": ["#E2A4FF@0", "#845EFF@0.34", "#40D8FF@0.72", "#B8FFF2@1"],
+        "space": "oklch",
+        "route": "short",
+        "easing": "none",
+        "uniform_lightness": False,
+        "shape": "linear",
+        "angle": 135,
+    },
+]
+SHADER_BY_ID = {s["id"]: s for s in MATERIAL_SHADERS}
+
+
+def get_shader(shader_id: str) -> dict:
+    key = str(shader_id).strip().lower().replace("-", "_")
+    if key not in SHADER_BY_ID:
+        raise ValueError(f"未知材质着色器: {shader_id}（可选: {', '.join(sorted(SHADER_BY_ID))}）")
+    return dict(SHADER_BY_ID[key])
+
+
+def list_shaders():
+    return [dict(s) for s in MATERIAL_SHADERS]
+
+
 def get_preset(preset_id: str) -> dict:
     key = str(preset_id).strip().upper()
     if key not in PRESET_BY_ID:
@@ -2265,18 +2450,20 @@ def _write_text(path: Path, text: str):
 def generate_artifact(stops=None, preset=None, space=None, route=None, easing="none",
                       uniform_lightness=True, shape=None, angle=None, cx=0.5, cy=0.5,
                       width=1920, height=1080, samples=None, fmt="json", dither=True,
-                      out=None, format=None, fade_edge=False):
+                      out=None, format=None, fade_edge=False, shader=None):
     """生成感知渐变全套产物; 返回可 JSON 序列化的 dict, PNG 文件按需写出。"""
     if format is not None:
         fmt = format
     fmt = str(fmt).lower()
     if fmt not in ("css", "svg", "png", "json", "all"):
         raise ValueError(f"未知导出格式: {fmt}（可选 css / svg / png / json / all）")
-    preset_data = get_preset(preset) if preset else None
+    preset_data = get_shader(shader) if shader else (get_preset(preset) if preset else None)
+    if shader and uniform_lightness is True and "uniform_lightness" in preset_data:
+        uniform_lightness = bool(preset_data["uniform_lightness"])
     if stops is None and preset_data is not None:
         stops = preset_data["stops"]
     if stops is None:
-        raise ValueError("generate 需要 --stops 或 --preset")
+        raise ValueError("generate 需要 --stops、--preset 或 --shader")
     space = (space or (preset_data and preset_data.get("space")) or "oklch").lower()
     route = (route or (preset_data and preset_data.get("route")) or "short").lower()
     easing = (easing or "none").lower()
@@ -2972,6 +3159,7 @@ def build_parser():
     )
     pg.add_argument("--stops", default=None, help="色标, 如 '#9383CA,#F6E9BF' 或 'color@0.5'")
     pg.add_argument("--preset", default=None, help="预设 ID, 如 G01 / M01")
+    pg.add_argument("--shader", default=None, help="商业材质着色器 ID, 如 iridescent_foil / chrome_horizon")
     _add_common_space_args(pg)
     pg.add_argument("--shape", choices=SHAPES, default=None)
     pg.add_argument("--angle", type=float, default=None)
@@ -3017,6 +3205,8 @@ def build_parser():
 
     pp = sub.add_parser("presets", help="列出内置预设 G01–G24 / M01–M04")
     pp.set_defaults(func=_cmd_presets)
+    psh = sub.add_parser("shaders", help="列出 V2.4 商业材质/氛围渐变着色器")
+    psh.set_defaults(func=_cmd_shaders)
     return parser
 
 
@@ -3027,6 +3217,7 @@ def _cmd_generate(args):
         angle=args.angle, cx=args.cx, cy=args.cy, width=args.width, height=args.height,
         samples=args.samples, fmt=args.fmt, dither=args.dither, out=args.out,
         fade_edge=bool(getattr(args, "fade_edge", False)),
+        shader=getattr(args, "shader", None),
     )
 
 
@@ -3087,6 +3278,17 @@ def _cmd_presets(args):
     }
 
 
+def _cmd_shaders(args):
+    items = list_shaders()
+    return {
+        "ok": True,
+        "cmd": "shaders",
+        "version": VERSION,
+        "count": len(items),
+        "items": items,
+    }
+
+
 def _emit(obj):
     text = json.dumps(obj, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     data = (text + "\n").encode("utf-8")
@@ -3101,12 +3303,12 @@ def _emit(obj):
 def main(argv=None):
     parser = build_parser()
     raw_argv = list(sys.argv[1:] if argv is None else argv)
-    cmd_name = raw_argv[0] if raw_argv and raw_argv[0] in ("generate", "sample", "extract", "recolor", "presets") else None
+    cmd_name = raw_argv[0] if raw_argv and raw_argv[0] in ("generate", "sample", "extract", "recolor", "presets", "shaders") else None
     try:
         args = parser.parse_args(argv)
         cmd_name = getattr(args, "command", None)
         if not getattr(args, "func", None):
-            raise CliError("请指定子命令: generate | sample | extract | recolor | presets", code="MISSING_COMMAND")
+            raise CliError("请指定子命令: generate | sample | extract | recolor | presets | shaders", code="MISSING_COMMAND")
         result = args.func(args)
         _emit(result)
         return 0

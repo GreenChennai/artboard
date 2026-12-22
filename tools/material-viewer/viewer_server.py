@@ -45,7 +45,18 @@ DEMO = HERE / "demo"
 PRESETS = HERE / "presets"
 GENERATOR = HERE / "gen_demo_layers.py"
 
-VERSION = "2.2.7"
+VERSION = "2.3.0"
+PRESET_SCHEMA_VERSION = "1.0"
+CARRIER_IDS = {
+    "laser_ticket", "badge", "clear_card", "acrylic_standee",
+    "poster_print", "folding_box", "gift_box", "pouch", "bottle_label",
+    "quicksand_block", "parallax_holo_card",
+}
+CARRIER_ALIASES = {
+    "ticket": "laser_ticket", "poster": "clear_card", "acrylic": "acrylic_standee",
+    "quicksand": "quicksand_block", "liuma": "quicksand_block",
+    "parallax_card": "parallax_holo_card", "holo_card": "parallax_holo_card",
+}
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif"}
 MAX_BODY = 12 * 1024 * 1024
 DEMO_FILES = ["bg.png", "hero.png", "frame_foil.png", "mask_foil.png",
@@ -242,20 +253,74 @@ def _normalize(data: dict, base: Path, source: str) -> dict:
     else:
         aspect = None
 
+    identity = _project_identity(base if source == "project" else None, data)
+    faces = {}
+    raw_faces = data.get("faces")
+    if isinstance(raw_faces, dict):
+        for face, raw_file in raw_faces.items():
+            if not raw_file:
+                continue
+            try:
+                _, face_rel = _safe_relative(str(raw_file), base)
+                faces[str(face)] = _url_for(face_rel, mount)
+            except ConfigError as exc:
+                LOAD_NOTES.append(str(exc))
+
     return {
         "version": data.get("version", 1),
         "title": str(data.get("title") or ("Astral Voyage · Midnight Atelier"
                                            if source == "demo" else base.name)),
-        "carrier": str(data.get("carrier") or "ticket"),
+        "carrier": str(data.get("carrier") or "laser_ticket"),
         "background": str(data.get("background") or "#060814"),
         "size": list(size) if isinstance(size, (list, tuple)) else None,
         "aspect": aspect,
         "source": source,
         "projectDir": str(base) if source == "project" else None,
+        "identity": identity,
+        "project_id": identity["project_id"],
+        "revision": identity["revision"],
+        "faces": faces,
         "layers": out_layers,
         "notes": list(LOAD_NOTES),
         "viewerVersion": VERSION,
+        "preset_schema_version": PRESET_SCHEMA_VERSION,
     }
+
+
+def _project_identity(base: Path | None, data: dict) -> dict:
+    """工程身份：优先 project.json 的 project_id/revision，其次 manifest 字段。"""
+    pid = ""
+    rev = data.get("revision", data.get("source_revision", 0))
+    if base is not None:
+        meta = base / "project.json"
+        if meta.is_file():
+            try:
+                info = json.loads(meta.read_text(encoding="utf-8-sig"))
+                if isinstance(info, dict):
+                    pid = str(info.get("project_id") or "")
+                    rev = info.get("revision", info.get("source_revision", rev))
+            except (OSError, ValueError):
+                pass
+    pid = str(data.get("project_id") or pid or "")
+    try:
+        rev = int(rev or 0)
+    except (TypeError, ValueError):
+        rev = 0
+    return {"project_id": pid, "artifact_id": str(data.get("artifact_id") or ""), "revision": rev}
+
+
+def _safe_image_url(raw: str) -> bool:
+    value = str(raw or "").strip()
+    if not value or any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in value):
+        return False
+    low = value.lower()
+    if low.startswith(("https://", "http://")):
+        return True
+    if low.startswith("data:image/"):
+        return bool(re.match(r"^data:image/(?:png|jpe?g|gif|webp|avif|bmp);base64,", value, re.I))
+    if value.startswith(("/project/", "/demo/", "/static/")):
+        return ".." not in value
+    return False
 
 
 def load_manifest(layers_arg: str | None) -> dict:
@@ -344,6 +409,59 @@ class Handler(BaseHTTPRequestHandler):
             return
         self._send_json({"ok": False, "error": "not found", "path": path}, 404)
 
+    def _manifest_for_query(self, query: str):
+        """支持 set_source 显式身份与 image_url 的 manifest（D3 嵌入协议）。"""
+        qs = urllib.parse.parse_qs(query)
+        first = lambda key: (qs.get(key) or [""])[0].strip()  # noqa: E731
+        out = json.loads(json.dumps(MANIFEST))
+        carrier = first("carrier")
+        if carrier:
+            carrier = CARRIER_ALIASES.get(carrier, carrier)
+            if carrier not in CARRIER_IDS:
+                self._send_json({"ok": False, "error": "unknown carrier", "carrier": carrier}, 400)
+                return None
+            out["carrier"] = carrier
+        identity = dict(out.get("identity") or {})
+        if first("project_id"):
+            identity["project_id"] = first("project_id")
+        if first("artifact_id"):
+            identity["artifact_id"] = first("artifact_id")
+        if first("revision") != "":
+            try:
+                identity["revision"] = int(first("revision"))
+            except ValueError:
+                self._send_json({"ok": False, "error": "bad revision"}, 400)
+                return None
+        out["identity"] = identity
+        out["project_id"] = identity.get("project_id", "")
+        out["revision"] = identity.get("revision", 0)
+        image_url = first("image_url") or first("image")
+        if image_url:
+            if not _safe_image_url(image_url):
+                self._send_json({"ok": False, "error": "invalid image_url"}, 400)
+                return None
+            title = first("title") or "Material Source"
+            name = os.path.basename(urllib.parse.urlsplit(image_url).path) or "source"
+            out["layers"] = [{
+                "id": "source-image", "index": 0,
+                "name": os.path.splitext(name)[0].replace("-", " ").replace("_", " ").title() or "Source",
+                "nameZh": "", "url": image_url, "thumb": image_url,
+                "z": 1.0, "material": "natural", "opacity": 1.0, "strength": 0.7,
+                "metalness": 0.5, "scale": 1.0, "relief": 0.3, "visible": True,
+                "metal": "champagne", "processOptions": {}, "mask": None, "size": None,
+            }]
+            out["source"] = "source"
+            out["source_image"] = image_url
+            out["title"] = title
+            out["size"] = None
+            out["aspect"] = None
+            out["faces"] = {}
+        elif first("title"):
+            out["title"] = first("title")
+        out["preset_schema_version"] = PRESET_SCHEMA_VERSION
+        out["ok"] = True
+        return out
+
     def do_HEAD(self):  # noqa: N802
         self.do_GET(head_only=True)
 
@@ -358,11 +476,16 @@ class Handler(BaseHTTPRequestHandler):
                 self._headers(204, "text/plain", 0)
                 return
             if path == "/api/manifest":
-                self._send_json({"ok": True, **MANIFEST})
+                obj = self._manifest_for_query(parsed.query)
+                if obj is None:
+                    return
+                self._send_json(obj)
                 return
             if path == "/api/health":
                 self._send_json({"ok": True, "version": VERSION,
-                                 "layers": len(MANIFEST.get("layers", []))})
+                                 "layers": len(MANIFEST.get("layers", [])),
+                                 "preset_schema_version": PRESET_SCHEMA_VERSION,
+                                 "identity": MANIFEST.get("identity", {})})
                 return
             if path.startswith("/static/"):
                 p = _secure_path(HERE, path[len("/static/"):])
@@ -420,6 +543,24 @@ class Handler(BaseHTTPRequestHandler):
             payload = json.loads(raw.decode("utf-8"))
             if not isinstance(payload, dict):
                 raise ValueError("preset must be a JSON object")
+            carrier = CARRIER_ALIASES.get(str(payload.get("carrier") or ""), str(payload.get("carrier") or ""))
+            if carrier not in CARRIER_IDS:
+                raise ValueError(f"unknown carrier: {payload.get('carrier')}")
+            payload["carrier"] = carrier
+            identity = MANIFEST.get("identity") or {}
+            schema_version = str(payload.get("preset_schema_version") or PRESET_SCHEMA_VERSION)
+            bindings = {
+                "project_id": str(payload.get("project_id") or identity.get("project_id") or ""),
+                "artifact_id": str(payload.get("artifact_id") or identity.get("artifact_id") or ""),
+                "revision": payload.get("revision", identity.get("revision", 0)),
+                "carrier": carrier,
+                "preset_schema_version": schema_version,
+            }
+            payload["project_id"] = bindings["project_id"]
+            payload["artifact_id"] = bindings["artifact_id"]
+            payload["revision"] = bindings["revision"]
+            payload["preset_schema_version"] = schema_version
+            payload["bindings"] = bindings
 
             PRESETS.mkdir(parents=True, exist_ok=True)
             stamp = _dt.datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -442,7 +583,8 @@ class Handler(BaseHTTPRequestHandler):
             print(f"[viewer] preset saved: {target}", flush=True)
             self._send_json({"ok": True, "path": str(target),
                              "rel": rel, "url": "/static/" + rel,
-                             "bytes": target.stat().st_size})
+                             "bytes": target.stat().st_size,
+                             "bindings": bindings})
         except (ValueError, json.JSONDecodeError) as exc:
             self._send_json({"ok": False, "error": str(exc)}, 400)
         except Exception:  # noqa: BLE001

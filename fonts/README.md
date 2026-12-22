@@ -1,4 +1,4 @@
-# artboard 字体库总目录(36 款)
+# artboard 字体库总目录(49 款)
 
 > **按需下载**:GitHub 仓库只随附每类一款代表字体;其余字体本地缺失时,
 > 从**技能根目录**跑 `python scripts/fetch_font.py <目录名>` 自动取回
@@ -32,14 +32,14 @@
 | [yshi-new-hei]yshi-new-hei/INTRO.md | YShi新黑 | 正文可读·古籍补全 | 古籍,规范字,生僻字,庄重 | Regular 单字重 | 400 · 仅此一重,别写 bold |
 | [black-sugar-plum]black-sugar-plum/INTRO.md | 黑糖话梅 | 标题冲击·可爱手写 | 可爱,手写,糖果,手账,霞鹜作者 | Bold 单字重 | 700 · 仅此一重 |
 | [liyu-shoushu]liyu-shoushu/INTRO.md | 漓雨手书 | 文艺人文·书法 | 毛笔,楷书,国潮,书法标题 | Regular 单字重 | 400 · 仅此一重,别写 bold |
-| [taobao-maicai]taobao-maicai/INTRO.md | 淘宝买菜体 | 标题冲击·生活促销 | 生鲜,买菜,亲民,活泼,电商 | Regular 单字重 | 400 · 仅此一重,别写 bold |
+| [taobao-maicai]taobao-maicai/INTRO.md | 淘宝买菜体 | 标题冲击·生活促销 | 生鲜,买菜,亲民,活泼,电商 | Regular 单字重 | 400 · 仅此一重,别写 bold（name表缺family,仅PS名TBMCYXT,须@font-face别名） |
 | [alimama-shuheiti]alimama-shuheiti/INTRO.md | 阿里妈妈数黑体 | 标题冲击·数字 | 数字感,硬朗,大促,价格,标题 | Bold 单字重 | 700 · 仅此一重 |
 | [alimama-fangyuanti]alimama-fangyuanti/INTRO.md | 阿里妈妈方圆体 | 标题冲击·圆体 | 方圆,可变,圆角,亲和,科技 | VF(wght 200–700,BEVL 1–100) | 200–700(VF) |
 | [alimama-dongfangdakai]alimama-dongfangdakai/INTRO.md | 阿里妈妈东方大楷 | 文艺人文·书法 | 大楷,国潮,东方,书法标题 | Regular 单字重 | 400 · 仅此一重,别写 bold |
 | [alimama-agile]alimama-agile/INTRO.md | 阿里妈妈灵动体 | 英文点缀·可变(无汉字) | 灵动,可变多轴,斜度,衬线开关,数字,仅拉丁 | VF(wght 100–700,wdth 75–125,slnt 0–12,SRIF 0–1) | 100–700(VF) |
 | [dingtalk-jinbuti]dingtalk-jinbuti/INTRO.md | 钉钉进步体 | 标题冲击·斜体 | 进步,斜体 7°,动势,办公,科技 | Regular 单字重(自带 7° 斜) | 400 · 仅此一重,别写 bold |
 | [alimama-daoliti]alimama-daoliti/INTRO.md | 阿里妈妈刀隶体 | 文艺人文·隶书 | 刀刻,隶书,锐利,国潮,武侠 | Regular 单字重 | 400 · 仅此一重,别写 bold |
-| [douyin-sans]douyin-sans/INTRO.md | 抖音美好体 | 标题冲击 | 抖音,短视频,醒目,年轻 | Bold 单字重(SIL OFL 1.1) | 700 · 仅此一重 |
+| [douyin-sans]douyin-sans/INTRO.md | 抖音美好体 | 标题冲击 | 抖音,短视频,醒目,年轻 | 名义 Bold 单字重(SIL OFL 1.1) | **400 · OS/2实测=400，勿写700**(文件名Bold) |
 | [english-roboto-flex]english-roboto-flex/INTRO.md | Roboto Flex | 英文点缀·现代无衬线 | VF,现代,万能,数字,眉题 | 可变字体(多轴) | 100–1000(VF) |
 | [english-shantell]english-shantell/INTRO.md | Shantell Sans | 英文点缀·手写圆润 | 手写,圆润,bouncy,轻松 | Bouncy Regular(多变体可加) | 400 · 仅此一重,别写 bold |
 | [english-eb-garamond]english-eb-garamond/INTRO.md | EB Garamond | 英文点缀·古典衬线 | 古典,衬线,优雅,正文 | Regular+Italic | 400(含真斜体) |
@@ -50,6 +50,19 @@
 | [english-frijole]english-frijole/INTRO.md | Frijole | 英文点缀·粗糙质感 | 粗糙,质感,街头 | Regular | 400 · 仅此一重,别写 bold |
 | [english-trochut]english-trochut/INTRO.md | Trochut | 英文点缀·装饰几何 | 装饰,几何,艺术 | Regular | 400 · 仅此一重,别写 bold |
 | [english-miss-fajardose]english-miss-fajardose/INTRO.md | Miss Fajardose | 英文点缀·优雅签名 | 签名,手写,优雅,花体 | Regular | 400 · 仅此一重,别写 bold |
+| [zcool-qingke-huangyou]zcool-qingke-huangyou/INTRO.md | 站酷庆科黄油体 | 标题冲击·圆胖展示 | 圆胖,超粗,可爱,泡泡,食品 | Regular 单字重(OFL1.1) | 400 · 仅此一重,别写 bold |
+| [ma-shan-zheng]ma-shan-zheng/INTRO.md | 马善政毛笔楷书 | 文艺人文·手写毛笔 | 毛笔,手写,书法,国潮,茶会 | Regular 单字重(OFL1.1) | 400 · 仅此一重,别写 bold |
+| [english-pacifico]english-pacifico/INTRO.md | Pacifico | 英文点缀·连笔花体 | 连笔,圆润,手写,茶会,甜品 | Regular 单字重(OFL1.1) | 400 · 仅此一重,别写 bold |
+| [english-lobster]english-lobster/INTRO.md | Lobster | 英文点缀·复古连笔 | 复古,连笔,粗花体,美式 | Regular 单字重(OFL1.1) | 400 · 仅此一重,别写 bold |
+| [english-baloo-2]english-baloo-2/INTRO.md | Baloo 2 | 英文点缀·泡泡圆体 | 泡泡,圆胖,膨胀,糖果,可变 | VF(wght 400–800, OFL1.1) | 400–800(VF), 默认400 |
+| [english-luckiest-guy]english-luckiest-guy/INTRO.md | Luckiest Guy | 英文点缀·美式展示 | 美式,海报,块面,复古,促销 | Regular 单字重(Apache 2.0) | 400 · 仅此一重,别写 bold |
+| [english-great-vibes]english-great-vibes/INTRO.md | Great Vibes | 英文点缀·优雅花体 | 花体,手写,连笔,奢华,杂志,浪漫 | Regular 单字重(SIL OFL 1.1) | 400 · 仅此一重,别写 bold |
+| [english-playfair-display]english-playfair-display/INTRO.md | Playfair Display | 英文点缀·高对比衬线 | Didone,杂志,高级,时尚,编辑部,斜体 | VF Regular+Italic(SIL OFL 1.1) | 400–900(VF含真斜体) |
+| [english-syne]english-syne/INTRO.md | Syne | 英文点缀·Y2K宽体展示 | Y2K,宽体,镀铬,先锋,未来,展示 | VF 400–800(SIL OFL 1.1) | 400–800(VF) |
+| [english-cherry-bomb-one]english-cherry-bomb-one/INTRO.md | Cherry Bomb One | 英文点缀·膨胀泡泡体 | 泡泡,可爱,糖果,膨胀,二次元,棉花糖 | Regular 单字重(SIL OFL 1.1) | 400 · 仅此一重,别写 bold |
+| [english-bungee]english-bungee/INTRO.md | Bungee | 英文点缀·复古块面展示 | 块面,复古,波普,街头,粗体,贴纸 | Regular 单字重(SIL OFL 1.1) | 400 · 仅此一重,别写 bold |
+| [english-press-start-2p]english-press-start-2p/INTRO.md | Press Start 2P | 英文点缀·8bit像素体 | 像素,8bit,街机,赛博,复古游戏 | Regular 单字重(SIL OFL 1.1) | 400 · 仅此一重,别写 bold |
+| [fusion-pixel-12px]fusion-pixel-12px/INTRO.md | 缝合像素 12px | 标题冲击·中日韩像素 | 像素,中文像素,8bit,二次元,游戏,可爱 | 12px Proportional zh_hans(SIL OFL 1.1) | 400 · 仅此一重,别写 bold |
 
 ## 本册用到的脚本
 

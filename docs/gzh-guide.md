@@ -1,6 +1,6 @@
 # 公众号双封面与内容排版 · 使用指南
 
-> artboard 当前提供微信公众号**双封面**(头条 + 次条,可单独导出/合并成一张)、**公众号正文排版**(Markdown → 全内联样式 HTML)与独立**预览复制页**(选择版本、手机预览、复制到官方 135)。
+> artboard 当前提供微信公众号**双封面**(头条 + 次条,可单独导出/合并成一张)、**公众号正文排版**(Markdown → 全内联样式 HTML)与独立**预览复制页**(选择版本、手机预览、复制到微信公众号后台)。
 > 规格依据与来源见 [gzh-spec-summary.md](gzh-spec-summary.md);
 > 排版细则见 [../references/gzh-typography.md](../references/gzh-typography.md);
 > 封面品类规范见 [../references/formats/gzh-cover.md](../references/formats/gzh-cover.md)。
@@ -15,7 +15,7 @@
 | 仅重拼合并图 | `gzh_cover.py merge` | 合并图(`kiln-cli img stitch` 纯像素拼接,不重渲染 HTML;仍需 Kiln CLI 在位,缺则报 `KILN_NOT_FOUND`) |
 | 正文排版 | `gzh_article.py convert` | 全内联样式正文 HTML + 按封面文案自动选族的双封面单图 |
 | 正文与预览复制 | `gzh_article.py convert --preview` | 通用全内联正文 HTML + `*.preview-copy.html`；封面可用 `--cover-layout auto`/六族/`legacy`，`plate-page` 另需 `--cover-image` 本地照片，`--cover-fx` 控制 MIT shader |
-| 预览复制页 | `gzh_preview_copy.py` | 单文件预览、版本选择、HTML/纯文本复制、打开官方 135 |
+| 预览复制页 | `gzh_preview_copy.py` | 单文件预览、版本选择、HTML/纯文本复制、打开微信公众号后台 |
 | 排版示例 | `gzh_article.py demo` | 示例 .md + 转换结果 + 自检报告 |
 | 兼容自检 | `gzh_article.py check` | 单行 JSON 违规报告 |
 
@@ -77,7 +77,7 @@ python $S/gzh_article.py check article.html     # 必须 ok:true
 
 # 正文 HTML + 独立预览复制页；默认同步生成同主题双封面
 python $S/gzh_article.py convert 文章.md --out output/article.html --outdir output --theme ink --preview --cover-layout band-editorial --cover-kicker "栏目" --cover-sub "主封面副题" --cover-sub-title "次条标题"
-# 使用画页分栏时，COVER_IMAGE 需指向现存的本地 PNG/JPEG/WebP；不会上传到 135
+# 使用画页分栏时，COVER_IMAGE 需指向现存的本地 PNG/JPEG/WebP；不会自动上传到公众号
 python $S/gzh_article.py convert 文章.md --out output/article.html --outdir output --cover-layout plate-page --cover-image "$COVER_IMAGE"
 # 已有 HTML 时直接包装；多篇/多品牌使用重复 --doc
 python $S/gzh_preview_copy.py output/article.html --label "品牌A版"
@@ -89,9 +89,9 @@ python $S/gzh_preview_copy.py --doc "品牌A=output/a.html" --doc "品牌B=outpu
 1. 支持组件:标题(h1–h4)、正文、引用、无序/有序列表(嵌套 1 层)、表格、
    围栏代码块(带语言标签)、行内代码、图片、分割线、加粗/斜体/删除线/链接;
 2. 产物是**全内联样式**的 `<section>` 片段:无 class/id/`<style>`/`<script>`/外部 CSS;
-3. `convert --preview` 生成 `*.preview-copy.html`：选择篇目/品牌、手机宽度预览、复制 `text/html` + 纯文本；兼容复制路径失败会显示状态。预览/剪贴板会剥除 script、事件属性与 `javascript:` URL；该页不是 135 编辑器，也不模拟私有 DOM;
-4. 在预览复制页点击“复制当前篇目”，再点“打开 135 编辑器”；粘贴到官方 135 编辑区（不要粘源码模式），核对后点“复制使用”，最后粘到公众号;
-5. 本地图片不会由 135/复制页上传；粘贴后在 135/公众号检查并替换图片，发布前用手机预览;
+3. `convert --preview` 生成 `*.preview-copy.html`：选择篇目/品牌、手机宽度预览、复制 `text/html` + 纯文本；兼容复制路径失败会显示状态。预览/剪贴板会剥除 script、事件属性与 `javascript:` URL；本地预览不能代替平台验收；
+4. 点击“复制当前篇目”，直接粘贴到微信公众号后台的富文本编辑区；
+5. 复制页不会上传图片，请在后台检查并替换本地图，保存草稿并用手机预览。
 6. 主题:`ink`(#3b82f6 蓝,默认)/ `night`(#e8b04b 深底金)/ `warm`(#d47435 暖橘)/
    `grass`(#1a7a4f 绿)/ `red`(#c0392b 红)/ `mono`(#444444 黑白)——上列是图文主色
    (`primary`);封面另取 `bg/bg2/ink/accent`。旧名 `default`/`orange`/`green` 是

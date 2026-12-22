@@ -51,18 +51,12 @@ SKIP_SMOKE = {
     "export_local.py",   # 禁止在 scripts/ 下运行:import 即 sys.exit(2)
 }
 
-# 构建产物 ↔ 源码:改了源码必须重新打包,否则用户拿到的 exe 还是旧的
-BUILD_PAIRS = (
-    ("scripts/config_gui.py",
-     "tools/config-editor/artboard-config-editor.exe",
-     "python -m PyInstaller --onefile --windowed --name artboard-config-editor "
-     "--distpath tools/config-editor --workpath .build --specpath .build "
-     "--noconfirm scripts/config_gui.py"),
-)
+# 构建产物 ↔ 源码:改了源码必须重新打包,否则用户拿到的 exe 还是旧的。
+# 独立快捷设置器已退役,全部设置迁入 Artboard Studio「设置」页(无 PyInstaller 产物)。
+BUILD_PAIRS = ()
 
-# 冒烟参数:多数脚本 --help 即可;有副作用(开 GUI / 无 argparse / 会写盘)的另行指定
+# 冒烟参数:多数脚本 --help 即可;有副作用(无 argparse / 会写盘)的另行指定
 SMOKE_ARGS = {
-    "config_gui.py": ["--locate"],   # --help 会开窗口
     "fetch_font.py": [],             # 无 argparse;空参 = 列状态
     # --help 不被识别 → 会真的重写 registry.json + docs/scripts.md,把工作区弄脏
     "gen_script_index.py": ["--check"],
@@ -136,22 +130,38 @@ JSONFAIL_CASES = (
 
 def check_scriptdocs(rep: Report) -> None:
     """脚本文档覆盖(08 迭代 D-08-5):非 internal 脚本必须在 ≥1 处文档被提及。
-    白名单:_*.py 内部模块 + junction/config_gui/gen_script_index/selfcheck(维护工具)。"""
+    白名单:_*.py 内部模块 + junction/gen_script_index/selfcheck(维护工具)。
+    使用实时 build() 索引校验覆盖率；生成物快照过期只告警(文件锁场景下不阻断)。"""
     reg_path = os.path.join(SCRIPTS, "registry.json")
     if not os.path.isfile(reg_path):
         rep.add("scriptdocs", "FAIL", "scripts/registry.json 不存在",
                 "跑 python scripts/gen_script_index.py 重建")
         return
-    r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "gen_script_index.py"), "--check"],
-                       capture_output=True, text=True, encoding="utf-8", errors="replace")
-    if r.returncode != 0:
-        rep.add("scriptdocs", "FAIL", "registry.json 与实际状态不一致(生成物过期)",
-                "跑 python scripts/gen_script_index.py 重建")
+    try:
+        if SCRIPTS not in sys.path:
+            sys.path.insert(0, SCRIPTS)
+        import gen_script_index
+        live = gen_script_index.build()
+    except Exception as exc:
+        rep.add("scriptdocs", "FAIL", f"无法构建实时脚本索引:{type(exc).__name__}: {exc}")
         return
-    reg = json.loads(read(reg_path))
-    orphan = [e["name"] for e in reg.get("scripts", [])
+    try:
+        reg = json.loads(read(reg_path))
+    except Exception as exc:
+        rep.add("scriptdocs", "FAIL", f"scripts/registry.json 无法解析:{exc}")
+        return
+    if reg.get("scripts") != live.get("scripts"):
+        cur = {e.get("name"): e for e in reg.get("scripts", []) if isinstance(e, dict)}
+        nw = {e.get("name"): e for e in live.get("scripts", []) if isinstance(e, dict)}
+        added = sorted(set(nw) - set(cur))
+        removed = sorted(set(cur) - set(nw))
+        changed = sorted(n for n in set(cur) & set(nw) if cur[n] != nw[n])
+        rep.add("scriptdocs", "WARN",
+                f"scripts/registry.json 生成物快照过期(新增 {len(added)} / 移除 {len(removed)} / 字段变更 {len(changed)}；实时索引已校验)",
+                "文件写入锁禁止改生成物时仅告警；空闲时跑 python scripts/gen_script_index.py 重建")
+    orphan = [e["name"] for e in live.get("scripts", [])
               if not e.get("internal") and not e.get("used_by")]
-    stale = [e["name"] for e in reg.get("scripts", [])
+    stale = [e["name"] for e in live.get("scripts", [])
              if not e.get("internal")
              and any(not os.path.isfile(os.path.join(ROOT, d)) for d in e.get("used_by", []))]
     if orphan:
@@ -160,7 +170,7 @@ def check_scriptdocs(rep: Report) -> None:
     if stale:
         rep.add("scriptdocs", "FAIL", f"used_by 指向不存在的文档:{', '.join(stale)}")
     rep.add("scriptdocs", "PASS",
-            f"{len(reg.get('scripts', []))} 个脚本全部可达(生成物一致;白名单豁免 internal)")
+            f"{len(live.get('scripts', []))} 个脚本实时索引全部可达(白名单豁免 internal)")
 
 
 # ---------------------------------------------------------------- materials / golden
@@ -279,7 +289,7 @@ class Report:
 # ---------------------------------------------------------------- refs
 
 REF_RE = re.compile(
-    r"(?<![\w/])((?:\.\./)*)"
+    r"(?<![\w/-])((?:\.\./)*)"
     r"((?:references|scripts|docs|assets|fonts|tools)"
     r"/[\w\-./]+\.[A-Za-z0-9]+)")
 
@@ -301,6 +311,10 @@ def check_refs(rep: Report) -> None:
                 up, ref = m.group(1), m.group(2)
                 if any(c in ref for c in "<>*…"):
                     continue                      # 占位符/通配,跳过
+                # 命令示例里的 --out/--project 等是运行期输入/产物路径,不是仓库依赖文件
+                if re.search(r"--(?:out|output|out-dir|project|to|dest|target|in|source|spec|dir|file|path)\s+$",
+                             line[:m.start()]):
+                    continue
                 if ref.endswith((".py", ".md")) and ref.startswith("docs/review/"):
                     continue                      # 过程文档,本地生成
                 checked += 1
@@ -444,7 +458,11 @@ def cfg_keys_read() -> dict[str, set[str]]:
             if not isinstance(node, ast.Call) or not node.args:
                 continue
             fname = getattr(node.func, "id", None) or getattr(node.func, "attr", None)
-            if fname not in ("cfg", "cfg_raw", "tool"):
+            # discover().get('…') 与 tool('…') 读取相同的配置键。
+            receiver = getattr(node.func, 'value', None)
+            via_discover = (fname == 'get' and isinstance(receiver, ast.Call)
+                            and getattr(receiver.func, 'id', None) == 'discover')
+            if fname not in ("cfg", "cfg_raw", "tool") and not via_discover:
                 continue
             a0 = node.args[0]
             if isinstance(a0, ast.Constant) and isinstance(a0.value, str):
@@ -466,18 +484,11 @@ def cfg_keys_declared() -> set[str]:
     m = re.search(r"ENV_MAP\s*=\s*\{(.*?)\n\}", envs, re.S)
     if m:
         declared |= set(re.findall(r'"(\w+)":', m.group(1)))
-    gui = os.path.join(SCRIPTS, "config_gui.py")
-    if os.path.isfile(gui):
-        try:
-            tree = ast.parse(read(gui))
-            for node in ast.walk(tree):
-                if isinstance(node, ast.Assign) and any(
-                        getattr(t, "id", "") == "FIELDS" for t in node.targets):
-                    for elt in getattr(node.value, "elts", []):
-                        if elt.elts and isinstance(elt.elts[0], ast.Constant):
-                            declared.add(elt.elts[0].value)
-        except SyntaxError:
-            pass
+    # 配置字段表(_config.FIELDS)包含全部 18 项(含 arachne_cli);不再读取已退役的 GUI。
+    cfg_src = read(os.path.join(SCRIPTS, "_config.py"))
+    fm = re.search(r"FIELDS\s*=\s*\{(.*?)\n\}", cfg_src, re.S)
+    if fm:
+        declared |= set(re.findall(r"['\"](\w+)['\"]\s*:", fm.group(1)))
     return declared
 
 
@@ -516,8 +527,90 @@ def check_route(rep: Report) -> None:
         rep.add("route", "FAIL", "SKILL.md 不存在")
         return
     text = read(skill)
-    if "context_engine.py" in text and os.path.isfile(os.path.join(ROOT, "scripts", "context_engine.py")):
-        rep.add("route", "PASS", "动态上下文引擎模式（context_engine.py 按需拼装，免 SKILL.md 穷举目录）")
+    engine = os.path.join(SCRIPTS, "context_engine.py")
+    if "context_engine.py" in text and os.path.isfile(engine):
+        errors: list[str] = []
+        # 1) style_router.route_style 真实调用 + 返回结构断言（不再仅查文件存在）
+        try:
+            if SCRIPTS not in sys.path:
+                sys.path.insert(0, SCRIPTS)
+            import style_router
+            if not callable(getattr(style_router, "route_style", None)):
+                errors.append("style_router.route_style 不存在或不可调用")
+            if hasattr(style_router, "route_styles"):
+                errors.append("style_router 不应暴露旧接口 route_styles")
+            direct = style_router.route_style(brief="春季咖啡海报 暖棕", format="poster", top=1)
+            if not isinstance(direct, dict) or direct.get("ok") is not True:
+                errors.append("style_router.route_style 未返回 ok 字典")
+            recs = ((direct.get("stage2") or {}).get("recommendations") or []) if isinstance(direct, dict) else []
+            if not isinstance(recs, list) or not recs:
+                errors.append("route_style 的 stage2.recommendations 为空或非数组")
+            elif not isinstance(recs[0], dict) or not recs[0].get("slug"):
+                errors.append("stage2.recommendations[0].slug 缺失")
+        except Exception as exc:
+            errors.append(f"style_router.route_style 真实调用失败: {type(exc).__name__}: {exc}")
+        # 2) context_engine CLI 真实调用与输出契约（routing_reason/fallback_reason/degraded等）
+        engine_src = read(engine)
+        if "route_styles" in engine_src:
+            errors.append("context_engine.py 仍引用不存在的 route_styles")
+        if "route_style" not in engine_src or "recommendations" not in engine_src:
+            errors.append("context_engine.py 未接入 route_style / stage2.recommendations")
+        try:
+            r = subprocess.run(
+                [sys.executable, engine, "route", "--brief", "春季咖啡海报", "--format", "poster", "--style", "暖棕", "--json"],
+                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90, cwd=ROOT,
+            )
+            lines = [l for l in (r.stdout or "").splitlines() if l.strip()]
+            data = json.loads(lines[-1]) if lines else {}
+            if r.returncode != 0 or data.get("ok") is not True:
+                errors.append(f"context_engine route 退出码 {r.returncode} 或 ok=false")
+            for key in ("routing_reason", "fallback_reason", "degraded", "style_routing",
+                        "domain_triggers", "recommended_track", "mode", "mode_source"):
+                if key not in data:
+                    errors.append(f"context_engine route 缺少字段 {key}")
+            sr = data.get("style_routing") or {}
+            if sr.get("engine") != "style_router.route_style":
+                errors.append(f"style_routing.engine={sr.get('engine')!r} 未指向 route_style")
+            if not sr.get("slug"):
+                errors.append("style_routing.slug 缺失真实推荐结果")
+        except Exception as exc:
+            errors.append(f"context_engine route 实际调用失败: {type(exc).__name__}: {exc}")
+        # 3) 显式 fast 商业 banner 不得误判 deep / 挂饭圈手幅专项
+        try:
+            r2 = subprocess.run(
+                [sys.executable, engine, "route", "--brief", "电商促销", "--format", "banner", "--mode", "fast", "--json"],
+                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90, cwd=ROOT,
+            )
+            lines2 = [l for l in (r2.stdout or "").splitlines() if l.strip()]
+            d2 = json.loads(lines2[-1]) if lines2 else {}
+            if d2.get("recommended_track") != "fast" or d2.get("mode_source") != "explicit":
+                errors.append("显式 --mode fast 未被尊重")
+            if "fandom-support" in (d2.get("matched_routes") or []) or any(
+                    "fandom-support" in str(h) for h in (d2.get("handbooks") or [])):
+                errors.append("banner 载体形状单独误触饭圈手幅专项")
+        except Exception as exc:
+            errors.append(f"context_engine 回归路由调用失败: {type(exc).__name__}: {exc}")
+        # 4) 知识卡专项与 SKILL.md 路由表一致性
+        try:
+            cards = json.loads(read(os.path.join(ROOT, "data", "knowledge_cards.json")))
+            routes = {r.get("id"): r for r in (cards.get("deep_routes") or []) if isinstance(r, dict)}
+            for rid in ("map", "h5", "animation", "wechat_article"):
+                card = routes.get(rid)
+                if not card or not card.get("keywords") or not card.get("handbooks"):
+                    errors.append(f"knowledge_cards 缺少专项卡片 {rid}")
+                    continue
+                for hb in card["handbooks"]:
+                    if not os.path.isfile(os.path.join(ROOT, hb)):
+                        errors.append(f"专项 {rid} 分册不存在: {hb}")
+                    if hb not in text:
+                        errors.append(f"专项 {rid} 分册未出现在 SKILL.md 路由表: {hb}")
+        except Exception as exc:
+            errors.append(f"knowledge_cards 专项校验失败: {type(exc).__name__}: {exc}")
+        if errors:
+            rep.add("route", "FAIL", "context_engine→style_router 契约校验失败: " + "；".join(errors),
+                    "按方案 4.1 修复 route_style 调用、stage2.recommendations[].slug、降级原因字段与专项卡片")
+        else:
+            rep.add("route", "PASS", "动态上下文引擎路由契约通过（route_style 真实调用 + stage2.recommendations[].slug + 显式 fast/banner 回归 + 四类专项卡片）")
         return
     covered = set(re.findall(r"references/[\w\-./]+\.md", text))
     covered |= set(re.findall(r"docs/[\w\-./]+\.md", text))

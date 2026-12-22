@@ -23,6 +23,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
+PRODUCT_VERSION = json.loads((ROOT / 'tools/studio/frontend/package.json').read_text(encoding='utf-8'))['version']
 MCP_SERVER = ROOT / "mcp" / "artboard-mcp" / "src" / "artboard_mcp" / "server.py"
 REVIEW_SERVER = ROOT / "tools" / "review-station" / "review_server.py"
 V = "io.modelcontextprotocol/protocolVersion"
@@ -240,7 +241,7 @@ class TestMcpCompactV228(unittest.TestCase):
             self._req(1, "initialize", protocolVersion="2024-11-05"),
             self._req(2, "tools/list", _meta=MODERN),
         ], profile="full")
-        self.assertEqual(out[0]["result"]["serverInfo"], {"name": "artboard-mcp", "version": "2.2.9"})
+        self.assertEqual(out[0]["result"]["serverInfo"], {"name": "artboard-mcp", "version": PRODUCT_VERSION})
         names = [t["name"] for t in out[1]["result"]["tools"]]
         self.assertEqual(len(names), 11)
         self.assertIn("artboard_export", names)
@@ -263,7 +264,7 @@ class TestMcpCompactV228(unittest.TestCase):
                     out = self._send(msgs, profile="compact")
                 else:
                     out = self._send(msgs, argv=["--profile", "compact"])
-                self.assertEqual(out[0]["result"]["_meta"]["io.modelcontextprotocol/serverInfo"]["version"], "2.2.9")
+                self.assertEqual(out[0]["result"]["_meta"]["io.modelcontextprotocol/serverInfo"]["version"], PRODUCT_VERSION)
                 tools = [t["name"] for t in out[1]["result"]["tools"]]
                 self.assertEqual(tools, ["artboard_find", "artboard_info", "artboard_execute", "artboard_job"])
                 find = json.loads(out[2]["result"]["content"][0]["text"])
@@ -347,10 +348,10 @@ class TestPatchEngineV228(unittest.TestCase):
         r = run_py("patch.py", "undo", "--project", self.proj, "--steps", "2", "--if-revision", "2")
         self.assertEqual(r.returncode, 0, r.stderr)
         u = json_out(r)
-        self.assertTrue(u["ok"]); self.assertEqual(u["revision"], 0); self.assertEqual(u["steps"], 2)
+        self.assertTrue(u["ok"]); self.assertEqual(u["revision"], 3); self.assertEqual(u["restoredRevision"], 0); self.assertEqual(u["steps"], 2)
         self.assertEqual((self.proj / "src" / "index.html").read_text(encoding="utf-8"), self.html)
         pj = json.loads((self.proj / "project.json").read_text(encoding="utf-8"))
-        self.assertEqual(pj, {"name": "demo", "revision": 0})
+        self.assertEqual(pj, {"name": "demo", "revision": 3})
 
     def test_html_file_and_notify_failure_nonblocking(self):
         snip = self.td / "snip.html"
@@ -618,15 +619,16 @@ class TestReviewStationV228(unittest.TestCase):
                                                 "event_id": ev["event_id"]})
         self.assertTrue(undo["ok"], undo)
         self.assertEqual(undo["action"], "undo")
-        self.assertEqual(undo["receipt"]["revision"], 1)
+        self.assertEqual(undo["receipt"]["revision"], 3)
+        self.assertEqual(undo["receipt"]["restoredRevision"], 1)
         self.assertEqual(undo["receipt"]["previousRevision"], 2)
         self.assertEqual(undo["event"]["action"], "undo")
-        self.assertEqual(undo["event"]["revision"], 1)
+        self.assertEqual(undo["event"]["revision"], 3)
         event_u, data_u = self._read_event()
         self.assertEqual(event_u, "agent"); self.assertEqual(data_u["action"], "undo")
-        self.assertEqual(data_u["revision"], 1)
+        self.assertEqual(data_u["revision"], 3)
         pj = json.loads((self.proj / "project.json").read_text(encoding="utf-8"))
-        self.assertEqual(pj["revision"], 1)
+        self.assertEqual(pj["revision"], 3)
         html = (self.proj / "src" / "index.html").read_text(encoding="utf-8")
         self.assertIn("<div data-ab-id=\"hero\">NEW</div>", html)
         self.assertIn("<div data-ab-id=\"tail\">尾旧</div>", html)

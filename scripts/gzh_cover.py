@@ -57,6 +57,7 @@ import shutil
 import subprocess
 import sys
 import urllib.parse
+import uuid
 import zlib
 
 
@@ -403,6 +404,8 @@ if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 
 from _config import cfg, near_workspace  # noqa: E402
+from _runtime import probe_kiln_capabilities  # noqa: E402
+import _artifact_registry as artifact_registry  # noqa: E402
 import shader_fx as _shader_fx  # noqa: E402
 
 MAIN_W, MAIN_H = 900, 383      # Artboard 主封面内部默认画布(约 2.35:1)
@@ -510,22 +513,44 @@ def resolve_project(slug_or_dir: str) -> str:
 
 
 def check_kiln() -> tuple[str, str]:
-    """与 export.py 相同的引擎发现逻辑(配置 → 独立 Kiln 仓库 → 旧版兜底探测)。"""
+    """统一能力握手(env/config → 独立 Kiln 仓库候选)；预发布版默认拒收。"""
+    candidates = []
     cli = cfg("kiln_cli_exe")
-    if cli and os.path.isfile(cli):
-        return "cli", cli
-    for cand in (near_workspace(os.path.join("Kiln", "target", "release", "kiln-cli.exe")),
-                 near_workspace(os.path.join("Kiln", "dist", "Kiln-noGUI-CLI.exe")),
-                 near_workspace(os.path.join("VellumBench", "dist", "Kiln-noGUI-CLI.exe")),
-                 near_workspace(os.path.join("VellumBench", "target", "release", "kiln-cli.exe"))):
-        if cand and os.path.isfile(cand):
+    if cli:
+        candidates.append(cli)
+    candidates.extend((
+        near_workspace(os.path.join("Kiln", "target", "release", "kiln-cli.exe")),
+        near_workspace(os.path.join("Kiln", "dist", "Kiln-noGUI-CLI.exe")),
+        near_workspace(os.path.join("VellumBench", "dist", "Kiln-noGUI-CLI.exe")),
+        near_workspace(os.path.join("VellumBench", "target", "release", "kiln-cli.exe")),
+    ))
+    seen = set()
+    for cand in candidates:
+        if not cand or not os.path.isfile(cand):
+            continue
+        key = os.path.normcase(os.path.abspath(cand))
+        if key in seen:
+            continue
+        seen.add(key)
+        try:
+            probe = probe_kiln_capabilities(cand)
+        except Exception:  # noqa: BLE001
+            probe = None
+        if probe is None:
             return "cli", cand
+        if not probe.get("available"):
+            continue
+        if probe.get("prerelease_blocked"):
+            continue
+        if probe.get("help_ok") is False:
+            continue
+        return "cli", cand
     return "", ""
 
 
 def run_export(source_html: str, output: str, width: int, height: int,
                scale: int, webgpu: bool = False) -> dict:
-    """委托 scripts/export.py; shader 页显式要求 WebGPU 并拒绝静默降级。"""
+    """委托 scripts/export.py; 一贯校验退出码/JSON/pass/实际落盘路径。"""
     # The WebGPU runner changes cwd to the installed Skill directory; resolve
     # caller-relative paths before that transition so output/source stay anchored
     # to the CLI caller's working directory.
@@ -555,18 +580,45 @@ def run_export(source_html: str, output: str, width: int, height: int,
     out = r.stdout or ""
     if isinstance(out, bytes):
         out = out.decode("utf-8", errors="replace")
-    lines = [l for l in out.splitlines() if l.strip()]
-    if lines:
-        try:
-            return json.loads(lines[-1])
-        except ValueError:
-            pass
     err = r.stderr or ""
     if isinstance(err, bytes):
         err = err.decode("utf-8", errors="replace")
-    return {"ok": False, "error": "EXPORT_BAD_OUTPUT",
-            "detail": err[-300:],
-            "hint": "export.py 未输出合法 JSON"}
+    returncode = getattr(r, "returncode", None)
+    lines = [l for l in out.splitlines() if l.strip()]
+    parsed = None
+    if lines:
+        try:
+            parsed = json.loads(lines[-1])
+        except ValueError:
+            parsed = None
+    if not isinstance(parsed, dict):
+        return {"ok": False, "error": "EXPORT_BAD_OUTPUT", "exit_code": returncode,
+                "detail": err[-300:], "hint": "export.py 未输出合法 JSON"}
+    result = dict(parsed)
+    if not isinstance(returncode, int):
+        result.update(ok=False, error="EXPORT_EXIT_CODE_UNKNOWN")
+        return result
+    if returncode != 0:
+        result.update(ok=False, exit_code=returncode,
+                      error=result.get("error") or "EXPORT_FAILED")
+        return result
+    if result.get("ok") is not True:
+        result.update(ok=False, exit_code=returncode)
+        return result
+    if result.get("pass") is not True:
+        result.update(ok=False, exit_code=returncode,
+                      error=result.get("error") or "EXPORT_UNVERIFIED",
+                      verification_status=result.get("verification_status") or "unverified")
+        return result
+    reported_path = result.get("path") or ""
+    normalized_reported = os.path.normcase(os.path.abspath(reported_path)) if reported_path else ""
+    if (not reported_path
+            or normalized_reported != os.path.normcase(os.path.abspath(output))
+            or ".unverified-" in os.path.basename(reported_path)):
+        result.update(ok=False, error="EXPORT_PATH_MISMATCH", exit_code=returncode,
+                      expected_path=output, actual_path=reported_path)
+        return result
+    return result
 
 
 def _html_audit(markup: str) -> _CoverHTMLAudit:
@@ -1626,6 +1678,7 @@ def cmd_new(args) -> int:
 
     project = {"slug": os.path.basename(os.path.abspath(proj_dir)),
                "kind": "gzh-cover",
+               "project_id": artifact_registry.project_id_for(proj_dir),
                "main": [MAIN_W, MAIN_H], "sub": [SUB_W, SUB_H],
                "theme": theme_name, "fonts": args.fonts,
                # 交付口径:merged = 只出合并图(默认);split = 三张单图都要
@@ -1667,63 +1720,73 @@ def cmd_new(args) -> int:
 
 
 def find_kiln_for_img() -> str:
-    """与 export.py 相同的 Kiln 引擎发现(位图拼接走 kiln img 工具箱)。"""
-    cli = cfg("kiln_cli_exe")
-    if cli and os.path.isfile(cli):
-        return cli
-    for cand in (near_workspace(os.path.join("Kiln", "target", "release", "kiln-cli.exe")),
-                 near_workspace(os.path.join("Kiln", "dist", "Kiln-noGUI-CLI.exe")),
-                 near_workspace(os.path.join("VellumBench", "dist", "Kiln-noGUI-CLI.exe")),
-                 near_workspace(os.path.join("VellumBench", "target", "release", "kiln-cli.exe"))):
-        if cand and os.path.isfile(cand):
-            return cand
-    return ""
+    """与 export.py 相同的统一能力握手(位图拼接走 kiln img 工具箱)。"""
+    return check_kiln()[1]
 
 
 def stitch_merged(main_png: str, sub_png: str, out_path: str, gap: int,
                   bg: str) -> dict:
     """等高拼接:主封面在左,次条在右,间隔 gap px,浅底色。
-    v1.9:委托 kiln-cli img stitch(纯像素搬运,不缩放不重采样)。"""
+    v1.9:委托 kiln-cli img stitch(纯像素搬运,不缩放不重采样)。
+    v2.3.1:先写同目录隔离候选，解码校验成功后才原子替换目标；失败保留旧图。"""
     kiln = find_kiln_for_img()
     if not kiln:
         return {"ok": False, "error": "KILN_NOT_FOUND",
                 "hint": "跑 scripts/setup_kiln.py 部署(kiln img 工具箱用于拼接)"}
+    out_abs = os.path.abspath(out_path)
+    stage = out_abs + f".staging-{os.getpid()}-{uuid.uuid4().hex[:8]}.png"
     try:
-        r = subprocess.run(
-            [kiln, "img", "stitch",
-             "--inputs", f"{main_png},{sub_png}",
-             "--output", out_path,
-             "--direction", "horizontal", "--gap", str(gap),
-             "--bg", bg, "--align", "center"],
-            capture_output=True, timeout=120)
+        try:
+            r = subprocess.run(
+                [kiln, "img", "stitch",
+                 "--inputs", f"{main_png},{sub_png}",
+                 "--output", stage,
+                 "--direction", "horizontal", "--gap", str(gap),
+                 "--bg", bg, "--align", "center"],
+                capture_output=True, timeout=120)
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": "STITCH_FAILED", "detail": str(exc)}
         if r.returncode != 0:
             err = r.stderr.decode("utf-8", errors="replace")[:200]
             return {"ok": False, "error": "STITCH_FAILED", "detail": err,
                     "hint": "检查两张 PNG 是否存在且未损坏"}
-    except Exception as exc:  # noqa: BLE001
-        return {"ok": False, "error": "STITCH_FAILED", "detail": str(exc)}
-    # 读取输出尺寸:优先用 kiln 的 JSON 回报;解析不到就回读产物(PIL),
-    # 保证 ok:true 时 width/height 一定存在(下游 size 字段不再出现 NonexNone)。
-    size = None
-    try:
-        lines = r.stdout.decode("utf-8", errors="replace").strip().splitlines()
-        j = json.loads(lines[-1])
-        if j.get("width") and j.get("height"):
-            size = (j["width"], j["height"])
-    except Exception:  # noqa: BLE001
-        size = None
-    if size is None:
+        if not os.path.isfile(stage) or os.path.getsize(stage) <= 0:
+            return {"ok": False, "error": "STITCH_NO_OUTPUT"}
+        reported = None
+        try:
+            lines = r.stdout.decode("utf-8", errors="replace").strip().splitlines()
+            note = json.loads(lines[-1]) if lines else None
+            if isinstance(note, dict):
+                if note.get("ok") is False:
+                    return {"ok": False, "error": "STITCH_FAILED",
+                            "detail": str(note.get("error") or note)[:200]}
+                if note.get("width") and note.get("height"):
+                    reported = (int(note["width"]), int(note["height"]))
+        except Exception:  # noqa: BLE001
+            reported = None
         try:
             from PIL import Image
-            with Image.open(out_path) as im:
+            with Image.open(stage) as im:
+                im.load()
+                if im.format != "PNG":
+                    return {"ok": False, "error": "STITCH_BAD_FORMAT",
+                            "detail": str(im.format)}
                 size = im.size
-        except Exception:  # noqa: BLE001 — 拼接已成功,尺寸读不到不算失败
-            size = (None, None)
-    out = {"ok": True, "path": os.path.abspath(out_path),
-           "width": size[0], "height": size[1]}
-    if size[0] is None:
-        out["warning"] = "拼接成功但尺寸未能读出(产物请在文件管理器核对)"
-    return out
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": "STITCH_UNDECODABLE", "detail": str(exc)[:200]}
+        if size[0] <= 0 or size[1] <= 0:
+            return {"ok": False, "error": "STITCH_EMPTY_IMAGE"}
+        if reported and reported != size:
+            return {"ok": False, "error": "STITCH_REPORT_MISMATCH",
+                    "detail": f"reported={reported} decoded={size}"}
+        os.replace(stage, out_abs)
+        return {"ok": True, "path": out_abs, "width": size[0], "height": size[1]}
+    finally:
+        if os.path.exists(stage):
+            try:
+                os.unlink(stage)
+            except OSError:
+                pass
 
 
 _BG_PROMPT_HINTS = {
@@ -2108,7 +2171,7 @@ def cmd_export(args) -> int:
                             kind=kind, coverage="partial" if layout == "legacy" else "complete",
                             failed=bad,
                             next_action="运行 gzh_cover.py check 并根据 failed/detail 修正文案或版式")
-    if args.only != "merged" and not check_kiln():
+    if args.only != "merged" and not check_kiln()[1]:
         return fail("KILN_NOT_FOUND",
                     "跑 scripts/setup_kiln.py 部署,或设 ARTBOARD_KILN_CLI 指向 Kiln-noGUI-CLI.exe")
 
@@ -2134,10 +2197,13 @@ def cmd_export(args) -> int:
     def bake(kind, page, png, width) -> tuple[dict, bool]:
         r = run_export(page, png, width, MAIN_H if width == MAIN_W else SUB_H,
                        args.scale, webgpu=html_requires_webgpu(page))
-        ok = bool(r.get("ok"))
-        row = {"kind": kind, "output": png,
-               **({"size": f"{r.get('width')}x{r.get('height')}"} if ok
-                  else {"error": r.get("error")})}
+        ok = bool(r.get("ok")) and r.get("pass") is True and os.path.isfile(png)
+        row = {"kind": kind, "output": png, "verification_status": r.get("verification_status", "unverified")}
+        if ok:
+            row["size"] = f"{r.get('width')}x{r.get('height')}"
+        else:
+            row.update(error=r.get("error") or "EXPORT_UNVERIFIED",
+                       exit_code=r.get("exit_code"))
         if not ok:
             failed.append({"kind": kind, **r})
         return row, ok
@@ -2188,6 +2254,27 @@ def cmd_export(args) -> int:
         payload["hint"] = "单张失败不影响其他产物;按 error 处理后重跑(幂等覆盖)"
     elif single:
         payload["hint"] = "默认只交付一张合并图(长封面在左+方形在右);要单张分别用加 --split"
+    if not failed:
+        records = []
+        try:
+            entry_html = os.path.relpath(main_html_p, proj).replace(os.sep, "/")
+        except ValueError:
+            entry_html = "src/index.html"
+        for row in exports:
+            artifact_path = row.get("output")
+            if not artifact_path or not os.path.isfile(artifact_path):
+                continue
+            try:
+                rec = artifact_registry.try_record_artifact(
+                    proj, artifact_path, role="final", purpose="cover",
+                    verification_status="quality_pass",
+                    registry_path=getattr(args, "registry", "") or None,
+                    entry_html=entry_html)
+            except Exception as exc:  # noqa: BLE001 —— 登记失败不改变已通过门禁的导出结果
+                rec = {"recorded": False, "reason": f"{type(exc).__name__}:{exc}"}
+            records.append(rec)
+        if records:
+            payload["registry"] = records
     emit(payload)
     return 0 if not failed else 1
 
@@ -3586,6 +3673,7 @@ def main() -> int:
                     help="同时产出 cover-main-/cover-sub-/cover-merged- 三张单图(旧行为)")
     pe.add_argument("--scale", type=int, default=2, choices=[1, 2])
     pe.add_argument("--outdir", default="")
+    pe.add_argument("--registry", default="", help="显式成品登记表路径(默认仅新工程自动登记)")
     pe.add_argument("--bg", default="#f6f7f9", help="合并图底色")
     pe.set_defaults(func=cmd_export)
 

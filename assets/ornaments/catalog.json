@@ -1,0 +1,927 @@
+{
+  "schema": "artboard-ornaments-catalog/1",
+  "version": "2.3.1",
+  "updated": "2026-12-20",
+  "note": "Theme-aware vector ornament library. recolor: token|currentColor|palette. Open-source entries carry verified MIT license files; see LICENSE.md.",
+  "themes": [
+    "astral_night",
+    "candy_pop",
+    "cherry_tea",
+    "citrus_pop",
+    "cyber_aqua",
+    "garden_checker",
+    "gemini_aurora",
+    "matcha_acid",
+    "obsidian_gold",
+    "pixel_arcade",
+    "retro_america",
+    "sakura_pop",
+    "y2k_chrome"
+  ],
+  "assets": [
+    {
+      "id": "alembic_vine",
+      "file": "alembic_vine.svg",
+      "category": "garland",
+      "tags": [
+        "vine",
+        "botanical",
+        "cherry_tea",
+        "citrus"
+      ],
+      "license": "MIT",
+      "source": "https://github.com/lauriparonen/alembic-ornaments/blob/main/docs/vine-light.svg",
+      "license_file": "licenses/alembic-ornaments-MIT.txt",
+      "recolor": "currentColor",
+      "tint": "leaf",
+      "origin": "open-source"
+    },
+    {
+      "id": "alembic_sprig",
+      "file": "alembic_sprig.svg",
+      "category": "botanical",
+      "tags": [
+        "sprig",
+        "leaf",
+        "cherry_tea",
+        "citrus"
+      ],
+      "license": "MIT",
+      "source": "https://github.com/lauriparonen/alembic-ornaments/blob/main/docs/sprig-light.svg",
+      "license_file": "licenses/alembic-ornaments-MIT.txt",
+      "recolor": "currentColor",
+      "tint": "leaf",
+      "origin": "open-source"
+    },
+    {
+      "id": "alembic_garland",
+      "file": "alembic_garland.svg",
+      "category": "garland",
+      "tags": [
+        "garland",
+        "floral",
+        "cherry_tea"
+      ],
+      "license": "MIT",
+      "source": "https://github.com/lauriparonen/alembic-ornaments/blob/main/docs/garland-light.svg",
+      "license_file": "licenses/alembic-ornaments-MIT.txt",
+      "recolor": "currentColor",
+      "tint": "leaf",
+      "origin": "open-source"
+    },
+    {
+      "id": "alembic_frieze",
+      "file": "alembic_frieze.svg",
+      "category": "border",
+      "tags": [
+        "frieze",
+        "divider",
+        "citrus"
+      ],
+      "license": "MIT",
+      "source": "https://github.com/lauriparonen/alembic-ornaments/blob/main/docs/frieze-light.svg",
+      "license_file": "licenses/alembic-ornaments-MIT.txt",
+      "recolor": "currentColor",
+      "tint": "accent",
+      "origin": "open-source"
+    },
+    {
+      "id": "alembic_frame_border",
+      "file": "alembic_frame_border.svg",
+      "category": "frame",
+      "tags": [
+        "frame",
+        "border",
+        "astral"
+      ],
+      "license": "MIT",
+      "source": "https://github.com/lauriparonen/alembic-ornaments/blob/main/docs/frame-border-light.svg",
+      "license_file": "licenses/alembic-ornaments-MIT.txt",
+      "recolor": "currentColor",
+      "tint": "accent",
+      "origin": "open-source"
+    },
+    {
+      "id": "alembic_frame_corners",
+      "file": "alembic_frame_corners.svg",
+      "category": "frame",
+      "tags": [
+        "frame",
+        "corner",
+        "astral"
+      ],
+      "license": "MIT",
+      "source": "https://github.com/lauriparonen/alembic-ornaments/blob/main/docs/frame-corners-light.svg",
+      "license_file": "licenses/alembic-ornaments-MIT.txt",
+      "recolor": "currentColor",
+      "tint": "accent",
+      "origin": "open-source"
+    },
+    {
+      "id": "ph_sparkle",
+      "file": "ph_sparkle.svg",
+      "category": "icon",
+      "tags": [
+        "sparkle",
+        "star",
+        "cherry_tea",
+        "astral",
+        "citrus"
+      ],
+      "license": "MIT",
+      "source": "https://github.com/phosphor-icons/core/blob/main/assets/fill/sparkle-fill.svg",
+      "license_file": "licenses/phosphor-MIT.txt",
+      "recolor": "currentColor",
+      "tint": "accent",
+      "origin": "open-source"
+    },
+    {
+      "id": "ph_star_four",
+      "file": "ph_star_four.svg",
+      "category": "icon",
+      "tags": [
+        "star",
+        "astral"
+      ],
+      "license": "MIT",
+      "source": "https://github.com/phosphor-icons/core/blob/main/assets/fill/star-four-fill.svg",
+      "license_file": "licenses/phosphor-MIT.txt",
+      "recolor": "currentColor",
+      "tint": "primary",
+      "origin": "open-source"
+    },
+    {
+      "id": "ph_flower_lotus",
+      "file": "ph_flower_lotus.svg",
+      "category": "icon",
+      "tags": [
+        "flower",
+        "cherry_tea",
+        "astral"
+      ],
+      "license": "MIT",
+      "source": "https://github.com/phosphor-icons/core/blob/main/assets/fill/flower-lotus-fill.svg",
+      "license_file": "licenses/phosphor-MIT.txt",
+      "recolor": "currentColor",
+      "tint": "secondary",
+      "origin": "open-source"
+    },
+    {
+      "id": "ph_flower_tulip",
+      "file": "ph_flower_tulip.svg",
+      "category": "icon",
+      "tags": [
+        "flower",
+        "cherry_tea",
+        "citrus"
+      ],
+      "license": "MIT",
+      "source": "https://github.com/phosphor-icons/core/blob/main/assets/fill/flower-tulip-fill.svg",
+      "license_file": "licenses/phosphor-MIT.txt",
+      "recolor": "currentColor",
+      "tint": "primary",
+      "origin": "open-source"
+    },
+    {
+      "id": "ph_butterfly",
+      "file": "ph_butterfly.svg",
+      "category": "icon",
+      "tags": [
+        "butterfly",
+        "cherry_tea",
+        "citrus"
+      ],
+      "license": "MIT",
+      "source": "https://github.com/phosphor-icons/core/blob/main/assets/fill/butterfly-fill.svg",
+      "license_file": "licenses/phosphor-MIT.txt",
+      "recolor": "currentColor",
+      "tint": "accent",
+      "origin": "open-source"
+    },
+    {
+      "id": "ph_crown_simple",
+      "file": "ph_crown_simple.svg",
+      "category": "icon",
+      "tags": [
+        "crown",
+        "cherry_tea"
+      ],
+      "license": "MIT",
+      "source": "https://github.com/phosphor-icons/core/blob/main/assets/fill/crown-simple-fill.svg",
+      "license_file": "licenses/phosphor-MIT.txt",
+      "recolor": "currentColor",
+      "tint": "secondary",
+      "origin": "open-source"
+    },
+    {
+      "id": "ph_shooting_star",
+      "file": "ph_shooting_star.svg",
+      "category": "icon",
+      "tags": [
+        "star",
+        "astral"
+      ],
+      "license": "MIT",
+      "source": "https://github.com/phosphor-icons/core/blob/main/assets/fill/shooting-star-fill.svg",
+      "license_file": "licenses/phosphor-MIT.txt",
+      "recolor": "currentColor",
+      "tint": "primary",
+      "origin": "open-source"
+    },
+    {
+      "id": "ph_planet",
+      "file": "ph_planet.svg",
+      "category": "icon",
+      "tags": [
+        "planet",
+        "astral"
+      ],
+      "license": "MIT",
+      "source": "https://github.com/phosphor-icons/core/blob/main/assets/fill/planet-fill.svg",
+      "license_file": "licenses/phosphor-MIT.txt",
+      "recolor": "currentColor",
+      "tint": "secondary",
+      "origin": "open-source"
+    },
+    {
+      "id": "ph_orange_slice",
+      "file": "ph_orange_slice.svg",
+      "category": "icon",
+      "tags": [
+        "citrus",
+        "fruit"
+      ],
+      "license": "MIT",
+      "source": "https://github.com/phosphor-icons/core/blob/main/assets/fill/orange-slice-fill.svg",
+      "license_file": "licenses/phosphor-MIT.txt",
+      "recolor": "currentColor",
+      "tint": "primary",
+      "origin": "open-source"
+    },
+    {
+      "id": "ph_star_crescent",
+      "file": "ph_star_crescent.svg",
+      "category": "icon",
+      "tags": [
+        "moon",
+        "astral"
+      ],
+      "license": "MIT",
+      "source": "https://github.com/phosphor-icons/core/blob/main/assets/fill/star-and-crescent-fill.svg",
+      "license_file": "licenses/phosphor-MIT.txt",
+      "recolor": "currentColor",
+      "tint": "secondary",
+      "origin": "open-source"
+    },
+    {
+      "id": "ph_heart",
+      "file": "ph_heart.svg",
+      "category": "icon",
+      "tags": [
+        "heart",
+        "cherry_tea",
+        "citrus"
+      ],
+      "license": "MIT",
+      "source": "https://github.com/phosphor-icons/core/blob/main/assets/fill/heart-straight-fill.svg",
+      "license_file": "licenses/phosphor-MIT.txt",
+      "recolor": "currentColor",
+      "tint": "accent",
+      "origin": "open-source"
+    },
+    {
+      "id": "ph_sparkle_small",
+      "file": "ph_sparkle_small.svg",
+      "category": "icon",
+      "tags": [
+        "sparkle",
+        "star"
+      ],
+      "license": "MIT",
+      "source": "https://github.com/phosphor-icons/core/blob/main/assets/fill/sparkle-fill.svg",
+      "license_file": "licenses/phosphor-MIT.txt",
+      "recolor": "currentColor",
+      "tint": "primary",
+      "origin": "open-source"
+    },
+    {
+      "id": "math_sparkle_trio",
+      "file": "math_sparkle_trio.svg",
+      "category": "sparkle",
+      "tags": [
+        "sparkle",
+        "star",
+        "cherry_tea",
+        "astral",
+        "citrus"
+      ],
+      "license": "Original (project-owned deterministic geometry)",
+      "source": "scripts/vector_ornaments.py math geometry",
+      "license_file": "LICENSE.md",
+      "recolor": "token",
+      "tint": "primary",
+      "origin": "original"
+    },
+    {
+      "id": "math_star_burst",
+      "file": "math_star_burst.svg",
+      "category": "star",
+      "tags": [
+        "star",
+        "burst",
+        "astral",
+        "retro",
+        "cherry_tea"
+      ],
+      "license": "Original (project-owned deterministic geometry)",
+      "source": "scripts/vector_ornaments.py math geometry",
+      "license_file": "LICENSE.md",
+      "recolor": "token",
+      "tint": "primary",
+      "origin": "original"
+    },
+    {
+      "id": "math_orbit_ring",
+      "file": "math_orbit_ring.svg",
+      "category": "ring",
+      "tags": [
+        "y2k",
+        "orbit",
+        "astral",
+        "star"
+      ],
+      "license": "Original (project-owned deterministic geometry)",
+      "source": "scripts/vector_ornaments.py math geometry",
+      "license_file": "LICENSE.md",
+      "recolor": "token",
+      "tint": "primary",
+      "origin": "original"
+    },
+    {
+      "id": "math_silk_bow",
+      "file": "math_silk_bow.svg",
+      "category": "bow",
+      "tags": [
+        "bow",
+        "ribbon",
+        "cherry_tea",
+        "citrus"
+      ],
+      "license": "Original (project-owned deterministic geometry)",
+      "source": "scripts/vector_ornaments.py math geometry",
+      "license_file": "LICENSE.md",
+      "recolor": "token",
+      "tint": "primary",
+      "origin": "original"
+    },
+    {
+      "id": "math_lace_medallion",
+      "file": "math_lace_medallion.svg",
+      "category": "lace",
+      "tags": [
+        "lace",
+        "medallion",
+        "cherry_tea",
+        "astral"
+      ],
+      "license": "Original (project-owned deterministic geometry)",
+      "source": "scripts/vector_ornaments.py math geometry",
+      "license_file": "LICENSE.md",
+      "recolor": "token",
+      "tint": "primary",
+      "origin": "original"
+    },
+    {
+      "id": "math_ticket_flourish",
+      "file": "math_ticket_flourish.svg",
+      "category": "divider",
+      "tags": [
+        "ticket",
+        "flourish",
+        "astral",
+        "retro"
+      ],
+      "license": "Original (project-owned deterministic geometry)",
+      "source": "scripts/vector_ornaments.py math geometry",
+      "license_file": "LICENSE.md",
+      "recolor": "token",
+      "tint": "primary",
+      "origin": "original"
+    },
+    {
+      "id": "math_leaf_spray",
+      "file": "math_leaf_spray.svg",
+      "category": "botanical",
+      "tags": [
+        "leaf",
+        "botanical",
+        "citrus",
+        "cherry_tea"
+      ],
+      "license": "Original (project-owned deterministic geometry)",
+      "source": "scripts/vector_ornaments.py math geometry",
+      "license_file": "LICENSE.md",
+      "recolor": "token",
+      "tint": "primary",
+      "origin": "original"
+    },
+    {
+      "id": "math_heart_gloss",
+      "file": "math_heart_gloss.svg",
+      "category": "icon",
+      "tags": [
+        "heart",
+        "cherry_tea",
+        "citrus"
+      ],
+      "license": "Original (project-owned deterministic geometry)",
+      "source": "scripts/vector_ornaments.py math geometry",
+      "license_file": "LICENSE.md",
+      "recolor": "token",
+      "tint": "primary",
+      "origin": "original"
+    },
+    {
+      "id": "math_crown_crest",
+      "file": "math_crown_crest.svg",
+      "category": "crest",
+      "tags": [
+        "crest",
+        "crown",
+        "astral",
+        "retro"
+      ],
+      "license": "Original (project-owned deterministic geometry)",
+      "source": "scripts/vector_ornaments.py math geometry",
+      "license_file": "LICENSE.md",
+      "recolor": "token",
+      "tint": "primary",
+      "origin": "original"
+    },
+    {
+      "id": "prop_bow_red",
+      "label": "Red Satin Bow",
+      "file": "prop_bow_red.svg",
+      "png": "prop_bow_red.png",
+      "category": "prop",
+      "tags": [
+        "cherry_tea",
+        "bow",
+        "vtracer"
+      ],
+      "license": "Project-generated (2K prop sheet, vtracer output)",
+      "source": "assets/ornament_sheets/sheet1_cherry_tea_props.png + vtracer auto_ingest",
+      "license_file": "LICENSE.md",
+      "recolor": "palette",
+      "tint": "primary",
+      "origin": "vtracer",
+      "width": 491,
+      "height": 470,
+      "paths": 79,
+      "colors": 79
+    },
+    {
+      "id": "prop_teacup",
+      "label": "Porcelain Teacup",
+      "file": "prop_teacup.svg",
+      "png": "prop_teacup.png",
+      "category": "prop",
+      "tags": [
+        "cherry_tea",
+        "tea",
+        "vtracer"
+      ],
+      "license": "Project-generated (2K prop sheet, vtracer output)",
+      "source": "assets/ornament_sheets/sheet1_cherry_tea_props.png + vtracer auto_ingest",
+      "license_file": "LICENSE.md",
+      "recolor": "palette",
+      "tint": "primary",
+      "origin": "vtracer",
+      "width": 554,
+      "height": 407,
+      "paths": 190,
+      "colors": 190
+    },
+    {
+      "id": "prop_cherries",
+      "label": "Cherry Pair",
+      "file": "prop_cherries.svg",
+      "png": "prop_cherries.png",
+      "category": "prop",
+      "tags": [
+        "cherry_tea",
+        "fruit",
+        "vtracer"
+      ],
+      "license": "Project-generated (2K prop sheet, vtracer output)",
+      "source": "assets/ornament_sheets/sheet1_cherry_tea_props.png + vtracer auto_ingest",
+      "license_file": "LICENSE.md",
+      "recolor": "palette",
+      "tint": "primary",
+      "origin": "vtracer",
+      "width": 456,
+      "height": 459,
+      "paths": 33,
+      "colors": 33
+    },
+    {
+      "id": "prop_macaron_stack",
+      "label": "Macaron Stack",
+      "file": "prop_macaron_stack.svg",
+      "png": "prop_macaron_stack.png",
+      "category": "prop",
+      "tags": [
+        "cherry_tea",
+        "sweet",
+        "vtracer"
+      ],
+      "license": "Project-generated (2K prop sheet, vtracer output)",
+      "source": "assets/ornament_sheets/sheet1_cherry_tea_props.png + vtracer auto_ingest",
+      "license_file": "LICENSE.md",
+      "recolor": "palette",
+      "tint": "primary",
+      "origin": "vtracer",
+      "width": 313,
+      "height": 566,
+      "paths": 102,
+      "colors": 102
+    },
+    {
+      "id": "prop_cake_slice",
+      "label": "Strawberry Cake Slice",
+      "file": "prop_cake_slice.svg",
+      "png": "prop_cake_slice.png",
+      "category": "prop",
+      "tags": [
+        "cherry_tea",
+        "sweet",
+        "vtracer"
+      ],
+      "license": "Project-generated (2K prop sheet, vtracer output)",
+      "source": "assets/ornament_sheets/sheet1_cherry_tea_props.png + vtracer auto_ingest",
+      "license_file": "LICENSE.md",
+      "recolor": "palette",
+      "tint": "primary",
+      "origin": "vtracer",
+      "width": 483,
+      "height": 532,
+      "paths": 88,
+      "colors": 88
+    },
+    {
+      "id": "prop_wand_heart",
+      "label": "Heart Gem Wand",
+      "file": "prop_wand_heart.svg",
+      "png": "prop_wand_heart.png",
+      "category": "prop",
+      "tags": [
+        "cherry_tea",
+        "magic",
+        "vtracer"
+      ],
+      "license": "Project-generated (2K prop sheet, vtracer output)",
+      "source": "assets/ornament_sheets/sheet1_cherry_tea_props.png + vtracer auto_ingest",
+      "license_file": "LICENSE.md",
+      "recolor": "palette",
+      "tint": "primary",
+      "origin": "vtracer",
+      "width": 463,
+      "height": 568,
+      "paths": 164,
+      "colors": 164
+    },
+    {
+      "id": "prop_teapot",
+      "label": "Porcelain Teapot",
+      "file": "prop_teapot.svg",
+      "png": "prop_teapot.png",
+      "category": "prop",
+      "tags": [
+        "cherry_tea",
+        "tea",
+        "vtracer"
+      ],
+      "license": "Project-generated (2K prop sheet, vtracer output)",
+      "source": "assets/ornament_sheets/sheet1_cherry_tea_props.png + vtracer auto_ingest",
+      "license_file": "LICENSE.md",
+      "recolor": "palette",
+      "tint": "primary",
+      "origin": "vtracer",
+      "width": 556,
+      "height": 451,
+      "paths": 126,
+      "colors": 126
+    },
+    {
+      "id": "prop_lace_heart",
+      "label": "Lace Heart Brooch",
+      "file": "prop_lace_heart.svg",
+      "png": "prop_lace_heart.png",
+      "category": "prop",
+      "tags": [
+        "cherry_tea",
+        "lace",
+        "vtracer"
+      ],
+      "license": "Project-generated (2K prop sheet, vtracer output)",
+      "source": "assets/ornament_sheets/sheet1_cherry_tea_props.png + vtracer auto_ingest",
+      "license_file": "LICENSE.md",
+      "recolor": "palette",
+      "tint": "primary",
+      "origin": "vtracer",
+      "width": 510,
+      "height": 468,
+      "paths": 266,
+      "colors": 258
+    },
+    {
+      "id": "prop_sparkle_gold",
+      "label": "Gold Sparkles",
+      "file": "prop_sparkle_gold.svg",
+      "png": "prop_sparkle_gold.png",
+      "category": "prop",
+      "tags": [
+        "cherry_tea",
+        "sparkle",
+        "vtracer"
+      ],
+      "license": "Project-generated (2K prop sheet, vtracer output)",
+      "source": "assets/ornament_sheets/sheet1_cherry_tea_props.png + vtracer auto_ingest",
+      "license_file": "LICENSE.md",
+      "recolor": "palette",
+      "tint": "primary",
+      "origin": "vtracer",
+      "width": 422,
+      "height": 468,
+      "paths": 71,
+      "colors": 71
+    },
+    {
+      "id": "prop_star_wand",
+      "label": "Starlight Wand",
+      "file": "prop_star_wand.svg",
+      "png": "prop_star_wand.png",
+      "category": "prop",
+      "tags": [
+        "astral",
+        "magic",
+        "vtracer"
+      ],
+      "license": "Project-generated (2K prop sheet, vtracer output)",
+      "source": "assets/ornament_sheets/sheet2_star_y2k_props.png + vtracer auto_ingest",
+      "license_file": "LICENSE.md",
+      "recolor": "palette",
+      "tint": "primary",
+      "origin": "vtracer",
+      "width": 510,
+      "height": 529,
+      "paths": 162,
+      "colors": 162
+    },
+    {
+      "id": "prop_star_plush_mint",
+      "label": "Mint Star Plush",
+      "file": "prop_star_plush_mint.svg",
+      "png": "prop_star_plush_mint.png",
+      "category": "prop",
+      "tags": [
+        "astral",
+        "cute",
+        "vtracer"
+      ],
+      "license": "Project-generated (2K prop sheet, vtracer output)",
+      "source": "assets/ornament_sheets/sheet2_star_y2k_props.png + vtracer auto_ingest",
+      "license_file": "LICENSE.md",
+      "recolor": "palette",
+      "tint": "primary",
+      "origin": "vtracer",
+      "width": 464,
+      "height": 444,
+      "paths": 19,
+      "colors": 18
+    },
+    {
+      "id": "prop_star_plush_lilac",
+      "label": "Lilac Star Plush",
+      "file": "prop_star_plush_lilac.svg",
+      "png": "prop_star_plush_lilac.png",
+      "category": "prop",
+      "tags": [
+        "astral",
+        "cute",
+        "vtracer"
+      ],
+      "license": "Project-generated (2K prop sheet, vtracer output)",
+      "source": "assets/ornament_sheets/sheet2_star_y2k_props.png + vtracer auto_ingest",
+      "license_file": "LICENSE.md",
+      "recolor": "palette",
+      "tint": "primary",
+      "origin": "vtracer",
+      "width": 464,
+      "height": 444,
+      "paths": 15,
+      "colors": 15
+    },
+    {
+      "id": "prop_chrome_star_ring",
+      "label": "Chrome Star Ring",
+      "file": "prop_chrome_star_ring.svg",
+      "png": "prop_chrome_star_ring.png",
+      "category": "prop",
+      "tags": [
+        "astral",
+        "y2k",
+        "vtracer"
+      ],
+      "license": "Project-generated (2K prop sheet, vtracer output)",
+      "source": "assets/ornament_sheets/sheet2_star_y2k_props.png + vtracer auto_ingest",
+      "license_file": "LICENSE.md",
+      "recolor": "palette",
+      "tint": "primary",
+      "origin": "vtracer",
+      "width": 499,
+      "height": 500,
+      "paths": 46,
+      "colors": 46
+    },
+    {
+      "id": "prop_ribbon_pastel",
+      "label": "Pastel Ribbon Bow",
+      "file": "prop_ribbon_pastel.svg",
+      "png": "prop_ribbon_pastel.png",
+      "category": "prop",
+      "tags": [
+        "astral",
+        "ribbon",
+        "vtracer"
+      ],
+      "license": "Project-generated (2K prop sheet, vtracer output)",
+      "source": "assets/ornament_sheets/sheet2_star_y2k_props.png + vtracer auto_ingest",
+      "license_file": "LICENSE.md",
+      "recolor": "palette",
+      "tint": "primary",
+      "origin": "vtracer",
+      "width": 554,
+      "height": 521,
+      "paths": 154,
+      "colors": 153
+    },
+    {
+      "id": "prop_moon_charm",
+      "label": "Celestial Moon Charm",
+      "file": "prop_moon_charm.svg",
+      "png": "prop_moon_charm.png",
+      "category": "prop",
+      "tags": [
+        "astral",
+        "moon",
+        "vtracer"
+      ],
+      "license": "Project-generated (2K prop sheet, vtracer output)",
+      "source": "assets/ornament_sheets/sheet2_star_y2k_props.png + vtracer auto_ingest",
+      "license_file": "LICENSE.md",
+      "recolor": "palette",
+      "tint": "primary",
+      "origin": "vtracer",
+      "width": 406,
+      "height": 557,
+      "paths": 186,
+      "colors": 185
+    },
+    {
+      "id": "prop_winged_heart",
+      "label": "Winged Crystal Heart",
+      "file": "prop_winged_heart.svg",
+      "png": "prop_winged_heart.png",
+      "category": "prop",
+      "tags": [
+        "astral",
+        "heart",
+        "vtracer"
+      ],
+      "license": "Project-generated (2K prop sheet, vtracer output)",
+      "source": "assets/ornament_sheets/sheet2_star_y2k_props.png + vtracer auto_ingest",
+      "license_file": "LICENSE.md",
+      "recolor": "palette",
+      "tint": "primary",
+      "origin": "vtracer",
+      "width": 559,
+      "height": 328,
+      "paths": 28,
+      "colors": 28
+    },
+    {
+      "id": "prop_pixel_heart",
+      "label": "Pixel Heart",
+      "file": "prop_pixel_heart.svg",
+      "png": "prop_pixel_heart.png",
+      "category": "prop",
+      "tags": [
+        "astral",
+        "pixel",
+        "vtracer"
+      ],
+      "license": "Project-generated (2K prop sheet, vtracer output)",
+      "source": "assets/ornament_sheets/sheet2_star_y2k_props.png + vtracer auto_ingest",
+      "license_file": "LICENSE.md",
+      "recolor": "palette",
+      "tint": "primary",
+      "origin": "vtracer",
+      "width": 503,
+      "height": 451,
+      "paths": 92,
+      "colors": 89
+    },
+    {
+      "id": "prop_rosette_gold",
+      "label": "Golden Rosette",
+      "file": "prop_rosette_gold.svg",
+      "png": "prop_rosette_gold.png",
+      "category": "prop",
+      "tags": [
+        "astral",
+        "lace",
+        "vtracer"
+      ],
+      "license": "Project-generated (2K prop sheet, vtracer output)",
+      "source": "assets/ornament_sheets/sheet2_star_y2k_props.png + vtracer auto_ingest",
+      "license_file": "LICENSE.md",
+      "recolor": "palette",
+      "tint": "primary",
+      "origin": "vtracer",
+      "width": 457,
+      "height": 543,
+      "paths": 309,
+      "colors": 308
+    },
+    {
+      "id": "vtracer_ribbon_tail",
+      "label": "Crimson Ribbon Tail (vtracer)",
+      "file": "vtracer_ribbon_tail.svg",
+      "png": "vtracer_ribbon_tail.png",
+      "category": "prop",
+      "tags": [
+        "cherry_tea",
+        "ribbon",
+        "vtracer",
+        "vtracer"
+      ],
+      "license": "Project-generated (2K prop sheet, vtracer output)",
+      "source": "assets/gemini_v231/case1_cherry_tea.png crop + vtracer",
+      "license_file": "LICENSE.md",
+      "recolor": "palette",
+      "tint": "primary",
+      "origin": "vtracer",
+      "width": 612,
+      "height": 280,
+      "paths": 68,
+      "colors": 68
+    },
+    {
+      "id": "vtracer_cherry_pair",
+      "label": "Apron Cherry Pair (vtracer)",
+      "file": "vtracer_cherry_pair.svg",
+      "png": "vtracer_cherry_pair.png",
+      "category": "prop",
+      "tags": [
+        "cherry_tea",
+        "cherry",
+        "vtracer",
+        "vtracer"
+      ],
+      "license": "Project-generated (2K prop sheet, vtracer output)",
+      "source": "assets/gemini_v231/case1_cherry_tea.png crop + vtracer",
+      "license_file": "LICENSE.md",
+      "recolor": "palette",
+      "tint": "primary",
+      "origin": "vtracer",
+      "width": 250,
+      "height": 265,
+      "paths": 86,
+      "colors": 86
+    },
+    {
+      "id": "vtracer_cherry_mini",
+      "label": "Mini Cherry Pair (vtracer)",
+      "file": "vtracer_cherry_mini.svg",
+      "png": "vtracer_cherry_mini.png",
+      "category": "prop",
+      "tags": [
+        "cherry_tea",
+        "cherry",
+        "vtracer",
+        "vtracer"
+      ],
+      "license": "Project-generated (2K prop sheet, vtracer output)",
+      "source": "assets/gemini_v231/case1_cherry_tea.png crop + vtracer",
+      "license_file": "LICENSE.md",
+      "recolor": "palette",
+      "tint": "primary",
+      "origin": "vtracer",
+      "width": 150,
+      "height": 159,
+      "paths": 41,
+      "colors": 41
+    }
+  ]
+}

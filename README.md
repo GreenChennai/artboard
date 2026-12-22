@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="assets/readme/hero-banner.png" alt="artboard v2.2.1 · 平面视觉与动态排版工作室" width="100%">
+  <img src="assets/readme/hero-banner.png" alt="artboard v2.3.0 · 平面视觉与动态排版工作室" width="100%">
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-ACL--1.0-1f2328" alt="License: ACL-1.0"></a>
-  <img src="https://img.shields.io/badge/version-2.2.9-d6402c" alt="version 2.2.9">
-  <a href="https://github.com/GreenChennai/Kiln/releases"><img src="https://img.shields.io/badge/Kiln-v0.16.0-0088cc" alt="Kiln v0.16.0"></a>
+  <img src="https://img.shields.io/badge/version-2.3.0-d6402c" alt="version 2.3.0">
+  <a href="https://github.com/GreenChennai/Kiln/releases"><img src="https://img.shields.io/badge/Kiln-v0.17.0-0088cc" alt="Kiln v0.17.0"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-1f2328" alt="python 3.10+">
 </p>
 
@@ -13,14 +13,20 @@
 
 # artboard
 
-面向 AI Agent 的平面设计与代码动态视频/动态图制作技能。用标准 **HTML/CSS** 编写版骨与动效，由独立渲染引擎 **[Kiln](https://github.com/GreenChennai/Kiln) v0.16** 确定性直出 **PNG / JPG / GIF / MP4 / SVG / PDF / EPS / AI / PPTX** 九种格式。
+面向 AI Agent 的平面设计与代码动态视频/动态图制作技能。用标准 **HTML/CSS** 编写版骨与动效，由独立渲染引擎 **[Kiln](https://github.com/GreenChennai/Kiln) v0.17** 确定性直出 **PNG / JPG / GIF / MP4 / SVG / PDF / EPS / AI / PPTX** 九种格式。
 
 它把一张商业成品拆为两条解耦轨道：
 
 - **代码版骨与动效**：文字、网格、设计令牌、矢量图形与时间轴动画全部代码化；同一源文件每次导出结果一致，可机检、可 diff、可定点秒级改稿。
 - **视觉素材协同**：角色插画、主视觉与摄影底图由 AI 生图或授权图库提供；环境具备生图能力时自动调用，不具备时输出中英双语提示词卡，回传后无缝合成。
 
-入口路由与十条硬铁律见 [SKILL.md](SKILL.md)。
+入口路由与五条极简物理/事实底线见 [SKILL.md](SKILL.md)。
+
+> **v2.3.0 重磅升级（商业海报 & 切割水晶宝石光学 & 统一工作台）**：
+> - **切割水晶与液态宝石光学着色引擎**（`scripts/_gem_shader.py` + `scripts/gradient_engine.py` 6 款零白雾高彩度宝石着色器 + `scripts/acg_color.py` OKLCH 12 槽色相墨和谐推导）：彻底清除 `screen` 发雾发灰，落地 5 大物理宝石光学模式（`opal_aurora` 欧泊极光晶、`prism_facet` 硬地平线切割蓝宝石、`liquid_ruby` 比尔-朗伯熔融红宝石、`crystal_candy` 高彩糖果棱晶、`cloisonne` 松烟墨蓝翡翠珐琅）。
+> - **V10.1 小海报花体与风格化标题引擎**（`scripts/_title_v9.py` + `scripts/title_forge.py --engine v9 --layout mini_poster`）：10 大异质商业原型，支持首字 1.5× 放大、虚词 0.6× 嵌套、双行咬合、单条纤细锥形花体连笔、`i/j` 星芒替换、繁字描边自适应防糊腔与逐字独立宝石光学渲染。
+> - **角色破框截断与多画风生态舞台**（`scripts/character_stage.py` + `scripts/poster_craft.py`）：`popout --crop-mode thigh|waist` 杂志封面级大胆截断破框 + 定向菲涅尔逆光 `rim_light` + 零 AI 衍生 4 种异质辅图 `variants` + 45° 多棱面宝石画框 `gem_frame`，配合光斑底图 `--bokeh`、曲字印章 `stamp_seal`、色盘条码带 `rich_ribbon_bar` 与四层花丝框 `ornate_frame`，实现高密度商业排版与多画风联动（独立盲审 **92.4%**，零记忆新会话未见主题测试 **94.0%**）。
+> - **统一桌面托盘 & `Artboard Studio` & Kiln v0.17.0**：Go 原生托盘（OLE 文件流直拖微信/企微/QQ）、3D 材质台新增流麻砖与 3D 视差闪卡、字体库扩充至 **49 款**开源中英文字体族、全仓升级 **140 个**脚本，对接 **[Kiln v0.17.0](https://github.com/GreenChennai/Kiln/releases/tag/v0.17.0)** 原子可取消写盘与 `--vector strict` 严格 PDF/AI 导出。
 
 > **v2.2.9 新增**：**审美灵感激发体系**（解除 `SKILL.md` 65 行人为压缩限制，`SKILL.md` 与 `context_engine.py` 注入「导演创意火花」+ 5 条极简物理/事实底线 +「惊艳度追问」门禁，去模板化风格 DNA，兼顾商稿规范与惊艳创意）；**统一独立网页前端 `Artboard Studio`**（`tools/studio/`，Vite + React + TS + `moveable` 预编译静态托管，纯 Python 零 Node 依赖运行；简约高雅黑白亮暗双主题 + Gemini 渐变点缀，集成 **Miora 风格成品画廊/AB对比/框选批注**、**微调轻编辑台/写回/Undo/SSE跟随** 与 **3D 材质台**）；**该重则重专业引擎**（`check_gamut.py` 升级 LittleCMS 真实 ICC/CMYK 软打样与色域遮罩、新增 `typo_shaper.py` fontTools 排版测宽与 OpenType 分析、新增 `material_assets.py` 六大物理材质资产生成器及 `requirements-heavy.txt`）。
 
@@ -31,6 +37,26 @@
 ---
 
 ## 成品展示
+
+### v2.3.0 商业级二次元周边海报 · 切割水晶渐变 × 小海报花体 × 角色破框多画风生态
+
+全程由泛化确定性引擎（`acg_color.py`、`character_stage.py`、`poster_craft.py`、`_gem_shader.py`、`title_forge.py --engine v9 --layout mini_poster`）生成：
+
+<p align="center">
+  <img src="assets/readme/v25-acg-showcase.jpg" alt="artboard v2.3.0 商业级二次元海报四风格陈列" width="100%"><br>
+  <sub><b>四套异质商业美学实测</b>：暗可可红宝石茶会 · 电光波普破框票券 · 暗夜欧泊极光晶 · 晴空海蓝十字绣（2160×2880）</sub>
+</p>
+
+<table>
+  <tr>
+    <td width="54%" align="center"><img src="assets/readme/v25-titles-specimen.jpg" alt="V10.1 切割水晶与液态宝石风格化标题 14 样张" width="100%"></td>
+    <td width="46%" align="center"><img src="assets/readme/v25-unseen-bakery.jpg" alt="零记忆新会话未见主题泛化实测：蜜糖可颂猫烘焙屋" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>V10.1 切割水晶 / 液态宝石标题引擎</b> · 10 大异质原型 14 样张（含欧泊极光晶、切割蓝宝石、液态红宝石、松烟墨蓝珐琅）</sub></td>
+    <td align="center"><sub><b>零记忆新会话泛化实测（94.0 分）</b> · 《蜜糖可颂猫烘焙屋》未见主题原创主视觉（0 溢出 / 0 伪粗体 / 0 物理穿帮）</sub></td>
+  </tr>
+</table>
 
 ### v2.2.1 图生图协同 · 原创二次元主视觉与实体周边（Gemini 角色企划）
 
@@ -126,8 +152,8 @@
 
 ## v2.2 核心特性
 
-- **[独立引擎 Kiln v0.16](https://github.com/GreenChennai/Kiln)**：双车道全面补齐——浏览器高保真道与纯 Rust 自研光栅道均原生支持 `oklch`/`color-mix`、`backdrop-filter`、`clip-path`（含 `path()`/`shape()`）、渐变 `mask`、`box-shadow`、`conic-gradient`、`mix-blend-mode`、`squircle` 与 3D 透视；PDF/AI 默认启用 `dom-v2`（11 页对拍 min SSIM `0.978`）。
-- **[快速设置与体检](docs/setup.md)**：`scripts/configure.py` 自动识别工作目录、独立 `Kiln` 构建产物、浏览器与 FFmpeg，支持批量粘贴导入与预览确认。
+- **[独立引擎 Kiln v0.17](https://github.com/GreenChennai/Kiln)**：双车道全面补齐——浏览器高保真道与纯 Rust 自研光栅道均原生支持 `oklch`/`color-mix`、`backdrop-filter`、`clip-path`（含 `path()`/`shape()`）、渐变 `mask`、`box-shadow`、`conic-gradient`、`mix-blend-mode`、`squircle` 与 3D 透视；v0.17 新增全链路可取消原子写盘、结构化 JSON 参数报错与 `--vector strict` 严格矢量模式（PDF/AI 默认 `dom-v2` 11 页对拍 min SSIM `0.978`）。
+- **[设置、环境重定向与字体管理](docs/setup.md)**：统一在 Artboard Studio「设置」页管理全部环境路径、Kiln/FFmpeg/浏览器/Arachne 工具重定向、密钥与自定义字体；支持实时版本校验、批量粘贴、自购/付费字体导入试字与开放许可字体库。
 - **[简报跨比例构图](docs/samples/v22/print/overview.png)**：`scripts/compose.py` 从结构化简报一键生成纯字、分栏、满版跨比例可编辑工程。
 - **[确定性动效与审片闭环](references/video-motion.md)**：`--duration` + `--sampling loop|hold` 确定性逐帧出片，支持镜头缓存、`draft/final` 档位与 `tools/review-station` 逐帧审片台。
 - **[自动交付核验与本地 MCP](references/export.md)**：导出先暂存并核验编码、尺寸与文字完整度再原子替换；可选[本地 MCP](references/mcp-assets.md)接入工作区。
@@ -156,16 +182,17 @@ artboard/
 │   ├── styles/ · formats/       #   9 套主力风格（含二次元二创/谷子）、52 风格方向速查与 40+ 规格
 │   └── ...                      #   排版、配色、特效 43 式、审片、改稿协议、图片反推等
 ├── components/                  # 组件注册体系（TOKENS.md + 三层渐进披露 INDEX）
-├── scripts/                     # 116 个 Python 脚本（含内部模块；全量索引见 docs/scripts.md）
+├── scripts/                     # 140 个 Python 脚本（含内部模块；全量索引见 docs/scripts.md）
 │   ├── configure.py · preflight.py · setup_kiln.py
-│   ├── scaffold.py · compose.py · export.py · ai_export.py
+│   ├── scaffold.py · compose.py · export.py · ai_export.py · quick_render.py
+│   ├── acg_color.py · character_stage.py · poster_craft.py · title_forge.py · gradient_engine.py
 │   ├── check_slop.py · check_overflow.py · check_design.py · check_motion.py
 │   ├── acg_craft.py · imageops.py · gzh_cover.py · gzh_article.py · shader_fx.py
 │   └── map_tiles.py · svg_map.py · render_3d_vec.py · sfx_synth.py · contact_sheet.py
-├── fonts/                       # 36 款开源/免费商用中英文字体族清单与按需下载
+├── fonts/                       # 49 款开源/免费商用中英文字体族清单与按需下载
 ├── assets/                      # 离线本地资产（vendor / icons / illustrations / cases / map / readme）
 ├── vendor/shaders/              # WebGPU 11 效果本地运行时（MIT，SHA256 锁定）
-├── tools/                       # review-station（审片台）· config-editor（配置器）· asset-bridge（MV3）
+├── tools/                       # review-station（审片台）· material-viewer（3D 材质台）· studio（工作台）· asset-bridge（MV3）
 ├── mcp/artboard-mcp/            # 可选本地工作区 MCP Server
 ├── docs/                        # setup / glossary / upstream-issues / scripts / samples
 └── tests/                       # 51 项端到端交付、动效、配置与 MCP 自动化测试
@@ -177,7 +204,7 @@ artboard/
 
 ```bash
 pip install -r requirements.txt
-python scripts/setup_kiln.py              # 自动从 GreenChennai/Kiln 发行页部署 Kiln v0.16.0
+python scripts/setup_kiln.py              # 自动从 GreenChennai/Kiln 发行页部署 Kiln v0.17.0
 python scripts/configure.py detect
 python scripts/preflight.py
 python scripts/export.py --source docs/samples/slop-good/clean-poster.html --output out.jpg --width 1080 --height 1440 --scale 1
@@ -192,7 +219,7 @@ python scripts/export.py --source docs/samples/slop-good/clean-poster.html --out
 | 风格与设计体系 | 9 套主力风格分册（含二次元二创/谷子）+ 52 风格方向速查（[styles-catalog.md](references/styles-catalog.md)）、52 套全谱系风格 × 12 氛围动态路由、DESIGN.md 规范与图片反推 |
 | 视觉特效与工艺 | 视觉特效 43 式（[effects.md](references/effects.md)）、现代 CSS 双车道工艺（[modern-css-craft.md](references/modern-css-craft.md)）、WebGPU 11 款着色器底纹 |
 | 物料与规格 | 40+ 规格：社媒、二次元周边/品宣、电商、A4/三折页/易拉宝印刷、PPT 与 H5（[material-catalog.md](references/material-catalog.md)） |
-| 字体库 | 36 款开源中英文字体族（[fonts/README.md](fonts/README.md)），真字重防伪粗体 |
+| 字体库 | 49 款开源中英文字体族（[fonts/README.md](fonts/README.md)），真字重防伪粗体 |
 | 动效与审片 | 纯代码逐帧确定性成片、程序化拟音与响度母带、`tools/review-station` 逐帧审片台 |
 | 矢量工程 | SVG / PDF / EPS / AI（默认 `dom-v2` 保留 CID 中文真文本）/ PPTX，支持逆向导入 HTML |
 | 公众号与地图 | 公众号双封面/正文排版与 320px 白名单机检；城市地图、路网、区位图与 3D 地图动画 |
@@ -205,7 +232,7 @@ python scripts/export.py --source docs/samples/slop-good/clean-poster.html --out
   <img src="assets/readme/fonts-v21-specimen.png" alt="新增 8 款免费商用字体样本" width="100%">
 </p>
 
-字体库共收录 **36 款**中英文字体族（含淘宝买菜体、阿里妈妈系列 5 款、钉钉进步体、抖音美好体等），按需通过 `python scripts/fetch_font.py` 拉取；完整授权与真字重表见 [fonts/README.md](fonts/README.md)（注：阿里妈妈灵动体仅含拉丁字母与数字）。
+字体库共收录 **49 款**中英文字体族（含淘宝买菜体、阿里妈妈系列 5 款、钉钉进步体、抖音美好体、Great Vibes / Playfair Display / Syne / Cherry Bomb One / Bungee / Press Start 2P / Fusion Pixel 12px 等），按需通过 `python scripts/fetch_font.py` 拉取；完整授权与真字重表见 [fonts/README.md](fonts/README.md)（注：阿里妈妈灵动体仅含拉丁字母与数字）。
 
 ---
 
@@ -267,9 +294,9 @@ python scripts/ai_export.py docs/samples/slop-good/clean-poster.html --outdir ex
 - [shader-effects-inc/shaders](https://github.com/shader-effects-inc/shaders)（MIT，直接打包于 `vendor/shaders/`）· [Three.js](https://threejs.org/)（MIT，0.187.0 离线打包于 `vendor/three/`）· [Apache ECharts](https://github.com/apache/echarts) · [GSAP](https://github.com/greensock/GSAP) · [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) · [Tabler Icons](https://github.com/tabler/tabler-icons)（MIT）· [Open Doodles](https://www.opendoodles.com/)（CC0）· [Pexels](https://www.pexels.com/) · [Pixabay](https://pixabay.com/) · [OpenStreetMap](https://www.openstreetmap.org/)（ODbL）
 - 算法参考与灵感：[rough.js](https://github.com/rough-stuff/rough)、[perfect-freehand](https://github.com/steveruizok/perfect-freehand)、[p5.riso](https://github.com/antiboredom/p5.riso)（相关算法已重新实现于 `procedural_fx.py` / `glyph_art.py` / `roi_shader.py` / `popout_compose.py`）
 
-### 开源与免费商用字体（36 款）
-- **中文（26 款）**：思源黑体 / 思源宋体（Noto CJK）· 得意黑（Smiley Sans）· 霞鹜文楷（LXGW WenKai）· 站酷快乐体（ZCOOL KuaiLe）· MiSans · 阿里巴巴普惠体 3.0 · HarmonyOS Sans SC · 芝士奶盖乌龙宋 · 寒蝉拙楷 · 耀圆体 · 纳挼崩音黑 · 繁梅黑体 / 繁梅明体 · 嗷呜等高体 · 不寐仿宋 · YShi新黑 · 黑糖话梅 · 漓雨手书 · 淘宝买菜体 · 阿里妈妈数黑体 · 阿里妈妈方圆体 · 阿里妈妈东方大楷 · 阿里妈妈灵动体 · 阿里妈妈刀隶体 · 钉钉进步体 · 抖音美好体
-- **英文（10 款）**：Roboto Flex · Shantell Sans · EB Garamond · Rozha One · Sigmar · Chewy · Ranchers · Frijole · Trochut · Miss Fajardose
+### 开源与免费商用字体（49 款）
+- **中文（29 款）**：站酷庆科黄油体 · 马善政毛笔楷书 · 缝合像素 12px（Fusion Pixel）· 思源黑体 / 思源宋体（Noto CJK）· 得意黑（Smiley Sans）· 霞鹜文楷（LXGW WenKai）· 站酷快乐体（ZCOOL KuaiLe）· MiSans · 阿里巴巴普惠体 3.0 · HarmonyOS Sans SC · 芝士奶盖乌龙宋 · 寒蝉拙楷 · 耀圆体 · 纳挼崩音黑 · 繁梅黑体 / 繁梅明体 · 嗷呜等高体 · 不寐仿宋 · YShi新黑 · 黑糖话梅 · 漓雨手书 · 淘宝买菜体 · 阿里妈妈数黑体 · 阿里妈妈方圆体 · 阿里妈妈东方大楷 · 阿里妈妈灵动体 · 阿里妈妈刀隶体 · 钉钉进步体 · 抖音美好体
+- **英文（20 款）**：Great Vibes · Playfair Display · Syne · Cherry Bomb One · Bungee · Press Start 2P · Pacifico · Lobster · Baloo 2 · Luckiest Guy · Roboto Flex · Shantell Sans · EB Garamond · Rozha One · Sigmar · Chewy · Ranchers · Frijole · Trochut · Miss Fajardose
 
 ---
 

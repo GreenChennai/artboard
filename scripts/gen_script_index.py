@@ -5,7 +5,7 @@
 - purpose = 脚本自身 docstring 首行(权威说明就是 --help,分册只写用途不抄参数);
 - used_by = 扫 SKILL.md / README.md / references/**/*.md / docs/*.md / fonts/*.md 里的
   脚本名出现(就近索引,允许跨册重复);
-- internal 白名单:`_*.py` 内部模块 + 维护/配置工具(junction/config_gui/gen_script_index/selfcheck)。
+- internal 白名单:`_*.py` 内部模块 + 维护工具(junction/gen_script_index/selfcheck)。
 
 用法:
   python scripts/gen_script_index.py           # 重新生成 scripts/registry.json + docs/scripts.md
@@ -27,7 +27,7 @@ import sys
 
 SCRIPTS = os.path.dirname(os.path.abspath(__file__))
 SKILL = os.path.dirname(SCRIPTS)
-INTERNAL = {"junction.py", "config_gui.py", "gen_script_index.py", "selfcheck.py",
+INTERNAL = {"junction.py", "gen_script_index.py", "selfcheck.py",
             "check_gzh_preview_copy.py", "check_webgpu_atomic.py",
             "check_gzh_shader_vendor.py", "check_gzh_layout_tokens.py",
             "check_gzh_article_cover.py"}
@@ -40,7 +40,7 @@ def docstring_purpose(path: str) -> str:
 
     用 ast 而不是正则:此前正则在两个真实形态上失手,生成物"用途"列出过
     源码碎片(`import argparse` / `last = ""`)或空白 ——
-    ① 带前缀的 docstring(`r` + 三引号,fetch_model.py / config_gui.py):三引号前
+    ① 带前缀的 docstring(`r` + 三引号,fetch_model.py):三引号前
        多一个字母,正则认不出;
     ② docstring 长于 4000 字读取窗口(check_mobile_width.py / upload_imgchr.py):
        窗口里找不到收尾三引号,回溯后把收尾引号当开头,截出正文之后的源码。

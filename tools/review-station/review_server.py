@@ -42,8 +42,10 @@
 """
 import argparse
 from collections import deque
+import hashlib
 import io
 import json
+import math
 import os
 import queue
 import re
@@ -185,6 +187,13 @@ def ffmpeg_exe():
     if scripts not in sys.path:
         sys.path.insert(0, scripts)
     try:
+        from _runtime import discover
+        info = discover().get("ffmpeg") or {}
+        if info.get("available") and info.get("path") and os.path.isfile(info["path"]):
+            return info["path"]
+    except Exception:
+        pass
+    try:
         from _img_core import ffmpeg_path      # noqa: PLC0415 — 延迟导入:自检冒烟时不依赖它
         p = ffmpeg_path()
         if p:
@@ -195,12 +204,162 @@ def ffmpeg_exe():
 
 
 def ffprobe_exe():
+    """优先 _runtime.discover()['ffmpeg'] 同目录的 ffprobe.exe（V2.3.1 7.2）。"""
+    scripts = os.path.join(SKILL, "scripts")
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    candidates = []
+    try:
+        from _runtime import discover
+        info = discover().get("ffmpeg") or {}
+        if info.get("available") and info.get("path"):
+            exe_dir = os.path.dirname(info["path"])
+            candidates.append(os.path.join(exe_dir, "ffprobe.exe" if os.name == "nt" else "ffprobe"))
+    except Exception:
+        pass
     exe = ffmpeg_exe()
     if exe:
-        cand = os.path.join(os.path.dirname(exe), "ffprobe.exe" if os.name == "nt" else "ffprobe")
+        candidates.append(os.path.join(os.path.dirname(exe), "ffprobe.exe" if os.name == "nt" else "ffprobe"))
+    for cand in candidates:
         if os.path.isfile(cand):
             return cand
     return shutil.which("ffprobe") or ""
+
+
+def project_info():
+    """项目身份：project_id + revision + name（契约 artifact_identity_v1）。"""
+    scripts = os.path.join(SKILL, "scripts")
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    pid = ""
+    try:
+        from _artifact_registry import project_id_for
+        pid = project_id_for(ROOT)
+    except Exception:
+        pid = "proj_" + hashlib.sha256(os.path.normcase(os.path.abspath(ROOT)).encode("utf-8")).hexdigest()[:12]
+    revision = 0
+    name = os.path.basename(os.path.abspath(ROOT)) or "未命名"
+    meta_path = os.path.join(ROOT, "project.json")
+    meta = read_json(meta_path, {}) or {}
+    if isinstance(meta, dict):
+        try:
+            revision = int(meta.get("revision", meta.get("source_revision", 0)) or 0)
+        except (TypeError, ValueError):
+            revision = 0
+        name = str(meta.get("name") or meta.get("title") or name)
+    return {"project_id": pid, "revision": revision, "name": name, "root": ROOT}
+
+
+_PROBE_CACHE = {}
+
+
+def _parse_rate(raw):
+    try:
+        text = str(raw or "").strip()
+        if "/" in text:
+            a, b = text.split("/", 1)
+            b = float(b)
+            return round(float(a) / b, 6) if b else 0.0
+        return round(float(text), 6)
+    except (TypeError, ValueError, ZeroDivisionError):
+        return 0.0
+
+
+def probe_media(path, project_id=""):
+    """FFprobe 真实媒体信息：帧率/时间基/起始时间/时长/VFR PTS 列表。"""
+    ap = os.path.abspath(path)
+    try:
+        st = os.stat(ap)
+        cache_key = (ap, st.st_size, int(st.st_mtime))
+    except OSError:
+        st = None
+        cache_key = None
+    if cache_key and cache_key in _PROBE_CACHE:
+        cached = dict(_PROBE_CACHE[cache_key])
+        cached["project_id"] = project_id
+        return cached
+    relp = rel(ap)
+    media_id = "med_" + hashlib.sha1((str(project_id) + ":" + relp).encode("utf-8")).hexdigest()[:12]
+    info = {
+        "media_id": media_id, "project_id": project_id, "name": os.path.basename(ap),
+        "rel": relp, "url": _url(ap), "size": st.st_size if st else 0,
+        "mtime": int(st.st_mtime) if st else 0,
+        "duration": 0.0, "fps": float(FPS), "r_frame_rate": "", "avg_frame_rate": "",
+        "time_base": "", "start_time": 0.0, "vfr": False, "frame_count": 0,
+        "frame_times": [], "video_codec": "", "audio_codec": "", "width": 0, "height": 0,
+        "has_audio": False, "probe_source": "none",
+    }
+    pb = ffprobe_exe()
+    if pb and os.path.isfile(ap):
+        try:
+            r = subprocess.run(
+                [pb, "-v", "error", "-print_format", "json", "-show_format", "-show_streams", ap],
+                capture_output=True, timeout=60, encoding="utf-8", errors="replace",
+                creationflags=_NO_WINDOW)
+            data = json.loads(r.stdout or "{}") if r.stdout else {}
+            fmt = data.get("format") or {}
+            streams = data.get("streams") or []
+            vstream = next((s for s in streams if s.get("codec_type") == "video"), {})
+            astream = next((s for s in streams if s.get("codec_type") == "audio"), None)
+            info["probe_source"] = "ffprobe"
+            info["duration"] = round(float(fmt.get("duration") or 0), 6)
+            info["start_time"] = round(float(fmt.get("start_time") or 0), 6)
+            info["r_frame_rate"] = str(vstream.get("r_frame_rate") or "")
+            info["avg_frame_rate"] = str(vstream.get("avg_frame_rate") or "")
+            info["time_base"] = str(vstream.get("time_base") or "")
+            info["video_codec"] = str(vstream.get("codec_name") or "")
+            info["width"] = int(vstream.get("width") or 0)
+            info["height"] = int(vstream.get("height") or 0)
+            info["has_audio"] = bool(astream)
+            info["audio_codec"] = str((astream or {}).get("codec_name") or "")
+            r_fps = _parse_rate(info["r_frame_rate"])
+            a_fps = _parse_rate(info["avg_frame_rate"])
+            info["fps"] = round(a_fps or r_fps or float(FPS), 6)
+            # 逐帧 PTS（变帧率按真实 PTS 定位）
+            r2 = subprocess.run(
+                [pb, "-v", "error", "-select_streams", "v:0", "-show_entries", "frame=pts_time",
+                 "-of", "csv=p=0", ap],
+                capture_output=True, timeout=90, encoding="utf-8", errors="replace",
+                creationflags=_NO_WINDOW)
+            pts = []
+            for line in (r2.stdout or "").splitlines():
+                line = line.strip().strip(",")
+                if not line or line == "N/A":
+                    continue
+                try:
+                    pts.append(round(float(line), 6))
+                except ValueError:
+                    continue
+            pts.sort()
+            info["frame_times"] = pts[:60000]
+            info["frame_count"] = len(pts)
+            if len(pts) >= 3:
+                deltas = [pts[i + 1] - pts[i] for i in range(min(len(pts) - 1, 500))]
+                positive = sorted(d for d in deltas if d > 1e-6)
+                if positive:
+                    med = positive[len(positive) // 2]
+                    tol = max(0.002, med * 0.12)
+                    info["vfr"] = any(abs(d - med) > tol for d in positive) or (a_fps > 0 and r_fps > 0 and abs(a_fps - r_fps) > 0.05)
+            if not info["duration"] and pts:
+                info["duration"] = round(pts[-1], 6)
+        except Exception:
+            info["probe_source"] = "ffprobe_error"
+    elif os.path.isfile(ap):
+        info["duration"] = probe_duration(ap)
+    if cache_key:
+        _PROBE_CACHE[cache_key] = dict(info)
+    return info
+
+
+def find_media():
+    pinfo = project_info()
+    pid = pinfo["project_id"]
+    out = []
+    for p in find_mp4s():
+        item = probe_media(p, pid)
+        item["revision"] = pinfo["revision"]
+        out.append(item)
+    return out
 
 
 def probe_duration(path):
@@ -232,7 +391,10 @@ def _scan(names, dirs, depth=3):
             if cur.count(os.sep) - base_depth >= depth:
                 subdirs[:] = []
             for fn in files:
-                if fn.lower().endswith(tuple(names)):
+                low = fn.lower()
+                if ".part." in low or low.endswith(".part.mp4"):
+                    continue
+                if low.endswith(tuple(names)):
                     hits.append(os.path.join(cur, fn))
     hits.sort(key=lambda p: -os.path.getmtime(p))
     return hits
@@ -327,10 +489,13 @@ def notes_load():
     return (d or {}).get("notes", []), rel(NOTES)
 
 
-def notes_save(notes):
+def notes_save(notes, bindings=None):
+    pinfo = project_info()
     data = {"film": TITLE or os.path.basename(ROOT),
             "note": "审片台导出的修改意见。t0/t1 单位秒;t1==t0 表示时间点;"
                     "el 是元素拾取器抓到的画布坐标与外观。给 Agent 读的就是这份文件。",
+            "project_id": pinfo["project_id"], "revision": pinfo["revision"],
+            "bindings": bindings or {"project_id": pinfo["project_id"], "revision": pinfo["revision"]},
             "updated": time.strftime("%Y-%m-%d %H:%M:%S"),
             "notes": notes}
     return atomic_write(NOTES, json.dumps(data, ensure_ascii=False, indent=2))
@@ -567,7 +732,7 @@ class Handler(__import__("http.server", fromlist=["SimpleHTTPRequestHandler"]).S
             if act == "subfiles":
                 return self.j({"ok": True, "files": list_subfiles()})
             if act == "shot":
-                return self.shot(float((q.get("t") or ["0"])[0]))
+                return self.shot(float((q.get("t") or ["0"])[0]), (q.get("media_id") or [""])[0])
             if act == "subs" and method == "GET":
                 data, where = subs_load()
                 return self.j({"ok": True, "data": data, "file": where})
@@ -604,13 +769,14 @@ class Handler(__import__("http.server", fromlist=["SimpleHTTPRequestHandler"]).S
                 if bad:
                     return
                 try:
-                    where = notes_save(body.get("notes") or [])
+                    where = notes_save(body.get("notes") or [], body.get("bindings"))
                 except Exception as e:                  # noqa: BLE001
                     tb = traceback.format_exc()
                     print("[review] 意见保存失败:\n" + tb)
                     return self.j({"ok": False, "error": "%s" % e, "tb": tb[-900:]})
                 print("[review] 意见已落盘 -> %s" % where)
-                return self.j({"ok": True, "file": where, "n": len(body.get("notes") or [])})
+                return self.j({"ok": True, "file": where, "n": len(body.get("notes") or []),
+                               "bindings": body.get("bindings") or {}})
             if act == "job":
                 return self.j(job((q.get("id") or [""])[0]))
             if act == "render" and method == "POST":
@@ -735,20 +901,84 @@ class Handler(__import__("http.server", fromlist=["SimpleHTTPRequestHandler"]).S
 
     # ---- 各 action 的实现 ----
     def meta(self):
-        """影片元信息。音频/成片**探测结果**也在这里给前端(不再硬编码文件名)。"""
+        """影片元信息 + 媒体身份 + 动效能力（V2.3.1 E1）。"""
         audio = find_audio()
+        pinfo = project_info()
+        media = find_media()
         mp4 = primary_mp4()
+        dur = media[0]["duration"] if media else probe_duration(mp4)
+        src_dir = os.path.join(ROOT, "src")
+        html_entry_path = ""
+        for cand in (os.path.join(src_dir, "index.html"), os.path.join(ROOT, "index.html")):
+            if os.path.isfile(cand):
+                html_entry_path = cand
+                break
+        has_film_css = os.path.isfile(os.path.join(src_dir, "film.css"))
+        has_engine_js = os.path.isfile(os.path.join(src_dir, "engine.js"))
+        film_scripts = []
+        for name in ("data.js", "data_girl.js", "engine.js", "kit.js", "kit2.js",
+                     "mathfx.js", "scenes.js", "scenes2.js", "seams.js", "main.js"):
+            if os.path.isfile(os.path.join(src_dir, name)):
+                film_scripts.append(name)
+        film_ui = bool(has_film_css and has_engine_js and "main.js" in film_scripts)
+        seek_candidate = False
+        if html_entry_path:
+            try:
+                blob = open(html_entry_path, encoding="utf-8", errors="replace").read(400000)
+                for name in film_scripts:
+                    try:
+                        blob += open(os.path.join(src_dir, name), encoding="utf-8", errors="replace").read(400000)
+                    except OSError:
+                        pass
+                seek_candidate = bool(re.search(
+                    r"\bwindow\.SEEK\s*=|function\s+SEEK\s*\(|__ab\.seek|artboard-clock|window\.render\s*=",
+                    blob))
+            except OSError:
+                seek_candidate = False
+        project_meta = read_json(os.path.join(ROOT, "project.json"), {}) or {}
+        has_video = bool(media)
+        if has_video and seek_candidate:
+            mode = "mixed"
+        elif has_video:
+            mode = "video"
+        elif seek_candidate:
+            mode = "animation"
+        else:
+            mode = "static"
         return {"ok": True, "root": ROOT, "work": WORK,
-                "title": TITLE or os.path.basename(ROOT) or "未命名",
+                "title": TITLE or pinfo["name"] or "未命名",
+                "project": pinfo,
+                "project_id": pinfo["project_id"],
+                "revision": pinfo["revision"],
+                "mode": mode,
+                "media": media,
+                "html": {
+                    "entry": _url(html_entry_path) if html_entry_path else "",
+                    "entry_rel": rel(html_entry_path) if html_entry_path else "",
+                    "has_index_html": bool(html_entry_path),
+                    "has_film_css": has_film_css,
+                    "has_engine_js": has_engine_js,
+                    "film_ui": film_ui,
+                    "film_scripts": film_scripts if film_ui else [],
+                    "seek_candidate": seek_candidate,
+                    "duration": float(project_meta.get("duration") or 0) if isinstance(project_meta, dict) else 0,
+                    "fps": float(project_meta.get("fps") or FPS) if isinstance(project_meta, dict) else float(FPS),
+                    "width": int(project_meta.get("width") or 1920) if isinstance(project_meta, dict) else 1920,
+                    "height": int(project_meta.get("height") or 1080) if isinstance(project_meta, dict) else 1080,
+                    "sampling": project_meta.get("sampling") if isinstance(project_meta, dict) else None,
+                },
+                "project_meta": project_meta if isinstance(project_meta, dict) else {},
+                "media_id": media[0]["media_id"] if media else "",
                 "fps": FPS,
-                "dur": probe_duration(mp4),
+                "dur": dur,
                 "audio": _url(audio) if audio else "",
                 "audio_name": os.path.basename(audio) if audio else "",
                 "mp4": _url(mp4) if mp4 else "",
                 "mp4_name": os.path.basename(mp4) if mp4 else "",
-                "refs": [_url(p) for p in find_mp4s()],
+                "refs": [m["url"] for m in media],
                 "page": MOUNT + "/" + PAGE,
                 "ffmpeg": bool(ffmpeg_exe()),
+                "ffprobe": ffprobe_exe(),
                 "hint": ("" if audio else "未探测到音频(--audio 可显式指定);"
                          "无水印/无音频不影响逐帧审片")
                         + ("" if mp4 else ";未探测到成片(export/*.mp4),'成片对照'页签将为空")}
@@ -786,9 +1016,16 @@ class Handler(__import__("http.server", fromlist=["SimpleHTTPRequestHandler"]).S
         self.end_headers()
         self.wfile.write(b)
 
-    def shot(self, t):
-        """从成片按时间取一帧(PNG)。ffmpeg 的 `-ss` 放在 `-i` 前:走关键帧快速定位。"""
-        mp4 = primary_mp4()
+    def shot(self, t, media_id=""):
+        """从成片按时间取一帧(PNG)。可选 media_id 严格绑定所选媒体。"""
+        mp4 = ""
+        if media_id:
+            hit = next((m for m in find_media() if m["media_id"] == media_id), None)
+            if not hit:
+                return self.j({"ok": False, "error": "UNKNOWN_MEDIA", "media_id": media_id})
+            mp4 = os.path.join(ROOT, hit["rel"])
+        if not mp4:
+            mp4 = primary_mp4()
         if not mp4:
             return self.j({"ok": False, "error": "NO_MP4",
                            "hint": "没找到成片(export/*.mp4);先用 export.py 出片,"
@@ -893,52 +1130,69 @@ def list_subfiles():
 
 # ─────────────── 裁片段(后台任务) ───────────────
 def start(cfg):
-    """把 [t0,t1] 从成片裁成 mp4。
+    """把 [t0,t1] 从**所选媒体**裁成 mp4（FFmpeg trim，不是重渲染动画）。
 
-    与来源工程的差别:原版是"重新渲染该段"(转调工程自带的 render.py);artboard 版
-    是**从成片裁一段** —— 够用(要的是"把问题片段交出去")且不依赖渲染器。
-    需要"真重渲",直接跑 export.py 全片重导。
+    V2.3.1 7.2：携带 media_id 时严格解析该媒体；切到 B 片后导出必须来自 B 片。
+    输出文件名包含 media_id 短码，避免 A/B 同一时间段的片段互相覆盖。
     """
-    mp4 = primary_mp4()
-    if not mp4:
+    media_id = str(cfg.get("media_id") or "").strip()
+    hit = None
+    if media_id:
+        hit = next((m for m in find_media() if m["media_id"] == media_id), None)
+        if not hit:
+            return {"ok": False, "error": "UNKNOWN_MEDIA", "media_id": media_id,
+                    "hint": "所选媒体不在当前项目媒体清单中"}
+        mp4 = os.path.join(ROOT, hit["rel"])
+    else:
+        mp4 = primary_mp4()
+        if mp4:
+            hit = next((m for m in find_media() if os.path.abspath(os.path.join(ROOT, m["rel"])) == os.path.abspath(mp4)), None)
+    if not mp4 or not os.path.isfile(mp4):
         return {"ok": False, "error": "NO_MP4", "hint": "先有成片(export/*.mp4)才能裁片段"}
     exe = ffmpeg_exe()
     if not exe:
         return {"ok": False, "error": "NO_FFMPEG", "hint": "配置 config.json 的 ffmpeg"}
-    t0 = float(cfg.get("t0", 0))
-    t1 = float(cfg.get("t1", t0 + 5))
-    if t1 <= t0:
-        return {"ok": False, "error": "BAD_RANGE", "hint": "t1 必须大于 t0"}
+    try:
+        t0 = float(cfg.get("t0", 0))
+        t1 = float(cfg.get("t1", t0 + 5))
+    except (TypeError, ValueError):
+        return {"ok": False, "error": "BAD_RANGE", "hint": "t0/t1 必须为数字"}
+    if t1 <= t0 or t0 < 0:
+        return {"ok": False, "error": "BAD_RANGE", "hint": "t1 必须大于 t0 且 t0 >= 0"}
     preset = cfg.get("preset", "veryfast")
     try:
         crf = int(cfg.get("crf", 18))
     except Exception:                                   # noqa: BLE001
         crf = 18
     os.makedirs(SEGS, exist_ok=True)
-    out = os.path.join(SEGS, "seg_%07.2f-%07.2f.mp4" % (t0, t1))
-    # 毫秒时间戳会撞:同一毫秒内点两次「渲染此段」,后一条覆盖前一条,
-    # 先完成的那个把 state 写成 done,前端轮询到的是另一个任务的结果。
+    mid = (hit or {}).get("media_id") or hashlib.sha1(rel(mp4).encode("utf-8")).hexdigest()[:8]
+    out = os.path.join(SEGS, "seg_%s_%07.2f-%07.2f.mp4" % (mid[4:] if mid.startswith("med_") else mid[:8], t0, t1))
     jid = "r" + uuid.uuid4().hex[:8]
-    # 编码口径(来源:hyperframes 的 chunkEncoder,Apache-2.0;此处只取与"能播"相关的两条):
-    #   · `-bf 0` —— 关掉 B 帧。B 帧会让流开头的 DTS 变负,部分浏览器/硬件解码器会卡首帧
-    #     (音频先响、画面不动)。片段是要发出去给人看的,值这点体积代价;
-    #   · `-vf pad=ceil(iw/2)*2:…` —— yuv420p 硬要求偶数尺寸,奇数画布会直接报错。
-    # 锁 GOP(-g/-keyint_min/-sc_threshold 0)只在需要 `-c copy` 拼片时才必要,这里不需要。
     cmd = [exe, "-y", "-v", "error", "-progress", "pipe:1", "-nostats",
            "-ss", "%.3f" % max(0.0, t0), "-to", "%.3f" % t1, "-i", mp4,
            "-c:v", "libx264", "-preset", preset, "-crf", str(crf), "-bf", "0",
            "-pix_fmt", "yuv420p", "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2",
            "-movflags", "+faststart", out]
+    pinfo = project_info()
+    bindings = {
+        "project_id": str(cfg.get("project_id") or pinfo["project_id"]),
+        "revision": cfg.get("revision", pinfo["revision"]),
+        "media_id": (hit or {}).get("media_id", ""),
+        "kind": "trim_current_video",
+    }
     with LOCK:
         JOBS[jid] = {"id": jid, "state": "running", "t0": t0, "t1": t1,
-                     "out": rel(out), "pct": 0.0, "tail": "", "mp4": rel(mp4),
-                     "started": time.time()}
+                     "out": rel(out), "out_url": _url(out), "pct": 0.0, "tail": "", "mp4": rel(mp4),
+                     "media_id": bindings["media_id"], "bindings": bindings,
+                     "kind": "trim_current_video", "started": time.time()}
     p = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                          text=True, encoding="utf-8", errors="replace",
                          creationflags=_NO_WINDOW)
     threading.Thread(target=watch, args=(jid, p, t1 - t0), daemon=True).start()
-    print("[review] 裁片段 %s 的 %.2f–%.2fs -> %s" % (rel(mp4), t0, t1, rel(out)))
-    return {"ok": True, "id": jid, "out": rel(out)}
+    print("[review] 裁片段 %s(%s) 的 %.2f–%.2fs -> %s" % (rel(mp4), bindings["media_id"], t0, t1, rel(out)))
+    return {"ok": True, "id": jid, "out": rel(out), "out_url": _url(out),
+            "media_id": bindings["media_id"], "bindings": bindings,
+            "kind": "trim_current_video", "source": rel(mp4)}
 
 
 def watch(jid, proc, span):
@@ -991,7 +1245,9 @@ def job(jid):
     if not j:
         return {"ok": False, "error": "no such job"}
     return {"ok": True, "state": j["state"], "pct": round(j.get("pct", 0), 1),
-            "out": j["out"], "tail": j.get("tail", "")}
+            "out": j["out"], "out_url": j.get("out_url", ""), "tail": j.get("tail", ""),
+            "media_id": j.get("media_id", ""), "bindings": j.get("bindings", {}),
+            "kind": j.get("kind", "")}
 
 
 # ─────────────── 入口 ───────────────

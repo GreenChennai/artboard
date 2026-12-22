@@ -12,7 +12,7 @@
 
 1. **只写内联样式**:每个元素必须带 `style` 属性;禁止 `<style>` 标签、外部 CSS、`class`、`id`。
 2. **禁脚本与表单**:`<script>`、`<iframe>`、`<form>`、事件属性一律不写(编辑器直接剥离)。
-3. **用 `<section>` 做容器**:公众号对 `<div>` 支持不稳,主流排版引擎(doocs/md、mdnice、135editor)统一用 `<section>` 包裹。
+3. **用 `<section>` 做容器**:公众号对 `<div>` 支持不稳,主流排版引擎(doocs/md、mdnice)统一用 `<section>` 包裹。
 4. **标签白名单**:`section/p/h1-h6/span/strong/em/del/br/hr/img/a/table/thead/tbody/tr/th/td/ul/ol/li/blockquote/code/figure/figcaption`。白名单之外的标签一律不用。
 5. **图片**:必须 `max-width:100%;display:block;`,居中用外层 `text-align:center`(公众号不支持 `margin:auto` 在部分场景的居中);图片仅支持公众号素材库/已上传图床的外链,本地路径无效。
 6. **颜色写法**:用十六进制 `#333333`;`color-mix()/hsl(var())` 等新语法会被忽略。

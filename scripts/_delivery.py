@@ -13,6 +13,241 @@ import zipfile
 from _runtime import discover, tool
 
 FORMATS = ('PNG','JPG','GIF','MP4','SVG','AI','PDF','EPS','PPTX')
+SAMPLING_POLICIES = (None,'loop','hold')
+
+
+def frame_count(duration, fps, sampling=None):
+    """跨接口采样与帧数取整契约（export.py / 审片时间轴 / 后续 render_video_seek 共用）。
+
+    - sampling=None(旧采样): 帧数 = ceil(duration*fps)，与 Kiln 旧采样实测一致(至少 1 帧)；
+    - sampling='loop'/'hold': 在秒域按半帧边界取整(round-half-up)，与 Kiln 015/016
+      的确定性寻址语义一致，避免 0.58*25 的浮点误差。
+    """
+    if sampling not in SAMPLING_POLICIES:
+        raise ValueError('BAD_TIMING')
+    if (isinstance(duration,bool) or isinstance(fps,bool)
+            or not (math.isfinite(duration) and duration > 0
+                    and math.isfinite(fps) and fps > 0)
+            or duration*fps > 10000000):
+        raise ValueError('BAD_TIMING')
+    if sampling is None:
+        return max(1, math.ceil(duration*fps))
+    whole = math.floor(duration*fps)
+    return max(1, whole + (1 if duration >= (whole + .5)/fps else 0))
+
+
+def sample_times(duration, fps, sampling=None):
+    """与 frame_count 配套的采样时刻表（hold 的末帧落在 duration）。"""
+    count = frame_count(duration, fps, sampling)
+    return [duration if sampling == 'hold' and count > 1 and i == count - 1 else i/fps
+            for i in range(count)]
+
+
+WARNING_KINDS = ('asset_missing','font','dom','layout','timing','degraded','engine','other')
+
+
+def classify_warning(text):
+    """把引擎/浏览器告警归类成稳定 warnings_by_kind 维度。"""
+    raw = str(text or '')
+    low = raw.lower()
+    if raw.startswith('静态资源 404') or 'asset_missing' in low or 'missing image' in low:
+        return 'asset_missing'
+    if 'font' in low or '字体' in raw or '字形' in raw or 'glyph' in low:
+        return 'font'
+    if 'vb_layout' in low or 'layout' in low or 'overflow' in low or '溢出' in raw:
+        return 'layout'
+    if 'domwarn' in low or 'webcodecs' in low or 'browser' in low or '浏览器' in raw:
+        return 'dom'
+    if '帧' in raw or 'timing' in low or 'duration' in low or 'fps' in low or '耗时' in raw:
+        return 'timing'
+    if 'degrad' in low or '回退' in raw or 'fallback' in low:
+        return 'degraded'
+    if 'engine' in low or 'kiln' in low:
+        return 'engine'
+    return 'other'
+
+
+def _as_count(value):
+    try:
+        number = int(value)
+    except (TypeError, ValueError):
+        return None
+    return number if number >= 0 else None
+
+
+def normalize_engine_warnings(report, notes=()):
+    """归一化引擎报告与 stderr 告警，返回 (warnings, warnings_by_kind, count)。
+
+    Kiln 的 `warnings` 可能是计数(int)、字符串列表或字典；`warnings_by_kind` 可为字典。
+    所有细节都写入 Artboard 结果，不允许静默忽略。
+    """
+    warnings = []
+    by_kind = {}
+
+    def add(text, kind=None):
+        text = str(text).strip()
+        if not text:
+            return
+        if text not in warnings:
+            warnings.append(text[:600])
+        key = kind if isinstance(kind, str) and kind else classify_warning(text)
+        by_kind[key] = by_kind.get(key, 0) + 1
+
+    for note in notes or ():
+        if isinstance(note, dict):
+            add(note.get('message') or note.get('kind') or json.dumps(note, ensure_ascii=False),
+                note.get('kind') if isinstance(note.get('kind'), str) else None)
+        else:
+            add(note)
+
+    raw = report.get('warnings') if isinstance(report, dict) else None
+    count = 0
+    if isinstance(raw, bool):
+        count = int(raw)
+    elif isinstance(raw, int):
+        count = max(0, raw)
+    elif isinstance(raw, list):
+        count = len(raw)
+        for item in raw:
+            if isinstance(item, dict):
+                add(item.get('message') or item.get('kind') or json.dumps(item, ensure_ascii=False),
+                    item.get('kind') if isinstance(item.get('kind'), str) else None)
+            else:
+                add(item)
+    elif isinstance(raw, dict):
+        for key, value in raw.items():
+            number = _as_count(value)
+            if number:
+                by_kind[str(key)] = by_kind.get(str(key), 0) + number
+                count += number
+    elif isinstance(raw, str) and raw.strip():
+        add(raw)
+
+    wbk = report.get('warnings_by_kind') if isinstance(report, dict) else None
+    if isinstance(wbk, dict):
+        for key, value in wbk.items():
+            number = _as_count(value)
+            if number:
+                by_kind[str(key)] = by_kind.get(str(key), 0) + number
+                count = max(count, sum(by_kind.values()))
+    # 引擎只给计数而无明细时仍要保留可核对的总数维度
+    detailed = sum(by_kind.values())
+    if count > detailed:
+        by_kind['engine_warning'] = by_kind.get('engine_warning', 0) + (count - detailed)
+    count = max(count, detailed)
+    return warnings, by_kind, count
+
+
+def cross_check_report(report, info, fmt, *, expected_width=None, expected_height=None):
+    """逐格式核对引擎报告的 ok/pass/degraded/warnings/engine/encoder/pix_fmt 与实测文件。
+
+    返回 consistent/blocking/mismatches 及归一化后的 degraded/engine/encoder/pix_fmt。
+    仅当报告声明字段存在时比较，缺失的旧引擎字段不误报，但已声明的字段必须与探测一致。
+    """
+    blocking = []
+    mismatches = []
+
+    def bad(code, detail=None):
+        if code not in blocking:
+            blocking.append(code)
+        mismatches.append({'code': code, 'detail': detail or {}})
+
+    r = report if isinstance(report, dict) else {}
+    if 'ok' in r and r.get('ok') is not True:
+        bad('ENGINE_REPORT_NOT_OK', {'reported': r.get('ok')})
+    if 'format' in r and str(r.get('format') or '').upper() != str(fmt).upper():
+        bad('REPORT_FORMAT_MISMATCH', {'reported': r.get('format'), 'actual': fmt})
+    if 'pass' in r and r.get('pass') is not True:
+        bad('ENGINE_REPORTED_FAIL', {'reported': r.get('pass')})
+    raw_degraded = r.get('degraded')
+    if isinstance(raw_degraded, str):
+        degraded = raw_degraded.strip().lower() not in ('', '0', 'false', 'no', 'none')
+    else:
+        degraded = bool(raw_degraded)
+    if degraded:
+        bad('ENGINE_REPORTED_DEGRADED', {'reported': raw_degraded})
+    engine = r.get('engine')
+    if engine is not None and (not isinstance(engine, str) or not engine.strip()):
+        bad('ENGINE_REPORT_INVALID', {'reported': engine})
+
+    raster = fmt in ('PNG', 'JPG', 'GIF', 'MP4')
+    if raster:
+        for key, actual in (('width', info.get('width')), ('height', info.get('height'))):
+            if key in r and r.get(key) is not None:
+                try:
+                    reported = float(r.get(key))
+                except (TypeError, ValueError):
+                    reported = None
+                if reported is None or actual is None or abs(reported - float(actual)) > 0.5:
+                    bad('REPORT_DIMENSION_MISMATCH',
+                        {'field': key, 'reported': r.get(key), 'actual': actual})
+    elif fmt in ('PDF', 'SVG', 'AI'):
+        for key, expected in (('width', expected_width), ('height', expected_height)):
+            if key in r and r.get(key) is not None and expected:
+                try:
+                    reported = float(r.get(key))
+                except (TypeError, ValueError):
+                    reported = None
+                if reported is None or abs(reported - float(expected)) > 1.01:
+                    bad('REPORT_DIMENSION_MISMATCH',
+                        {'field': key, 'reported': r.get(key), 'expected': expected})
+
+    if 'frames' in r and r.get('frames') is not None:
+        reported_frames = _as_count(r.get('frames'))
+        if reported_frames is None or reported_frames != info.get('frames'):
+            bad('REPORT_FRAMES_MISMATCH',
+                {'reported': r.get('frames'), 'actual': info.get('frames')})
+    if 'pages' in r and r.get('pages') is not None:
+        reported_pages = _as_count(r.get('pages'))
+        if reported_pages is None or reported_pages != info.get('pages', 1):
+            bad('REPORT_PAGES_MISMATCH',
+                {'reported': r.get('pages'), 'actual': info.get('pages')})
+    if 'bytes' in r and r.get('bytes') is not None:
+        reported_bytes = _as_count(r.get('bytes'))
+        actual_bytes = info.get('bytes')
+        if reported_bytes is None or (actual_bytes is not None and reported_bytes != actual_bytes):
+            bad('REPORT_BYTES_MISMATCH',
+                {'reported': r.get('bytes'), 'actual': actual_bytes})
+
+    actual_pix = str(info.get('pix_fmt') or info.get('mode') or '')
+    reported_pix = r.get('pix_fmt') or r.get('pixel_format') or ''
+    if reported_pix and actual_pix:
+        norm = lambda value: str(value).strip().lower().replace('-', '_')
+        if norm(reported_pix) != norm(actual_pix):
+            bad('PIX_FMT_MISMATCH', {'reported': reported_pix, 'actual': actual_pix})
+
+    encoder = r.get('encoder')
+    if fmt == 'MP4' and encoder:
+        enc = str(encoder).lower()
+        codec = str(info.get('codec') or '').lower()
+        tag = str(info.get('encoder_tag') or '').lower()
+        family = None
+        if any(token in enc for token in ('x264', 'h264', '264', 'nvenc', 'amf', 'qsv')):
+            family = 'h264'
+        elif 'vp9' in enc:
+            family = 'vp9'
+        elif 'av1' in enc or 'svt' in enc or 'rav1e' in enc:
+            family = 'av1'
+        elif 'mpeg4' in enc:
+            family = 'mpeg4'
+        if family and codec and codec != family:
+            bad('ENCODER_MISMATCH', {'reported': encoder, 'actual_codec': codec})
+        elif any(token in enc for token in ('nvenc', 'amf', 'qsv')) and tag and 'x264' in tag:
+            bad('ENCODER_MISMATCH', {'reported': encoder, 'actual_encoder': tag})
+
+    if ('warnings_by_kind' in r and r.get('warnings_by_kind') is not None
+            and not isinstance(r.get('warnings_by_kind'), dict)):
+        bad('REPORT_WARNINGS_INVALID', {'type': type(r.get('warnings_by_kind')).__name__})
+
+    return {
+        'consistent': not blocking,
+        'blocking': blocking,
+        'mismatches': mismatches,
+        'degraded': degraded,
+        'engine': engine.strip() if isinstance(engine, str) else '',
+        'encoder': str(encoder) if encoder else '',
+        'pix_fmt': str(reported_pix or actual_pix or ''),
+    }
 
 
 def install_exporter(project_dir, update=False):
@@ -120,8 +355,16 @@ def video_info(path):
     stream = next(x for x in meta['streams'] if x['codec_type']=='video')
     if 'mp4' not in meta['format']['format_name'] or int(stream['nb_read_frames']) < 1:
         raise ValueError('MP4_INVALID')
+    tags = {}
+    for source in (stream.get('tags') or {}, (meta.get('format') or {}).get('tags') or {}):
+        if isinstance(source, dict):
+            for key, value in source.items():
+                tags.setdefault(str(key).lower(), str(value))
     return dict(width=stream['width'],height=stream['height'],frames=int(stream['nb_read_frames']),
-                duration=float(stream.get('duration',meta['format']['duration'])),audio=any(s['codec_type']=='audio' for s in meta['streams']))
+                duration=float(stream.get('duration',meta['format']['duration'])),
+                audio=any(s['codec_type']=='audio' for s in meta['streams']),
+                codec=str(stream.get('codec_name') or ''),pix_fmt=str(stream.get('pix_fmt') or ''),
+                encoder_tag=tags.get('encoder',''),format_name=str(meta['format'].get('format_name') or ''))
 
 
 def _xml(raw):
@@ -143,6 +386,10 @@ def validate_output(path, fmt, width, height, scale, page_index=0):
                 raise ValueError('ENCODING_MISMATCH')
             w,h = im.size
             result['frames'] = im.n_frames if fmt=='GIF' else 1
+            result['mode'] = im.mode
+            result['pix_fmt'] = im.mode
+            result['alpha'] = bool('A' in im.getbands() or 'transparency' in im.info
+                                   or im.mode in ('RGBA','LA','PA','La'))
             total = 0
             for i in range(result['frames']):
                 im.seek(i); im.load()

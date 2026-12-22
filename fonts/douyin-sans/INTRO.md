@@ -3,10 +3,12 @@
 | 属性 | 值 |
 |---|---|
 | 字体文件 | DouyinSansBold.ttf |
-| 字重/变体 | Bold 单字重(仅此一重) |
+| 字重/变体 | 名义 Bold 单字重，**实测 OS/2 usWeightClass=400**（仅此一重） |
 | 分类 | 标题冲击 |
 | 气质关键词 | 抖音,短视频,醒目,年轻 |
 | 协议/来源 | SIL OFL 1.1 · github.com/bytedance/fonts |
+
+> ⚠️ **元信息提示（实测 fontTools 4.68）**：文件名与子族名带 Bold，但 `OS/2.usWeightClass = 400`（内族名 `DouyinSans` / `抖音美好体`）。CSS 必须写 `font-weight: 400` 并在根容器设 `font-synthesis: none`；写 700 会触发浏览器伪粗体，字形发厚糊边。`title_forge.py --font douyin-sans` 按真实轮廓取字，不受影响。
 
 ## 气质描述
 字节跳动开源的醒目粗黑,短视频封面辨识度高。字库补全版见 nano-tik-baz-hei。

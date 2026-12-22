@@ -5,13 +5,32 @@ from pathlib import Path
 import sys
 import tempfile
 import time
+import urllib.parse
 
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if getattr(sys, 'frozen', False):
     SKILL_DIR = next((str(p) for p in Path(sys.executable).parents
                       if (p / 'config.example.json').is_file() and (p / 'SKILL.md').is_file()), '')
 CONFIG_PATH = os.path.join(SKILL_DIR, 'config.json')
+_ENV_CONFIG_OVERRIDE = os.environ.get('ARTBOARD_CONFIG_PATH', '').strip()
+if _ENV_CONFIG_OVERRIDE:
+    CONFIG_PATH = os.path.abspath(os.path.expanduser(_ENV_CONFIG_OVERRIDE))
 WORKSPACE = os.path.dirname(os.path.dirname(os.path.dirname(SKILL_DIR)))
+
+
+def valid_http_url(value: str) -> bool:
+    """仅接受 http:// 或 https:// 且含主机名的单行 URL。"""
+    try:
+        text = str(value or '').strip()
+    except Exception:
+        return False
+    if not text or any(ch.isspace() for ch in text):
+        return False
+    try:
+        parsed = urllib.parse.urlparse(text)
+    except ValueError:
+        return False
+    return parsed.scheme.lower() in ('http', 'https') and bool(parsed.netloc)
 
 
 def near_workspace(name: str) -> str:
@@ -34,6 +53,13 @@ ENV_MAP = {
     "vqa_path": "ARTBOARD_VQA",
     "ocr_path": "ARTBOARD_OCR",
     "arachne_cli": "ARTBOARD_ARACHNE_CLI",
+    "omnisvg_enabled": "ARTBOARD_OMNISVG_ENABLED",
+    "omnisvg_mode": "ARTBOARD_OMNISVG_MODE",
+    "omnisvg_repo_dir": "ARTBOARD_OMNISVG_REPO",
+    "omnisvg_weight_path": "ARTBOARD_OMNISVG_WEIGHTS",
+    "omnisvg_python": "ARTBOARD_OMNISVG_PYTHON",
+    "omnisvg_model_size": "ARTBOARD_OMNISVG_SIZE",
+    "omnisvg_endpoint": "ARTBOARD_OMNISVG_ENDPOINT",
 }
 FIELDS = {
     'studio_dir': ('工作目录', 'dir'), 'kiln_cli_exe': ('Kiln', 'file'),
@@ -45,10 +71,20 @@ FIELDS = {
     'bridge_token_ttl': ('会话秒数', 'int'), 'pexels_key': ('Pexels Key', 'secret'),
     'pixabay_key': ('Pixabay Key', 'secret'), 'huaban_cookie': ('花瓣 Cookie', 'secret'),
     'iconfont_cookie': ('Iconfont Cookie', 'secret'), 'pinterest_cookie': ('Pinterest Cookie', 'secret'),
+    'omnisvg_enabled': ('启用 OmniSVG', 'bool'),
+    'omnisvg_mode': ('OmniSVG 运行模式', 'omnisvg_mode'),
+    'omnisvg_repo_dir': ('OmniSVG 仓库目录', 'dir'),
+    'omnisvg_weight_path': ('OmniSVG 权重目录', 'dir'),
+    'omnisvg_python': ('OmniSVG Python', 'file'),
+    'omnisvg_model_size': ('OmniSVG 模型规格', 'omnisvg_size'),
+    'omnisvg_endpoint': ('OmniSVG 远端端点', 'url'),
 }
+OMNISVG_FIELDS = ('omnisvg_enabled', 'omnisvg_mode', 'omnisvg_repo_dir', 'omnisvg_weight_path',
+                  'omnisvg_python', 'omnisvg_model_size', 'omnisvg_endpoint')
 DEFAULTS = {'vision_mode': 'auto', 'bridge_port': 0, 'bridge_token_ttl': 900,
-            'proxy_enabled': False, 'mcp_enabled': False}
-_cache = _bad_config = None
+            'proxy_enabled': False, 'mcp_enabled': False,
+            'omnisvg_enabled': False, 'omnisvg_mode': 'local', 'omnisvg_model_size': '4B'}
+_cache = _bad_config = _cache_path = None
 
 
 def _unique(pairs):
@@ -60,9 +96,19 @@ def _unique(pairs):
     return out
 
 
+def effective_config_path(path=None):
+    """显式路径 > ARTBOARD_CONFIG_PATH 环境隔离 > 模块 CONFIG_PATH。"""
+    if path:
+        return str(path)
+    override = os.environ.get('ARTBOARD_CONFIG_PATH', '').strip()
+    if override:
+        return os.path.abspath(os.path.expanduser(override))
+    return CONFIG_PATH
+
+
 def read_config(path=None):
     try:
-        data = json.loads(Path(path or CONFIG_PATH).read_text(encoding='utf-8-sig'), object_pairs_hook=_unique)
+        data = json.loads(Path(effective_config_path(path)).read_text(encoding='utf-8-sig'), object_pairs_hook=_unique)
     except FileNotFoundError:
         return {}
     if not isinstance(data, dict):
@@ -71,10 +117,12 @@ def read_config(path=None):
 
 
 def _load():
-    global _cache, _bad_config
-    if _cache is None:
+    global _cache, _bad_config, _cache_path
+    eff = effective_config_path()
+    if _cache is None or _cache_path != eff:
+        _cache_path = eff
         try:
-            _cache = read_config()
+            _cache = read_config(eff)
         except (OSError, ValueError) as e:
             _cache = {}
             _bad_config = f'第 {e.lineno} 行第 {e.colno} 列' if isinstance(e, json.JSONDecodeError) else type(e).__name__
@@ -141,6 +189,12 @@ def parse_updates(text: str) -> dict:
             raise ValueError(f'{k} 需要单行文本')
         elif kind == 'mode' and v not in ('auto', 'local'):
             raise ValueError('vision_mode 应为 auto 或 local')
+        elif kind == 'omnisvg_mode' and v not in ('local', 'endpoint'):
+            raise ValueError('omnisvg_mode 应为 local 或 endpoint')
+        elif kind == 'omnisvg_size' and v not in ('4B', '8B'):
+            raise ValueError('omnisvg_model_size 应为 4B 或 8B')
+        elif kind == 'url' and v and not valid_http_url(v):
+            raise ValueError(f'{k} 应为 http:// 或 https:// 开头的 URL')
         elif kind in ('file', 'dir') and v:
             path = Path(v).expanduser()
             if not path.is_absolute() or not (path.is_file() if kind == 'file' else path.is_dir()):
@@ -151,8 +205,8 @@ def parse_updates(text: str) -> dict:
 
 
 def write_config(data: dict, path: str = '') -> str:
-    global _cache, _bad_config
-    target = Path(path or CONFIG_PATH).absolute()
+    global _cache, _bad_config, _cache_path
+    target = Path(effective_config_path(path or None)).absolute()
     target.parent.mkdir(parents=True, exist_ok=True)
     lock = target.with_suffix(target.suffix + '.lock')
     deadline = time.monotonic() + 3

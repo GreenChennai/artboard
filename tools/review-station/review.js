@@ -37,6 +37,14 @@
   };
   var DUR = 211.913;
 
+  /* V2.3.1 E1/R3：非 film 播放源（review_adapter.js）注入的钩子。
+   * film 模式下为 null，所有分支保持原逻辑零侵入。 */
+  function adapter() { return window.__RV_ADAPTER__ || null; }
+  function bindInfo() {
+    var ad = adapter();
+    return (ad && typeof ad.bindings === "function") ? ad.bindings() : null;
+  }
+
   var S = {
     t: 0, playing: false, speed: 1, loop: false,
     last: 0, raf: 0, ms: 0, errs: [],
@@ -470,8 +478,14 @@
   function paintSubBar() {
     var bar = $("rv-subbar");
     if (!bar) return;
-    if (!SUB.on || !SUB.lines.length) {
-      bar.innerHTML = '<div id="rv-subbar-empty">字幕（点「字幕」页开启）</div>';
+    var offs = !SUB.on || !SUB.lines.length;
+    bar.classList.toggle("rv-offs", offs);
+    if (!SUB.on) {
+      bar.innerHTML = '<div id="rv-subbar-empty">字幕已关闭（点「字幕」页开启）</div>';
+      return;
+    }
+    if (!SUB.lines.length) {
+      bar.innerHTML = '<div id="rv-subbar-empty">字幕轨：暂无字幕（点「字幕」页导入或新建）</div>';
       return;
     }
     var h = ['<div id="rv-subbar-empty" hidden></div>'];
@@ -497,7 +511,7 @@
     var box = $("sb-list");
     if (!box) return;
     if (!SUB.lines.length) {
-      box.innerHTML = '<div class="rv-dim" style="padding:8px">没有字幕。点「重置」从影片歌词导入。</div>';
+      box.innerHTML = '<div class="rv-dim" style="padding:8px">没有字幕。点「＋ 新字幕」在当前位置新建，或点「导入」载入 .srt / .vtt / .ass。</div>';
       return;
     }
     var cur = subAt(S.t);
@@ -679,7 +693,13 @@
 
   /* ---------- 存取 ---------- */
   function subsData() {
-    return { film: "world.execute(me);", style: SUB.st, lines: SUB.lines };
+    var d = { film: "world.execute(me);", style: SUB.st, lines: SUB.lines };
+    var b = bindInfo();
+    if (b) {
+      d.bindings = b; d.project_id = b.project_id; d.revision = b.revision;
+      d.media_id = b.media_id; d.source = b.source;
+    }
+    return d;
   }
   /* ────────────── 字幕的保存语义（2026-10-07 改） ──────────────
    * 之前是"每次改动都自动写 字幕轨.json"，用户看不出"到底存没存"。
@@ -729,7 +749,7 @@
     SUB.saving = true;
     var name = subTargetName();
     /* ① 写出真正的字幕文件（按片长裁剪）② 顺带更新页面工作态存档 */
-    api("review_server.py?action=srt", {
+    var p1 = api("review_server.py?action=srt", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ srt: subsSrt(), dur: DUR, name: name })
     }).then(function (r) {
@@ -749,13 +769,16 @@
       }
       paintSaveState();
       subFileOptions();
+      return r;
     });
-    api("../tools/review_server.py?action=subs", {
+    var p2 = api("../tools/review_server.py?action=subs", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify(subsData())
     }).then(function (r) {
       if (!r.ok && !r.queued) { /* 工作态存档失败不打扰用户，字幕文件才是正事 */ }
+      return r;
     });
+    return Promise.all([p1, p2]).then(function (rs) { return rs[0]; });
   }
   function loadSubs() {
     return api("../tools/review_server.py?action=subs").then(function (r) {
@@ -769,9 +792,11 @@
        * <select>，给它设 textContent 会把它内部所有 <option> 全部清空，
        * 下拉就变成一个只有文字的空壳（切文件当然没反应）。 */
       if ($("sb-fileinfo")) {
+        var adp0 = adapter();
         $("sb-fileinfo").textContent = r.ok
-          ? (r.file + "（" + SUB.lines.length + " 段）" + (r.data && r.data.lines && r.data.lines.length ? "" : " · 尚无存档，用的是影片歌词"))
-          : "读不到存档，用的是影片歌词";
+          ? (r.file + "（" + SUB.lines.length + " 段）" + (r.data && r.data.lines && r.data.lines.length ? "" :
+              (adp0 ? " · 尚无字幕：点「导入」或「＋ 新字幕」新建" : " · 尚无存档，用的是影片歌词")))
+          : (adp0 ? "读不到字幕存档，可点「导入」载入 .srt/.vtt/.ass" : "读不到存档，用的是影片歌词");
       }
       /* 内置轨的快照要跟着更新，否则列表里一直显示 0 段 */
       if (SUB.cur === "film") {
@@ -821,14 +846,27 @@
   }
   function saveNotes() {
     try { localStorage.setItem("rv-notes", JSON.stringify(NOTES)); } catch (e) {}
-    api("../tools/review_server.py?action=notes", {
+    var b = bindInfo();
+    if (b) {
+      for (var i = 0; i < NOTES.length; i++) {
+        var nn = NOTES[i];
+        if (nn.project_id == null) nn.project_id = b.project_id;
+        if (nn.revision == null) nn.revision = b.revision;
+        if (!nn.media_id) nn.media_id = b.media_id;
+        if (!nn.source) nn.source = b.source;
+      }
+    }
+    var payload = { notes: NOTES };
+    if (b) { payload.bindings = b; payload.project_id = b.project_id; payload.revision = b.revision; payload.media_id = b.media_id; }
+    return api("../tools/review_server.py?action=notes", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ notes: NOTES })
+      body: JSON.stringify(payload)
     }).then(function (r) {
       var f = $("mk-file");
       if (f) f.textContent = saveMsg(r, r.file,
         "（已存 " + (r.n == null ? NOTES.length : r.n) + " 条）");
       if (r.ok) { paintMarks(); buildMarkBars(); }
+      return r;
     });
   }
   function loadNotes() {
@@ -849,13 +887,20 @@
     });
   }
   function addNote(t0, t1, note, fix, el, tag) {
-    NOTES.push({ id: noteId(), t0: +t0.toFixed(3), t1: +t1.toFixed(3),
+    var item = { id: noteId(), t0: +t0.toFixed(3), t1: +t1.toFixed(3),
                  tag: tag || "画面", note: note || "", fix: fix || "",
-                 el: el || null, at: Date.now() });
+                 el: el || null, at: Date.now() };
+    var b = bindInfo();
+    if (b) {
+      item.project_id = b.project_id; item.revision = b.revision;
+      item.media_id = b.media_id; item.source = b.source; item.bindings = b;
+    }
+    NOTES.push(item);
     /* 乐观重绘：先把条目画出来再去存 —— 否则保存一失败，界面就"丢"了这条 */
     paintMarks();
     buildMarkBars();
     saveNotes();
+    return item;
   }
 
   /* 时间轴上的标记：三角（点）+ 半透明条（区间） */
@@ -957,7 +1002,7 @@
       if (c.audioOn != null) S.audioOn = !!c.audioOn;
       if (c.loop != null) { S.loop = !!c.loop; $("btn-loop").classList.toggle("rv-on", S.loop); }
       if (c.speed) { S.speed = c.speed; $("sel-speed").value = String(c.speed); }
-      if (c.fps) setFps(c.fps);   /* 输出帧率锁（60/30/120/custom）*/
+      if (c.fps && !adapter()) setFps(c.fps);   /* 输出帧率锁（60/30/120/custom）；非 film 源锁真实 fps */
       if (c.scale) { S.scale = c.scale; if ($("sel-scale")) $("sel-scale").value = c.scale; }
       if (c.pf) {
         if (c.pf.mode && $("pf-mode")) $("pf-mode").value = c.pf.mode;
@@ -1088,6 +1133,30 @@
     paint();
   }
 
+  /* V2.3.1 E1/R3：源切换时更新片长/帧率（非 film 源由 review_adapter 调用）。
+   * 同步 DUR / S.fps / 轨道窗口 / 时间轴刻度 / 字幕与配置读数，不重置字幕与意见。 */
+  function retime(dur, fps) {
+    DUR = Math.max(0.001, Number(dur) || DUR);
+    if (fps) {
+      S.fps = Math.max(1, Math.min(240, Math.round(Number(fps) || S.fps)));
+      ["sel-fps", "pf-fps"].forEach(function (id) {
+        var sel = $(id);
+        if (sel) sel.value = String([30, 60, 120].indexOf(S.fps) >= 0 ? S.fps : "custom");
+      });
+      var inp = $("in-fps");
+      if (inp) inp.value = S.fps;
+    }
+    VIEW.t0 = 0; VIEW.t1 = DUR;
+    $("t-dur").textContent = fmt(DUR);
+    try { buildBar(); buildMarkBars(); paintSubBar(); paintPan(); } catch (e) {}
+    try { refreshCmd(); } catch (e) {}
+    try { paint(); paintSaveState(); subFileInfo(); } catch (e) {}
+    var adp = adapter();
+    if (adp && typeof adp.resText === "function") {
+      $("chip-res").textContent = adp.resText();
+    }
+  }
+
   function applyLOD(kind) {
     var En = window.ENG;
     if (!En) return;
@@ -1132,6 +1201,13 @@
 
   function audioFollow(force) {
     if (!au) return;
+    var adp = adapter();
+    if (adp && typeof adp.ownsAudio === "function" && adp.ownsAudio()) {
+      if (!au.paused) { try { au.pause(); } catch (e) {} }
+      S.drift = 0;
+      return;
+    }
+    if (!au.getAttribute("src") && !au.currentSrc) { S.drift = 0; return; }
     if (!S.audioOn) {
       if (!au.paused) au.pause();
       return;
@@ -1172,8 +1248,9 @@
   /* ─────────────── 缩放：把 1920×1080 的舞台装进视口 ─────────────── */
   function fit() {
     var vp = $("rv-viewport"), sc = $("rv-scaler");
+    var sw = sc.offsetWidth || 1920, sh = sc.offsetHeight || 1080;
     var k = S.scale === "fit"
-      ? Math.min(vp.clientWidth / 1920, vp.clientHeight / 1080)
+      ? Math.min(vp.clientWidth / sw, vp.clientHeight / sh)
       : parseFloat(S.scale);
     sc.style.transform = "scale(" + k + ")";
   }
@@ -1287,12 +1364,18 @@
     autoTune(S.ms);
     PERF.drawn++;
     S.t = Math.max(0, Math.min(DUR - 1e-4, t));
+    var M = window.__RV_MODES__;
+    if (M && M.state && M.state.mode !== "static" && M.state.mode !== "unavailable") {
+      M.state.t = S.t; M.state.duration = DUR; M.state.fps = S.fps;
+    }
     paint();
   }
 
   /* 暂停/导出/成片一律全量 —— 审片看到的那一帧必须是完整的 */
   function drawFull(t) {
-    var E = window.ENG, a = E.ADEC, r = E.AREUSE;
+    var E = window.ENG;
+    if (!E) { draw(t); return; }
+    var a = E.ADEC, r = E.AREUSE;
     E.ADEC = 1; E.AREUSE = 0;
     draw(t);
     E.ADEC = a; E.AREUSE = r;
@@ -1305,8 +1388,10 @@
 
   function paint() {
     $("t-cur").textContent = fmt(S.t);
-    $("t-frame").textContent = "  f" + Math.round(S.t * S.fps) + " / " +
-      Math.round(DUR * S.fps) + "  @" + S.fps + "fps";
+    var adp = adapter();
+    var finfo = (adp && typeof adp.frameInfo === "function") ? adp.frameInfo(S.t) : "";
+    $("t-frame").textContent = finfo ? ("  " + finfo) : ("  f" + Math.round(S.t * S.fps) + " / " +
+      Math.round(DUR * S.fps) + "  @" + S.fps + "fps");
     var p = S.t / DUR;
     $("rv-bar-fill").style.left = "0%";
     $("rv-bar-fill").style.width = Math.max(0, Math.min(100, posOf(S.t))) + "%";
@@ -1316,13 +1401,19 @@
     $("chip-perf").textContent = "🔒" + S.fps + " · " + PERF.avg.toFixed(1) +
       "ms · " + S.lod;
     var mv = curMove();
-    $("chip-sec").textContent = mv ? (mv.id + " " + mv.name + " · " + mv.note) : "—";
-    $("chip-lyric").textContent = curLyric() ? curLyric().s : "（无歌词）";
+    if (adp && typeof adp.describe === "function") {
+      var dsc = adp.describe(S.t) || {};
+      $("chip-sec").textContent = dsc.source || "—";
+      $("chip-lyric").textContent = dsc.lyric || "（无字幕）";
+    } else {
+      $("chip-sec").textContent = mv ? (mv.id + " " + mv.name + " · " + mv.note) : "—";
+      $("chip-lyric").textContent = curLyric() ? curLyric().s : "（无歌词）";
+    }
     paintAudio();
     highlight();
     /* 全屏浮层条（同一份读数，不另起状态） */
     $("fs-time").textContent = fmt(S.t) + " / " + fmt(DUR) +
-      "   f" + Math.round(S.t * S.fps) + "  @" + S.fps + "fps";
+      (finfo ? "   " + finfo : "   f" + Math.round(S.t * S.fps) + "  @" + S.fps + "fps");
     $("fs-fill").style.width = Math.max(0, Math.min(100, posOf(S.t))) + "%";
     $("fs-head").style.left = Math.max(0, Math.min(100, posOf(S.t))) + "%";
     $("fs-play").textContent = S.playing ? "⏸" : "▶";
@@ -1345,6 +1436,26 @@
   /* ─────────────── 播放循环 ─────────────── */
   function tick(now) {
     if (!S.playing) return;
+    var adp = adapter();
+    if (adp && typeof adp.clockTime === "function") {
+      var ct = adp.clockTime();
+      if (ct != null) {
+        if (typeof adp.isEnded === "function" && adp.isEnded()) {
+          if (S.loop && typeof adp.restart === "function") {
+            adp.restart(); draw(0);
+          } else {
+            S.t = DUR - 1e-4;
+            setPlay(false);
+            return;
+          }
+        } else {
+          draw(ct);
+        }
+        audioFollow(false);
+        S.raf = requestAnimationFrame(tick);
+        return;
+      }
+    }
     var dt = (now - S.last) / 1000;
     S.last = now;
     var budget = 1000 / S.fps;
@@ -1367,13 +1478,20 @@
   function setPlay(on) {
     S.playing = on;
     $("btn-play").textContent = on ? "⏸" : "▶";
+    var adp = adapter();
     if (on) {
       applyLOD("play");              /* 进播放：开图层缓存/抽稀 */
       S.last = performance.now();
       S.raf = requestAnimationFrame(tick);
+      if (adp && typeof adp.setPlaying === "function") {
+        try { adp.setPlaying(true, S.speed, S.audioOn, S.loop); } catch (e) {}
+      }
     } else {
       cancelAnimationFrame(S.raf);
       applyLOD("full");              /* 暂停：立刻回到全量并重画这一帧 */
+      if (adp && typeof adp.setPlaying === "function") {
+        try { adp.setPlaying(false, S.speed, S.audioOn, S.loop); } catch (e) {}
+      }
       draw(S.t);
     }
     audioFollow(true);
@@ -1464,11 +1582,14 @@
      * 现在：SEEK(t) → 缩略图 → SEEK 回当前时间，全程不动 paint()。 */
     var E = window.ENG, a = E.ADEC, r = E.AREUSE;
     E.ADEC = 1; E.AREUSE = 0;
-    window.SEEK(t);
+    var adpH = adapter();
+    var noSeek = !!(adpH && typeof adpH.noHoverSeek === "function" && adpH.noHoverSeek());
+    if (!noSeek) window.SEEK(t);
     composite($("rv-hover-cv"), 320, 180);
-    window.SEEK(S.t);
+    if (!noSeek) window.SEEK(S.t);
     E.ADEC = a; E.AREUSE = r;
-    $("rv-hover-t").textContent = fmt(t) + "  f" + Math.round(t * S.fps);
+    $("rv-hover-t").textContent = fmt(t) +
+      ((adpH && typeof adpH.frameInfo === "function") ? "  " + adpH.frameInfo(t) : "  f" + Math.round(t * S.fps));
     moveHover(ev);
   }
   /* 定位：fixed 坐标就是视口坐标，所以直接用 clientX/Y；
@@ -1491,6 +1612,8 @@
 
   /* 手动合成：所有可见场景画布 + #fx → 一张 canvas（缩略图/导出用） */
   function composite(dst, w, h) {
+    var adp = adapter();
+    if (adp && typeof adp.drawFrame === "function" && adp.drawFrame(dst, w, h)) return dst;
     var g = dst.getContext("2d");
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, dst.width, dst.height);
@@ -1531,6 +1654,10 @@
    * 可以连续点多个元素；再按一次或 Esc 退出。 */
   var INSPECT = { on: false };
   function toggleInspect(on) {
+    if (adapter() && adapter().canPick === false) {
+      log("当前源不是 film 画布：DevTools 元素检查不可用（请用点/区间标记与字幕）");
+      return;
+    }
     INSPECT.on = on == null ? !INSPECT.on : !!on;
     document.body.classList.toggle("rv-inspect", INSPECT.on);
     $("dk-inspect").classList.toggle("rv-on", INSPECT.on);
@@ -1689,6 +1816,10 @@
   }
 
   function pickRun() {
+    if (adapter() && adapter().canPick === false) {
+      log("当前源不是 film 画布：元素拾取不可用（请用点/区间标记与字幕）");
+      return;
+    }
     PICK.items = []; PICK.glyphs = {}; PICK.sel = null;
     pickCtx();
     try { window.SEEK(S.t); } catch (e) {}
@@ -2057,6 +2188,11 @@
     });
   }
   function snap() {
+    var adpS = adapter();
+    if (adpS && typeof adpS.supportsSnap === "function" && !adpS.supportsSnap()) {
+      log("当前源不支持导出当前帧 PNG（HTML 动效请用渲染脚本出帧）");
+      return;
+    }
     drawFull(S.t);                        /* 导出必须是全画质 */
     var c = document.createElement("canvas");
     c.width = 1920; c.height = 1080;
@@ -2112,12 +2248,35 @@
     drawFull(Math.max(0, Math.min(DUR - 1e-4, t)));
     audioFollow(true);
   }
+  /* 逐帧：非 film 源按适配器（VFR PTS / 真实 fps）定位；film 源仍为 ±1/S.fps */
+  function stepFrames(dir, mult) {
+    var adp = adapter();
+    if (adp && typeof adp.stepFrame === "function") {
+      var target = adp.stepFrame(dir * (mult || 1));
+      if (typeof target === "number") { seek(target); return target; }
+    }
+    seek(S.t + dir * (mult || 1) / S.fps);
+    return S.t;
+  }
 
   function init() {
     if (window.MV) { DUR = window.MV.duration || DUR; S.fps = window.MV.fps || 60; }
     $("t-dur").textContent = fmt(DUR);
-    $("chip-res").textContent = "画布 " + (document.getElementById("fx").width) + "×" +
-      (document.getElementById("fx").height) + " · SS=" + (window.ENG ? window.ENG.SS : 1);
+    var adp0 = adapter();
+    if (adp0 && typeof adp0.resText === "function") {
+      $("chip-res").textContent = adp0.resText();
+    } else {
+      $("chip-res").textContent = "画布 " + (document.getElementById("fx").width) + "×" +
+        (document.getElementById("fx").height) + " · SS=" + (window.ENG ? window.ENG.SS : 1);
+    }
+    if (adp0) {
+      ["sel-fps", "pf-fps"].forEach(function (id) {
+        var s0 = $(id);
+        if (s0) s0.value = String([30, 60, 120].indexOf(Math.round(S.fps)) >= 0 ? Math.round(S.fps) : "custom");
+      });
+      var inp0 = $("in-fps");
+      if (inp0) inp0.value = S.fps;
+    }
     buildBar(); buildPanels();
     fit();
     /* 预热：把 13 个场景各画一帧（扔掉），这样"第一次跳到某段"看到的
@@ -2299,8 +2458,8 @@
     $("btn-play").onclick = function () { setPlay(!S.playing); };
     $("btn-home").onclick = function () { seek(0); };
     $("btn-end").onclick = function () { seek(DUR - 0.02); };
-    $("btn-prev").onclick = function () { seek(S.t - 1 / S.fps); };
-    $("btn-next").onclick = function () { seek(S.t + 1 / S.fps); };
+    $("btn-prev").onclick = function () { stepFrames(-1, 1); };
+    $("btn-next").onclick = function () { stepFrames(1, 1); };
     $("btn-loop").onclick = function () {
       S.loop = !S.loop;
       this.classList.toggle("rv-on", S.loop);
@@ -2310,6 +2469,8 @@
     /* 音频开关：只切"要不要跟"，播放/暂停由传送带统一管 */
     $("btn-audio").onclick = function () {
       S.audioOn = !S.audioOn;
+      var adpA = adapter();
+      if (adpA && typeof adpA.setAudio === "function") { try { adpA.setAudio(S.audioOn); } catch (e) {} }
       cfgTouch();
       if (!S.audioOn && au) au.pause();
       audioFollow(true);
@@ -2317,7 +2478,10 @@
       log(S.audioOn ? "♪ 原曲同步：开" : "♪ 原曲同步：关");
     };
     $("vol").oninput = function () {
-      if (au) au.volume = parseFloat(this.value) / 100;
+      var vv = parseFloat(this.value) / 100;
+      if (au) au.volume = vv;
+      var adpV = adapter();
+      if (adpV && typeof adpV.setVolume === "function") { try { adpV.setVolume(vv); } catch (e) {} }
       cfgTouch();
     };
     $("sel-fps").onchange = function () {
@@ -2339,6 +2503,8 @@
     };
     $("sel-speed").onchange = function () {
       S.speed = parseFloat(this.value);
+      var adpS = adapter();
+      if (adpS && typeof adpS.setSpeed === "function") { try { adpS.setSpeed(S.speed); } catch (e) {} }
       audioFollow(true);          /* 变速时音频一起变速，保持同步 */
       cfgTouch();
     };
@@ -2349,8 +2515,26 @@
     $("btn-help").onclick = function () { $("rv-help").hidden = false; };
     $("btn-help-close").onclick = function () { $("rv-help").hidden = true; };
     $("btn-snap").onclick = snap;
-    $("btn-clip").onclick = function () { startRender(S.t, Math.min(DUR, S.t + 8)); };
-    $("btn-render-all").onclick = function () { startRender(0, DUR); };
+    $("btn-clip").onclick = function () {
+      var adpC = adapter();
+      if (adpC) {
+        if (window.__RV_MODES__ && typeof window.__RV_MODES__.trimCurrent === "function") {
+          window.__RV_MODES__.trimCurrent(S.t, Math.min(DUR, S.t + 8));
+        }
+        return;
+      }
+      startRender(S.t, Math.min(DUR, S.t + 8));
+    };
+    $("btn-render-all").onclick = function () {
+      var adpR = adapter();
+      if (adpR) {
+        log("重新渲染动画需外置 export.py / render_video_seek.py；本页只提供「裁切当前视频（FFmpeg trim）」（工具页）");
+        var jb0 = $("job-box");
+        if (jb0) jb0.textContent = "重新渲染动画（不可用）：请用 export.py / render_video_seek.py；本页裁切严格绑定当前选中媒体。";
+        return;
+      }
+      startRender(0, DUR);
+    };
     $("btn-copycmd").onclick = function () {
       var t = $("cmd-box").textContent;
       if (navigator.clipboard) navigator.clipboard.writeText(t);
@@ -2364,6 +2548,10 @@
       log(PICK.on ? "⌖ 元素拾取：" + PICK.items.length + " 个元素" : "⌖ 元素框选已关");
     };
     $("btn-diff").onclick = function () {
+      if (adapter() && adapter().canPick === false) {
+        log("当前源不支持与成片对照（film 专用）；可在工具页查看媒体清单与裁切");
+        return;
+      }
       S.refOn = !S.refOn;
       this.classList.toggle("rv-on", S.refOn);
       if (S.refOn && refV.src) { refSync(); draw(S.t); } else clearDiff();
@@ -2481,9 +2669,10 @@
       var rn = rnOf(ev.target);
       if (!rn) return;
       var i = parseInt(rn.dataset.i, 10);
-      if (i === SUB.sel) return;
+      /* V2.3.1 E1/R3：即使该行已因「＋ 新字幕」预选中，也要压一条快照 ——
+       * 否则空轨新建第一条后直接打字，Ctrl+Z 没有快照可回退。 */
       pushUndo("选中并编辑");       /* 一次聚焦 = 一步撤销单位 */
-      subSel(i);                   /* 只改 class，焦点不动 */
+      if (i !== SUB.sel) subSel(i); /* 只改 class，焦点不动 */
     });
     sbBox.addEventListener("input", function (ev) {
       var rn = rnOf(ev.target);
@@ -2750,12 +2939,35 @@
     $("sb-import").onclick = function () {
       var f = SUB.files[SUB.cur];
       if (f && f.kind === "disk") { subLoadDisk(f.key); return; }
+      if (adapter()) {
+        if (f) { f.lines = []; f.dirty = false; }
+        SUB.lines = [];
+        subSel(-1); markUnsaved(); subFileOptions(); subFileInfo();
+        paintSubBar(); paintSubList(); paintSubs();
+        log("已清空当前字幕轨（非 film 源没有内置影片歌词）");
+        return;
+      }
       subsFromFilm();
       SUB.lines.forEach(function (l, i) { l.id = "L" + i; });
       f.lines = cloneLines(SUB.lines);
       f.dirty = false;
       subSel(-1); markUnsaved(); subFileOptions(); subFileInfo();
       log("已重置为来源数据：" + SUB.lines.length + " 段");
+    };
+    $("sb-new").onclick = function () {
+      pushUndo("新建字幕");
+      /* 向下取整到毫秒：保证新建时刻 <= 当前播放头，否则 24/VFR 帧的 0.541667s
+       * 会被四舍五入成 0.542 导致刚建的字幕在当前位置不显示。 */
+      var t = Math.max(0, Math.floor(S.t * 1000) / 1000);
+      var nl = { id: "L" + SUB.lines.length + "_" + Date.now().toString(36),
+                 t: t, e: +(t + 1.5).toFixed(3), s: "新字幕", y: 0 };
+      SUB.lines.push(nl);
+      subSort();
+      paintSubList();
+      subSel(SUB.lines.indexOf(nl));
+      paintSubs();
+      markUnsaved();
+      log("✚ 新建字幕 @" + fmt(t) + "（" + fmt(nl.e) + "）");
     };
     var FONTMAP = { yh: "yh", src: "src", mono: "mono", serif: "serif" };
     $("sb-font").onchange = function () { SUB.st.font = FONTMAP[this.value]; styleApply(); };
@@ -2792,7 +3004,9 @@
       if (f && f.kind === "disk") { subLoadDisk(f.key).then(function (ok) {
         if (ok) { SUB.lines = f.lines; paintSubBar(); paintSubList(); paintSubs(); }
       }); }
-      else if (f && f.kind === "film") { subsFromFilm(); SUB.lines.forEach(function (l, i) {
+      else if (f && f.kind === "film") {
+        if (adapter()) { log("非 film 源没有内置影片歌词；用「导入」或「＋ 新字幕」"); return; }
+        subsFromFilm(); SUB.lines.forEach(function (l, i) {
         l.id = "L" + i; }); f.lines = cloneLines(SUB.lines); f.dirty = false;
         paintSubBar(); paintSubList(); paintSubs(); subFileOptions(); subFileInfo();
         log("已回到影片歌词原始数据"); }
@@ -2924,6 +3138,12 @@
     $("mk-open").onclick = function () {
       window.open("../review/审片意见.json", "_blank");
     };
+    var gnInput = $("gm-note-input"), gnAdd = $("gm-note-add");
+    if (gnAdd) gnAdd.onclick = function () {
+      var txt = (gnInput && gnInput.value.trim()) || "这里需要改";
+      addNote(S.t, S.t, txt, "", null, "画面");
+      if (gnInput) gnInput.value = "";
+    };
 
     document.addEventListener("keydown", onKey);
     /* ---- 音频:音量、播完、加载失败;音源由服务端 meta 探测(不硬编码文件名) ---- */
@@ -2943,12 +3163,15 @@
       /* 音源:--audio > <root>/src · assets · audio · 根 下的音频文件(服务端探测)。
        * 没有音频不影响逐帧审片,所以只提示不阻断。 */
       api("review_server.py?action=meta").then(function (m) {
-        if (m && m.ok && m.audio) {
+        var adpM = adapter();
+        if (m && m.ok && m.audio && (!adpM || (adpM.allowExternalAudio && adpM.allowExternalAudio()))) {
           AU_NAME = m.audio_name || "";
           au.src = m.audio;
           log("♪ 音源:" + (AU_NAME || m.audio));
         } else if (m && m.ok) {
-          log("♪ 未探测到音频(" + (m.hint || "") + "),逐帧审片不受影响");
+          log("♪ " + (adpM && adpM.ownsAudio && adpM.ownsAudio()
+            ? "使用视频自带音轨（原曲同步由视频播放控制）"
+            : "未探测到音频(" + (m.hint || "") + "),逐帧审片不受影响"));
         }
       });
     }
@@ -3001,7 +3224,7 @@
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
         if (S.playing) setPlay(false);
-        seek(S.t + (k === "ArrowRight" ? 1 : -1) * step / S.fps);
+        stepFrames(k === "ArrowRight" ? 1 : -1, step);
       } else if (!S.arrowTold) {
         S.arrowTold = 1;
         log("← / → 在文本框里用于移动光标；逐帧请用 Ctrl+← / Ctrl+→");
@@ -3220,6 +3443,10 @@
   /* 供无头测试 / 脚本化审片（tools 里的自检就是靠它驱动） */
   window.__rv = {
     seek: function (t) { seek(t); },
+    stepFrames: stepFrames,
+    retime: retime,
+    fit: fit,
+    paint: paint,
     play: setPlay,
     state: S,
     perf: PERF,

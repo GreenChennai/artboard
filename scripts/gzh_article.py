@@ -11,11 +11,11 @@
 
 产出:
   <out>            公众号正文片段(全内联样式,<section> 包裹,无 class/id/script/style 标签)
-  <out_stem>.preview-copy.html  单文件预览复制页(选择/预览/复制;打开官方 135)
+  <out_stem>.preview-copy.html  单文件预览复制页(选择/预览/复制;离线 CSS 内联 + 兼容差异清单)
   check 输出单行 JSON(violations 为空 = 兼容通过)
 
-Artboard 不克隆 135 编辑器，也不模拟其私有 DOM。
-                 需要 135 中转时,运行 `convert --preview` 生成页面;预览复制页只负责选择/预览/复制,实际编辑始终使用官方 135。
+Artboard 不克隆第三方编辑器，也不模拟其私有 DOM。
+                 运行 `convert --preview` 生成预览复制页;预览复制页只负责离线内联、预览与复制,实际编辑与发布使用微信公众号官方编辑器。
 
 排版规范依据(来源与决策记录见 references/gzh-typography.md 与 docs/gzh-spec-summary.md):
   - doocs/md(20k+ star 微信 Markdown 编辑器)主题 CSS 的内联化结论:
@@ -551,7 +551,7 @@ def _preview_copy_path(article: Path) -> Path:
 
 def _write_preview_copy(fragment: str, title: str, input_path: str,
                         article_path: str) -> str:
-    """Create a single-file preview/copy wrapper; the official 135 site remains the editor."""
+    """Create a single-file preview/copy wrapper; the official WeChat OA editor remains the editor."""
     article = Path(article_path).expanduser().resolve()
     preview = _preview_copy_path(article)
     source_base = Path(input_path).expanduser().resolve().parent.as_uri() + "/"
@@ -777,7 +777,7 @@ DEMO_MD = """# 双封面时代的公众号排版指南
 
 > 本文演示 artboard 公众号排版器的全部组件:标题、引用、列表、表格、代码块与分割线。
 
-Artboard 将头条封面与次条封面作为一组来设计,共享主题与字体语言,方便同稿联动。下列画布尺寸是本工具的内部默认值,参考第三方 135 编辑教程,并非已核实的微信官方规格；实际展示请以当前公众号后台预览为准。
+Artboard 将头条封面与次条封面作为一组来设计,共享主题与字体语言,方便同稿联动。下列画布尺寸是本工具的内部默认值,参考公开的公众号运营教程,并非已核实的微信官方规格；实际展示请以当前公众号后台预览为准。
 
 ## 一、封面画布速记
 

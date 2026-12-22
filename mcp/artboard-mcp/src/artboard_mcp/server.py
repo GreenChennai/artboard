@@ -10,11 +10,15 @@ import time
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import workspace as ws
+import compose as compose_mod
 import plan
 import sources
 import capabilities
 
-SERVER_INFO={'name':'artboard-mcp','version':'2.2.9'}
+MOOD_ENUM = compose_mod.MOOD_ENUM
+
+from context_engine import PRODUCT_VERSION
+SERVER_INFO={'name':'artboard-mcp','version':PRODUCT_VERSION}
 PROFILE=(os.environ.get('ARTBOARD_MCP_PROFILE') or 'full').strip().lower()
 if PROFILE not in ('full','compact'): PROFILE='full'
 JOBS={}
@@ -70,7 +74,9 @@ def cookie(site):
     return dict(ok=False,error='LOCAL_SETTINGS_ONLY',hint='请在本机配置编辑器中管理授权；MCP 不读取、保存或返回登录凭据。')
 
 
-brief=obj({**dict.fromkeys(('title','body','source','subtitle','kicker','image','brand','style','layout'),TEXT),
+brief=obj({**dict.fromkeys(('title','body','source','subtitle','kicker','image','brand','style'),TEXT),
+           'layout':dict(TEXT,enum=['type','split','cover']),
+           'mood':dict(TEXT,enum=MOOD_ENUM),
            'width':integer(300,4096),'height':integer(300,4096),'focus':arr(dict(type='number',minimum=0,maximum=1),2,2),
            'mask':BOOL,'texture':BOOL,'require_photo':BOOL},'title')
 item=obj({**dict.fromkeys(('id','url','page_url','source','author','license','thumbnail','title'),TEXT),'risk':BOOL},'url')
@@ -207,6 +213,7 @@ def call_tool(name,args):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             return fn(**args)
     except ws.Refused as e: return dict(ok=False,error=str(e))
+    except ValueError as e: return dict(ok=False,error=str(e)[:160])
     except Exception: return dict(ok=False,error='TOOL_FAILED')
 
 

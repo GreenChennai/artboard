@@ -205,7 +205,10 @@
     "files": ["TaoBaoMaiCaiTi-Regular.ttf"],
     "license": "免费商用(阿里巴巴字体授权)",
     "url": "https://fonts.alibabadesign.com/TaoBaoMaiCaiTi/TaoBaoMaiCaiTi-Regular/TaoBaoMaiCaiTi-Regular.ttf",
-    "headers": {"Referer": "https://www.alibabafonts.com/"}
+    "headers": {"Referer": "https://www.alibabafonts.com/"},
+    "os2_weight": 400,
+    "postscript_name": "TBMCYXT",
+    "meta_note": "name 表缺 family(1)/full(4), 仅 PostScript 名 TBMCYXT; CSS 须用 @font-face 自定义别名或直接引用字体文件, 勿假设系统族名 TaoBaoMaiCaiTi 可解析; OS/2 字重 400 单重, 勿写 bold"
   },
   "alimama-shuheiti": {
     "in_repo": false,
@@ -256,7 +259,9 @@
     "in_repo": false,
     "files": ["DouyinSansBold.ttf"],
     "license": "SIL OFL 1.1",
-    "url": "https://raw.githubusercontent.com/bytedance/fonts/main/DouyinSans/DouyinSansBold.ttf"
+    "url": "https://raw.githubusercontent.com/bytedance/fonts/main/DouyinSans/DouyinSansBold.ttf",
+    "os2_weight": 400,
+    "meta_note": "文件名/子族名带 Bold, 但 OS/2 usWeightClass=400; CSS 须写 font-weight:400 并设 font-synthesis:none, 勿写 700 触发浏览器伪粗体"
   },
   "liyu-shoushu": {
     "in_repo": false,
@@ -379,5 +384,154 @@
     "role": "优雅签名手写体",
     "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/missfajardose/MissFajardose-Regular.ttf",
     "category": "英文点缀"
+  },
+  "zcool-qingke-huangyou": {
+    "in_repo": true,
+    "files": [
+      "ZCOOLQingKeHuangYou-Regular.ttf"
+    ],
+    "license": "SIL OFL 1.1",
+    "license_file": "OFL.txt",
+    "role": "中文圆胖超粗标题",
+    "category": "标题冲击",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/zcoolqingkehuangyou/ZCOOLQingKeHuangYou-Regular.ttf",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/zcoolqingkehuangyou/OFL.txt",
+    "copyright": "Copyright 2018 The ZCOOL QingKe HuangYou Project Authors (https://www.github.com/googlefonts/zcool-qingke-huangyou)"
+  },
+  "ma-shan-zheng": {
+    "in_repo": true,
+    "files": [
+      "MaShanZheng-Regular.ttf"
+    ],
+    "license": "SIL OFL 1.1",
+    "license_file": "OFL.txt",
+    "role": "中文毛笔手写标题",
+    "category": "文艺人文·手写",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/mashanzheng/MaShanZheng-Regular.ttf",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/mashanzheng/OFL.txt",
+    "copyright": "Copyright 2018 The Ma Shan Zheng Project Authors (https://github.com/googlefonts/mashanzheng)"
+  },
+  "english-pacifico": {
+    "in_repo": true,
+    "files": [
+      "Pacifico-Regular.ttf"
+    ],
+    "license": "SIL OFL 1.1",
+    "license_file": "OFL.txt",
+    "role": "英文圆润连笔花体",
+    "category": "英文点缀·连笔花体",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/pacifico/Pacifico-Regular.ttf",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/pacifico/OFL.txt",
+    "copyright": "Copyright 2018 The Pacifico Project Authors (https://github.com/googlefonts/Pacifico)"
+  },
+  "english-lobster": {
+    "in_repo": true,
+    "files": [
+      "Lobster-Regular.ttf"
+    ],
+    "license": "SIL OFL 1.1",
+    "license_file": "OFL.txt",
+    "role": "英文复古粗连笔",
+    "category": "英文点缀·复古花体",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/lobster/Lobster-Regular.ttf",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/lobster/OFL.txt",
+    "copyright": "Copyright 2010 The Lobster Project Authors (https://github.com/impallari/The-Lobster-Font), with Reserved Font Name \"Lobster\"."
+  },
+  "english-baloo-2": {
+    "in_repo": true,
+    "files": [
+      "Baloo2[wght].ttf"
+    ],
+    "license": "SIL OFL 1.1",
+    "license_file": "OFL.txt",
+    "role": "英文泡泡圆润可变粗体 (wght 400-800)",
+    "category": "英文点缀·泡泡圆体",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/baloo2/Baloo2%5Bwght%5D.ttf",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/baloo2/OFL.txt",
+    "copyright": "Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)"
+  },
+  "english-luckiest-guy": {
+    "in_repo": true,
+    "files": [
+      "LuckiestGuy-Regular.ttf"
+    ],
+    "license": "Apache 2.0",
+    "license_file": "LICENSE.txt",
+    "role": "英文美式海报泡泡块面",
+    "category": "英文点缀·美式展示",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/apache/luckiestguy/LuckiestGuy-Regular.ttf",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/main/apache/luckiestguy/LICENSE.txt",
+    "copyright": "Copyright 2010 The Luckiest Guy Project Authors (https://github.com/googlefonts/luckiestguy)"
+  },
+  "english-great-vibes": {
+    "in_repo": true,
+    "files": [
+      "GreatVibes-Regular.ttf"
+    ],
+    "license": "SIL OFL 1.1",
+    "role": "英文奢华连笔花体（零贴纸霓虹/杂志刊头）",
+    "category": "英文点缀·优雅花体",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/greatvibes/GreatVibes-Regular.ttf"
+  },
+  "english-playfair-display": {
+    "in_repo": true,
+    "files": [
+      "PlayfairDisplay-VF.ttf",
+      "PlayfairDisplay-Italic-VF.ttf"
+    ],
+    "license": "SIL OFL 1.1",
+    "role": "英文高对比时尚编辑部衬线（含真斜体）",
+    "category": "英文点缀·高对比衬线",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf"
+  },
+  "english-syne": {
+    "in_repo": true,
+    "files": [
+      "Syne-VF.ttf"
+    ],
+    "license": "SIL OFL 1.1",
+    "role": "英文Y2K宽体未来金属展示体",
+    "category": "英文点缀·Y2K宽体展示",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/syne/Syne%5Bwght%5D.ttf"
+  },
+  "english-cherry-bomb-one": {
+    "in_repo": true,
+    "files": [
+      "CherryBombOne-Regular.ttf"
+    ],
+    "license": "SIL OFL 1.1",
+    "role": "英文膨胀棉花糖可爱泡泡体",
+    "category": "英文点缀·膨胀泡泡体",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/cherrybombone/CherryBombOne-Regular.ttf"
+  },
+  "english-bungee": {
+    "in_repo": true,
+    "files": [
+      "Bungee-Regular.ttf"
+    ],
+    "license": "SIL OFL 1.1",
+    "role": "英文复古波普街头块面展示体",
+    "category": "英文点缀·复古块面展示",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/bungee/Bungee-Regular.ttf"
+  },
+  "english-press-start-2p": {
+    "in_repo": true,
+    "files": [
+      "PressStart2P-Regular.ttf"
+    ],
+    "license": "SIL OFL 1.1",
+    "role": "英文8bit像素游戏体",
+    "category": "英文点缀·8bit像素体",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/PressStart2P-Regular.ttf"
+  },
+  "fusion-pixel-12px": {
+    "in_repo": true,
+    "files": [
+      "fusion-pixel-12px-proportional-zh_hans.ttf"
+    ],
+    "license": "SIL OFL 1.1",
+    "role": "中日韩12px真像素比例字体",
+    "category": "标题冲击·中日韩像素",
+    "url": "https://github.com/TakWolf/fusion-pixel-font/releases"
   }
 }

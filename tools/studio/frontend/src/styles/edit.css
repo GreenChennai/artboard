@@ -1,0 +1,117 @@
+/* PS/AI-style light-edit workbench: 52px tool strip · options bar · stage · 330px right dock */
+.edit-page { height: 100%; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.edit-page.is-empty { padding: 22px 26px; overflow-y: auto; }
+.edit-workspace { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; }
+.edit-body {
+  flex: 1 1 auto; min-height: 0; min-width: 0;
+  display: grid; grid-template-columns: 52px minmax(0, 1fr) 330px;
+  background: var(--bg);
+}
+.edit-body.is-clean { grid-template-columns: minmax(0, 1fr); }
+.edit-body.is-clean .edit-toolstrip,
+.edit-body.is-clean .edit-optionsbar,
+.edit-body.is-clean .edit-dock { display: none; }
+.edit-body.is-clean .edit-center { grid-column: 1; }
+.edit-body.is-clean .edit-clean-badge { display: inline-flex; }
+
+/* ── left vertical tool strip (52px, PS/AI habit) ── */
+.edit-toolstrip {
+  grid-column: 1; min-height: 0; width: 52px; display: flex; flex-direction: column; align-items: center;
+  gap: 5px; padding: 8px 0 10px; background: var(--surface); border-right: 1px solid var(--border);
+  z-index: 5; overflow-y: auto; overflow-x: hidden;
+}
+.ps-tool-btn {
+  position: relative; width: 40px; height: 40px; flex: none; display: grid; place-items: center;
+  border-radius: 9px; color: var(--text-2); border: 1px solid transparent;
+  transition: background .12s ease, color .12s ease, border-color .12s ease;
+}
+.ps-tool-btn:hover { background: var(--surface-2); color: var(--text); }
+.ps-tool-btn.active {
+  background: var(--gemini-soft); color: var(--text); border-color: var(--accent);
+  box-shadow: inset 3px 0 0 0 var(--accent);
+}
+.ps-tool-key {
+  position: absolute; right: 3px; bottom: 2px; font-family: var(--font-mono); font-size: 12px;
+  line-height: 1; color: var(--muted); pointer-events: none;
+}
+.ps-tool-btn.active .ps-tool-key { color: var(--accent-text); font-weight: 700; }
+.toolstrip-sep { width: 26px; height: 1px; flex: none; background: var(--border); margin: 4px 0; }
+.ps-tool-btn.toggle-on { color: var(--accent-text); background: var(--accent-soft); border-color: transparent; }
+.ps-tool-btn.is-space { background: var(--accent-soft); color: var(--accent-text); }
+
+/* ── center column: R3 minimal 38px options bar + expansive stage ── */
+.edit-center { grid-column: 2; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.edit-optionsbar {
+  flex: none; height: 38px; min-height: 38px; display: flex; align-items: center; gap: 6px;
+  padding: 0 8px; background: var(--surface); border-bottom: 1px solid var(--border);
+  min-width: 0; overflow: hidden;
+}
+.opt-group { display: flex; align-items: center; gap: 5px; min-width: 0; flex: none; }
+.edit-optionsbar .narrow-only { display: none; }
+.opt-name {
+  display: inline-flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 56px; max-width: 120px;
+  font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.opt-name .opt-name-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.opt-sep { width: 1px; height: 20px; background: var(--border); flex: none; margin: 0 1px; }
+.opt-num-wrap { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; color: var(--muted); flex: none; }
+.opt-num {
+  width: 56px; height: 30px; padding: 0 4px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-size: 14px; text-align: right;
+}
+.opt-num:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.opt-num:disabled { opacity: .45; }
+.opt-zoom-select { width: 124px; height: 30px; font-size: 14px; flex: none; }
+.opt-zoom-readout { font-size: 13px; color: var(--muted); min-width: 34px; text-align: right; flex: none; }
+.opt-btn { width: 30px; height: 30px; padding: 0; }
+.opt-btn-wide { height: 30px; padding: 0 9px; font-size: 14px; border-radius: 7px; }
+.opt-spacer { flex: 1 1 auto; min-width: 0; }
+.edit-clean-badge { display: none; }
+
+/* ── right dock: properties top, layers bottom (weighted 320–340px) ── */
+.edit-dock {
+  grid-column: 3; min-width: 0; min-height: 0; width: 330px;
+  display: grid; grid-template-rows: minmax(150px, var(--dock-top, 46%)) 7px minmax(170px, 1fr);
+  background: var(--surface); border-left: 1px solid var(--border); z-index: 4;
+}
+.dock-resizer {
+  position: relative; cursor: row-resize; background: var(--surface-2);
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+}
+.dock-resizer::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 34px; height: 3px; transform: translate(-50%, -50%);
+  border-radius: 3px; background: var(--border-strong);
+}
+.dock-resizer:hover { background: var(--accent-soft); }
+.edit-dock .inspector-panel { overflow-y: auto; min-height: 0; }
+.edit-dock .layer-panel { display: flex; flex-direction: column; overflow: hidden; min-height: 0; padding-bottom: 0; }
+
+/* ── 860px narrow: 48px tool strip persists, dock becomes mutually exclusive right drawers ── */
+.drawer-backdrop { display: none; }
+@media (max-width: 1360px) {
+  .opt-box-group, .opt-name, .opt-sep-opt, .opt-render-btn { display: none; }
+}
+@media (max-width: 1120px) {
+  .edit-body { grid-template-columns: 48px minmax(0, 1fr); }
+  .edit-toolstrip { width: 48px; }
+  .ps-tool-btn { width: 38px; height: 38px; }
+  .edit-dock { display: contents; }
+  .edit-body .layer-panel, .edit-body .inspector-panel {
+    display: none; position: fixed; top: 0; bottom: 0; right: 0; z-index: 420;
+    width: min(370px, calc(100vw - 40px)); border-radius: 0; border-left: 1px solid var(--border);
+    background: var(--surface); box-shadow: var(--shadow-lg); overflow-y: auto;
+  }
+  .edit-body.mobile-panel-layers .layer-panel,
+  .edit-body.mobile-panel-inspector .inspector-panel { display: flex; }
+  .edit-body.mobile-panel-layers .layer-panel { overflow: hidden; }
+  .drawer-backdrop {
+    display: block; position: fixed; inset: 0; z-index: 410; border: 0;
+    background: rgba(10, 10, 12, 0.42); cursor: pointer;
+  }
+  .edit-optionsbar .narrow-only { display: inline-flex; }
+  .edit-optionsbar { gap: 5px; padding: 0 6px; }
+  .opt-zoom-select { width: 118px; }
+}
+@media (max-width: 700px) {
+  .opt-zoom-readout, .opt-zoom-select { display: none; }
+}

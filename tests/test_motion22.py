@@ -12,7 +12,7 @@ class Motion(unittest.TestCase):
         self.assertEqual(render.samples(.5,5,'loop'),[0,.2,.4])
         self.assertEqual(render.samples(1,4,'hold'),[0,.25,.5,1])
         self.assertEqual(render.samples(.1,1,'hold'),[0])
-        self.assertEqual(render.samples(.5,5,None),[0,.2])
+        self.assertEqual(render.samples(.5,5,None),[0,.2,.4])
         self.assertEqual(render.review_times(6,15,'hold',.2,3.05,3.18),[46/15,47/15])
 
     def test_decimal_sampling(self):

@@ -79,7 +79,8 @@ class TestV222RegistriesAndIntegrity(unittest.TestCase):
 
     def test_docs_and_skill_integrity(self):
         skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-        self.assertRegex(skill, r"version:\s*2\.2\.\d+")
+        version = json.loads((ROOT / 'tools/studio/frontend/package.json').read_text(encoding='utf-8'))['version']
+        self.assertRegex(skill, rf'(?m)^version:\s*{re.escape(version)}$')
         for token in ("context_engine.py", "compile", "patch"):
             self.assertIn(token, skill)
         self.assertNotIn("check_compliance.py", skill)

@@ -56,7 +56,9 @@ class Acceptance(unittest.TestCase):
 
     def test_routes(self):
         s=(ROOT/'SKILL.md').read_text(encoding='utf8')
-        for word in ['2.2.9','context_engine.py','compile','patch','check_overflow.py','export.py','map-studio.md','wechat-article.md','h5-interactive.md','review-loop.md']:
+        import json
+        version=json.loads((ROOT/'tools/studio/frontend/package.json').read_text(encoding='utf8'))['version']
+        for word in [version,'context_engine.py','compile','patch','check_overflow.py','export.py','map-studio.md','wechat-article.md','h5-interactive.md','review-loop.md']:
             self.assertIn(word,s[:12000],word)
         self.assertNotIn('check_compliance.py', s)
         self.assertEqual((ROOT/'assets/js/motion_lib.js').read_bytes(),(ROOT/'assets/vendor/motion_lib.js').read_bytes())

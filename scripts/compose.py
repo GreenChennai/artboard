@@ -13,7 +13,42 @@ sys.path.insert(0,str(ROOT/'scripts'))
 from _delivery import install_exporter
 from _runtime import tool
 from design_kit import (GRAIN_CSS, HARD_EDGE_PROTECT_STYLES, resolve_style,
-                        resolve_mood, style_font_stack)
+                        style_font_stack)
+import style_router
+
+
+def _build_mood_enum():
+    """mood 合法枚举与 style_router / moods-registry.json 保持一致。"""
+    vals = {""}
+    try:
+        reg = style_router.load_moods_registry()
+        for m in reg.get("moods", []):
+            if not isinstance(m, dict):
+                continue
+            slug = str(m.get("slug") or "").strip()
+            if slug:
+                vals.add(slug)
+            name = str(m.get("name_zh") or "").strip()
+            if name:
+                vals.add(name)
+                compact = re.sub(r"[\s/／·、,，\-_]+", "", name)
+                if compact:
+                    vals.add(compact)
+                for part in re.split(r"[/／·、\s]+", name):
+                    part = part.strip()
+                    if len(part) >= 2:
+                        vals.add(part)
+            for kw in m.get("keywords") or []:
+                kval = str(kw).strip()
+                if kval:
+                    vals.add(kval)
+        vals.update(str(k).strip() for k in (getattr(style_router, "MOOD_ALIASES", {}) or {}).keys() if str(k).strip())
+    except Exception:
+        pass
+    return sorted(vals)
+
+
+MOOD_ENUM = _build_mood_enum()
 
 
 BRIEF_KEYS = {'title','body','subtitle','source','kicker','width','height','style','layout','image','focus','brand','mask','texture','require_photo','mood','client_override'}
@@ -91,7 +126,7 @@ def compose(brief,output):
     mood_raw=brief.get('mood')
     mood_meta=None
     if mood_raw not in (None,''):
-        mood_meta=resolve_mood(str(mood_raw))
+        mood_meta,_mood_match=style_router.resolve_mood(str(mood_raw))
         if not mood_meta: raise ValueError('BAD_MOOD')
     unit=min(w,h)
     margin_factor=.065

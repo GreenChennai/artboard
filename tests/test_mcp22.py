@@ -46,7 +46,8 @@ class MCP(unittest.TestCase):
                         call(7,'no_tool'), call(8,'assets_plan',brief=False),req(9,'tools/list',_meta=MODERN))
         self.assertEqual(self.send(req(1,'initialize',protocolVersion='2024-11-05'),'bad-json',req(10,'ping'))[-1]['result'],{})
         self.assertEqual([r['result']['protocolVersion'] for r in out[:3]], ['2024-11-05','2025-11-25','2025-11-25'])
-        self.assertEqual(out[0]['result']['serverInfo'], {'name':'artboard-mcp','version':'2.2.9'})
+        version = json.loads((ROOT/'tools/studio/frontend/package.json').read_text(encoding='utf-8'))['version']
+        self.assertEqual(out[0]['result']['serverInfo'], {'name':'artboard-mcp','version':version})
         self.assertIn('2026-07-28',out[3]['result']['supportedVersions'])
         self.assertIn('io.modelcontextprotocol/serverInfo',out[3]['result']['_meta'])
         self.assertEqual(len({t['name'] for t in out[4]['result']['tools']}),11)

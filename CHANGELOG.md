@@ -1,3 +1,10 @@
+## [2.3.0] - 2026-12-22
+
+- **切割水晶与液态宝石光学着色引擎（`scripts/_gem_shader.py` + `scripts/gradient_engine.py` + `scripts/acg_color.py`）**：新增 OKLCH 12 槽商业配色推导器（色相深墨替换纯黑、10% 冷暖反差轮廓、4 角色对比契约）；落地 6 套高彩度宝石着色器（`gem_prism_holo` / `gem_ruby_cherry` / `gem_aqua_sapphire` / `gem_peach_opal` / `gem_honey_citrine` / `gem_amethyst_star`）与 5 大零白雾切割水晶物理光学模式（`opal_aurora` 欧泊极光晶、`prism_facet` 硬地平线切割蓝宝石、`liquid_ruby` 比尔-朗伯熔融红宝石、`crystal_candy` 高彩糖果棱晶、`cloisonne` 松烟墨蓝翡翠珐琅），彻底根除 `screen` 发雾发灰与模糊塑料感。
+- **V10.1 小海报花体与风格化标题引擎（`scripts/_title_v9.py` + `scripts/title_forge.py`）**：新增 `--engine v9 --layout mini_poster`，覆盖 10 大商业异质原型（全息欧泊/切割蓝宝石镀铬/熔融红宝石连笔/高彩糖果泡泡/波普切纸/斜纹 3D 复古/网点棋盘块/霓虹花体/真点阵像素/矢量十字绣）；支持首字 1.5× 放大、虚词 0.6× 嵌套、双行紧咬合、单条纤细锥形花体连笔、`i/j` 星芒替换、繁字（如「墨」）描边自适应防糊腔与朱砂印章锚点。
+- **角色破框截断与多画风生态舞台（`scripts/character_stage.py` + `scripts/poster_craft.py`）**：新增 `character_stage.py` 四大工艺——`popout --crop-mode thigh|waist` 杂志封面级大胆截断破框、定向菲涅尔边缘逆光 `rim_light`、零 AI 衍生 4 种异质画风辅图 `variants`（圆框特写/头部定位漫格眼神条/波普剪影/宝石双色小图）与 45° 多棱面宝石画框 `gem_frame`；`poster_craft.py` 新增光斑焦散底图 `--bokeh`、主题自适应曲字印章 `stamp_seal`、自动防溢出色盘条码带 `rich_ribbon_bar`、四层花丝框 `ornate_frame` 及透明亚克力底座，并修复 `laser_ticket` 文案防撞撕口。
+- **字体扩容、矢量重绘双轨精修与 `Artboard Studio` / Kiln v0.17.0 协同**：新增 7 款 SIL OFL 1.1 中英展示/花体/像素字体（全库 **49 款**字体族）；沉淀 `scripts/_vector_artist.py` 双轨矢量精修、`_collision_layout.py` 真实 Alpha 避让、`omnisvg_bridge.py` 可选 AI 矢量桥接与 Go 原生桌面托盘；`scripts/setup_kiln.py` 同步升级至 **[Kiln v0.17.0](https://github.com/GreenChennai/Kiln/releases/tag/v0.17.0)**（原子可取消写盘、结构化 JSON 参数报错与 `--vector strict` PDF/AI 导出）；全仓 **140 个**脚本索引重建，独立盲审 **92.4%**，零记忆新会话未见主题测试 **94.0%**。
+
 ## [2.2.9] - 2026-12-18
 
 - **释放入口字数限制与「审美灵感激发」提示词体系重构**：解除 `SKILL.md` 65 行人为压缩限制（同步解除 `tests/test_v222_routing_and_compliance.py` 中 `<= 65` 行断言，同时严格保留 `/artboard-ot` `<= 12,288` 字节纯粹上限）；在 `SKILL.md`、`scripts/context_engine.py`（快慢双轨）与 `data/knowledge_cards.json` 顶部注入 **导演创意火花（Director's Spark）**（视觉装置 Visual Device、一个压倒性主动作 One Dominant Move、反套模板本能），将防守性规则精炼为 **5 条极简物理与事实底线**，去模板化 `music-digital-art / steampunk-retro / tech-minimal` 风格 DNA，并在 `references/design-review-rubric.md` E 维升级 **惊艳度追问（Wow-Factor Gate）**，让 Agent 在守住商稿底线的同时重获大胆、惊艳的视觉创意爆发力。
@@ -349,7 +356,7 @@
 
 ### Added
 
-- 新增 `gzh_preview_copy.py`：独立单文件预览复制页，支持多篇/品牌版本、sandbox iframe、HTML+纯文本剪贴板、兼容复制回退与打开官方 135 编辑器；预览/复制前清除 script、事件属性与 `javascript:` URL。
+- 新增 `gzh_preview_copy.py`：独立单文件预览复制页，支持多篇/品牌版本、sandbox iframe、HTML+纯文本剪贴板、兼容复制回退与打开官方 第三方编辑器；预览/复制前清除 script、事件属性与 `javascript:` URL。
 - `gzh_article.py convert --preview` 可生成预览复制页；移除本地 135 私有 DOM 仿制 renderer，实际编辑继续在官方 135 网站完成。
 - 双封面新增六种布局，并按安全栏宽做标题断行/字号适配；新增常见词组边界评分，`gzh_cover.py check` 可检出显式断行拆词、助词边界、必需副题缺失及封面文件缺失。`gzh_article.py convert` 的 `--cover-layout auto` 在有主封副题时优先`band-editorial`、无副题用`center-band`，标题不适配时回退center-band；显式版式仍fail closed。`--cover-fx auto` 使用版式对应的 MIT WebGPU shader，可显式用 `none` 关闭。`--bg-pattern` 与 `--fx` 冲突时显式拒绝，不静默丢弃用户选择；同时支持六族/`legacy`。
 - 集成 MIT 上游 `shader-effects-inc/shaders` v4.0.4 的 WebGPU runtime/registry，并通过本地 global/API wrapper 暴露；本地 bundle 与 npm 发布包不字节相同，上游源码重建尚未复现。Kiln `--webgpu` lane 显式 opt-in，验证失败不静默降级，也不会覆盖已有最终输出。
@@ -358,7 +365,7 @@
 
 - Kiln 发行基线升级至 v0.15.0；`setup_kiln.py` 的版本、下载 URL、SHA-256 与最低兼容基线同步，README/安装说明的版本提示同步更新。
 - README 明确区分“方法论借鉴”与 shader 的 MIT 直接集成，并保留完整上游 LICENSE。
-- 公众号模式 W 路由改为“正文 HTML + 预览复制页 + 官方 135 中转”，不声称本地 135 编辑器或真实账号实测。
+- 公众号模式 W 路由改为“正文 HTML + 预览复制页 + 官方 135 中转”，不声称本地 第三方编辑器或真实账号实测。
 
 ### Verification
 

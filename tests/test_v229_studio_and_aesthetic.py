@@ -20,6 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
+PRODUCT_VERSION = json.loads((ROOT / 'tools/studio/frontend/package.json').read_text(encoding='utf-8'))['version']
 STUDIO_SERVER = ROOT / "tools" / "studio" / "studio_server.py"
 
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -70,8 +71,8 @@ def _req_text(url: str, timeout: float = 8.0):
 class TestSkillV229(unittest.TestCase):
     def test_skill_v229_completeness(self):
         skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("2.2.9", skill)
-        self.assertRegex(skill, r"version:\s*2\.2\.9")
+        self.assertIn(PRODUCT_VERSION, skill)
+        self.assertIn(f'\nversion: {PRODUCT_VERSION}\n', skill)
         self.assertIn("导演创意火花", skill)
         self.assertTrue("惊艳度追问" in skill or "惊艳度自检" in skill or "Wow-Factor" in skill,
                         "SKILL.md 缺少惊艳度追问 / Wow-Factor Gate")
@@ -97,7 +98,7 @@ class TestContextEngineV229(unittest.TestCase):
         self.assertTrue(any(k in prompt for k in ("惊艳度追问", "惊艳度自检", "Wow-Factor")),
                         "未注入惊艳度追问 / Wow-Factor Gate")
         self.assertIn("studio_server.py", prompt, "未注入 Studio 提示")
-        self.assertIn("V2.2.9", prompt)
+        self.assertIn(f'V{PRODUCT_VERSION}', prompt)
         return d
 
     def test_fast_and_deep_dual_track(self):
@@ -394,7 +395,9 @@ class TestStudioServerV229(unittest.TestCase):
         env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
         proc = subprocess.Popen(
             [sys.executable, str(STUDIO_SERVER), "--root", str(self.proj),
-             "--port", str(port), "--no-open"],
+             "--port", str(port), "--no-open", "--no-review-station", "--archive", "",
+             "--workspace", str(self.td), "--index-path", str(self.td / ".index.json"),
+             "--thumb-cache", str(self.td / ".thumbs")],
             cwd=str(self.proj), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
         self.addCleanup(self._stop, proc)
         return proc, f"http://127.0.0.1:{port}"
@@ -438,12 +441,12 @@ class TestStudioServerV229(unittest.TestCase):
         st, health = _req_json(f"{base}/api/health")
         self.assertEqual(st, 200)
         self.assertTrue(health["ok"]); self.assertEqual(health["service"], "artboard-studio")
-        self.assertEqual(health["version"], "2.2.9")
+        self.assertEqual(health["version"], PRODUCT_VERSION)
 
         # /api/info
         st, info = _req_json(f"{base}/api/info")
         self.assertEqual(st, 200)
-        self.assertTrue(info["ok"]); self.assertEqual(info["version"], "2.2.9")
+        self.assertTrue(info["ok"]); self.assertEqual(info["version"], PRODUCT_VERSION)
         self.assertEqual(Path(info["root"]).resolve(), self.proj.resolve())
         self.assertTrue(info["has_index_html"])
 
@@ -455,14 +458,14 @@ class TestStudioServerV229(unittest.TestCase):
 
         # /api/notes POST 原子写入 review/审片意见.json
         note = {"image": "output/poster_v1.png", "x": 0.1, "y": 0.2,
-                "w": 0.3, "h": 0.15, "text": "主标题可以再放大一点", "kind": "annotation"}
+                "w": 0.3, "h": 0.15, "text": "主标题可以再放大一点", "kind": "box", "box": [0.1, 0.2, 0.3, 0.15]}
         st, saved = _req_json(f"{base}/api/notes", method="POST", body=note)
         self.assertEqual(st, 200)
         self.assertTrue(saved["ok"]); self.assertEqual(saved["count"], 1)
         notes_file = self.proj / "review" / "审片意见.json"
         self.assertTrue(notes_file.is_file(), "未写入 review/审片意见.json")
         saved_disk = json.loads(notes_file.read_text(encoding="utf-8"))
-        self.assertEqual(saved_disk.get("version"), "2.2.9")
+        self.assertEqual(saved_disk.get("version"), PRODUCT_VERSION)
         self.assertEqual(len(saved_disk.get("notes") or []), 1)
         self.assertEqual(saved_disk["notes"][0]["text"], "主标题可以再放大一点")
         # 读回
@@ -470,24 +473,33 @@ class TestStudioServerV229(unittest.TestCase):
         self.assertEqual(st, 200); self.assertEqual(len(got["notes"]), 1)
 
         # /api/patch/apply Mode B full_html 写回 src/index.html
-        updated_html = html.replace("HELLO STUDIO", "ARTBOARD V2.2.9")
+        def identity(operation):
+            status, state = _req_json(f"{base}/api/patch/status")
+            self.assertEqual(status, 200)
+            return dict(project_id=state["project_id"], entry_html=state["entry_html"],
+                        source_digest=state["source_digest"], base_revision=state["revision"],
+                        operation_id=operation)
+
+        updated_html = html.replace("HELLO STUDIO", "ARTBOARD V2.3.0")
         st, applied = _req_json(f"{base}/api/patch/apply", method="POST",
-                                body={"full_html": updated_html, "summary": "Mode B e2e title tweak"})
+                                body={**identity("test-studio-apply"), "full_html": updated_html, "summary": "Mode B e2e title tweak"})
         self.assertEqual(st, 200)
         self.assertTrue(applied["ok"]); self.assertEqual(applied["revision"], 1)
         html_path = self.proj / "src" / "index.html"
         self.assertEqual(html_path.read_text(encoding="utf-8"), updated_html)
         pj = json.loads((self.proj / "project.json").read_text(encoding="utf-8"))
         self.assertEqual(pj["revision"], 1)
-        self.assertEqual(len(pj.get("checkpoints") or []), 1)
+        self.assertEqual(len(list((self.proj / ".artboard/checkpoints").glob("rev_*.json"))), 1)
 
         # /api/patch/undo 确定性还原
-        st, undone = _req_json(f"{base}/api/patch/undo", method="POST", body={})
+        st, undone = _req_json(f"{base}/api/patch/undo", method="POST", body=identity("test-studio-undo"))
         self.assertEqual(st, 200)
-        self.assertTrue(undone["ok"]); self.assertEqual(undone["revision"], 0)
+        self.assertTrue(undone["ok"]); self.assertEqual(undone["revision"], 2)
+        self.assertEqual(undone["restoredRevision"], 0)
         self.assertEqual(html_path.read_text(encoding="utf-8"), html)
         pj2 = json.loads((self.proj / "project.json").read_text(encoding="utf-8"))
-        self.assertEqual(pj2["revision"], 0)
+        self.assertEqual(pj2["revision"], 2)
+        self.assertEqual(len(list((self.proj / ".artboard/checkpoints").glob("rev_*.json"))), 2)
         self.assertEqual(pj2.get("checkpoints") or [], [])
 
         # /material-viewer/ 返回 200 HTML

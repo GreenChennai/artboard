@@ -12,6 +12,9 @@ S = Path(__file__).resolve().parents[1] / 'scripts'
 sys.path.insert(0, str(S))
 import _config as c
 
+# 配置图形界面已从 config_gui.py 迁移到 Artboard Studio「设置」页
+# （tools/studio/frontend/src/components/SettingsView.tsx + studio_server.py /api/settings*）。
+
 
 class Config(unittest.TestCase):
     def setUp(self):
@@ -85,19 +88,9 @@ class Config(unittest.TestCase):
         for key in ('numpy','PIL','ffprobe','pypdfium2'):
             self.assertIn(key,buf.getvalue())
 
-    def test_ui(self):
-        from config_gui import App
-        app = App(self.p)
-        app.withdraw()
-        app.paste('bridge_port=0\nmcp_enabled=true')
-        app.destroy()
-        self.assertNotIn('mcp_enabled', c.read_config(self.p))
-        app = App(self.p)
-        app.withdraw()
-        app.paste('{"mcp_enabled":true,"bridge_port":0}')
-        app.save()
-        app.destroy()
-        app = App(self.p)
-        self.assertTrue(app.vars['mcp_enabled'].get())
-        self.assertEqual(app.vars['bridge_port'].get(), '0')
-        app.destroy()
+    def test_settings_ui_lives_in_studio(self):
+        """独立快捷设置器已退役：配置界面统一迁入 Artboard Studio「设置」页。"""
+        root = Path(__file__).resolve().parents[1]
+        self.assertFalse((S / 'config_gui.py').exists())
+        self.assertTrue((root / 'tools' / 'studio' / 'frontend' / 'src' / 'components' / 'SettingsView.tsx').is_file())
+        self.assertTrue((root / 'tools' / 'studio' / 'studio_server.py').is_file())

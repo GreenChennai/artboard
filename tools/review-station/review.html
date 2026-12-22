@@ -2,8 +2,8 @@
 <html lang="zh">
 <head>
 <meta charset="utf-8">
-<title>world.execute(me); — 审片台</title>
-<link rel="stylesheet" href="/src/film.css">
+<title>Artboard 审片台</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="/__rv/review.css">
 <script>
 (function(){
@@ -11,15 +11,16 @@
   var apply = function(t){ if(t==='light'||t==='dark'){ document.documentElement.setAttribute('data-theme', t); } };
   apply(q.get('theme'));
   if(q.get('embed')==='1'){ document.documentElement.classList.add('rv-embed'); }
-  window.addEventListener('message', function(ev){
-    if(ev.data && ev.data.type==='studio:setTheme'){ apply(ev.data.theme); }
-  });
+  /* 主题消息统一由 review_modes.js 处理：校验 ev.source === parent + 受信 origin + request_seq 单调递增 */
 })();
 </script>
 </head>
 <body class="rv">
 
-<!-- ══════════════ 左：影片舞台（与成片 DOM 完全一致，只是多一层缩放壳） ══════════════ -->
+<!-- ══════════════ 模式面板：服务不可用 / 纯静态项目（V2.3.1 E1） ══════════════ -->
+<div id="rv-mode" class="rv-mode" hidden></div>
+
+<!-- ══════════════ 左：影片舞台（film / HTML SEEK / MP4 统一专业工作台；未加载前隐藏） ══════════════ -->
 <!-- 服务离线横幅：保存不会丢，队列里等着自动补写 -->
 <div id="rv-net" hidden><b>⚠ 审片台服务已断开</b>
   <span id="rv-net-msg">保存会暂存在本页，服务恢复后自动补写</span>
@@ -56,12 +57,16 @@
       <span class="rv-chip rv-cfg" id="chip-cfg" title="设置会实时保存到工程根的 审片台配置.json">⚙</span>
       <span class="rv-chip" id="chip-res">—</span>
       <span class="rv-chip rv-chip-err" id="chip-err" hidden>0 err</span>
+      <button class="rv-chip" id="rv-theme-btn" type="button" title="切换亮/暗主题">☀ 亮色</button>
     </div>
   </div>
 
   <div id="rv-viewport">
     <!-- 缩放壳：main.js 会写 #stage 的 transform（运镜），所以缩放放在外层 -->
     <div id="rv-scaler">
+      <!-- V2.3.1 E1/R3：非 film 源在 #rv-scaler 内托管 iframe / 原生 video，字幕层 #rv-sublayer 叠加其上 -->
+      <iframe id="rv-frame" class="rv-src-el" hidden title="HTML 动效逐帧"></iframe>
+      <video id="rv-video" class="rv-src-el" hidden playsinline preload="auto"></video>
       <div id="stage">
         <div id="scenes"></div>
         <div id="overlay">
@@ -160,6 +165,21 @@
 
 <!-- ══════════════ 右：段落 / 歌词 / 工具 / 日志 ══════════════ -->
 <div id="rv-right">
+  <!-- V2.3.1 E1/R3：紧凑源/状态/主题区（embed 时取代整条顶栏，不占影片高度） -->
+  <div id="rv-right-head">
+    <div class="rv-srcrow">
+      <span id="rv-src-label" class="rv-chip" hidden>—</span>
+      <select id="rv-source-select" title="切换播放源（HTML 动效 / 视频）" hidden></select>
+      <button id="rv-help-mini" type="button" title="快捷键 (?)">?</button>
+      <button id="gm-theme-btn" type="button" title="切换亮/暗主题（不重载、不丢状态）">☀ 亮色</button>
+    </div>
+    <div class="rv-statrow">
+      <span class="rv-chip" id="gm-mode-chip">—</span>
+      <span class="rv-chip" id="gm-align-chip">—</span>
+      <span class="rv-chip" id="gm-identity-chip">—</span>
+      <span class="rv-chip" id="gm-clip-state" title="FFmpeg 裁切状态">裁切就绪</span>
+    </div>
+  </div>
   <div class="rv-tabs">
     <button class="rv-tab" data-tab="tab-pick">元素</button>
     <button class="rv-tab rv-on" data-tab="tab-moves">段落</button>
@@ -177,6 +197,7 @@
       <button id="sb-toggle" class="rv-on">关闭字幕</button>
       <select id="sb-file" title="切换字幕文件"></select>
       <button id="sb-add" title="从本机导入 .srt / .vtt / .ass / .ssa（调试用，不写工程）">导入</button>
+      <button id="sb-new" title="在当前位置新建一条字幕（可 Ctrl+Z 撤销）">＋ 新字幕</button>
       <button id="sb-open" title="把当前字幕文件从工程里重新读一遍">重读</button>
       <button id="sb-import" title="丢弃本文件的改动，回到来源版本">重置</button>
       <button id="sb-undo" title="撤销上一步 (Ctrl+Z)">撤销</button>
@@ -219,10 +240,10 @@
     <div id="sb-fileinfo" class="rv-dim">目标文件：—</div>
     </div><!-- /rv-freeze -->
     <div id="sb-list" contenteditable="false"></div>
-    <div class="rv-note" id="sb-hint">在下面<b>每一条</b>里直接改字：光标放中间按
+    <details class="rv-note" id="sb-hint"><summary>编辑手势</summary>在下面<b>每一条</b>里直接改字：光标放中间按
       <b>Enter</b> 在光标处拆成两句（光标在句末会自动断在最后一个词前）、光标在<b>行首</b>按<b>退格</b>并入上一段、<b>Shift+↑↓</b>
       上下挪位、行尾 <b>×</b> 删本段、<b>Ctrl+Z</b> 撤销。改完拖时间轴上的块调长度，
-      头尾会<b>自动吸到</b>相邻字幕。</div>
+      头尾会<b>自动吸到</b>相邻字幕。</details>
   </div>
   <div class="rv-panel" id="tab-perf">
     <div class="rv-row"><label>加速模式</label><select id="pf-mode">
@@ -286,10 +307,32 @@
       <button id="mk-export">复制全部（Markdown）</button>
       <button id="mk-open">打开 JSON</button>
     </div>
+    <div class="rv-row gm-note-row">
+      <input id="gm-note-input" type="text" placeholder="快速建议草稿（绑定当前 project / media / revision）…" />
+      <button id="gm-note-add" type="button">添加时间点意见</button>
+    </div>
     </div><!-- /rv-freeze -->
     <div id="mk-list"></div>
   </div>
   <div class="rv-panel" id="tab-tools">
+    <!-- V2.3.1 E1/R3：渲染/导出 —— FFmpeg 视频片段裁切，严格绑定当前选中 media_id -->
+    <div class="rv-clip" id="gm-clip-box">
+      <div class="rv-row"><label>渲染 / 导出</label><span class="rv-dim">FFmpeg trim · 绑定当前选中媒体</span></div>
+      <div class="rv-row">
+        <label>起点</label><input id="gm-clip-t0" type="number" step="0.001" min="0" value="0" />
+        <label>终点</label><input id="gm-clip-t1" type="number" step="0.001" min="0" value="1" />
+      </div>
+      <div class="rv-row">
+        <button id="gm-clip-set-a" type="button">设为当前点</button>
+        <button id="gm-clip-set-b" type="button">设为终点</button>
+        <button id="gm-clip-run" type="button" class="rv-primary">裁切当前视频（FFmpeg trim）</button>
+      </div>
+      <div id="gm-clip-status" class="rv-dim">—</div>
+      <div class="rv-row rv-note gm-render-note">
+        <button id="gm-rerender" type="button" disabled title="当前审片台不提供重新渲染">重新渲染动画（不可用）</button>
+        <span>区分：这里是「裁切当前视频」，严格取所选媒体的 FFmpeg trim（输出文件名含 media_id 短码）；重新渲染动画需外置 export.py / render_video_seek.py，本页不伪造该能力。</span>
+      </div>
+    </div>
     <div class="rv-row"><label>设置</label>
       <button id="cf-save">立即保存</button>
       <button id="cf-default">恢复默认</button></div>
@@ -329,6 +372,7 @@
       <tr><td>L</td><td>循环</td><td>A</td><td>原曲同步开关</td></tr>
       <tr><td>0</td><td>跳到 0s</td><td>?</td><td>这张表</td></tr>
     </table>
+    <p class="rv-help-note">HTML 动效 / MP4 源同样支持：Ctrl+←/→ 按真实 fps 或 VFR PTS 逐帧、M / Shift+M 点/区间意见、B 开关字幕、Ctrl+Z 撤销字幕编辑、R 裁切当前视频（FFmpeg trim，绑定当前选中媒体）、F 仅画面全屏。源切换与裁切在右侧面板顶部 / 工具页。</p>
         <button id="btn-help-close">知道了</button>
   </div>
 </div>
@@ -341,16 +385,6 @@
 <audio id="au" preload="auto"></audio>
 <video id="ref" playsinline muted></video>
 
-<script src="/src/data.js"></script>
-<script src="/src/data_girl.js"></script>
-<script src="/src/engine.js"></script>
-<script src="/src/kit.js"></script>
-<script src="/src/kit2.js"></script>
-<script src="/src/mathfx.js"></script>
-<script src="/src/scenes.js"></script>
-<script src="/src/scenes2.js"></script>
-<script src="/src/seams.js"></script>
-<script src="/src/main.js"></script>
-<script src="/__rv/review.js"></script>
+<script src="/__rv/review_modes.js"></script>
 </body>
 </html>

@@ -19,10 +19,14 @@ tools/studio/frontend/node_modules/
 # 地图模块运行期产物:瓦片缓存 / OSM 矢量底料 / 临时渲染页 / 源探测图,全部可重建
 work/
 
-# PyInstaller 构建残留(打包 config-editor 时产生)
+# PyInstaller 构建残留(已退役快捷设置器的历史产物)
 .build/
 .pkgtest/
 *.spec
+
+# 用户私有付费 / 商业字体（严禁随仓库提交或外泄）
+fonts/user-custom/
+
 
 # 展示样例工程文件只留本地,GitHub 仅保留成图
 assets/cases/show2-*.html

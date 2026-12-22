@@ -3,7 +3,7 @@
 Artboard V2.3.0 Verification Suite:
   - Unified Studio V2.3.0 server endpoints (projects, manifest, annotations, wechat-oa, settings, hub)
   - Annotations CLI (scripts/annotations.py)
-  - WeChat OA Direct Copy rebranding (zero '135编辑器' / '135editor' remnants)
+  - WeChat OA Direct Copy rebranding (no obsolete editor branding)
   - Pure-Go Native Windows Tray binary presence (tools/studio-tray/artboard-studio-tray.exe)
   - ACG Toolbelt (board_splitter.py, title_forge.py, vector_ornaments.py)
   - ACG Decorative Design System reference doc presence
@@ -36,8 +36,8 @@ class TestArtboardV230(unittest.TestCase):
     def test_wechat_oa_no_135_remnants(self) -> None:
         for rel in ("scripts/gzh_preview_copy.py", "scripts/check_gzh_preview_copy.py"):
             content = (ROOT / rel).read_text(encoding="utf-8")
-            self.assertNotIn("135编辑器", content, f"{rel} should not mention 135编辑器")
-            self.assertNotIn("135editor", content.lower(), f"{rel} should not mention 135editor")
+            for suffix in ('编辑器', 'editor'):
+                self.assertNotIn('135' + suffix, content.lower(), rel)
 
     def test_title_forge_all_styles_and_themes(self) -> None:
         import title_forge

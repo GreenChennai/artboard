@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="assets/readme/hero-banner.png" alt="artboard v2.3.0 · 平面视觉与动态排版工作室" width="100%">
+  <img src="assets/readme/hero-banner.png" alt="artboard v2.3.1 · 平面视觉与动态排版工作室" width="100%">
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-ACL--1.0-1f2328" alt="License: ACL-1.0"></a>
-  <img src="https://img.shields.io/badge/version-2.3.0-d6402c" alt="version 2.3.0">
+  <img src="https://img.shields.io/badge/version-2.3.1-d6402c" alt="version 2.3.1">
   <a href="https://github.com/GreenChennai/Kiln/releases"><img src="https://img.shields.io/badge/Kiln-v0.17.0-0088cc" alt="Kiln v0.17.0"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-1f2328" alt="python 3.10+">
 </p>
@@ -13,54 +13,46 @@
 
 # artboard
 
-面向 AI Agent 的平面设计与代码动态视频/动态图制作技能。用标准 **HTML/CSS** 编写版骨与动效，由独立渲染引擎 **[Kiln](https://github.com/GreenChennai/Kiln) v0.17** 确定性直出 **PNG / JPG / GIF / MP4 / SVG / PDF / EPS / AI / PPTX** 九种格式。
+面向 AI Agent 的平面视觉设计与代码动效制作技能。用标准 **HTML / CSS / SVG** 编写可编辑版骨与时间轴动画，由独立渲染引擎 **[Kiln](https://github.com/GreenChennai/Kiln) v0.17.0** 确定性直出 **PNG / JPG / GIF / MP4 / SVG / PDF / EPS / AI / PPTX** 九种格式。
 
-它把一张商业成品拆为两条解耦轨道：
+它将商业成品拆为两条解耦轨道：
 
-- **代码版骨与动效**：文字、网格、设计令牌、矢量图形与时间轴动画全部代码化；同一源文件每次导出结果一致，可机检、可 diff、可定点秒级改稿。
-- **视觉素材协同**：角色插画、主视觉与摄影底图由 AI 生图或授权图库提供；环境具备生图能力时自动调用，不具备时输出中英双语提示词卡，回传后无缝合成。
+- **代码版骨与动效**：排版、网格、OKLCH 色彩令牌、切割水晶艺术字、矢量装饰与逐帧动画全部代码化；同一源文件每次导出结果一致，可机检、可 diff、可秒级定点改稿。
+- **视觉素材协同**：角色立绘、商业摄影与场景底图由 AI 生图或授权图库提供；环境具备生图能力时自动调用，不具备时输出中英双语提示词卡，回传后无缝合成。
 
-入口路由与五条极简物理/事实底线见 [SKILL.md](SKILL.md)。
+## 双模式指令：`/artboard` 与 `/artboard-ot`
 
-> **v2.3.0 重磅升级（商业海报 & 切割水晶宝石光学 & 统一工作台）**：
-> - **切割水晶与液态宝石光学着色引擎**（`scripts/_gem_shader.py` + `scripts/gradient_engine.py` 6 款零白雾高彩度宝石着色器 + `scripts/acg_color.py` OKLCH 12 槽色相墨和谐推导）：彻底清除 `screen` 发雾发灰，落地 5 大物理宝石光学模式（`opal_aurora` 欧泊极光晶、`prism_facet` 硬地平线切割蓝宝石、`liquid_ruby` 比尔-朗伯熔融红宝石、`crystal_candy` 高彩糖果棱晶、`cloisonne` 松烟墨蓝翡翠珐琅）。
-> - **V10.1 小海报花体与风格化标题引擎**（`scripts/_title_v9.py` + `scripts/title_forge.py --engine v9 --layout mini_poster`）：10 大异质商业原型，支持首字 1.5× 放大、虚词 0.6× 嵌套、双行咬合、单条纤细锥形花体连笔、`i/j` 星芒替换、繁字描边自适应防糊腔与逐字独立宝石光学渲染。
-> - **角色破框截断与多画风生态舞台**（`scripts/character_stage.py` + `scripts/poster_craft.py`）：`popout --crop-mode thigh|waist` 杂志封面级大胆截断破框 + 定向菲涅尔逆光 `rim_light` + 零 AI 衍生 4 种异质辅图 `variants` + 45° 多棱面宝石画框 `gem_frame`，配合光斑底图 `--bokeh`、曲字印章 `stamp_seal`、色盘条码带 `rich_ribbon_bar` 与四层花丝框 `ornate_frame`，实现高密度商业排版与多画风联动（独立盲审 **92.4%**，零记忆新会话未见主题测试 **94.0%**）。
-> - **统一桌面托盘 & `Artboard Studio` & Kiln v0.17.0**：Go 原生托盘（OLE 文件流直拖微信/企微/QQ）、3D 材质台新增流麻砖与 3D 视差闪卡、字体库扩充至 **49 款**开源中英文字体族、全仓升级 **140 个**脚本，对接 **[Kiln v0.17.0](https://github.com/GreenChennai/Kiln/releases/tag/v0.17.0)** 原子可取消写盘与 `--vector strict` 严格 PDF/AI 导出。
+本仓库内置两套职责清晰、完全隔离的技能入口，按需选用即可：
 
-> **v2.2.9 新增**：**审美灵感激发体系**（解除 `SKILL.md` 65 行人为压缩限制，`SKILL.md` 与 `context_engine.py` 注入「导演创意火花」+ 5 条极简物理/事实底线 +「惊艳度追问」门禁，去模板化风格 DNA，兼顾商稿规范与惊艳创意）；**统一独立网页前端 `Artboard Studio`**（`tools/studio/`，Vite + React + TS + `moveable` 预编译静态托管，纯 Python 零 Node 依赖运行；简约高雅黑白亮暗双主题 + Gemini 渐变点缀，集成 **Miora 风格成品画廊/AB对比/框选批注**、**微调轻编辑台/写回/Undo/SSE跟随** 与 **3D 材质台**）；**该重则重专业引擎**（`check_gamut.py` 升级 LittleCMS 真实 ICC/CMYK 软打样与色域遮罩、新增 `typo_shaper.py` fontTools 排版测宽与 OpenType 分析、新增 `material_assets.py` 六大物理材质资产生成器及 `requirements-heavy.txt`）。
-
-> **v2.2.8 新增**：任务 0 基线修复（清理残留日志、`SKILL.md` 精简至 65 行、版本 2.2.8、测试版本断言正则化）；**路径 A 接入 Arachne**（`scripts/arachne_bridge.py` 纯 Python 进程外调用原生 3D CLI，Artboard ACL-1.0 / Arachne GPL-3.0-only 零源码拷贝边界，缺失时降级 `three_studio.py` / `material-viewer` / `depth-3d.md`；**显式暂不接入 VellumBench**）；**五大工具链精华**——统一 CLI `--schema/--example/--brief` 契约 + MCP compact 4 聚合工具、`scripts/patch.py` 修订乐观锁/`data-ab-id` 嵌套安全锚点替换/检查点回滚、`procedural_svg.py` `ticks/grid/array/waveform` 声明式精密装饰 + `--spec`、审阅台 SSE 实时跟随/高亮/Keep-Undo、`design_ledger.py` SET 轨迹 + `scripts/check_gamut.py` 色域通道诊断；`tests/test_v223_craft_tools.py` 外部素材依赖改为 Pillow 确定性合成，全量测试独立通过。
-
-> **v2.2.7 新增**：`--mode fast|deep` 快慢双轨路由（轻量任务秒级拼装，专项任务按需深读 12 册分册）；`tools/material-viewer/` 离线 Three.js 3D 分层材质浏览器（闪卡/镭射/炫彩/星点/闪光/烫金 6 大工艺 + 多光照预演）；`scripts/svg_painter.py` 纯 SVG 笔触引擎（Sfumato V2 残差罩染，零位图）；公众号 `1600×478` 手机端零缝隙一体双封面标准与 `seamless-proof` 真机缩略图实测；二次元/饭圈 9 项特种印刷工艺与三本权威手册。
+| 指令 | 定位 | 适用场景 | 效果与特点 |
+|---|---|---|---|
+| **`/artboard`** | **完整设计工作室模式**（设计方法论 + 确定性引擎 + 审片闭环） | 做海报、商业 KV、印刷折页、社媒信息图、二次元周边、品牌宣发、代码动效/MV | 注入风格路由、OKLCH 配色推导、构图节奏、审美自检与物理穿帮门禁，端到端一轮提示词即可交付成稿级视觉作品 |
+| **`/artboard-ot`** | **纯净工具模式（Only Tool）**（零设计方法论，仅提供确定性 CLI） | 已有明确版式方案、自带审美规范、或在外部工作流中只调用渲染/标题/抠图/3D/导出工具 | 零风格与审美提示词注入，仅暴露标题引擎、渐变着色、角色破框、材质生成、二维码、3D 渲染与高清导出的精确 CLI 契约 |
 
 ---
 
 ## 成品展示
 
-### v2.3.0 商业级二次元周边海报 · 切割水晶渐变 × 小海报花体 × 角色破框多画风生态
-
-全程由泛化确定性引擎（`acg_color.py`、`character_stage.py`、`poster_craft.py`、`_gem_shader.py`、`title_forge.py --engine v9 --layout mini_poster`）生成：
+### 旗舰主视觉实拍 · 漫展官方主视觉（A4 2× 精修）
 
 <p align="center">
-  <img src="assets/readme/v25-acg-showcase.jpg" alt="artboard v2.3.0 商业级二次元海报四风格陈列" width="100%"><br>
-  <sub><b>四套异质商业美学实测</b>：暗可可红宝石茶会 · 电光波普破框票券 · 暗夜欧泊极光晶 · 晴空海蓝十字绣（2160×2880）</sub>
+  <img src="assets/readme/portfolio/expo-starlight-flagship.jpg" alt="星穹幻想祭 · STARLIGHT COMIC EXPO 2026 旗舰主视觉海报" width="72%"><br>
+  <sub><b>《星穹幻想祭 · STARLIGHT COMIC EXPO 2026》</b> · A4 竖版官方主视觉（2480×3508 · 切割水晶双色主标 × 菲涅尔逆光立绘 × 切角棱镜星门 × 真实可扫描二维码票根）<br><i>AI + artboard 优化直出</i></sub>
 </p>
 
-<table>
-  <tr>
-    <td width="54%" align="center"><img src="assets/readme/v25-titles-specimen.jpg" alt="V10.1 切割水晶与液态宝石风格化标题 14 样张" width="100%"></td>
-    <td width="46%" align="center"><img src="assets/readme/v25-unseen-bakery.jpg" alt="零记忆新会话未见主题泛化实测：蜜糖可颂猫烘焙屋" width="100%"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub><b>V10.1 切割水晶 / 液态宝石标题引擎</b> · 10 大异质原型 14 样张（含欧泊极光晶、切割蓝宝石、液态红宝石、松烟墨蓝珐琅）</sub></td>
-    <td align="center"><sub><b>零记忆新会话泛化实测（94.0 分）</b> · 《蜜糖可颂猫烘焙屋》未见主题原创主视觉（0 溢出 / 0 伪粗体 / 0 物理穿帮）</sub></td>
-  </tr>
-</table>
+### 切割水晶 / 液态宝石标题引擎（精选 10 款大号样张）
 
-### v2.2.1 图生图协同 · 原创二次元主视觉与实体周边（Gemini 角色企划）
+<p align="center">
+  <img src="assets/readme/v25-titles-specimen.jpg" alt="切割水晶与液态宝石风格化标题精选 10 款样张" width="100%"><br>
+  <sub><b>10 款精选风格化宝石标题（双列大号呈现）</b> · 涵盖欧泊极光晶、切割蓝宝石、熔融红宝石、高彩糖果泡泡、波普切纸、斜纹 3D 复古、霓虹花体、真点阵像素与矢量十字绣 · <i>AI + artboard 一轮提示词直出</i></sub>
+</p>
 
-基于角色设定图做 AI 图生图创作专属姿态与插画，结合 `references/styles/acg-doujin.md` IP 原生母题推导与无黑框触感排版、`references/formats/acg-merch.md` 与 `scripts/acg_craft.py` × [Kiln v0.16.0](https://github.com/GreenChennai/Kiln/releases) 渲染：
+### 商业级二次元海报与实体周边 · 切割水晶 × 小海报花体 × 角色破框多画风联动
+
+<p align="center">
+  <img src="assets/readme/v25-acg-showcase.jpg" alt="artboard 商业级二次元海报四风格陈列" width="100%"><br>
+  <sub><b>四套异质商业美学实测</b>：暗可可红宝石茶会 · 电光波普破框票券 · 暗夜欧泊极光晶 · 晴空海蓝十字绣（2160×2880） · <i>AI + artboard 一轮提示词直出</i></sub>
+</p>
 
 <table>
   <tr>
@@ -68,185 +60,265 @@
     <td width="50%" align="center"><img src="assets/readme/v22-acg-doujin.png" alt="星辉亚克力砖 · 光学透卡与磨砂磁带主视觉" width="100%"></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>《双子星象馆特展》</b> · 天文台拱窗 + 星盘轨道 + 双瞳光谱主视觉（1080×1440）</sub></td>
-    <td align="center"><sub><b>《星辉亚克力砖》</b> · 12mm 光学折光亚克力砖 + 磨砂迷你磁带（1080×1440）</sub></td>
+    <td align="center"><sub><b>《双子星象馆特展》</b> · 天文台拱窗 + 星盘轨道 + 双瞳光谱主视觉（1080×1440）<br><i>AI + artboard 一轮提示词直出（角色设定图生图协同）</i></sub></td>
+    <td align="center"><sub><b>《星辉亚克力砖》</b> · 12mm 光学折光亚克力砖 + 磨砂迷你磁带（1080×1440）<br><i>AI + artboard 一轮提示词直出（角色设定图生图协同）</i></sub></td>
   </tr>
 </table>
 
 <p align="center">
   <img src="assets/readme/v22-acg-laser-ticket.png" alt="星轨登车票 1:3 双面流光镭射票与真实专色分版" width="100%"><br>
-  <sub><b>《星轨登车票》</b> · 70×210mm 1:3 双面流光镭射票（半圆模切撕裂口 · 1:1 真实像素级红/黑专色分版）</sub>
+  <sub><b>《星轨登车票》</b> · 70×210mm 1:3 双面流光镭射票（半圆模切撕裂口 · 1:1 真实像素级红/黑专色分版） · <i>AI + artboard 一轮提示词直出</i></sub>
 </p>
 
 <p align="center">
   <img src="assets/readme/v22-acg-badges.png" alt="星象收藏背卡 58mm 双闪马口铁吧唧三联套组" width="100%"><br>
-  <sub><b>《星象背卡吧唧套组》</b> · 58mm 双闪银葱马口铁三联陈列（带飞机孔实体收藏背卡 · 单色柔线星象纹饰）</sub>
+  <sub><b>《星象背卡吧唧套组》</b> · 58mm 双闪银葱马口铁三联陈列（带飞机孔实体收藏背卡 · 单色柔线星象纹饰） · <i>AI + artboard 一轮提示词直出</i></sub>
 </p>
 
-### 经典精选 · 电影、印刷、商业广告与社媒信息图
+### 商业全品类作品集 · 电影、饮品广告、A4 印刷、硬件 KV、汇报页与社媒信息图
 
-保留自 v2.0.0 精选样张，涵盖剧集/电影海报、A4 双面印刷、品牌 KV、PPT 封面与小红书图文：
+全新原创命题与素材制作，覆盖竖屏海报、A4 音乐会印刷、小红书教程/设置图文、16:9 硬件主视觉与纯代码演示封面：
 
 <table>
   <tr>
-    <td width="33%" align="center"><img src="docs/samples/film-longnight.jpg" alt="长夜将至 · 悬疑电影海报" width="100%"></td>
-    <td width="33%" align="center"><img src="docs/samples/movie-poster.png" alt="开票的人 · 剧集主视觉" width="100%"></td>
-    <td width="33%" align="center"><img src="docs/samples/ad-icedcoffee.jpg" alt="冰博客拿铁 · 品牌饮品广告" width="100%"></td>
+    <td width="50%" align="center"><img src="assets/readme/portfolio/film-daylight-tide.jpg" alt="白昼潮汐 · 科幻文艺电影海报" width="100%"></td>
+    <td width="50%" align="center"><img src="assets/readme/portfolio/ad-yuzu-spark.jpg" alt="青柚冷萃气泡 · 精品饮品商业广告" width="100%"></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>《长夜将至》</b> · 电影海报（9:16）</sub></td>
-    <td align="center"><sub><b>《开票的人》</b> · 剧集主视觉（9:16）</sub></td>
-    <td align="center"><sub><b>《冰博客拿铁》</b> · 商业饮品广告（9:16）</sub></td>
+    <td align="center"><sub><b>《白昼潮汐 · DAYLIGHT TIDE》</b> · 电影主视觉海报（9:16）<br><i>AI + artboard 一轮提示词直出</i></sub></td>
+    <td align="center"><sub><b>《青柚冷萃气泡 · YUZU SPARK》</b> · 精品饮品商业广告（9:16）<br><i>AI + artboard 一轮提示词直出</i></sub></td>
   </tr>
 </table>
 
 <table>
   <tr>
-    <td width="25%" align="center"><img src="docs/samples/a4-concert-front.jpg" alt="城市之声室内乐 · A4 正面" width="100%"></td>
-    <td width="25%" align="center"><img src="docs/samples/a4-concert-back.jpg" alt="城市之声室内乐 · A4 反面" width="100%"></td>
-    <td width="25%" align="center"><img src="docs/samples/xhs-coffee.jpg" alt="月薪 6000 · 小红书数据卡" width="100%"></td>
-    <td width="25%" align="center"><img src="docs/samples/xhs-morning.jpg" alt="秋日野餐 · 小红书清单攻略" width="100%"></td>
+    <td width="33.3%" align="center"><img src="assets/readme/portfolio/a4-quartet-front.jpg" alt="夜行弦乐四重奏 · A4 印刷海报" width="100%"></td>
+    <td width="33.3%" align="center"><img src="assets/readme/portfolio/social-pourover-atlas.jpg" alt="手冲咖啡，怎么冲不发涩？ · 小红书干货教程" width="100%"></td>
+    <td width="33.3%" align="center"><img src="assets/readme/portfolio/social-camera-setup.jpg" alt="夜景人像 4 步设置 直出通透不发黄 · 小红书设置教程" width="100%"></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>城市之声</b> · A4 印刷正面</sub></td>
-    <td align="center"><sub><b>曲目与导赏</b> · A4 印刷反面</sub></td>
-    <td align="center"><sub><b>月薪 6000</b> · 小红书数据卡</sub></td>
-    <td align="center"><sub><b>秋日野餐</b> · 图文攻略</sub></td>
+    <td align="center"><sub><b>《夜行弦乐四重奏》</b> · A4 印刷海报<br><i>AI + artboard 一轮提示词直出</i></sub></td>
+    <td align="center"><sub><b>《手冲咖啡，怎么冲不发涩？》</b> · 小红书教程（3:4）<br><i>AI + artboard 一轮提示词直出</i></sub></td>
+    <td align="center"><sub><b>《夜景人像 4 步设置》</b> · 小红书设置图文（3:4）<br><i>AI + artboard 一轮提示词直出（纯代码零位图）</i></sub></td>
   </tr>
 </table>
 
 <table>
   <tr>
-    <td width="50%" align="center"><img src="docs/samples/kv-memberday.jpg" alt="88 会员日 · 品牌主视觉 KV" width="100%"></td>
-    <td width="50%" align="center"><img src="docs/samples/slide-cover.jpg" alt="城市通勤图鉴 · 汇报封面" width="100%"></td>
+    <td width="50%" align="center"><img src="assets/readme/portfolio/kv-sonic-autumn.jpg" alt="声波季 · 旗舰耳机发布会主视觉 KV" width="100%"></td>
+    <td width="50%" align="center"><img src="assets/readme/portfolio/slide-urban-acoustic.jpg" alt="城市空间声景图谱报告 · 纯代码汇报封面" width="100%"></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>《88 会员日》</b> · 活动主视觉 KV（16:9）</sub></td>
-    <td align="center"><sub><b>《城市通勤图鉴》</b> · 汇报 PPT 封面（16:9）</sub></td>
+    <td align="center"><sub><b>《声波季 · SONIC AUTUMN 2026》</b> · 旗舰声学硬件 KV（16:9）<br><i>AI + artboard 一轮提示词直出</i></sub></td>
+    <td align="center"><sub><b>《城市空间声景图谱报告》</b> · 瑞士网格汇报封面（16:9）<br><i>AI + artboard 一轮提示词直出（纯代码数据曲线）</i></sub></td>
   </tr>
 </table>
 
 ---
 
-## v2.2.3 核心特性
+## 控制变量实测：A4 漫展海报 3×3 复测对比（`/artboard` vs `/artboard-ot` vs 无技能）
 
-- **感知渐变引擎（`scripts/gradient_engine.py`）**：8 种色彩空间（OKLCH / LCH / LChuv / OKHSL / OKHSV / HSL / HSV / sRGB）× 4 种色相路线，18+14 步二分均匀明度求解、OKLCH 色域映射与 257 点跨引擎烘焙；`generate` / `sample` / `extract` / `recolor` / `presets` 统一单行 JSON 契约，支持 `--fade-edge`、Alpha 透明色标与自动 WCAG 令牌；`scripts/design_kit.py gradient` 已集成 `--bake` / `--stops` 直通与 M01–M04 预设。
+为排除单次抽样偶然性、客观衡量技能在真实普通用户使用场景下的画质稳定性与成本收益，我们自拟了一道高信息密度的 **A4 竖版漫展主视觉海报** 命题，采用 **严格控制变量 3×3 复测**（每组连续独立跑 3 次，全部保留成品与数据）：
 
-  ```bash
-  python scripts/gradient_engine.py generate --stops "#9383CA,#F6E9BF" --space oklch --format css
-  python scripts/design_kit.py gradient --bake --stops "#9383CA,#F6E9BF" --space lch --css
-  ```
+- **完全一致的普通用户提示词**：仅首行指定 `/artboard`、`/artboard-ot` 或「请不用任何技能」；正文仅给出 **使用 HTML 作为载体排版、海报尺寸（A4 2480×3508）、风格方向、全部文案与 6 项素材路径**，**不提供任何具体设计/配色/排版指令**，完全模拟正常用户一轮提问直出；
+- **物理隔离零泄漏**：先在完整环境下完成 `A1–A3` 与 `B1–B3`，随后**从本机全部技能发现目录物理移除 `artboard` 与 `artboard-ot`** 并清空隔离工作目录，再运行 `C1–C3`（事后逐条审计原始会话日志，确认 `C1–C3` 对 `artboard` 路径引用次数均为 `0`）。
 
-- **`/artboard-ot` 纯净工具模式**：`skills/artboard-ot/SKILL.md` 只暴露确定性 CLI、离线库与输入输出契约，零设计方法论/审美规则注入，由 `tests/test_artboard_ot_purity.py` 自动化纯度门禁守护。需要完整设计方法论时走主 `SKILL.md`；只要工具调用时用 `/artboard-ot`，不要混入分册规则。
-- **Three.js 3D 工作室（`scripts/three_studio.py`）**：随仓离线 `vendor/three/`（Three.js 0.187.0，MIT，零 CDN）；8 类开箱预设（含中英文 `text-3d` 挤出字）、6 套棚拍布光、8 种 PBR 材质、5 组机位，支持 `--model` / `--script`、`--trim` 透明裁边与 `embed` 离线 HTML / `window.__seek(t)` 时间轴同步。
+<details>
+<summary><b>展开查看完整实测命题与素材清单：《星穹幻想祭 · STARLIGHT COMIC EXPO 2026》</b></summary>
 
-  ```bash
-  python scripts/three_studio.py list
-  python scripts/three_studio.py render --preset text-3d --text "声波" --material gold --trim --out text3d.png
-  python scripts/three_studio.py embed --preset podium-stage --project ./my_project --dur 4
-  ```
+- **画布规格**：A4 竖版 `210×297mm`（逻辑画布 `1240×1754`，2× 输出 `2480×3508` PNG）
+- **风格要求**：璀璨星夜幻想二次元漫展主视觉风格，绚丽通透、层次丰富、有商业级质感与节庆氛围，适合线下场馆张贴与线上社群开票宣发
+- **指定文案**：
+  - 主标题：`星穹幻想祭` / 副标题：`STARLIGHT COMIC EXPO 2026`
+  - 标语：`盛夏二次元全维狂欢 · 同人×声优×实景舞台×周边市集`
+  - 时间地点：`2026.08.15 – 08.17（09:30–17:30）· 上海国家会展中心 4.1H / 5.2H 馆`
+  - 三大展区：`01 创作者同人馆（420+ 摊位）` · `02 幻境主舞台（Live × 声优见面会）` · `03 限定周边谷子街（首发展会特供）`
+  - 特邀嘉宾：`霜月凛（人气插画师）` · `苍井晴（动画导演）` · `STARLIGHT SYMPHONY（电音乐团）`
+  - 三档票务：`早鸟单日票 ¥98` · `现场通票 ¥138` · `典藏 VIP 特典票 ¥268（含限定亚克力砖+镭射票）`
+  - 真实购票二维码：`https://starlight-expo.example/2026/tickets`
+  - 落款：`主办：星穹文化企划委员会 · 协办：上海二次元创意联盟`
+- **统一提供的 6 项设计素材**：主视觉星夜偶像立绘（RGBA 抠图）、Q 版应援棒立绘（RGBA）、Q 版抱同人志立绘（RGBA）、星辉魔杖道具（RGBA）、猫耳全息耳机道具（RGBA）、星夜漫展主舞台实景摄影底图（JPG）
 
-- **高审美工艺工具链**：新增 `scripts/glyph_art.py`（非规整艺术字）、`scripts/procedural_fx.py`（撕纸/揉皱/孔版颗粒/干刷/胶带/手绘框）、`scripts/roi_shader.py`（8 种多 ROI 像素着色）、`scripts/popout_compose.py`（模切贴纸/破框人像），`scripts/export_fallback.py` 补强 `--slice-vertical N` 无接缝长图切屏。方法论见 [`references/compositing-and-tactile-craft.md`](references/compositing-and-tactile-craft.md)：真实素材 + 后期合成铁律、4 套实测分层配方、无接缝多屏长图与底纹对比度上限。
+</details>
+
+### 3 次复测均值对比（共 9 次独立运行）
+
+| 评测维度（3 次复测均值） | `/artboard`（A1–A3 均值） | `/artboard-ot`（B1–B3 均值） | 无 `artboard`（C1–C3 物理隔离均值） |
+|---|---:|---:|---:|
+| **平均端到端耗时** | `15m 46s`（最快 `12m 50s`） | `16m 24s`（最快 `12m 55s`） | `15m 11s`（最快 `12m 54s`） |
+| **用户提示轮次** | 1 轮直出（3/3） | 1 轮直出（3/3） | 1 轮直出（3/3） |
+| **平均内部推理步 / 工具调用** | **39.0 步** / 55.0 次 | 45.3 步 / 62.3 次 | 47.7 步 / 55.0 次 |
+| **平均未缓存输入 / 输出 Token** | `290.5K` / `80.1K` | `408.4K` / `80.5K` | `193.7K` / `68.5K` |
+| **平均总吞吐 Token（含缓存读）** | **`6.42M`**（最低，较裸模型 `-10.1%`） | `7.59M` | `7.14M` |
+| **技能文件引用 / 二维码真码** | 按需调用 · 3/3 真码通过 | 仅脚本调用 · 3/3 真码通过 | **0 次泄漏** · 3/3 真码通过 |
+| **3 次稳定性与视觉简评** | **3/3 商业级一致高水准**：全部呈现高通透流光/宝石主标 + 立体星门破框 + 暖白切角编排信息甲板 + 黑金 VIP 票根，标题字形、配色与远观辨识度全面领跑 | **3/3 工具稳健交付**：可调用 47 款字体库与机检脚本，但因零方法论指引，3 次风格在亮底/暗底间波动较大 | **受限系统字体与暗底对比波动**：仅能调用 Windows 系统宋体/黑体，C1 表现尚可但耗尽 9.53M Token，C2/C3 退化为暗底压暗卡片、主标质感明显偏平 |
+
+<details>
+<summary><b>展开查看全部 9 次独立运行完整明细表（A1–A3 / B1–B3 / C1–C3）</b></summary>
+
+| 组别 | 模式 | 耗时 | 内部步数 | 工具调用 | 未缓存输入 | 输出 Token | 缓存读取 | 总吞吐 Token | 技能路径引用 | 二维码真码 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|:---:|
+| **A1** | `/artboard` | `17m 33s` | 53 | 73 | `545.3K` | `75.0K` | `8.24M` | `8.86M` | 40 | 通过 |
+| **A2** | `/artboard` | `16m 56s` | 40 | 56 | `140.1K` | `98.0K` | `6.68M` | `6.92M` | 24 | 通过 |
+| **A3** | `/artboard` | `12m 50s` | 24 | 36 | `186.0K` | `67.3K` | `3.23M` | `3.48M` | 15 | 通过 |
+| **B1** | `/artboard-ot` | `12m 55s` | 33 | 45 | `201.5K` | `68.1K` | `4.92M` | `5.19M` | 15 | 通过 |
+| **B2** | `/artboard-ot` | `16m 02s` | 51 | 64 | `419.2K` | `73.8K` | `7.91M` | `8.40M` | 28 | 通过 |
+| **B3** | `/artboard-ot` | `20m 15s` | 52 | 78 | `604.5K` | `99.5K` | `8.49M` | `9.19M` | 23 | 通过 |
+| **C1** | 无 `artboard` | `18m 28s` | 63 | 67 | `404.7K` | `79.2K` | `9.04M` | `9.53M` | 0 | 通过 |
+| **C2** | 无 `artboard` | `14m 12s` | 39 | 50 | `94.1K` | `67.2K` | `5.80M` | `5.97M` | 0 | 通过 |
+| **C3** | 无 `artboard` | `12m 54s` | 41 | 48 | `82.3K` | `59.1K` | `5.78M` | `5.92M` | 0 | 通过 |
+
+</details>
+
+### 9 幅成品实拍全量展示（每组 3 次复测全部保留）
+
+<table>
+  <tr>
+    <td width="33.3%" align="center"><img src="assets/readme/benchmark/a1.jpg" alt="A1 /artboard 第1次实测" width="100%"></td>
+    <td width="33.3%" align="center"><img src="assets/readme/benchmark/a2.jpg" alt="A2 /artboard 第2次实测" width="100%"></td>
+    <td width="33.3%" align="center"><img src="assets/readme/benchmark/a3.jpg" alt="A3 /artboard 第3次实测" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>A1 · `/artboard`</b>（17m 33s · 8.86M Token）<br><i>AI + artboard 一轮提示词直出</i></sub></td>
+    <td align="center"><sub><b>A2 · `/artboard`</b>（16m 56s · 6.92M Token）<br><i>AI + artboard 一轮提示词直出</i></sub></td>
+    <td align="center"><sub><b>A3 · `/artboard`</b>（12m 50s · 3.48M Token）<br><i>AI + artboard 一轮提示词直出</i></sub></td>
+  </tr>
+  <tr>
+    <td width="33.3%" align="center"><img src="assets/readme/benchmark/b1.jpg" alt="B1 /artboard-ot 第1次实测" width="100%"></td>
+    <td width="33.3%" align="center"><img src="assets/readme/benchmark/b2.jpg" alt="B2 /artboard-ot 第2次实测" width="100%"></td>
+    <td width="33.3%" align="center"><img src="assets/readme/benchmark/b3.jpg" alt="B3 /artboard-ot 第3次实测" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>B1 · `/artboard-ot`</b>（12m 55s · 5.19M Token）<br><i>AI + artboard-ot 一轮提示词直出</i></sub></td>
+    <td align="center"><sub><b>B2 · `/artboard-ot`</b>（16m 02s · 8.40M Token）<br><i>AI + artboard-ot 一轮提示词直出</i></sub></td>
+    <td align="center"><sub><b>B3 · `/artboard-ot`</b>（20m 15s · 9.19M Token）<br><i>AI + artboard-ot 一轮提示词直出</i></sub></td>
+  </tr>
+  <tr>
+    <td width="33.3%" align="center"><img src="assets/readme/benchmark/c1.jpg" alt="C1 无artboard 第1次实测" width="100%"></td>
+    <td width="33.3%" align="center"><img src="assets/readme/benchmark/c2.jpg" alt="C2 无artboard 第2次实测" width="100%"></td>
+    <td width="33.3%" align="center"><img src="assets/readme/benchmark/c3.jpg" alt="C3 无artboard 第3次实测" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>C1 · 无 `artboard`</b>（18m 28s · 9.53M Token）<br><i>裸模型物理隔离一轮提示词直出</i></sub></td>
+    <td align="center"><sub><b>C2 · 无 `artboard`</b>（14m 12s · 5.97M Token）<br><i>裸模型物理隔离一轮提示词直出</i></sub></td>
+    <td align="center"><sub><b>C3 · 无 `artboard`</b>（12m 54s · 5.92M Token）<br><i>裸模型物理隔离一轮提示词直出</i></sub></td>
+  </tr>
+</table>
+
+<p align="center"><sub>注：以上 9 次控制变量复测统一使用 <b>DeepSeek V4.1 Flash 1214</b>（相同普通用户提示词、相同 6 项素材、单轮用户输入自动完成，无人工中途干预；C1–C3 运行前已物理移除全部本地 artboard 技能目录）。</sub></p>
 
 ---
 
-## v2.2 核心特性
+## 快速开始与首次完整安装
 
-- **[独立引擎 Kiln v0.17](https://github.com/GreenChennai/Kiln)**：双车道全面补齐——浏览器高保真道与纯 Rust 自研光栅道均原生支持 `oklch`/`color-mix`、`backdrop-filter`、`clip-path`（含 `path()`/`shape()`）、渐变 `mask`、`box-shadow`、`conic-gradient`、`mix-blend-mode`、`squircle` 与 3D 透视；v0.17 新增全链路可取消原子写盘、结构化 JSON 参数报错与 `--vector strict` 严格矢量模式（PDF/AI 默认 `dom-v2` 11 页对拍 min SSIM `0.978`）。
-- **[设置、环境重定向与字体管理](docs/setup.md)**：统一在 Artboard Studio「设置」页管理全部环境路径、Kiln/FFmpeg/浏览器/Arachne 工具重定向、密钥与自定义字体；支持实时版本校验、批量粘贴、自购/付费字体导入试字与开放许可字体库。
-- **[简报跨比例构图](docs/samples/v22/print/overview.png)**：`scripts/compose.py` 从结构化简报一键生成纯字、分栏、满版跨比例可编辑工程。
-- **[确定性动效与审片闭环](references/video-motion.md)**：`--duration` + `--sampling loop|hold` 确定性逐帧出片，支持镜头缓存、`draft/final` 档位与 `tools/review-station` 逐帧审片台。
-- **[自动交付核验与本地 MCP](references/export.md)**：导出先暂存并核验编码、尺寸与文字完整度再原子替换；可选[本地 MCP](references/mcp-assets.md)接入工作区。
+### 方式一：交给 AI Agent 一键完整安装（推荐）
+
+如果希望由你的 AI Agent 帮你一次性配齐 **全部 Python 运行库 + Kiln v0.17.0 渲染引擎 + 全部 47 款开源字体 + 桌面 Artboard Studio 快捷方式**，把仓库放到技能目录后，直接发送下面这段提示词即可：
+
+> 请帮我完整安装并初始化 `artboard` 技能（目录：`<你的 artboard 路径>`）：
+> 1. 执行 `python -m pip install -r requirements.txt` 安装完整 Python 运行库；
+> 2. 执行 `python scripts/setup_kiln.py` 下载并校验 Kiln v0.17.0 渲染引擎；
+> 3. 执行 `python scripts/fetch_font.py --all` 下载全部 47 款开源中英文字体；
+> 4. 执行 `python scripts/configure.py detect` 自动写入本机工具路径；
+> 5. 执行 `python scripts/preflight.py` 完成环境预检，并确认桌面已自动创建 **Artboard Studio** 快捷方式（如缺少 `ffmpeg` 或浏览器请提示补装）。
+
+### 方式二：手动命令行完整安装
+
+```bash
+python -m pip install -r requirements.txt
+python scripts/setup_kiln.py              # 自动从 GreenChennai/Kiln 发行页部署 Kiln v0.17.0
+python scripts/fetch_font.py --all        # 一键下齐全部 47 款开源中英文字体族
+python scripts/configure.py detect        # 探测工作目录、Kiln、浏览器与 FFmpeg
+python scripts/preflight.py               # 环境预检 + 自动在桌面放置「Artboard Studio」快捷方式
+```
+
+快速验证单图导出：
+
+```bash
+python scripts/export.py --source docs/samples/slop-good/clean-poster.html --output out.jpg --width 1080 --height 1440 --scale 1
+```
+
+安装完成后，在对话中直接输入自然语言需求即可（如「做一张二次元角色纪念镭射票」或「做一张 A4 双面音乐会海报，另出可编辑 AI 文件」）；桌面上的 **Artboard Studio** 快捷方式可随时双击拉起可视化画廊、轻编辑台、3D 材质台与「设置 / 字体管理」面板。更多配置细节见 [安装与配置指南](docs/setup.md)。
 
 ---
 
 ## 架构与目录结构
 
 <p align="center">
-  <img src="assets/readme/architecture-overview.png" alt="artboard v2.2 架构与目录全景" width="100%">
+  <img src="assets/readme/architecture-overview.png" alt="artboard v2.3.1 架构与目录全景" width="100%">
 </p>
 
 ```text
 artboard/
-├── SKILL.md                     # Agent 唯一入口：流水线、路由表与十条硬铁律
+├── SKILL.md                     # /artboard 完整设计技能入口：路由表、创意框架与物理底线
+├── skills/artboard-ot/SKILL.md  # /artboard-ot 纯净工具入口（零设计方法论，纯 CLI 契约）
 ├── config.example.json          # 本地工具路径 / API Key / 代理配置模板
-├── requirements.txt             # Python 依赖（Playwright / Pillow / NumPy / pypdfium2 等）
-├── references/                  # 88 份设计知识分册（按需加载）
+├── requirements.txt             # 核心 Python 依赖（Playwright / Pillow / NumPy / OpenCV / fontTools 等）
+├── references/                  # 按需加载的设计知识分册（风格 / 规格 / 排版 / 特效 / 矢量 / 动效 / 地图）
 │   ├── design-core.md           #   统一审美内核与全仓口径裁决表
-│   ├── modern-css-craft.md      #   浏览器道 + Kiln v0.16 自研道双车道能力矩阵
-│   ├── depth-3d.md              #   伪 3D / 透视 / 蒙版与导出安全矩阵
-│   ├── vector-export.md         #   SVG / PDF / EPS / AI（dom-v2）/ PPTX 交付规范
+│   ├── modern-css-craft.md      #   浏览器道 + Kiln 双车道现代 CSS 能力矩阵
+│   ├── depth-3d.md              #   真 3D（Three.js）/ 伪 3D / 透视与导出安全矩阵
+│   ├── vector-export.md         #   SVG / PDF / EPS / AI（dom-v2）/ PPTX 交付规范与五条禁令
 │   ├── video-motion.md          #   确定性代码成片、程序化拟音与响度母带
 │   ├── map-studio.md            #   城市地图、路网、区位图与 2.5D/3D 地图动画
-│   ├── wechat-article.md        #   公众号双封面、正文排版与 320px 窄屏机检
-│   ├── styles/ · formats/       #   9 套主力风格（含二次元二创/谷子）、52 风格方向速查与 40+ 规格
-│   └── ...                      #   排版、配色、特效 43 式、审片、改稿协议、图片反推等
-├── components/                  # 组件注册体系（TOKENS.md + 三层渐进披露 INDEX）
-├── scripts/                     # 140 个 Python 脚本（含内部模块；全量索引见 docs/scripts.md）
-│   ├── configure.py · preflight.py · setup_kiln.py
-│   ├── scaffold.py · compose.py · export.py · ai_export.py · quick_render.py
-│   ├── acg_color.py · character_stage.py · poster_craft.py · title_forge.py · gradient_engine.py
-│   ├── check_slop.py · check_overflow.py · check_design.py · check_motion.py
-│   ├── acg_craft.py · imageops.py · gzh_cover.py · gzh_article.py · shader_fx.py
-│   └── map_tiles.py · svg_map.py · render_3d_vec.py · sfx_synth.py · contact_sheet.py
-├── fonts/                       # 49 款开源/免费商用中英文字体族清单与按需下载
+│   ├── wechat-article.md        #   公众号零缝隙双封面、正文排版与 320px 窄屏机检
+│   └── styles/ · formats/       #   9 套主力风格（含二次元二创/谷子）、52 风格方向速查与 40+ 规格
+├── scripts/                     # 139 个确定性 Python 脚本（全量索引见 docs/scripts.md）
+│   ├── configure.py · preflight.py · setup_kiln.py · fetch_font.py
+│   ├── context_engine.py · scaffold.py · compose.py · quick_render.py · export.py · ai_export.py
+│   ├── acg_color.py · gradient_engine.py · title_forge.py · character_stage.py · poster_craft.py
+│   ├── acg_craft.py · procedural_fx.py · glyph_art.py · material_assets.py · three_studio.py
+│   ├── check_slop.py · check_overflow.py · check_design.py · check_gamut.py · check_motion.py
+│   └── gzh_cover.py · gzh_article.py · svg_painter.py · map_tiles.py · sfx_synth.py
+├── fonts/                       # 47 款开源/免费商用中英文字体族清单与一键下载
 ├── assets/                      # 离线本地资产（vendor / icons / illustrations / cases / map / readme）
-├── vendor/shaders/              # WebGPU 11 效果本地运行时（MIT，SHA256 锁定）
-├── tools/                       # review-station（审片台）· material-viewer（3D 材质台）· studio（工作台）· asset-bridge（MV3）
-├── mcp/artboard-mcp/            # 可选本地工作区 MCP Server
-├── docs/                        # setup / glossary / upstream-issues / scripts / samples
-└── tests/                       # 51 项端到端交付、动效、配置与 MCP 自动化测试
+├── vendor/                      # 离线运行时（Three.js 0.187.0 + WebGPU 11 款着色器，MIT）
+├── tools/                       # studio（统一工作台与托盘）· review-station · material-viewer · asset-bridge
+├── mcp/artboard-mcp/            # 可选本地工作区 MCP Server（支持 full / compact 4 工具模式）
+└── docs/                        # 精简整理后的用户与参考文档（入口见 docs/README.md）
 ```
 
 ---
-
-## 快速开始
-
-```bash
-pip install -r requirements.txt
-python scripts/setup_kiln.py              # 自动从 GreenChennai/Kiln 发行页部署 Kiln v0.17.0
-python scripts/configure.py detect
-python scripts/preflight.py
-python scripts/export.py --source docs/samples/slop-good/clean-poster.html --output out.jpg --width 1080 --height 1440 --scale 1
-```
-
-将 `artboard/` 放入 Agent 技能目录后直接用自然语言描述需求即可（如「做一张二次元角色纪念镭射票」或「做一张 A4 双面音乐会海报，另出可编辑 AI 文件」）。
 
 ## 能力一览
 
 | 方向 | 覆盖范围 |
 |---|---|
-| 风格与设计体系 | 9 套主力风格分册（含二次元二创/谷子）+ 52 风格方向速查（[styles-catalog.md](references/styles-catalog.md)）、52 套全谱系风格 × 12 氛围动态路由、DESIGN.md 规范与图片反推 |
-| 视觉特效与工艺 | 视觉特效 43 式（[effects.md](references/effects.md)）、现代 CSS 双车道工艺（[modern-css-craft.md](references/modern-css-craft.md)）、WebGPU 11 款着色器底纹 |
-| 物料与规格 | 40+ 规格：社媒、二次元周边/品宣、电商、A4/三折页/易拉宝印刷、PPT 与 H5（[material-catalog.md](references/material-catalog.md)） |
-| 字体库 | 49 款开源中英文字体族（[fonts/README.md](fonts/README.md)），真字重防伪粗体 |
-| 动效与审片 | 纯代码逐帧确定性成片、程序化拟音与响度母带、`tools/review-station` 逐帧审片台 |
-| 矢量工程 | SVG / PDF / EPS / AI（默认 `dom-v2` 保留 CID 中文真文本）/ PPTX，支持逆向导入 HTML |
-| 公众号与地图 | 公众号双封面/正文排版与 320px 白名单机检；城市地图、路网、区位图与 3D 地图动画 |
+| 风格与设计体系 | 9 套主力风格分册（含二次元二创/谷子）+ 52 风格方向速查（[styles-catalog.md](references/styles-catalog.md)）、52 风格 × 12 氛围动态路由、DESIGN.md 规范与图片反推 |
+| 光学着色与艺术字 | OKLCH 12 槽色相深墨推导、6 款切割水晶/液态宝石着色器、8 色彩空间感知渐变、10 类小海报级花体/宝石标题原型 |
+| 视觉特效与工艺 | 视觉特效 43 式（[effects.md](references/effects.md)）、现代 CSS 双车道工艺（[modern-css-craft.md](references/modern-css-craft.md)）、WebGPU 11 款着色器、6 大程序化物理材质与离线 Three.js 3D 工作室 |
+| 物料与规格 | 40+ 规格：社媒图文、商业海报、二次元周边/谷子、电商、A4/三折页/易拉宝印刷、PPT 与 H5（[material-catalog.md](references/material-catalog.md)） |
+| 字体库 | 47 款开源中英文字体族（[fonts/README.md](fonts/README.md)），支持 `fetch_font.py --all` 一键下齐与真字重防伪粗体 |
+| 动效与审片 | 纯代码逐帧确定性成片、程序化拟音与响度母带、`Artboard Studio` 与 `tools/review-station` 逐帧审片台 |
+| 矢量工程 | SVG / PDF / EPS / AI（默认 `dom-v2` 保留 CID 中文真文本）/ PPTX，支持逆向导入 HTML 与纯 SVG 笔触绘图 |
+| 公众号与地图 | 公众号 1600×478 零缝隙双封面/正文排版与 320px 机检；城市地图、路网、区位图与 3D 地图动画 |
 
 ---
 
 ## 字体
 
 <p align="center">
-  <img src="assets/readme/fonts-v21-specimen.png" alt="新增 8 款免费商用字体样本" width="100%">
+  <img src="assets/readme/fonts-v21-specimen.png" alt="免费商用字体样本" width="100%"><br>
+  <sub><b>开源免费商用中英文字体样本节选</b> · <i>AI + artboard 字体样本自动生成</i></sub>
 </p>
 
-字体库共收录 **49 款**中英文字体族（含淘宝买菜体、阿里妈妈系列 5 款、钉钉进步体、抖音美好体、Great Vibes / Playfair Display / Syne / Cherry Bomb One / Bungee / Press Start 2P / Fusion Pixel 12px 等），按需通过 `python scripts/fetch_font.py` 拉取；完整授权与真字重表见 [fonts/README.md](fonts/README.md)（注：阿里妈妈灵动体仅含拉丁字母与数字）。
+字体库共收录 **47 款**中英文字体族（含淘宝买菜体、阿里妈妈系列 5 款、钉钉进步体、抖音美好体、思源黑/宋、得意黑、霞鹜文楷、站酷快乐/庆科黄油、Great Vibes / EB Garamond / Roboto Flex / Cherry Bomb One / Bungee / Press Start 2P / Fusion Pixel 12px 等），运行 `python scripts/fetch_font.py --all` 即可一键全部补齐；完整授权与真字重表见 [fonts/README.md](fonts/README.md)（注：阿里妈妈灵动体仅含拉丁字母与数字）。私有或已购商业字体可在 **Artboard Studio →「设置」→「字体管理」** 拖拽导入（存放在 `.gitignore` 排除的 `fonts/user-custom/` 目录，默认不外传）。
 
 ---
 
 ## 代码动效与纯代码 MV（`world.execute(me);`）
 
 <p align="center">
-  <img src="assets/readme/motion-demo.gif" alt="world.execute(me); 纯代码 4K 60fps MV 高光片段" width="76%">
+  <img src="assets/readme/motion-demo.gif" alt="world.execute(me); 纯代码 4K 60fps MV 高光片段" width="76%"><br>
+  <sub><b>《world.execute(me);》高光动效片段</b> · <i>AI + artboard 纯代码时间轴确定性渲染</i></sub>
 </p>
 
 <p align="center">
-  <img src="assets/readme/motion-contact-sheet.png" alt="world.execute(me); 纯代码 MV 六幕关键分镜展示卡" width="100%">
+  <img src="assets/readme/motion-contact-sheet.png" alt="world.execute(me); 纯代码 MV 六幕关键分镜展示卡" width="100%"><br>
+  <sub><b>六幕关键分镜展示卡</b> · <i>AI + artboard 纯代码 4K 60fps MV 实拍工程抽取</i></sub>
 </p>
 
-以上动态片段与 6 幕分镜均取自实拍工程 **《world.execute(me);》**（4K `3840×2160` @ 60fps，全片 3 分 32 秒 / 12,715 帧纯代码驱动渲染）—— **[▶ 在 Bilibili 观看完整 4K 60fps 成片（BV1bMHk6WEgR）](https://www.bilibili.com/video/BV1bMHk6WEgR)**。动效通过确定性时钟从 `t=0` 逐帧求值（支持 `__ab.seek`、`render(t)` 及 CSS/WAAPI），配合 Kiln v0.16 镜头缓存与 `draft/final` 档位大幅缩短渲染耗时；交付后可启动 `tools/review-station/review_station.py` 逐帧拾取元素并将审片意见落盘为 JSON 回传 Agent 定点修改。
+以上动态片段与 6 幕分镜均取自实拍工程 **《world.execute(me);》**（4K `3840×2160` @ 60fps，全片 3 分 32 秒 / 12,715 帧纯代码驱动渲染）—— **[▶ 在 Bilibili 观看完整 4K 60fps 成片（BV1bMHk6WEgR）](https://www.bilibili.com/video/BV1bMHk6WEgR)**。动效通过确定性时钟从 `t=0` 逐帧求值（支持 `__ab.seek`、`render(t)` 及 CSS/WAAPI），配合 Kiln 镜头缓存与 `draft/final` 档位大幅缩短渲染耗时；交付后可启动 `tools/review-station/review_station.py` 逐帧拾取元素并将审片意见落盘为 JSON 回传 Agent 定点修改。
 
 ```bash
 python scripts/check_motion.py docs/samples/v22/scene/src/index.html
@@ -260,9 +332,11 @@ python scripts/export.py --source docs/samples/v22/scene/src/index.html --output
 
 | 机检脚本 | 核验内容 |
 |---|---|
-| `check_slop.py` | 反 AI 味、十条硬铁律、中文行高、伪粗体、`keep-all` 滥用与渐变灰区（纯静态） |
+| `quick_render.py` | 2× 高清渲染同步检查 DOM 溢出、断图、字体加载、伪粗体（Faux Bold）、孤字与物理穿帮 |
+| `check_slop.py` | 反 AI 味、中文行高、伪粗体、`keep-all` 滥用与渐变灰区（纯静态） |
 | `check_overflow.py` | 文字越框、安全区越界与元素重叠 |
 | `check_design.py` | 焦点、缩略图、留白、对齐、字号阶、压图对比、色彩与重心 8 项量化指标 |
+| `check_gamut.py` | LittleCMS 真实 ICC Profile 解析、CMYK 软打样与色域外热力图遮罩 |
 | `check_motion.py` | 动效确定性驱动与时长契约 |
 
 ```bash
@@ -270,7 +344,7 @@ python scripts/ai_export.py docs/samples/slop-good/clean-poster.html --outdir ex
 python scripts/ai_export.py docs/samples/slop-good/clean-poster.html --outdir export --ai --pptx # 可编辑 AI / PPTX
 ```
 
-原生 SVG / EPS 矢量直出前请查阅[矢量交付的五条禁令](references/vector-export.md)（PDF / AI 默认 `dom-v2` 路线已原生支持或按需透明栅格化）；配置键详见 [docs/setup.md](docs/setup.md)（优先级：环境变量 > `config.json` > 自动探测 > 默认值），全量脚本参数见 [docs/scripts.md](docs/scripts.md) 与各脚本 `--help`。
+原生 SVG / EPS 矢量直出前请查阅[矢量交付的五条禁令](references/vector-export.md)（PDF / AI 默认 `dom-v2` 路线已原生支持或按需透明栅格化）；配置键与文档导航见 [docs/README.md](docs/README.md) 与 [docs/setup.md](docs/setup.md)，全量 139 个脚本索引见 [docs/scripts.md](docs/scripts.md)。
 
 ---
 
@@ -294,9 +368,9 @@ python scripts/ai_export.py docs/samples/slop-good/clean-poster.html --outdir ex
 - [shader-effects-inc/shaders](https://github.com/shader-effects-inc/shaders)（MIT，直接打包于 `vendor/shaders/`）· [Three.js](https://threejs.org/)（MIT，0.187.0 离线打包于 `vendor/three/`）· [Apache ECharts](https://github.com/apache/echarts) · [GSAP](https://github.com/greensock/GSAP) · [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) · [Tabler Icons](https://github.com/tabler/tabler-icons)（MIT）· [Open Doodles](https://www.opendoodles.com/)（CC0）· [Pexels](https://www.pexels.com/) · [Pixabay](https://pixabay.com/) · [OpenStreetMap](https://www.openstreetmap.org/)（ODbL）
 - 算法参考与灵感：[rough.js](https://github.com/rough-stuff/rough)、[perfect-freehand](https://github.com/steveruizok/perfect-freehand)、[p5.riso](https://github.com/antiboredom/p5.riso)（相关算法已重新实现于 `procedural_fx.py` / `glyph_art.py` / `roi_shader.py` / `popout_compose.py`）
 
-### 开源与免费商用字体（49 款）
+### 开源与免费商用字体（47 款）
 - **中文（29 款）**：站酷庆科黄油体 · 马善政毛笔楷书 · 缝合像素 12px（Fusion Pixel）· 思源黑体 / 思源宋体（Noto CJK）· 得意黑（Smiley Sans）· 霞鹜文楷（LXGW WenKai）· 站酷快乐体（ZCOOL KuaiLe）· MiSans · 阿里巴巴普惠体 3.0 · HarmonyOS Sans SC · 芝士奶盖乌龙宋 · 寒蝉拙楷 · 耀圆体 · 纳挼崩音黑 · 繁梅黑体 / 繁梅明体 · 嗷呜等高体 · 不寐仿宋 · YShi新黑 · 黑糖话梅 · 漓雨手书 · 淘宝买菜体 · 阿里妈妈数黑体 · 阿里妈妈方圆体 · 阿里妈妈东方大楷 · 阿里妈妈灵动体 · 阿里妈妈刀隶体 · 钉钉进步体 · 抖音美好体
-- **英文（20 款）**：Great Vibes · Playfair Display · Syne · Cherry Bomb One · Bungee · Press Start 2P · Pacifico · Lobster · Baloo 2 · Luckiest Guy · Roboto Flex · Shantell Sans · EB Garamond · Rozha One · Sigmar · Chewy · Ranchers · Frijole · Trochut · Miss Fajardose
+- **英文（18 款）**：Great Vibes · Cherry Bomb One · Bungee · Press Start 2P · Pacifico · Lobster · Baloo 2 · Luckiest Guy · Roboto Flex · Shantell Sans · EB Garamond · Rozha One · Sigmar · Chewy · Ranchers · Frijole · Trochut · Miss Fajardose
 
 ---
 

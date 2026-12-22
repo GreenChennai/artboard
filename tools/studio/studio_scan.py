@@ -23,7 +23,7 @@ import urllib.parse
 from pathlib import Path
 from typing import Any
 
-PRODUCT_VERSION = "2.3.0"
+PRODUCT_VERSION = "2.3.1"
 API_PROTOCOL = "studio-v2"
 TRAY_PROTOCOL = "tray-v2"
 

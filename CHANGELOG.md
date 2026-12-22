@@ -1,3 +1,10 @@
+## [2.3.1] - 2026-12-23
+
+- **首次完整安装链路与桌面工作台快捷方式**：`scripts/fetch_font.py` 新增 `--all` 参数，支持一键补齐全部 47 款开源中英文字体（永久移除 `Syne` 与 `Playfair Display` 两款表现欠佳的英文字体）；`scripts/preflight.py` 环境预检自动在用户桌面创建 **Artboard Studio** 快捷方式（Windows `.lnk` / macOS `.command` / Linux `.desktop`，可用 `--no-shortcut` 或 `ARTBOARD_SKIP_SHORTCUT=1` 跳过）；`docs/setup.md`、`SKILL.md` 与 `README.md` 同步提供可复制的 AI Agent 首次完整初始化指令（运行库 + Kiln v0.17.0 + 全量字体 + 桌面快捷方式）。
+- **CSS/SVG 原生光学工艺升级与脚本体验修复**：在 `SKILL.md`、`data/knowledge_cards.json` 与 `references/acg-decorative-design-system.md` 中沉淀原生多径向氛围星夜、62px 渐隐网格、切角棱镜星门、四向暖白贴纸描边、双层冷暖互补 3D 挤出流光标题与「暗夜主视觉 × 暖白切角编排信息甲板 × 黑金 VIP × 撕口二维码票根」明暗极性节奏，减少不必要的重型光栅空转；修复 `scripts/quick_render.py` 对 RGBA 透明装饰/贴纸角的 `img-text-overlap` 误报，并为 `scripts/poster_craft.py` 增加 `.svg` 扩展名提示；全面将通用商业脚本纳入主 `SKILL.md` 与 `skills/artboard-ot/SKILL.md` 纯净工具清单（严格通过 `<= 12 KB` 零方法论纯度门禁）。
+- **仓库与文档瘦身**：移除已废弃的 `components/` 目录及 `scripts/check_component_registry.py`，清理 `docs/` 内过时开发/调研过程文档并新建 `docs/README.md` 清晰导航；将 `tests/` 移出远端仓库跟踪（保留本地开发测试）；全仓脚本索引重建为 **139 个**。
+- **文档、样张与 3×3 严格隔离基准实测**：重写中英文 `README.md` / `README.en.md`，恢复原生瑞士包豪斯暖白点阵风格的 `hero-banner.png` / `architecture-overview.png` 并配备本地一键更新脚本；精选 10 款切割水晶/液态宝石大号双列标题样张；全新制作 8 幅原创商业样张（电影、饮品广告、双面 A4 音乐会印刷、硬件 KV、纯代码汇报页、小红书手冲教程与夜景人像 4 步设置图文）；采用相同普通用户提示词与物理移除技能目录的方式完成 **DeepSeek V4.1 Flash 1214 3×3 复测**（`/artboard` 均值 `15m 46s / 6.42M Token / 39.0 步`，较物理隔离裸模型节省 10.1% Token 与 18.2% 内部轮次，且 3/3 稳定保持商业级视觉水准）。
+
 ## [2.3.0] - 2026-12-22
 
 - **切割水晶与液态宝石光学着色引擎（`scripts/_gem_shader.py` + `scripts/gradient_engine.py` + `scripts/acg_color.py`）**：新增 OKLCH 12 槽商业配色推导器（色相深墨替换纯黑、10% 冷暖反差轮廓、4 角色对比契约）；落地 6 套高彩度宝石着色器（`gem_prism_holo` / `gem_ruby_cherry` / `gem_aqua_sapphire` / `gem_peach_opal` / `gem_honey_citrine` / `gem_amethyst_star`）与 5 大零白雾切割水晶物理光学模式（`opal_aurora` 欧泊极光晶、`prism_facet` 硬地平线切割蓝宝石、`liquid_ruby` 比尔-朗伯熔融红宝石、`crystal_candy` 高彩糖果棱晶、`cloisonne` 松烟墨蓝翡翠珐琅），彻底根除 `screen` 发雾发灰与模糊塑料感。

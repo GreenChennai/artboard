@@ -1,10 +1,10 @@
 ---
 name: artboard
 description: Use when the user asks for a finished poster, banner, KV, cover, infographic or motion graphic, or says 做海报、出图、改稿、照图复刻、小红书封面、公众号图文、二次元周边、镭射票、吧唧、饭圈手幅、纯SVG笔触画、3D材质预览、展览、印刷、易拉宝、名片、PPT 页面、矢量工程文件、批量换尺寸、抠图融版、地图、营销 H5、动态海报、口播卡、片头转场、GIF、MP4、审片、逐帧返修。Not for application UI or general video editing.
-version: 2.3.0
+version: 2.3.1
 ---
 
-# Artboard 2.3.0 — 艺术总监级视觉创作引擎（统一 Studio 桌面工作台 × 二次元装饰体系 × 双轨精修）
+# Artboard 2.3.1 — 艺术总监级视觉创作引擎（统一 Studio 桌面工作台 × 宝石光学与排版工艺 × 双轨精修）
 
 > **核心信条**：你的目标不是交出一张“零报错但平庸像模板”的安全稿，而是用真实文字、本地专业字体与确定性工艺工具，做出**第一眼就能让人停下来多看三秒、兼具惊喜感与商业落地精度的艺术总监级成品**。
 >
@@ -54,12 +54,13 @@ python "<SKILL_DIR>/scripts/context_engine.py" compile --mode fast \
 ```
 > 命中慢轨时改 `--mode deep`，仅精读输出的「深度分册路由清单」对应文档。
 
-### Step 3 · 一次写精成品（带 `data-ab-id` 锚点）+ 一键 2× 渲染机检
-- 先锁定「导演创意火花」，再直接写出完整高审美 `src/index.html`（核心区块建议标注 `data-ab-id="hero-title"` 等语义锚点，方便后续 `patch.py` 与 `Artboard Studio` 无损微调；严禁画字体样张空转）。
-- 按需调用重型质感工具（`acg_color.py --derive-system` 自动推导 OKLCH 色相墨/10% 冷暖反差色盘、`gradient_engine.py --shader` 真地平线镀铬/全息虹彩箔/五层宝石级晶莹渐变 `gem_*`、`title_forge.py --engine v9 --layout mini_poster` 10 大异质小海报花体标题、`character_stage.py` 主立绘破框截断/边缘逆光/漫格特写变体/宝石画框、`poster_craft.py` 含光斑焦散底图/对角半调/亚克力立牌/星形吧唧/社交卡/印章纹章/信息丝带条/华丽四层花框、`material_assets.py` 纸纹金属焦散、`procedural_fx.py` 撕纸颗粒、`typo_shaper.py` 精准字宽）拉高商业级完成度。
-- **二次元 / 潮流陈列海报必守『5 层 Z 轴纵深三明治 + 四维 90+ 商业铁律』**：
-  - **层次骨架**：`Z0` 低饱和暗场或奶油柔雾 + 12–22% 淡化主图底纹 + 光斑棱镜光束 (`poster_craft.py backdrop --bokeh`) + 对角渐隐半调网点 → `Z1` 实色/全息/四层花丝外框 (`ornate_frame`)、刊头页脚与垫后巨型衬线背景字 → `Z2` 物理周边载体/收藏卡/信息丝带条 (`rich_ribbon_bar` + `stamp_seal`) → `Z3` 破框截断角色 + V10 小海报花体主标 + Q版小人/道具多画风联动 → `Z4` 三阶四角凹星芒与前后穿插轨道流光。全程以色相深墨（暖可可棕/暖炭/深靛紫）取代纯黑 `#000000`。
-  - **四维 90+ 商业铁律**：① **高密华丽拒留白**：借鉴参考图仅取大方位宏观落位，其余各区以编辑部排印、丝带条码、印章纹章、叠印字与折射光斑填实层次，绝不空洞寡淡；② **标题即独立小海报**：多词/长主标必启 `--engine v9 --layout mini_poster`，首字 1.5× 放大、虚词 0.6× 嵌套、双行咬合、单条纤细锥形花体尾迹贯通整组并自带星点替换；③ **角色截断破框 + 多画风生态**：禁止把单一立绘平贴当占位符，须用 `character_stage.py` 做局部截断破框 + 同色相逆光轮廓（Rim Light）+ 漫格眼部/剪影/双色小图变体，并与同世界观 Q 版小人/表情贴纸/随身道具穿插联动；④ **宝石级晶莹光学渐变**：主标、卡片与光效底图优先选用 `gem_*` 5 层宝石光学着色（双轴棱镜色散 + 菲涅尔深色吸收边 + 底部焦散反光 + 新月/露珠高光 + 内部棱面星芒）。
+### Step 3 · 原生 CSS/SVG 一次写透 + 精准工具增效 + 一键 2× 渲染机检
+- 先锁定「导演创意火花」，再直接写出完整高审美 `src/index.html`（核心区块标注 `data-ab-id` 语义锚点，方便后续 `patch.py` 与 `Artboard Studio` 无损微调；**严禁画字体样张空转、严禁连续试 5–8 个标题变体或切 4–6 张局部小图刷轮次**）。
+- **原生 HTML/CSS/SVG 优先，脚本精准增效（拒绝机械堆外部脚本）**：
+  - **优先用纯 CSS/SVG 一次写透**的视觉层次：多径向氛围光场 + 62px 垂直淡出坐标网 + `conic-gradient` 极光束（`mix-blend-mode: screen`）+ 局部渐隐半调微点阵 + 切角八边形棱镜画框（`clip-path: polygon` + 4px 虹彩流光描边 + 对角三角玻璃高光切面）+ 四向 2px 奶油描边模切贴纸（`drop-shadow` ×4）+ 带真实半圆打孔虚线撕口的票根与二维码区。
+  - **立体晶莹主标双轨择优**：既可直接用 **CSS 原生两层光学主标**（逐字 `<span class="ch">` 微倾错落 + 顶光径向高光斑叠 6 站晶莹渐变 + 上下双行冷暖互补渐变 + `-webkit-text-stroke` 配合 `paint-order: stroke fill` + 3 阶色相硬偏移 3D 挤出），也可调用 `title_forge.py --engine v9 --layout mini_poster` 生成切割水晶/连笔花体曲线 SVG（按画面最合适者直选其一，勿反复试错）。
+  - **高信息密度海报的「明暗极性节奏 × 四声部排版 × 微排版精密细节」**：当画面同时承载强氛围主视觉与高密度信息（会期/场馆/分区/阵容/票档/二维码）时，**严禁把全篇压在低对比暗透明块里**；应用**深色高饱和主视觉场 × 暖奶油/微色相切角信息卡（带 5px 顶部彩条、角部半调淡出与 `-webkit-text-stroke` 巨型空心序号水印）× 深色金属/宝石质感 VIP 焦点卡 × 纯白打孔虚线票根二维码区（大号斜向指向箭头 + 醒目扫码文案 + 等宽小字 URL）**制造强烈明暗呼吸；全幅以 **5px 虹彩顶条、顶部坐标刊头、竖排侧边微字、分节细线眉标与电光黄/鎏金切角胶囊标** 注入精密编辑部细节；字体坚持**四重声部**（雕塑展示主标 + 凝练粗黑/几何数字 + 衬线突出人名/专有名词 + 等宽字体承接编号/坐标/网址）。
+  - **重型脚本精准调用**：真二维码必用 `scripts/qr.py`；按需选用 `acg_color.py --derive-system`、`gradient_engine.py --shader gem_*`、`title_forge.py --engine v9`、`character_stage.py`、`poster_craft.py`（注意 `ornament`/`card` 输出 SVG，请用 `.svg` 后缀）、`material_assets.py`、`procedural_fx.py`、`typo_shaper.py`。
 - 静态 PNG/JPG 统一使用 **`quick_render.py`** 导出并机检：
 ```bash
 python "<SKILL_DIR>/scripts/quick_render.py" --source "<proj>/src/index.html" --output "<最终.png>" --width 1080 --height 1440 --scale 2
@@ -78,7 +79,8 @@ python "<SKILL_DIR>/scripts/quick_render.py" --source "<proj>/src/index.html" --
 - **中途改风格/载体/尺寸或升慢轨**：`context_engine.py patch --state "<proj>/artboard_state.json" --style "…" --format … --copy-fonts "<proj>/src/fonts"`。
 - **锚点级原位修订与确定性回滚**：`scripts/patch.py`（`status`/`apply --if-revision N`/`undo`，`project.json` 乐观锁冲突退出码 4，支持 `data-ab-id` 精准替换与 `--notify-review` 实时推送）。
 - **统一收口前端 `Artboard Studio V2.3.0` + Go 原生托盘**：推荐直接启动原生桌面托盘 `tools/studio-tray/artboard-studio-tray.exe`（或 `python "<SKILL_DIR>/tools/studio/studio_server.py" --root "<proj>" --open`），一站式集成六大工作区：**项目制 Miora 成品画廊（外层仅显成品、一键复制文件流直拖微信/企微/QQ）**、**轻编辑与图层树（挪位置/改文案/调图层顺序 + 点/框/位移目标视觉批注直写 `review/annotations.json`）**、**3D 材质台（支持谷子与商业海报/包装盒/礼盒/自立袋/瓶贴）**、**动画审片台**、**微信公众号一键复制（直贴 mp.weixin.qq.com）**、**Artboard 全局设置与 Hub 连通状态**。
-- **二次元装饰与风格化标题工具组**：`scripts/acg_color.py`（`--derive-system` OKLCH 12 槽和谐配色推导）、`scripts/title_forge.py`（`--engine v9 --layout mini_poster` 10 大异质小海报花体与宝石光学标题：全息果冻/真地平线镀铬/糖果泡泡/波普切纸/斜纹3D复古/网格半调块/霓虹花体/真像素/十字绣）、`scripts/character_stage.py`（主立绘破框截断 `popout`、边缘逆光 `rim_light`、多画风变体提取 `variants`、宝石折射画框 `gem_frame`）、`scripts/poster_craft.py`（含光斑焦散底图 `--bokeh` + 渐隐半调/外框刊头/亚克力立牌/星形吧唧/扇贝贴纸/社交卡/镭射票/CD盒/十字绣/曲字印章 `stamp_seal`/丝带条码 `rich_ribbon_bar`/四层花框 `ornate_frame`）、`scripts/board_splitter.py`（拼板拆图与主色提取）、`scripts/vector_ornaments.py`（丝带/极光/HUD/票券/棋盘格）、`scripts/annotations.py`（读取/核销 Studio 视觉批注）。
+- **首次安装 / 环境缺失时必须一次配齐**：若检测缺失依赖、Kiln 引擎或开源字体，依次执行 `python -m pip install -r requirements.txt`、`python "<SKILL_DIR>/scripts/setup_kiln.py"`（部署 Kiln v0.17.0）、`python "<SKILL_DIR>/scripts/fetch_font.py" --all`（下齐全部 47 款开源字体）、`python "<SKILL_DIR>/scripts/configure.py" detect` 与 `python "<SKILL_DIR>/scripts/preflight.py"`（预检并自动在桌面创建 **Artboard Studio** 快捷方式）。
+- **通用商业视觉与特效工具组（海报 / KV / 封面 / 电商 / 社媒 / 二次元通用）**：`scripts/acg_color.py`（`--derive-system` OKLCH 12 槽色相墨和谐配色推导）、`scripts/gradient_engine.py`（`--shader gem_*` 欧泊极光晶/切割蓝宝石/熔融红宝石等零白雾宝石渐变）、`scripts/title_forge.py`（`--engine v9 --layout mini_poster` 10 大异质小海报花体与切割水晶标题）、`scripts/character_stage.py`（人物/主体大胆破框截断 `popout --crop-mode thigh|waist`、定向逆光 `rim_light`、多画风辅图 `variants`、45° 宝石画框 `gem_frame`）、`scripts/poster_craft.py`（光斑焦散底图 `--bokeh` + 渐隐半调/外框刊头/曲字印章 `stamp_seal`/色盘条码带 `rich_ribbon_bar`/四层花框 `ornate_frame`/物理周边与卡片）、`scripts/material_assets.py`（纸纹/亚麻/拉丝金属/焦散）、`scripts/typo_shaper.py`（fontTools 精准字宽）、`scripts/board_splitter.py`（拼板拆图与主色提取）、`scripts/vector_ornaments.py`（丝带/极光/HUD/票券/棋盘格）、`scripts/annotations.py`（读取/核销 Studio 视觉批注）。
 - **可选高配 AI 矢量引擎 OmniSVG（默认关闭）**：用户在 Artboard Studio「设置 → AI 矢量引擎」开启且探测就绪后，矢量图形 / 插画 / 图标**先走 `scripts/omnisvg_bridge.py route/generate`**（`route --task icon|ornament|illustration|text_to_svg|image_to_svg` 返回 `engine: "omnisvg"` 时调用 `generate --task text-to-svg --prompt "…" --out <svg_path>` 或 `image-to-svg --image <path>`）；未开启、未安装、未就绪或失败 / 超时自动无缝回退至 Artboard 原生 Agent + 知识库 + `scripts/vector_ornaments.py` 确定性 SVG 工具（`generate` 返回 `used_engine: "fallback_required"`，退出码 0）。详见 `references/vector-drawing.md` 与 `docs/setup.md`。
 - **核心 CLI 自解释契约**：`compose.py`、`pixel.py`、`shader_fx.py`、`procedural_svg.py`、`check_design.py`、`check_overflow.py`、`check_slop.py`、`design_ledger.py`、`arachne_bridge.py`、`omnisvg_bridge.py`、`patch.py`、`check_gamut.py`、`typo_shaper.py`、`material_assets.py` 均支持 `--schema` / `--example` / `--brief`。
 

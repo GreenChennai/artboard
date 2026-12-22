@@ -240,8 +240,7 @@ python scripts/export.py --source <proj>/src --output <proj>/export/anim.mp4 \
   (实测 80 帧循环差 0.13,半周期差 2.35);
 - GIF 是 256 色:深底细线/渐变可能带状化——深底动画优先 MP4,GIF 慎用高精度渐变。
 - **卡点/节拍用 `linear`/`ease` 的连续动画**:`steps(1, end)` 这类硬跳变**已支持**
-  (v0.14.2 修掉了 GIF 车道"硬切动画全片停在 from 色"的三处叠加缺陷,
-  见 `docs/upstream-issues.md` UP-3)。仍建议先用 5 分钟小样探针确认相位,
+  (Kiln v0.14.2 起已修复 GIF 车道硬切动画问题)。仍建议先用小样探针确认相位,
   因为硬切对**末帧是否落在片长终点**敏感 —— 动画时长与 `--max-wait` 不等时,
   终值态可能采不到。
 

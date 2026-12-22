@@ -1,6 +1,6 @@
 {
   "_comment": "generated, do not edit — 由 scripts/gen_script_index.py 重建",
-  "generated_at": "2026-12-22",
+  "generated_at": "2026-12-23",
   "scripts": [
     {
       "name": "_artifact_registry.py",
@@ -46,8 +46,7 @@
       "internal": true,
       "purpose": "工程参数、离线产物解码和正文核验。验证失败不修改目标。",
       "used_by": [
-        "docs/scripts.md",
-        "docs/v2.2-validation.md"
+        "docs/scripts.md"
       ]
     },
     {
@@ -76,7 +75,6 @@
       "internal": true,
       "purpose": "Artboard V2.5.1 — True Cut-Crystal & Liquid-Gemstone Optical Shader Engine.",
       "used_by": [
-        "README.md",
         "docs/scripts.md",
         "references/acg-decorative-design-system.md"
       ]
@@ -96,7 +94,6 @@
       "internal": true,
       "purpose": "微信公众号双封面 · 版式族库(gzh_cover.py 的渲染后端)。",
       "used_by": [
-        "docs/gzh-cover-v2-plan.md",
         "docs/scripts.md",
         "references/formats/gzh-cover.md"
       ]
@@ -109,7 +106,6 @@
       "used_by": [
         "docs/glossary.md",
         "docs/gzh-guide.md",
-        "docs/gzh-spec-summary.md",
         "docs/scripts.md",
         "references/formats/gzh-cover.md",
         "references/gzh-cover-assets.md",
@@ -124,7 +120,6 @@
       "internal": true,
       "purpose": "C 组(合成层)实现(指导书 §5.4,批次二核心项提前落地):",
       "used_by": [
-        "docs/failures.md",
         "docs/scripts.md"
       ]
     },
@@ -134,7 +129,6 @@
       "internal": true,
       "purpose": "imageops 公共契约(《artboard-位图脚本库扩充-迭代指导书》§4):",
       "used_by": [
-        "docs/failures.md",
         "docs/scripts.md",
         "references/imaging.md"
       ]
@@ -154,7 +148,6 @@
       "internal": true,
       "purpose": "G 组(几何与尺寸)+ D 组(派生与切片)实现(指导书 §5.1/§5.3)。",
       "used_by": [
-        "docs/failures.md",
         "docs/scripts.md"
       ]
     },
@@ -164,7 +157,6 @@
       "internal": true,
       "purpose": "P 组(检测与体检)实现(指导书 §5.5):零 token 机检,只出 JSON 不写图。",
       "used_by": [
-        "docs/failures.md",
         "docs/scripts.md"
       ]
     },
@@ -266,7 +258,6 @@
       "internal": true,
       "purpose": "Artboard V2.4 Stylized Title Engine V9 (commercial agency typography & material ",
       "used_by": [
-        "README.md",
         "docs/scripts.md",
         "references/acg-decorative-design-system.md"
       ]
@@ -366,7 +357,6 @@
       "internal": false,
       "purpose": "Arachne 3D 进程外 CLI 桥接器（Artboard ACL-1.0 / Arachne GPL-3.0-only）。",
       "used_by": [
-        "README.md",
         "SKILL.md",
         "docs/scripts.md",
         "references/3d-arachne-bridge.md"
@@ -466,17 +456,6 @@
       ]
     },
     {
-      "name": "check_component_registry.py",
-      "group": "脚本",
-      "internal": false,
-      "purpose": "组件注册体系机检:三层索引一致性 + token 契约 + 来源红线。",
-      "used_by": [
-        "components/registry/PIPELINE.md",
-        "docs/gzh-cover-v2-plan.md",
-        "docs/scripts.md"
-      ]
-    },
-    {
       "name": "check_credits.py",
       "group": "脚本",
       "internal": false,
@@ -515,7 +494,6 @@
       "internal": true,
       "purpose": "Regression checks for article-to-cover layout and image forwarding.",
       "used_by": [
-        "docs/gzh-cover-v2-plan.md",
         "docs/scripts.md"
       ]
     },
@@ -525,7 +503,6 @@
       "internal": true,
       "purpose": "Regression checks for cover layout tokens and fail-closed title export.",
       "used_by": [
-        "docs/gzh-cover-v2-plan.md",
         "docs/scripts.md"
       ]
     },
@@ -658,8 +635,6 @@
       "used_by": [
         "README.md",
         "SKILL.md",
-        "components/registry/PIPELINE.md",
-        "docs/gzh-cover-v2-plan.md",
         "docs/scripts.md",
         "fonts/README.md",
         "references/cjk-typography-css.md",
@@ -693,8 +668,7 @@
       "internal": true,
       "purpose": "WebGPU 引擎/像素验收失败不得覆盖旧输出的本地回归检查。",
       "used_by": [
-        "docs/scripts.md",
-        "docs/v2.2-validation.md"
+        "docs/scripts.md"
       ]
     },
     {
@@ -731,7 +705,6 @@
       "used_by": [
         "README.md",
         "SKILL.md",
-        "docs/failures.md",
         "docs/scripts.md",
         "references/compositing-and-tactile-craft.md",
         "references/effects.md",
@@ -760,6 +733,7 @@
       "purpose": "检测本机依赖，或从标准输入批量导入配置；默认只预览键名。",
       "used_by": [
         "README.md",
+        "SKILL.md",
         "docs/scripts.md",
         "docs/setup.md",
         "references/export.md",
@@ -820,7 +794,6 @@
       "internal": false,
       "purpose": "artboard 设计速查与参数计算引擎(纯 stdlib, <25ms, 为 Agent 省 Token 且零手抄误差)。",
       "used_by": [
-        "README.md",
         "docs/scripts.md",
         "references/ai-visual-assets.md",
         "references/animation.md",
@@ -840,7 +813,6 @@
       "internal": false,
       "purpose": "artboard 设计台账:记录每稿视觉指纹,防止连续出稿撞脸(stdout 单行 JSON)。",
       "used_by": [
-        "README.md",
         "SKILL.md",
         "docs/scripts.md",
         "references/brand-system.md",
@@ -866,9 +838,6 @@
         "SKILL.md",
         "docs/gzh-guide.md",
         "docs/scripts.md",
-        "docs/setup.md",
-        "docs/upstream-issues.md",
-        "docs/v2.2-validation.md",
         "references/3d-arachne-bridge.md",
         "references/animation.md",
         "references/dataviz.md",
@@ -902,7 +871,6 @@
       "internal": false,
       "purpose": "artboard 兜底导出:独立 Playwright → 静态 PNG/JPG 草稿。",
       "used_by": [
-        "README.md",
         "docs/gzh-guide.md",
         "docs/scripts.md",
         "references/compositing-and-tactile-craft.md",
@@ -951,6 +919,7 @@
       "purpose": "artboard 字体按需下载:读 fonts/download.json,把本地缺失的字体取回。",
       "used_by": [
         "README.md",
+        "SKILL.md",
         "docs/scripts.md",
         "docs/setup.md",
         "fonts/README.md",
@@ -1008,9 +977,9 @@
       "internal": true,
       "purpose": "artboard 脚本索引生成器(08 迭代 D-08-3):registry.json + docs/scripts.md。",
       "used_by": [
+        "docs/README.md",
         "docs/glossary.md",
-        "docs/scripts.md",
-        "docs/v2.2-validation.md"
+        "docs/scripts.md"
       ]
     },
     {
@@ -1062,9 +1031,7 @@
       "used_by": [
         "README.md",
         "SKILL.md",
-        "docs/gzh-cover-v2-plan.md",
         "docs/gzh-guide.md",
-        "docs/gzh-spec-summary.md",
         "docs/scripts.md",
         "references/gzh-cover-backgrounds.md",
         "references/gzh-typography.md",
@@ -1080,7 +1047,6 @@
       "used_by": [
         "README.md",
         "SKILL.md",
-        "docs/gzh-cover-v2-plan.md",
         "docs/gzh-guide.md",
         "docs/scripts.md",
         "references/acg-case-playbook.md",
@@ -1122,8 +1088,6 @@
       "internal": false,
       "purpose": "位图工序唯一入口(指导书 §1.3/附录 D.2):只做参数分发与结果汇总,不含算法。",
       "used_by": [
-        "README.md",
-        "docs/failures.md",
         "docs/gzh-guide.md",
         "docs/scripts.md",
         "references/ai-visual-assets.md",
@@ -1208,7 +1172,6 @@
       "purpose": "跨平台音画混录与响度母带:视频 + WAV → 双遍 EBU R128 loudnorm(-14 LUFS / -1 dBTP)成片。",
       "used_by": [
         "docs/scripts.md",
-        "docs/v2.2-validation.md",
         "references/video-motion.md"
       ]
     },
@@ -1253,7 +1216,6 @@
       "internal": false,
       "purpose": "Artboard 修订补丁引擎：乐观锁 + data-ab-id 语义锚点原位替换 + 线性历史与确定性回滚。",
       "used_by": [
-        "README.md",
         "SKILL.md",
         "docs/scripts.md",
         "tools/studio/README.md"
@@ -1331,6 +1293,7 @@
       "purpose": "artboard 任务预检:渲染环境一次查清,输出人类可读清单 + 单行 JSON。",
       "used_by": [
         "README.md",
+        "SKILL.md",
         "docs/scripts.md",
         "docs/setup.md",
         "references/3d-arachne-bridge.md",
@@ -1371,7 +1334,6 @@
       "internal": false,
       "purpose": "artboard 程序化 SVG 纹理/装饰生成器(纯 stdlib,--seed 可复现;stdout 单行 JSON)。",
       "used_by": [
-        "README.md",
         "SKILL.md",
         "docs/scripts.md"
       ]
@@ -1435,7 +1397,6 @@
       "internal": false,
       "purpose": "Fully vector, theme-driven true-3D render (no raster basemap at all).",
       "used_by": [
-        "README.md",
         "docs/scripts.md",
         "references/map-studio.md"
       ]
@@ -1506,7 +1467,6 @@
       "purpose": "artboard 仓库自检:拦住\"文档说有、代码没有\"与\"同一事实多处不一致\"这一类缺陷。",
       "used_by": [
         "docs/scripts.md",
-        "docs/v2.2-validation.md",
         "references/acg-case-playbook.md",
         "references/acg-decorative-design-system.md",
         "references/vector-drawing.md"
@@ -1519,8 +1479,7 @@
       "purpose": "artboard 环境部署:一键下载部署 FFmpeg(Windows)。",
       "used_by": [
         "docs/scripts.md",
-        "docs/setup.md",
-        "docs/upstream-issues.md"
+        "docs/setup.md"
       ]
     },
     {
@@ -1530,10 +1489,10 @@
       "purpose": "Kiln 引擎一键部署(v1.9.0 起,WPI 已退役)。",
       "used_by": [
         "README.md",
+        "SKILL.md",
         "docs/gzh-guide.md",
         "docs/scripts.md",
         "docs/setup.md",
-        "docs/upstream-issues.md",
         "references/formats/gzh-cover.md"
       ]
     },
@@ -1545,7 +1504,6 @@
       "used_by": [
         "README.md",
         "docs/scripts.md",
-        "docs/v2.2-validation.md",
         "references/video-motion.md"
       ]
     },
@@ -1555,7 +1513,6 @@
       "internal": false,
       "purpose": "Artboard's offline helper for the official upstream WebGPU shader bundle.",
       "used_by": [
-        "README.md",
         "SKILL.md",
         "docs/scripts.md",
         "references/shader-fx.md"
@@ -1597,7 +1554,6 @@
       "internal": false,
       "purpose": "GeoJSON vector layers -> fully classed, themeable SVG map (1:1 to OSM data).",
       "used_by": [
-        "README.md",
         "SKILL.md",
         "docs/scripts.md",
         "references/map-studio.md"
@@ -1640,7 +1596,7 @@
       "name": "test_v7.py",
       "group": "脚本",
       "internal": false,
-      "purpose": "地图播放器自动化验收 V1-V12(依据 docs/map/research-v7-route-ants.md §四)。",
+      "purpose": "地图播放器自动化验收 V1-V12(对应 references/map-studio.md 地图动画交付规范)。",
       "used_by": [
         "docs/scripts.md",
         "references/map-studio.md"
@@ -1703,7 +1659,6 @@
       "internal": false,
       "purpose": "artboard V2.2.9 专业排版测宽与字形特征分析引擎（fontTools + 可选 uharfbuzz）。",
       "used_by": [
-        "README.md",
         "SKILL.md",
         "docs/scripts.md"
       ]
@@ -1739,8 +1694,7 @@
       "internal": false,
       "purpose": "九格式导出回归验收；支持与基线脚本和引擎做同输入对照。",
       "used_by": [
-        "docs/scripts.md",
-        "docs/v2.2-validation.md"
+        "docs/scripts.md"
       ]
     },
     {

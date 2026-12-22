@@ -188,7 +188,7 @@
 
 ## 2. 内联 SVG 图形层(扁平插画)
 
-规则(与 `components/registry/PIPELINE.md` 的四过滤器一致,补充封面专属):
+规则（封面内联 SVG 专属过滤规范）：
 
 1. **必须内联 `<svg>`**,不用 `<img>`:封面审计把 `img` 的 `src` 当资源引用校验,内联 SVG 零资源、单文件自包含;
 2. 颜色只写 `currentColor` 或 `var(--c-*)`,不写裸 hex(便于换主题);

@@ -2,7 +2,7 @@
 
 ## 正式入口
 
-在技能根目录先确认 `python scripts/configure.py detect` 与 `python scripts/preflight.py` 正常；环境配置见 `docs/setup.md`，排障见 `docs/upstream-issues.md`。
+在技能根目录先确认 `python scripts/configure.py detect` 与 `python scripts/preflight.py` 正常；环境配置与排障见 `docs/setup.md`。
 
 ```bash
 python scripts/export.py --source docs/samples/slop-good/clean-poster.html --output poster.jpg --width 1080 --height 1440 --scale 1 --jpeg-quality 92

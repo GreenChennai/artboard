@@ -953,7 +953,7 @@ def render_shell(
         if left_brand.strip():
             body.append(
                 f'<text x="{pad_x + 12.0 * scale_f:.2f}" y="{y_mid + side_fs * 0.35:.2f}" '
-                f'font-family="Georgia, Playfair Display, serif" font-style="italic" font-size="{side_fs * 1.12:.1f}" '
+                f'font-family="Georgia, EB Garamond, serif" font-style="italic" font-size="{side_fs * 1.12:.1f}" '
                 f'font-weight="700" letter-spacing="1.4" fill="{head_ink}" '
                 f'text-anchor="start">{xml_escape(left_brand.strip())}</text>'
             )
@@ -961,7 +961,7 @@ def render_shell(
         if right_mark.strip():
             body.append(
                 f'<text x="{w - pad_x - 12.0 * scale_f:.2f}" y="{y_mid + side_fs * 0.35:.2f}" '
-                f'font-family="Georgia, Playfair Display, serif" font-style="italic" font-size="{side_fs * 1.08:.1f}" '
+                f'font-family="Georgia, EB Garamond, serif" font-style="italic" font-size="{side_fs * 1.08:.1f}" '
                 f'font-weight="700" letter-spacing="1.4" fill="{head_ink}" '
                 f'text-anchor="end">{xml_escape(right_mark.strip())}</text>'
             )
@@ -3089,9 +3089,10 @@ def render_ornament(
     )
     abs_out = _write_verified_svg(svg, out)
 
-    return {
+    res = {
         "ok": True,
         "subcommand": "ornament",
+        "format": "svg",
         "kind": kind,
         "layer": layer,
         "out": abs_out,
@@ -3099,6 +3100,9 @@ def render_ornament(
         "height": height,
         "seed": seed,
     }
+    if not str(abs_out).lower().endswith(".svg"):
+        res["warning"] = "ornament outputs SVG XML; use a .svg extension for --out so HTML <img> renders it cleanly."
+    return res
 
 
 # ---------------------------------------------------------------------------

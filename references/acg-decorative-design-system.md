@@ -6,7 +6,7 @@
 
 1. **5 层 Z 轴纵深三明治（彻底告别空荡 PPT 极简白板）**：
    - `Z0 氛围底板`：`poster_craft.py backdrop`（暗夜梅紫→岩青 15–32% 明度 / 暖炭浓缩 `#2E2625` / 奶油日光柔雾 88–97% 明度 / 对角粉青柔洗）+ **12–22% 淡化主图全幅底纹** + **对角渐隐半调网点** + 3% 防断层颗粒。
-   - `Z1 结构外框与背景字`：`poster_craft.py shell`（1.5–2% 实色/全息虹彩箔/蕾丝扇贝外框 + 可选三栏编辑部刊头与 `▸▸▸` 箭头页脚）或垫于人物背后的 **2.5–4× 巨型高对比衬线字（Playfair Display / Syne）**。
+   - `Z1 结构外框与背景字`：`poster_craft.py shell`（1.5–2% 实色/全息虹彩箔/蕾丝扇贝外框 + 可选三栏编辑部刊头与 `▸▸▸` 箭头页脚）或垫于人物背后的 **2.5–4× 巨型编辑部衬线/展示字（EB Garamond / Roboto Flex / Bungee）**。
    - `Z2 实体载体与多轮廓节奏`：`poster_craft.py merch` & `card`——每张陈列海报混搭 3–4 种轮廓（如透明亚克力立牌+45°玻璃高光+梯形底座、星形/圆形吧唧、扇贝贴纸、社交 UI 卡、3:1 镭射票、透明 CD 盒），平面卡片配**色相硬偏移投影**，立体周边配柔和桌面投影。
    - `Z3 破框主体与 V9 主标`：人物发梢/丝带/道具自然破出内框；主标调用 `title_forge.py --engine v9 --composition floating` 从 **10 大异质原型**精准选型（`holo_jelly` / `chrome_sport` / `sticker_script` / `bubble_candy` / `pop_cutout` / `retro_extrude` / `block_checker` / `calligraphic_neon` / `pixel_bitmap` / `cross_stitch`）；**副标必须与主标材质反差**（`--subtitle-style pill|editorial`，绝不克隆主标贴纸层）。
    - `Z4 跨层统一前景`：`poster_craft.py ornament` 三阶四角凹星芒 `✦`、36° 斜向流星速度线 `——— • • •`、前后穿插轨道流光（`--layer back` / `front`）或同源十字绣 `×` 装饰。
@@ -16,12 +16,15 @@
 3. **高级多站渐变着色器（零互补灰带）**：
    - 调用 `python scripts/gradient_engine.py generate --shader iridescent_foil|chrome_horizon|candy_gloss|nocturnal_twilight|pastel_veil|peach_mint_pop|sunset_halftone|warm_charcoal_stage --format css|svg|png`。
 4. **字体搭配与防翻车铁律**：
-   - **高张力混搭**：表现力主标（泡泡/手写/波普/镀铬）× 锋利宽字距编辑部衬线/几何体（`Playfair Display` / `Syne` / `Roboto Flex` / `MiSans`）。
+   - **四重字形声部混搭**：雕塑展示主标（泡泡/手写/波普/镀铬）× 凝练几何/块面拉丁与数字（`Bungee` / `Roboto Flex` / `Alimama ShuHei`）× 人文衬线突出人名与专有名词（`Noto Serif SC` / `EB Garamond`）× 等宽字体承接编号/坐标/URL；严禁低质感宽体或滥用默认系统黑体。
    - **连笔花体禁全大写**：V9 引擎自动将全大写连笔英文转为 Title Case；≥6 字长中文自动拆分为错落双行锁版；像素字严格锁整数网格并保留词距。
+5. **CSS/SVG 原生光学工艺与高密度信息极性节奏（高效直出准则）**：
+   - **原生优先、零废步**：多径向光场 + 62px 淡出坐标网 + `conic-gradient` 极光束 + 切角八边形棱镜画框（4px 虹彩描边 + 三角玻璃高光切面）+ 四向 2px 奶油描边模切贴纸 + 逐字 `<span class="ch">` 顶光高光斑叠 6 站冷暖互补晶莹渐变与 3 阶色相硬挤出 3D 标题，优先直接用原生 HTML/CSS/SVG 一次写透，避免无谓的外部中间文件折腾。
+   - **明暗极性节奏 + 打孔票根二维码**：当画面含密集日程/展区/阵容/票价/二维码时，用深色高饱和主视觉场对比暖奶油/微色相切角信息卡（顶部 5px 彩条 + 角部半调点阵 + `-webkit-text-stroke` 巨型空心序号水印），再以深色鎏金 VIP 焦点卡和带半圆打孔虚线撕口的纯白二维码票根收尾，形成杂志级呼吸节奏与超高转化清晰度。
 
 ---
 
-> 适用版本：Artboard 2.4（工具链：`scripts/acg_color.py` / `scripts/gradient_engine.py` / `scripts/title_forge.py` V9 / `scripts/poster_craft.py` / `scripts/vector_ornaments.py` / `fonts/` 49 款开放许可字体库）。
+> 适用版本：Artboard 2.4（工具链：`scripts/acg_color.py` / `scripts/gradient_engine.py` / `scripts/title_forge.py` V9 / `scripts/poster_craft.py` / `scripts/vector_ornaments.py` / `fonts/` 47 款开放许可字体库）。
 > 本文所有结论按「证据类型」标注，禁止混用：
 >
 > | 证据类型 | 含义 | 本文标记 |

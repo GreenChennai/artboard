@@ -54,3 +54,6 @@ docs/map/legacy-patches/
 
 # design_ledger.py 本地台账(运行态,不入库)
 .artboard/
+
+# 本地自动化测试套件（仅保留本地开发验证，不推送至远端 GitHub 仓库）
+tests/

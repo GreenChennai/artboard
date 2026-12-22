@@ -1,4 +1,4 @@
-"""地图播放器自动化验收 V1-V12(依据 docs/map/research-v7-route-ants.md §四)。
+"""地图播放器自动化验收 V1-V12(对应 references/map-studio.md 地图动画交付规范)。
 
   python scripts/test_v7.py              # 全部断言 + 截图到 assets/map/samples/v7-*.png
   python scripts/test_v7.py --no-shots   # 只跑断言(快)

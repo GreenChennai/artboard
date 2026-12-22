@@ -17,7 +17,7 @@
 Artboard 不克隆第三方编辑器，也不模拟其私有 DOM。
                  运行 `convert --preview` 生成预览复制页;预览复制页只负责离线内联、预览与复制,实际编辑与发布使用微信公众号官方编辑器。
 
-排版规范依据(来源与决策记录见 references/gzh-typography.md 与 docs/gzh-spec-summary.md):
+排版规范依据(详见 references/gzh-typography.md 与 docs/gzh-guide.md):
   - doocs/md(20k+ star 微信 Markdown 编辑器)主题 CSS 的内联化结论:
     <section> 包裹 + 每个元素 style 内联 + 桌面级字号(正文 15px)+ 主色强调;
   - 本工具将样式内联作为兼容策略,不假定官方编辑器会固定清洗某些标签或属性;

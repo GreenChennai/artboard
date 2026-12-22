@@ -6,7 +6,7 @@
 > 公众号正文与普通网页 HTML 的关键差异:微信编辑器会**剥离 `<style>`/`<script>` 标签、
 > class/id 属性与部分标签**,只有写在每个元素 `style` 属性里的内联样式能存活。
 > 本分册是"公众号兼容 HTML"的写法规范;配套工具 `scripts/gzh_article.py`
-> 把 Markdown 一键转成本规范的 HTML。来源与决策记录见 `docs/gzh-spec-summary.md`。
+> 把 Markdown 一键转成本规范的 HTML。使用指南见 `docs/gzh-guide.md`。
 
 ## 一、兼容性硬规则(违反即样式崩塌)
 

@@ -72,8 +72,8 @@ STYLE_FONT_STACKS: Dict[str, List[Tuple[str, Optional[Dict[str, float]]]]] = {
         ("zcool-qingke-huangyou", None),
     ],
     "chrome_sport": [
-        ("english-syne", {"wght": 800}),
         ("english-roboto-flex", {"wght": 900, "slnt": -10, "wdth": 100}),
+        ("english-bungee", None),
         ("smiley-sans", None),
         ("alimama-shuheiti", None),
         ("source-han-sans", {"wght": 900}),
@@ -112,7 +112,7 @@ STYLE_FONT_STACKS: Dict[str, List[Tuple[str, Optional[Dict[str, float]]]]] = {
     ],
     "calligraphic_neon": [
         ("english-great-vibes", None),
-        ("english-playfair-display", {"wght": 700}),
+        ("english-eb-garamond", {"wght": 700}),
         ("source-han-serif", {"wght": 700}),
         ("lxgw-wenkai", None),
     ],

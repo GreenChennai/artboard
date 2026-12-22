@@ -33,7 +33,7 @@
   export/cover-sub-<slug>.png     次条封面(默认 2x = 766×766)
   export/cover-merged-<slug>.png  双封面合并图(kiln img stitch 等高拼接,单张原始比例不变)
 
-设计约定(证据与来源见 references/formats/gzh-cover.md 与 docs/gzh-spec-summary.md):
+设计约定(详见 references/formats/gzh-cover.md 与 docs/gzh-guide.md):
   - 900×383 与 383×383 是依据第三方 135 编辑教程示例选定的 Artboard 内部默认值,并非已核实的微信官方尺寸要求;
   - 中央约 383×383 是保守的内部排版安全区,不代表转发/分享卡片的保证裁切范围;实际显示请以当前公众号后台预览为准;
   - 合并图 = 两张导出 PNG 按原始像素等高拼接(间隔默认 57px×scale),Pillow 纯拼接,

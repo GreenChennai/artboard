@@ -148,7 +148,8 @@ def main() -> int:
     if any(a in ("-h", "--help") for a in targets):
         print(__doc__.strip())
         print("\n用法: python fetch_font.py            查看各目录本地状态(缺失清单)")
-        print("      python fetch_font.py <目录名>...  下载这些目录缺失的字体")
+        print("      python fetch_font.py --all      一键下载清单中全部缺失字体")
+        print("      python fetch_font.py <目录名>...  下载指定目录缺失的字体")
         return 0
     manifest = load_manifest()
 
@@ -159,8 +160,15 @@ def main() -> int:
             print(f"{d:<20}{'是' if e.get('in_repo') else '否':<6}"
                   f"{'有' if ok else '缺':<6}"
                   f"{d if not missing else ','.join(missing)}")
-        print("\n用法: python fetch_font.py <目录名>...  下载缺失字体")
+        print("\n用法: python fetch_font.py --all  或  python fetch_font.py <目录名>...")
         return 0
+
+    if "--all" in targets:
+        targets = [d for d, e in manifest.items() if not local_state(e, d)[0]]
+        if not targets:
+            emit({"ok": True, "downloaded": 0, "total": len(manifest), "results": [],
+                  "hint": "全部开源字体均已在位"})
+            return 0
 
     results = []
     for d in targets:

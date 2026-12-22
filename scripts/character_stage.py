@@ -91,10 +91,10 @@ def _alpha_bbox(im: Image.Image, thresh: int = 16) -> Tuple[int, int, int, int]:
 def _resolve_display_font(size: int) -> ImageFont.FreeTypeFont:
     candidates = [
         SKILL_ROOT / "fonts" / "english-bungee" / "Bungee-Regular.ttf",
-        SKILL_ROOT / "fonts" / "english-syne" / "Syne-ExtraBold.ttf",
-        SKILL_ROOT / "fonts" / "english-syne" / "Syne[wght].ttf",
+        SKILL_ROOT / "fonts" / "english-roboto-flex" / "RobotoFlex-VF.ttf",
         SKILL_ROOT / "fonts" / "english-luckiest-guy" / "LuckiestGuy-Regular.ttf",
-        SKILL_ROOT / "fonts" / "english-playfair-display" / "PlayfairDisplay[wght].ttf",
+        SKILL_ROOT / "fonts" / "english-rozha-one" / "RozhaOne-Regular.ttf",
+        SKILL_ROOT / "fonts" / "english-eb-garamond" / "EBGaramond-VF.ttf",
         Path("C:/Windows/Fonts/impact.ttf"),
         Path("C:/Windows/Fonts/ariblk.ttf"),
         Path("C:/Windows/Fonts/arialbd.ttf"),

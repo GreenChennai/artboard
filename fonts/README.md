@@ -1,4 +1,4 @@
-# artboard 字体库总目录(49 款)
+# artboard 字体库总目录(47 款)
 
 > **按需下载**:GitHub 仓库只随附每类一款代表字体;其余字体本地缺失时,
 > 从**技能根目录**跑 `python scripts/fetch_font.py <目录名>` 自动取回
@@ -57,8 +57,6 @@
 | [english-baloo-2]english-baloo-2/INTRO.md | Baloo 2 | 英文点缀·泡泡圆体 | 泡泡,圆胖,膨胀,糖果,可变 | VF(wght 400–800, OFL1.1) | 400–800(VF), 默认400 |
 | [english-luckiest-guy]english-luckiest-guy/INTRO.md | Luckiest Guy | 英文点缀·美式展示 | 美式,海报,块面,复古,促销 | Regular 单字重(Apache 2.0) | 400 · 仅此一重,别写 bold |
 | [english-great-vibes]english-great-vibes/INTRO.md | Great Vibes | 英文点缀·优雅花体 | 花体,手写,连笔,奢华,杂志,浪漫 | Regular 单字重(SIL OFL 1.1) | 400 · 仅此一重,别写 bold |
-| [english-playfair-display]english-playfair-display/INTRO.md | Playfair Display | 英文点缀·高对比衬线 | Didone,杂志,高级,时尚,编辑部,斜体 | VF Regular+Italic(SIL OFL 1.1) | 400–900(VF含真斜体) |
-| [english-syne]english-syne/INTRO.md | Syne | 英文点缀·Y2K宽体展示 | Y2K,宽体,镀铬,先锋,未来,展示 | VF 400–800(SIL OFL 1.1) | 400–800(VF) |
 | [english-cherry-bomb-one]english-cherry-bomb-one/INTRO.md | Cherry Bomb One | 英文点缀·膨胀泡泡体 | 泡泡,可爱,糖果,膨胀,二次元,棉花糖 | Regular 单字重(SIL OFL 1.1) | 400 · 仅此一重,别写 bold |
 | [english-bungee]english-bungee/INTRO.md | Bungee | 英文点缀·复古块面展示 | 块面,复古,波普,街头,粗体,贴纸 | Regular 单字重(SIL OFL 1.1) | 400 · 仅此一重,别写 bold |
 | [english-press-start-2p]english-press-start-2p/INTRO.md | Press Start 2P | 英文点缀·8bit像素体 | 像素,8bit,街机,赛博,复古游戏 | Regular 单字重(SIL OFL 1.1) | 400 · 仅此一重,别写 bold |

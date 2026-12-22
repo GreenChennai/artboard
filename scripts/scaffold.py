@@ -484,7 +484,7 @@ html, body {{ margin: 0; background: #ffffff; }}
   --c-line:    color-mix(in oklch, var(--c-ink) 14%, transparent);
   --c-surface: color-mix(in oklch, var(--c-bg), #fff 40%);
   --shadow-tint: oklch(from var(--c-bg) calc(l - .5) calc(c + .02) h / .16);  /* 有色阴影 */
-  /* 组件册桥接:components/ 用 --ab-*,统一指向 --c-* */
+  /* 统一设计令牌语义变量 */
   --ab-ink: var(--c-ink); --ab-bg: var(--c-bg); --ab-accent: var(--c-accent);
   --ab-surface: var(--c-surface); --ab-line: var(--c-line);
   /* 统一光源 tokens(depth-3d.md §一;标题做伪3D/厚度时取消注释并按风格调值):

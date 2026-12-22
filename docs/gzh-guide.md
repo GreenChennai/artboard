@@ -1,7 +1,6 @@
 # 公众号双封面与内容排版 · 使用指南
 
 > artboard 当前提供微信公众号**双封面**(头条 + 次条,可单独导出/合并成一张)、**公众号正文排版**(Markdown → 全内联样式 HTML)与独立**预览复制页**(选择版本、手机预览、复制到微信公众号后台)。
-> 规格依据与来源见 [gzh-spec-summary.md](gzh-spec-summary.md);
 > 排版细则见 [../references/gzh-typography.md](../references/gzh-typography.md);
 > 封面品类规范见 [../references/formats/gzh-cover.md](../references/formats/gzh-cover.md)。
 

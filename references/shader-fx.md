@@ -1,7 +1,7 @@
 # Shader Effects · WebGPU 效果接入
 
 > **适用面**：公众号双封面(`gzh_cover.py --fx`)、WebGPU 视频卡与 `shader_fx.py` 独立底图导出。
-> 平面海报/主 KV/长图的默认质感走 `components/registry/` 的静态 CSS 组件 + `--ab-*` token，不用 shader。
+> 平面海报/主 KV/长图的默认质感优先走纯 CSS 渐变、材质资产与矢量装饰组件，按需启用 shader。
 
 > Artboard 随包携带 `vendor/shaders/upstream.js`，其中包含来源于上游的 shader 代码和本地 global/API wrapper；`vendor/shaders/runtime.js` 是 Artboard 参数与生命周期适配层，不实现 shader 算法。MIT 许可随包保留在 `vendor/shaders/LICENSES/shaders-LICENSE`。
 >

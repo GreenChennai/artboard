@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="assets/readme/hero-banner.png" alt="artboard v2.3.0 · Graphic Design & Motion Studio" width="100%">
+  <img src="assets/readme/hero-banner.png" alt="artboard v2.3.1 · Graphic Design & Motion Studio" width="100%">
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-ACL--1.0-1f2328" alt="License: ACL-1.0"></a>
-  <img src="https://img.shields.io/badge/version-2.3.0-d6402c" alt="version 2.3.0">
+  <img src="https://img.shields.io/badge/version-2.3.1-d6402c" alt="version 2.3.1">
   <a href="https://github.com/GreenChennai/Kiln/releases"><img src="https://img.shields.io/badge/Kiln-v0.17.0-0088cc" alt="Kiln v0.17.0"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-1f2328" alt="python 3.10+">
 </p>
@@ -13,52 +13,46 @@
 
 # artboard
 
-A graphic design and code-driven motion video/GIF skill for AI agents. Layouts and animations are authored in standard **HTML/CSS**, then exported deterministically by the standalone **[Kiln](https://github.com/GreenChennai/Kiln) v0.17** engine to **PNG / JPG / GIF / MP4 / SVG / PDF / EPS / AI / PPTX**.
+A graphic design and code-driven motion studio skill for AI agents. Layouts and timeline animations are authored in standard **HTML / CSS / SVG**, then exported deterministically by the standalone **[Kiln](https://github.com/GreenChennai/Kiln) v0.17.0** engine to **PNG / JPG / GIF / MP4 / SVG / PDF / EPS / AI / PPTX**.
 
-Every deliverable is split into two clean, decoupled tracks:
+Every commercial deliverable is split into two clean, decoupled tracks:
 
-- **Code layout & motion**: typography, grids, design tokens, vector graphics, and timeline animations live in readable code—deterministic, lintable, diffable, and editable in seconds.
+- **Code layout & motion**: typography, grids, OKLCH color tokens, cut-crystal display lettering, vector ornamentation, and frame-accurate animations live in readable code—deterministic, lintable, diffable, and editable in seconds.
 - **Visual assets**: illustrations, photography, and key art come from AI image generation or licensed stock libraries. When an image tool is available, artboard invokes it directly; otherwise it outputs a bilingual prompt card so you can generate and composite seamlessly.
 
-Entry routing and five core physical/factual guardrails live in [SKILL.md](SKILL.md).
+## Dual Commands: `/artboard` vs `/artboard-ot`
 
-> **New in v2.3.0 (Commercial ACG Posters × Cut-Crystal Gemstone Optics × Unified Studio)**:
-> - **Cut-Crystal & Liquid-Gemstone Optical Shader** (`scripts/_gem_shader.py` + `scripts/gradient_engine.py` + `scripts/acg_color.py` OKLCH 12-token chromatic ink synthesizer): Eliminates milky `screen` whitewash with 5 physically inspired zero-blur optical modes (`opal_aurora`, `prism_facet`, `liquid_ruby`, `crystal_candy`, `cloisonne`).
-> - **V10.1 Mini-Poster Calligraphic Title Engine** (`scripts/_title_v9.py` + `scripts/title_forge.py --engine v9 --layout mini_poster`): 10 commercial archetypes with 1.5× hero initials, 0.6× nested connectors, asymmetric multi-line interlocking, single tapered calligraphic swashes, `i/j` star swaps, dense-CJK stroke attenuation, and per-glyph gemstone optics.
-> - **Character Truncation Pop-Out & Multi-Style Ecosystem** (`scripts/character_stage.py` + `scripts/poster_craft.py`): Magazine-cover `popout --crop-mode thigh|waist`, directional Fresnel `rim_light`, zero-AI multi-style companion `variants`, 45° beveled `gem_frame`, plus `--bokeh` backdrops, curved `<textPath>` `stamp_seal`, `rich_ribbon_bar`, and theme-aware `ornate_frame` (**92.4%** independent blind jury, **94.0%** fresh-session unseen-prompt generalization).
-> - **Native Go Desktop Tray, Artboard Studio & Kiln v0.17.0**: OLE file drag-to-chat tray, 3D Quicksand & Parallax Holo cards in Material Lab, **49** open-license CJK/Latin font families, **140** scripts, and **[Kiln v0.17.0](https://github.com/GreenChennai/Kiln/releases/tag/v0.17.0)** atomic cancellable output & `--vector strict` PDF/AI export.
+This repository ships two cleanly separated skill entry points so you can choose full art direction or pure deterministic tooling:
 
-> **New in v2.2.9**: **Aesthetic-Inspiration Prompting** — lifted the artificial 65-line cap on `SKILL.md` (preserving `/artboard-ot` ≤ 12,288 bytes), injecting **Director's Spark** (Visual Device + One Dominant Move + anti-template instinct), 5 minimal physical/factual guardrails, de-templatized style DNA, and a **Wow-Factor Gate** in `design-review-rubric.md`; **Unified Standalone Web Frontend `Artboard Studio`** (`tools/studio/`) — pre-built Vite + React + TypeScript + `daybrush/moveable` static bundle served by pure Python stdlib (`studio_server.py`, zero runtime Node dependency) with minimalist Light/Dark editorial themes and subtle Gemini gradient accents across three views (**Miora-style Gallery / AB Compare / Region Annotations**, **Micro-Edit Canvas / Checkpoint Undo / 2× Re-render / Live SSE Agent Follow**, and **Embedded 3D Material Lab**); **Heavy-Where-It-Matters Quality Engine** — upgraded `check_gamut.py` with real LittleCMS (`PIL.ImageCms`) ICC soft-proofing & gamut masks, added `typo_shaper.py` (`fontTools` typography/OpenType shaper & line balancer) and `material_assets.py` (6 deterministic physical material generators), plus `requirements-heavy.txt`.
-
-> **New in v2.2.8**: Task-0 baseline fixes (log cleanup, 65-line `SKILL.md`, version 2.2.9, regex version assertion in tests); **Path A Arachne integration** — `scripts/arachne_bridge.py` is a standalone pure-Python out-of-process bridge to the native 3D CLI under a strict license boundary (Artboard ACL-1.0 / Arachne GPL-3.0-only, zero GPL source copying) with graceful fallback to `scripts/three_studio.py`, `tools/material-viewer` and `references/depth-3d.md` (**VellumBench is explicitly not integrated**); **five toolchain refinements** — self-describing CLI contract (`--schema/--example/--brief`) plus MCP compact profile with 4 aggregate tools, `scripts/patch.py` optimistic-lock revision + nested-safe `data-ab-id` anchor replacement + checkpoint rollback, `procedural_svg.py` declarative `ticks/grid/array/waveform` primitives with `--spec`, review-station live SSE follow / highlight / Keep-Undo, `design_ledger.py` SET traces and `scripts/check_gamut.py` gamut/channel diagnostics; `tests/test_v223_craft_tools.py` now synthesizes deterministic Pillow fixtures so the full test suite is self-contained.
+| Command | Role | Best For | What You Get |
+|---|---|---|---|
+| **`/artboard`** | **Full Design Studio Mode** (Art direction + deterministic engines + visual QA loop) | Posters, commercial KVs, duplex print, social infographics, ACG merch, campaign visuals, code motion / MVs | Style routing, OKLCH palette derivation, layout rhythm, aesthetic self-critique, and physical collision gates—delivering finished commercial visuals from a single user prompt |
+| **`/artboard-ot`** | **Only-Tool Mode** (Zero design methodology, pure CLI contracts) | Teams with their own visual system, custom prompts, or pipelines that only need deterministic rendering, titles, cutouts, 3D, or export | Zero aesthetic or style-guide injection; exposes only deterministic CLI contracts for gemstone titles, optical gradients, character pop-out, procedural textures, QR codes, 3D rendering, and export |
 
 ---
 
 ## Showcase
 
-### v2.3.0 Commercial ACG Merch Posters · Cut-Crystal Optics × Mini-Poster Calligraphy × Multi-Style Interlock
-
-Rendered end-to-end with the generalizable `acg_color.py`, `character_stage.py`, `poster_craft.py`, `_gem_shader.py`, and `title_forge.py --engine v9 --layout mini_poster` engines:
+### Flagship Key Visual · Official Anime Expo Poster (A4 2× Refined)
 
 <p align="center">
-  <img src="assets/readme/v25-acg-showcase.jpg" alt="artboard v2.3.0 four-style commercial ACG poster showcase" width="100%"><br>
-  <sub><b>Four Commercial Aesthetic Benchmarks</b>: Ruby Salon · Electric Pop Ticket · Nocturnal Opal Prism · Sunlit Sky Embroidery (2160×2880)</sub>
+  <img src="assets/readme/portfolio/expo-starlight-flagship.jpg" alt="STARLIGHT COMIC EXPO 2026 Flagship Key Visual" width="72%"><br>
+  <sub><b>STARLIGHT COMIC EXPO 2026</b> · Portrait A4 Official Key Visual (2480×3508 · Cut-Crystal Dual-Tone Display × Fresnel Rim-Lit Mascot × Chamfered Prism Gate × Scannable QR Ticket Stub)<br><i>Refined &amp; exported with AI + artboard</i></sub>
 </p>
 
-<table>
-  <tr>
-    <td width="54%" align="center"><img src="assets/readme/v25-titles-specimen.jpg" alt="V10.1 Cut-Crystal and Liquid-Gemstone Title Specimens" width="100%"></td>
-    <td width="46%" align="center"><img src="assets/readme/v25-unseen-bakery.jpg" alt="Zero-memory fresh-session unseen theme generalization: Honey Croissant Bakery" width="100%"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub><b>V10.1 Cut-Crystal &amp; Liquid-Gemstone Titles</b> · 14 specimens / 10 archetypes (Opal Aurora, Cut Sapphire, Liquid Ruby, Obsidian-Jade Cloisonne)</sub></td>
-    <td align="center"><sub><b>Fresh-Session Unseen Generalization (94.0%)</b> · Honey Croissant Bakery KV (0 overflow / 0 faux bold / 0 physics alerts)</sub></td>
-  </tr>
-</table>
+### Cut-Crystal & Liquid-Gemstone Title Engine (10 Curated Large Specimens)
 
-### v2.2.1 Img2Img Collaboration · Original ACG Visuals & Collectible Goods (Gemini-chan)
+<p align="center">
+  <img src="assets/readme/v25-titles-specimen.jpg" alt="10 curated cut-crystal and liquid-gemstone title specimens" width="100%"><br>
+  <sub><b>10 Curated Gemstone &amp; Stylized Title Specimens (2-Up Large Format)</b> · Opal Aurora, Cut Sapphire Chrome, Liquid Ruby Script, Candy Crystal, Pop Cutout, 3D Retro Stripe, Neon Calligraphy, True Pixel Bitmap &amp; Vector Cross-Stitch · <i>Single-prompt output with AI + artboard</i></sub>
+</p>
 
-Using character design sheets as image-to-image references for bespoke illustrations, composed with `references/styles/acg-doujin.md` IP-native motif design & tactile borderless craft, `references/formats/acg-merch.md`, and `scripts/acg_craft.py` × [Kiln v0.16.0](https://github.com/GreenChennai/Kiln/releases):
+### Commercial ACG Key Visuals & Collectible Merch · Cut-Crystal Optics × Mini-Poster Lettering × Pop-Out Interlock
+
+<p align="center">
+  <img src="assets/readme/v25-acg-showcase.jpg" alt="artboard four-style commercial ACG poster showcase" width="100%"><br>
+  <sub><b>Four Heterogeneous Commercial Aesthetics</b>: Ruby Salon · Electric Pop Ticket · Nocturnal Opal Prism · Sunlit Sky Embroidery (2160×2880) · <i>Single-prompt output with AI + artboard</i></sub>
+</p>
 
 <table>
   <tr>
@@ -66,163 +60,257 @@ Using character design sheets as image-to-image references for bespoke illustrat
     <td width="50%" align="center"><img src="assets/readme/v22-acg-doujin.png" alt="Starlight Prism Acrylic Slab & Frosted Mini-Cassette" width="100%"></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>Twin Star Observatory</b> · Arch Aperture + Astrolabe Orbits + Spectrum Spec (1080×1440)</sub></td>
-    <td align="center"><sub><b>Starlight Prism Acrylic</b> · 12mm Optical Bevel Acrylic Slab &amp; Frosted Cassette (1080×1440)</sub></td>
+    <td align="center"><sub><b>Twin Star Observatory</b> · Arch Aperture + Astrolabe Orbits + Spectrum Spec (1080×1440)<br><i>Single-prompt output with AI + artboard (img2img character collab)</i></sub></td>
+    <td align="center"><sub><b>Starlight Prism Acrylic</b> · 12mm Optical Bevel Acrylic Slab &amp; Frosted Cassette (1080×1440)<br><i>Single-prompt output with AI + artboard (img2img character collab)</i></sub></td>
   </tr>
 </table>
 
 <p align="center">
   <img src="assets/readme/v22-acg-laser-ticket.png" alt="Astral Express 1:3 Holographic Boarding Pass & 1:1 Alpha Spot Plates" width="100%"><br>
-  <sub><b>Astral Express Boarding Pass</b> · 70×210mm 1:3 Holographic Laser Ticket (tear-notches &amp; 1:1 pixel-matched Red-Foil / Black-White-Ink spot plates)</sub>
+  <sub><b>Astral Express Boarding Pass</b> · 70×210mm 1:3 Holographic Laser Ticket (tear-notches &amp; 1:1 pixel-matched Red-Foil / Black-White-Ink spot plates) · <i>Single-prompt output with AI + artboard</i></sub>
 </p>
 
 <p align="center">
   <img src="assets/readme/v22-acg-badges.png" alt="Celestial Collector Backing Cards & 58mm Holographic Tinplate Badge Trio" width="100%"><br>
-  <sub><b>Celestial Collector Badge Trio</b> · 58mm Double-Glitter Tinplate Badges on Die-Cut Backing Cards (monochrome pastel filigree)</sub>
+  <sub><b>Celestial Collector Badge Trio</b> · 58mm Double-Glitter Tinplate Badges on Die-Cut Backing Cards · <i>Single-prompt output with AI + artboard</i></sub>
 </p>
 
-### Selected Classics · Film, Print, Commercial & Social Infographics
+### Commercial Multi-Format Portfolio · Film, F&B Ads, A4 Print, Hardware KV, Slides & Social Cards
 
-Curated high-craft deliverables preserved from v2.0.0 across theatrical posters, duplex A4 print, campaign KVs, slide covers, and social cards:
+All-new original briefs and assets across theatrical posters, A4 concert print, Xiaohongshu tutorials/setup cards, 16:9 hardware KVs, and Swiss keynote slides:
 
 <table>
   <tr>
-    <td width="33%" align="center"><img src="docs/samples/film-longnight.jpg" alt="Long Night · Noir Film Poster" width="100%"></td>
-    <td width="33%" align="center"><img src="docs/samples/movie-poster.png" alt="The Ticket Maker · Drama Key Visual" width="100%"></td>
-    <td width="33%" align="center"><img src="docs/samples/ad-icedcoffee.jpg" alt="Iced Latte · F&B Campaign Poster" width="100%"></td>
+    <td width="50%" align="center"><img src="assets/readme/portfolio/film-daylight-tide.jpg" alt="DAYLIGHT TIDE · Sci-Fi Cinema Poster" width="100%"></td>
+    <td width="50%" align="center"><img src="assets/readme/portfolio/ad-yuzu-spark.jpg" alt="YUZU SPARK · Specialty Cold-Brew Beverage Ad" width="100%"></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>Long Night</b> · Theatrical Poster (9:16)</sub></td>
-    <td align="center"><sub><b>The Ticket Maker</b> · Drama Key Art (9:16)</sub></td>
-    <td align="center"><sub><b>Iced Latte</b> · Commercial Campaign (9:16)</sub></td>
+    <td align="center"><sub><b>DAYLIGHT TIDE</b> · Theatrical Film Poster (9:16)<br><i>Single-prompt output with AI + artboard</i></sub></td>
+    <td align="center"><sub><b>YUZU SPARK</b> · Commercial Beverage Campaign (9:16)<br><i>Single-prompt output with AI + artboard</i></sub></td>
   </tr>
 </table>
 
 <table>
   <tr>
-    <td width="25%" align="center"><img src="docs/samples/a4-concert-front.jpg" alt="Chamber Concert · A4 Front" width="100%"></td>
-    <td width="25%" align="center"><img src="docs/samples/a4-concert-back.jpg" alt="Chamber Concert · A4 Back" width="100%"></td>
-    <td width="25%" align="center"><img src="docs/samples/xhs-coffee.jpg" alt="Salary Breakdown · Social Data Card" width="100%"></td>
-    <td width="25%" align="center"><img src="docs/samples/xhs-morning.jpg" alt="Autumn Picnic · Social Checklist" width="100%"></td>
+    <td width="33.3%" align="center"><img src="assets/readme/portfolio/a4-quartet-front.jpg" alt="Nocturne String Quartet · A4 Print Poster" width="100%"></td>
+    <td width="33.3%" align="center"><img src="assets/readme/portfolio/social-pourover-atlas.jpg" alt="Pour-Over Coffee Tutorial · Xiaohongshu Guide" width="100%"></td>
+    <td width="33.3%" align="center"><img src="assets/readme/portfolio/social-camera-setup.jpg" alt="Night Portrait 4-Step Camera Setup · Xiaohongshu Tutorial" width="100%"></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>City Chamber</b> · A4 Front</sub></td>
-    <td align="center"><sub><b>Programme</b> · A4 Back</sub></td>
-    <td align="center"><sub><b>Budget Guide</b> · Data Card</sub></td>
-    <td align="center"><sub><b>Autumn Picnic</b> · Checklist</sub></td>
+    <td align="center"><sub><b>Nocturne Quartet</b> · A4 Print Poster<br><i>Single-prompt output with AI + artboard</i></sub></td>
+    <td align="center"><sub><b>Pour-Over Guide</b> · Social Tutorial (3:4)<br><i>Single-prompt output with AI + artboard</i></sub></td>
+    <td align="center"><sub><b>Night Portrait Setup</b> · Pure-Code Tutorial (3:4)<br><i>Single-prompt output with AI + artboard (zero raster assets)</i></sub></td>
   </tr>
 </table>
 
 <table>
   <tr>
-    <td width="50%" align="center"><img src="docs/samples/kv-memberday.jpg" alt="88 Member Day · Campaign KV" width="100%"></td>
-    <td width="50%" align="center"><img src="docs/samples/slide-cover.jpg" alt="Urban Commute Atlas · Slide Cover" width="100%"></td>
+    <td width="50%" align="center"><img src="assets/readme/portfolio/kv-sonic-autumn.jpg" alt="SONIC AUTUMN 2026 · Flagship Headphone KV" width="100%"></td>
+    <td width="50%" align="center"><img src="assets/readme/portfolio/slide-urban-acoustic.jpg" alt="Urban Acoustic Atlas 2026 · Pure-Code Slide Cover" width="100%"></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>88 Member Day</b> · Campaign KV (16:9)</sub></td>
-    <td align="center"><sub><b>Urban Commute Atlas</b> · Slide Cover (16:9)</sub></td>
+    <td align="center"><sub><b>SONIC AUTUMN 2026</b> · Flagship Audio Hardware KV (16:9)<br><i>Single-prompt output with AI + artboard</i></sub></td>
+    <td align="center"><sub><b>Urban Acoustic Atlas 2026</b> · Swiss Keynote Cover (16:9)<br><i>Single-prompt output with AI + artboard (pure-code SVG chart)</i></sub></td>
   </tr>
 </table>
 
 ---
 
-## Highlights in v2.2
+## Controlled 3×3 Replicate A4 Anime Expo Benchmark (`/artboard` vs `/artboard-ot` vs No Skill)
 
-- **[Standalone Kiln v0.16 Engine](https://github.com/GreenChennai/Kiln)**: Both the browser lane and pure-Rust native raster lane now natively support `oklch`/`color-mix`, `backdrop-filter`, `clip-path` (`path()`/`shape()`), gradient `mask`, `box-shadow`, `conic-gradient`, `mix-blend-mode`, `squircle`, and CSS 3D perspective; PDF/AI defaults to `dom-v2` (min SSIM `0.978` across 11 pages).
-- **[Studio Settings, Path Override & Font Manager](docs/setup.md)**: Manage every environment path (workspace, Kiln, FFmpeg, browser, Arachne), tool redirection, API secrets, and custom fonts from one Artboard Studio **Settings** page — with live SemVer/baseline validation, batch paste preview, drag-and-drop or path-based import of privately licensed `.ttf/.otf/.woff2/.ttc` fonts, and open-license font previews.
-- **[Brief-to-Layout Reflow](docs/samples/v22/print/overview.png)**: `scripts/compose.py` reflows `type`, `split`, and `cover` layouts across aspect ratios into editable source projects.
-- **[Deterministic Motion & Review Loop](references/video-motion.md)**: Frame-accurate `--duration` + `--sampling loop|hold` exports with shot caching, `draft/final` profiles, and the `tools/review-station` frame-by-frame review UI.
-- **[Verified Atomic Delivery & Local MCP](references/export.md)**: Every export verifies encoding, dimensions, and rendered text before replacing the target; an optional [local MCP server](references/mcp-assets.md) integrates workspace workflows on demand.
+To rule out single-run variance and measure real-world consistency and efficiency under normal user prompts, we ran a **strict 3×3 replicate benchmark** (3 independent runs per mode, all 9 posters and metrics preserved) on an original **A4 portrait Anime Expo key visual** brief (`STARLIGHT COMIC EXPO 2026`):
+
+- **Identical normal-user prompt**: Only line 1 switches between `/artboard`, `/artboard-ot`, and "no skills". The body specifies HTML layout, A4 `2480×3508`, mood/style, copy, and 6 shared asset paths—with **zero design or layout instructions**.
+- **Strict physical skill isolation**: `A1–A3` and `B1–B3` ran first, then **`artboard` and `artboard-ot` were physically removed from every local skill discovery root** and all sibling outputs cleared before running `C1–C3` (post-run JSONL audit verified `0` artboard path/tool references across all three C runs).
+
+<details>
+<summary><b>Expand Full Benchmark Brief &amp; Shared Assets: STARLIGHT COMIC EXPO 2026</b></summary>
+
+- **Canvas**: Portrait A4 `210×297mm` (`1240×1754` logical, exported 2× at `2480×3508` PNG)
+- **Style**: Luminous starlight fantasy anime expo key visual—translucent, richly layered, commercial polish and festive energy for offline venue display and online ticket launch
+- **Required Copy**: `星穹幻想祭` / `STARLIGHT COMIC EXPO 2026`, `盛夏二次元全维狂欢 · 同人×声优×实景舞台×周边市集`, `2026.08.15 – 08.17（09:30–17:30）· 上海国家会展中心 4.1H / 5.2H 馆`, 3 zones (`01 创作者同人馆 420+ 摊位`, `02 幻境主舞台 Live × 声优见面会`, `03 限定周边谷子街 首发展会特供`), 3 guests (`霜月凛`, `苍井晴`, `STARLIGHT SYMPHONY`), 3 ticket tiers (`¥98 / ¥138 / ¥268 VIP`), QR URL (`https://starlight-expo.example/2026/tickets`), organizer/co-organizer credits
+- **6 Shared Assets**: Hero mascot RGBA cutout, 2 chibi RGBA cutouts (lightstick & doujinshi), 2 holographic prop RGBA cutouts (star wand & cat-ear headset), venue stage photograph (JPG)
+
+</details>
+
+### 3-Run Mean Comparison (9 Independent Runs Total)
+
+| Metric (3-Run Mean) | `/artboard` (A1–A3 Mean) | `/artboard-ot` (B1–B3 Mean) | No `artboard` (C1–C3 Isolated Mean) |
+|---|---:|---:|---:|
+| **Mean Wall-Clock Time** | `15m 46s` (best `12m 50s`) | `16m 24s` (best `12m 55s`) | `15m 11s` (best `12m 54s`) |
+| **User Prompt Turns** | 1 turn (3/3) | 1 turn (3/3) | 1 turn (3/3) |
+| **Mean Internal Turns / Tool Calls** | **39.0 turns** / 55.0 calls | 45.3 turns / 62.3 calls | 47.7 turns / 55.0 calls |
+| **Mean Uncached Input / Output** | `290.5K` / `80.1K` | `408.4K` / `80.5K` | `193.7K` / `68.5K` |
+| **Mean Total Tokens (incl. Cache)** | **`6.42M`** (lowest, `-10.1%` vs bare) | `7.59M` | `7.14M` |
+| **Skill Refs / Real QR Decode** | On-demand · 3/3 QR OK | Scripts only · 3/3 QR OK | **0 leakage** · 3/3 QR OK |
+| **3-Run Consistency & Verdict** | **3/3 flagship commercial finish**: luminous prismatic/gemstone display titles, dimensional star-portal framing, high-contrast warm-cream editorial decks & obsidian-gold VIP stubs across every run | **3/3 solid tool-assisted delivery**: accesses all 47 fonts & QA gates cleanly, though light/dark composition polarity varies without art direction | **System-font & contrast ceiling**: limited to Windows Noto Serif/Sans; C1 is clean at 9.53M tokens while C2/C3 fall back to flatter dark-on-dark panels and plain titles |
+
+<details>
+<summary><b>Expand Full Per-Run Breakdown (All 9 Runs: A1–A3 / B1–B3 / C1–C3)</b></summary>
+
+| Run | Mode | Wall Time | Turns | Tool Calls | Uncached In | Output | Cache Read | Total Tokens | Skill Refs | QR OK |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|:---:|
+| **A1** | `/artboard` | `17m 33s` | 53 | 73 | `545.3K` | `75.0K` | `8.24M` | `8.86M` | 40 | Pass |
+| **A2** | `/artboard` | `16m 56s` | 40 | 56 | `140.1K` | `98.0K` | `6.68M` | `6.92M` | 24 | Pass |
+| **A3** | `/artboard` | `12m 50s` | 24 | 36 | `186.0K` | `67.3K` | `3.23M` | `3.48M` | 15 | Pass |
+| **B1** | `/artboard-ot` | `12m 55s` | 33 | 45 | `201.5K` | `68.1K` | `4.92M` | `5.19M` | 15 | Pass |
+| **B2** | `/artboard-ot` | `16m 02s` | 51 | 64 | `419.2K` | `73.8K` | `7.91M` | `8.40M` | 28 | Pass |
+| **B3** | `/artboard-ot` | `20m 15s` | 52 | 78 | `604.5K` | `99.5K` | `8.49M` | `9.19M` | 23 | Pass |
+| **C1** | No `artboard` | `18m 28s` | 63 | 67 | `404.7K` | `79.2K` | `9.04M` | `9.53M` | 0 | Pass |
+| **C2** | No `artboard` | `14m 12s` | 39 | 50 | `94.1K` | `67.2K` | `5.80M` | `5.97M` | 0 | Pass |
+| **C3** | No `artboard` | `12m 54s` | 41 | 48 | `82.3K` | `59.1K` | `5.78M` | `5.92M` | 0 | Pass |
+
+</details>
+
+### All 9 Rendered Posters (3 Replicates per Mode)
+
+<table>
+  <tr>
+    <td width="33.3%" align="center"><img src="assets/readme/benchmark/a1.jpg" alt="A1 /artboard replicate 1" width="100%"></td>
+    <td width="33.3%" align="center"><img src="assets/readme/benchmark/a2.jpg" alt="A2 /artboard replicate 2" width="100%"></td>
+    <td width="33.3%" align="center"><img src="assets/readme/benchmark/a3.jpg" alt="A3 /artboard replicate 3" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>A1 · `/artboard`</b> (17m 33s · 8.86M tok)<br><i>Single-prompt output with AI + artboard</i></sub></td>
+    <td align="center"><sub><b>A2 · `/artboard`</b> (16m 56s · 6.92M tok)<br><i>Single-prompt output with AI + artboard</i></sub></td>
+    <td align="center"><sub><b>A3 · `/artboard`</b> (12m 50s · 3.48M tok)<br><i>Single-prompt output with AI + artboard</i></sub></td>
+  </tr>
+  <tr>
+    <td width="33.3%" align="center"><img src="assets/readme/benchmark/b1.jpg" alt="B1 /artboard-ot replicate 1" width="100%"></td>
+    <td width="33.3%" align="center"><img src="assets/readme/benchmark/b2.jpg" alt="B2 /artboard-ot replicate 2" width="100%"></td>
+    <td width="33.3%" align="center"><img src="assets/readme/benchmark/b3.jpg" alt="B3 /artboard-ot replicate 3" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>B1 · `/artboard-ot`</b> (12m 55s · 5.19M tok)<br><i>Single-prompt output with AI + artboard-ot</i></sub></td>
+    <td align="center"><sub><b>B2 · `/artboard-ot`</b> (16m 02s · 8.40M tok)<br><i>Single-prompt output with AI + artboard-ot</i></sub></td>
+    <td align="center"><sub><b>B3 · `/artboard-ot`</b> (20m 15s · 9.19M tok)<br><i>Single-prompt output with AI + artboard-ot</i></sub></td>
+  </tr>
+  <tr>
+    <td width="33.3%" align="center"><img src="assets/readme/benchmark/c1.jpg" alt="C1 isolated baseline replicate 1" width="100%"></td>
+    <td width="33.3%" align="center"><img src="assets/readme/benchmark/c2.jpg" alt="C2 isolated baseline replicate 2" width="100%"></td>
+    <td width="33.3%" align="center"><img src="assets/readme/benchmark/c3.jpg" alt="C3 isolated baseline replicate 3" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>C1 · No `artboard`</b> (18m 28s · 9.53M tok)<br><i>Physically isolated vanilla baseline</i></sub></td>
+    <td align="center"><sub><b>C2 · No `artboard`</b> (14m 12s · 5.97M tok)<br><i>Physically isolated vanilla baseline</i></sub></td>
+    <td align="center"><sub><b>C3 · No `artboard`</b> (12m 54s · 5.92M tok)<br><i>Physically isolated vanilla baseline</i></sub></td>
+  </tr>
+</table>
+
+<p align="center"><sub>Note: All 9 controlled runs used <b>DeepSeek V4.1 Flash 1214</b> with identical normal-user prompts and 6 shared assets, completing autonomously from a single prompt; all local artboard skill folders were physically removed prior to C1–C3.</sub></p>
+
+---
+
+## Quick Start & Complete First-Time Setup
+
+### Option 1: One-Shot AI Agent Installation (Recommended)
+
+After placing `artboard/` in your agent skills directory, paste the prompt below to your AI Agent so it installs **all Python libraries + Kiln v0.17.0 + all 47 open-license fonts + the Desktop Artboard Studio shortcut** in one pass:
+
+> Please complete a full first-time installation of the `artboard` skill at `<your-artboard-path>`:
+> 1. Run `python -m pip install -r requirements.txt` to install all Python dependencies;
+> 2. Run `python scripts/setup_kiln.py` to download and verify Kiln v0.17.0;
+> 3. Run `python scripts/fetch_font.py --all` to download all 47 open-license CJK & Latin font families;
+> 4. Run `python scripts/configure.py detect` to auto-detect local tool paths;
+> 5. Run `python scripts/preflight.py` for full environment verification and confirm the **Artboard Studio** shortcut was created on my Desktop (let me know if `ffmpeg` or a Chromium browser needs to be installed).
+
+### Option 2: Manual CLI Setup
+
+```bash
+python -m pip install -r requirements.txt
+python scripts/setup_kiln.py              # Downloads & verifies Kiln v0.17.0 from GreenChennai/Kiln Releases
+python scripts/fetch_font.py --all        # Downloads all 47 open-license CJK & Latin font families
+python scripts/configure.py detect        # Detects workspace, Kiln, Chromium browser, and FFmpeg
+python scripts/preflight.py               # Verifies environment + creates Desktop "Artboard Studio" shortcut
+```
+
+Verify single-image export:
+
+```bash
+python scripts/export.py --source docs/samples/slop-good/clean-poster.html --output out.jpg --width 1080 --height 1440 --scale 1
+```
+
+Once installed, describe what you need in natural language (e.g., "Design a holographic anime collectible laser ticket" or "Create a duplex A4 chamber concert poster with editable AI output"), or double-click the **Artboard Studio** Desktop shortcut to open the Gallery, Micro-Edit Canvas, 3D Material Lab, and **Settings / Font Manager**. See [docs/setup.md](docs/setup.md) for full configuration details.
 
 ---
 
 ## Architecture & Directory Layout
 
 <p align="center">
-  <img src="assets/readme/architecture-overview.png" alt="artboard v2.2 Architecture and Directory Overview" width="100%">
+  <img src="assets/readme/architecture-overview.png" alt="artboard v2.3.1 Architecture and Directory Overview" width="100%">
 </p>
 
 ```text
 artboard/
-├── SKILL.md                     # Agent entry point: pipeline, routing table, and 10 hard rules
+├── SKILL.md                     # /artboard full studio entry: routing, creative spark & physical guardrails
+├── skills/artboard-ot/SKILL.md  # /artboard-ot pure tool entry (zero design methodology, CLI contracts only)
 ├── config.example.json          # Template for local tools, API keys, and proxy settings
-├── requirements.txt             # Python dependencies (Playwright, Pillow, NumPy, pypdfium2, etc.)
-├── references/                  # 83 on-demand design knowledge guides
+├── requirements.txt             # Python dependencies (Playwright, Pillow, NumPy, OpenCV, fontTools, etc.)
+├── references/                  # On-demand design knowledge guides (styles, formats, effects, vector, motion)
 │   ├── design-core.md           #   Unified aesthetic core & cross-guide rulings
-│   ├── modern-css-craft.md      #   Dual-lane browser + Kiln v0.16 native CSS capability matrix
-│   ├── depth-3d.md              #   Pseudo-3D, perspective, masks & export safety matrix
+│   ├── modern-css-craft.md      #   Dual-lane browser + Kiln native CSS capability matrix
+│   ├── depth-3d.md              #   Three.js 3D, pseudo-3D, perspective, masks & export safety matrix
 │   ├── vector-export.md         #   SVG / PDF / EPS / AI (dom-v2) / PPTX delivery handbook
 │   ├── video-motion.md          #   Deterministic code motion, procedural SFX & loudness mastering
 │   ├── map-studio.md            #   City maps, road networks, 2.5D/3D maps & map animation
-│   ├── wechat-article.md        #   WeChat dual covers, inline articles & 320px narrow-screen gates
-│   ├── styles/ · formats/       #   9 core styles (incl. ACG doujin/merch), 123 directions & 40+ formats
-│   └── ...                      #   Typography, color, 43 effects, revision protocol, prompt reverse
-├── components/                  # Component registry (TOKENS.md + 3-tier progressive INDEX)
-├── scripts/                     # 140 automation scripts (full index in docs/scripts.md)
-│   ├── configure.py · preflight.py · setup_kiln.py
-│   ├── scaffold.py · compose.py · export.py · ai_export.py · quick_render.py
-│   ├── acg_color.py · character_stage.py · poster_craft.py · title_forge.py · gradient_engine.py
-│   ├── check_slop.py · check_overflow.py · check_design.py · check_motion.py
-│   ├── acg_craft.py · imageops.py · gzh_cover.py · gzh_article.py · shader_fx.py
-│   └── map_tiles.py · svg_map.py · render_3d_vec.py · sfx_synth.py · contact_sheet.py
-├── fonts/                       # 49 open-source / commercial-free CJK & Latin font families
+│   ├── wechat-article.md        #   WeChat seamless dual covers, inline articles & 320px narrow-screen gates
+│   └── styles/ · formats/       #   9 core styles (incl. ACG doujin/merch), 52 directions & 40+ formats
+├── scripts/                     # 139 automation scripts (full index in docs/scripts.md)
+│   ├── configure.py · preflight.py · setup_kiln.py · fetch_font.py
+│   ├── context_engine.py · scaffold.py · compose.py · quick_render.py · export.py · ai_export.py
+│   ├── acg_color.py · gradient_engine.py · title_forge.py · character_stage.py · poster_craft.py
+│   ├── acg_craft.py · procedural_fx.py · glyph_art.py · material_assets.py · three_studio.py
+│   ├── check_slop.py · check_overflow.py · check_design.py · check_gamut.py · check_motion.py
+│   └── gzh_cover.py · gzh_article.py · svg_painter.py · map_tiles.py · sfx_synth.py
+├── fonts/                       # 47 open-source / commercial-free CJK & Latin font families
 ├── assets/                      # Offline assets (vendor, icons, illustrations, cases, map, readme)
-├── vendor/shaders/              # Local WebGPU 11-effect runtime (MIT, SHA256 pinned)
-├── tools/                       # review-station · material-viewer · studio (unified workbench) · asset-bridge (MV3)
-├── mcp/artboard-mcp/            # Optional local workspace MCP server
-├── docs/                        # setup, glossary, upstream-issues, script index & samples
-└── tests/                       # 51 end-to-end delivery, motion, config & MCP tests
+├── vendor/                      # Offline runtimes (Three.js 0.187.0 + WebGPU 11-effect shaders, MIT)
+├── tools/                       # studio (unified workbench & tray) · review-station · material-viewer · asset-bridge
+├── mcp/artboard-mcp/            # Optional local workspace MCP server (full & compact 4-tool profiles)
+└── docs/                        # Clean curated documentation hub (see docs/README.md)
 ```
 
 ---
-
-## Quick Start
-
-```bash
-pip install -r requirements.txt
-python scripts/setup_kiln.py              # Downloads Kiln v0.17.0 from GreenChennai/Kiln Releases
-python scripts/configure.py detect
-python scripts/preflight.py
-python scripts/export.py --source docs/samples/slop-good/clean-poster.html --output out.jpg --width 1080 --height 1440 --scale 1
-```
-
-Place `artboard/` in your agent skills directory and describe what you need in natural language (e.g., "Design a holographic anime collectible laser ticket" or "Create a duplex A4 chamber concert poster with editable AI output").
 
 ## Capabilities
 
 | Area | Coverage |
 |---|---|
-| Styles & Systems | 9 core style guides (incl. ACG doujin/merch) + 123 style directions ([styles-catalog.md](references/styles-catalog.md)), DESIGN.md specs, and image prompt reverse-engineering |
-| Visual Effects | 43 CSS effects ([effects.md](references/effects.md)), dual-lane modern CSS craft ([modern-css-craft.md](references/modern-css-craft.md)), and 11 WebGPU shader backdrops |
-| Deliverables | 40+ formats: social, ACG merch/fanart, e-commerce, print (A4/trifold/roll-up), slides, and H5 ([material-catalog.md](references/material-catalog.md)) |
-| Typography | 49 open-source / commercial-free CJK & Latin font families ([fonts/README.md](fonts/README.md)) with true-weight faux-bold guards |
-| Motion & Review | Frame-deterministic code rendering, procedural SFX/mastering, and `tools/review-station` frame review |
-| Vector Delivery | SVG / PDF / EPS / AI (default `dom-v2` preserving editable CID CJK text) / PPTX + reverse HTML import |
-| WeChat & Maps | WeChat dual covers/articles with 320px whitelist gates; city maps, road vectors, and 3D map animations |
+| Styles & Systems | 9 core style guides (incl. ACG doujin/merch) + 52 style directions ([styles-catalog.md](references/styles-catalog.md)), dynamic 52-style × 12-mood routing, DESIGN.md specs & prompt reverse-engineering |
+| Optical Shading & Lettering | OKLCH 12-token chromatic ink palettes, 6 cut-crystal/liquid-gemstone shaders, 8-space perceptual gradients & 10 mini-poster stylized title archetypes |
+| Visual Effects & 3D | 43 CSS effects ([effects.md](references/effects.md)), dual-lane modern CSS craft ([modern-css-craft.md](references/modern-css-craft.md)), 11 WebGPU shaders, 6 procedural material generators & offline Three.js 3D studio |
+| Deliverables | 40+ formats: social, commercial posters, ACG merch/fanart, e-commerce, print (A4/trifold/roll-up), slides & H5 ([material-catalog.md](references/material-catalog.md)) |
+| Typography | 47 open-source / commercial-free CJK & Latin font families ([fonts/README.md](fonts/README.md)) with `fetch_font.py --all` & true-weight faux-bold guards |
+| Motion & Review | Frame-deterministic code rendering, procedural SFX/mastering, `Artboard Studio` & `tools/review-station` frame review |
+| Vector Delivery | SVG / PDF / EPS / AI (default `dom-v2` preserving editable CID CJK text) / PPTX + reverse HTML import & pure-SVG brushstroke painting |
+| WeChat & Maps | Seamless 1600×478 WeChat dual covers/articles with 320px whitelist gates; city maps, road vectors & 3D map animations |
 
 ---
 
 ## Fonts
 
 <p align="center">
-  <img src="assets/readme/fonts-v21-specimen.png" alt="Specimen of 8 commercial-free fonts added in v2.1" width="100%">
+  <img src="assets/readme/fonts-v21-specimen.png" alt="Commercial-free font specimens" width="100%"><br>
+  <sub><b>Open-Source &amp; Free-for-Commercial Font Specimens</b> · <i>Generated automatically with AI + artboard</i></sub>
 </p>
 
-The catalog includes **49 font families** (including Taobao Maicai, 5 Alimama families, DingTalk JinBu, Douyin MeiHao, Great Vibes, Playfair Display, Syne, Cherry Bomb One, Bungee, Press Start 2P, and Fusion Pixel 12px), downloaded on demand via `python scripts/fetch_font.py`. See [fonts/README.md](fonts/README.md) for licenses and true weights (note: Alimama Agile covers Latin and digits only).
+The catalog includes **47 font families** (including Taobao Maicai, 5 Alimama families, DingTalk JinBu, Douyin MeiHao, Noto CJK, Smiley Sans, LXGW WenKai, Great Vibes, EB Garamond, Roboto Flex, Cherry Bomb One, Bungee, Press Start 2P, and Fusion Pixel 12px), downloaded all at once via `python scripts/fetch_font.py --all`. See [fonts/README.md](fonts/README.md) for licenses and true weights (note: Alimama Agile covers Latin and digits only). Private or commercially licensed fonts can be imported via drag-and-drop in **Artboard Studio → Settings → Font Manager** (stored under gitignored `fonts/user-custom/`).
 
 ---
 
 ## Code-Only Motion & 4K 60fps MV (`world.execute(me);`)
 
 <p align="center">
-  <img src="assets/readme/motion-demo.gif" alt="world.execute(me); 4K 60fps code-only MV highlight montage" width="76%">
+  <img src="assets/readme/motion-demo.gif" alt="world.execute(me); 4K 60fps code-only MV highlight montage" width="76%"><br>
+  <sub><b>world.execute(me); Highlight Clip</b> · <i>Deterministic pure-code timeline render with AI + artboard</i></sub>
 </p>
 
 <p align="center">
-  <img src="assets/readme/motion-contact-sheet.png" alt="world.execute(me); 4K 60fps code-only MV six-scene storyboard" width="100%">
+  <img src="assets/readme/motion-contact-sheet.png" alt="world.execute(me); 4K 60fps code-only MV six-scene storyboard" width="100%"><br>
+  <sub><b>Six-Scene Storyboard Contact Sheet</b> · <i>Extracted from the 4K 60fps pure-code MV rendered with AI + artboard</i></sub>
 </p>
 
-Both the animated clip and 6-scene storyboard above come from the real **`world.execute(me);`** pure-code MV (`3840×2160` @ 60fps, 3m32s / 12,715 frames) — **[▶ Watch the full 4K 60fps video on Bilibili (BV1bMHk6WEgR)](https://www.bilibili.com/video/BV1bMHk6WEgR)**. Animations evaluate deterministically from `t=0` (`__ab.seek`, `render(t)`, or CSS/WAAPI) with Kiln v0.16 shot caching and `draft/final` profiles. After delivery, run `tools/review-station/review_station.py` to inspect frame-by-frame, pick elements, and save structured review notes as JSON for the next agent revision pass.
+Both the animated clip and 6-scene storyboard above come from the real **`world.execute(me);`** pure-code MV (`3840×2160` @ 60fps, 3m32s / 12,715 frames) — **[▶ Watch the full 4K 60fps video on Bilibili (BV1bMHk6WEgR)](https://www.bilibili.com/video/BV1bMHk6WEgR)**. Animations evaluate deterministically from `t=0` (`__ab.seek`, `render(t)`, or CSS/WAAPI) with Kiln shot caching and `draft/final` profiles. After delivery, run `tools/review-station/review_station.py` to inspect frame-by-frame, pick elements, and save structured review notes as JSON for the next agent revision pass.
 
 ```bash
 python scripts/check_motion.py docs/samples/v22/scene/src/index.html
@@ -236,17 +324,19 @@ python scripts/export.py --source docs/samples/v22/scene/src/index.html --output
 
 | Gate Script | What It Verifies |
 |---|---|
-| `check_slop.py` | Anti-AI-slop rules, 10 hard rules, CJK line-height, faux bold, `keep-all` misuse, and gradient gray zones (static) |
-| `check_overflow.py` | Text clipping, safe-area violations, and element collisions |
+| `quick_render.py` | 2× HiDPI export + same-pass DOM overflow, broken images, fonts, faux bold, orphan risks & physical collision alerts |
+| `check_slop.py` | Anti-AI-slop rules, CJK line-height, faux bold, `keep-all` misuse & gradient gray zones (static) |
+| `check_overflow.py` | Text clipping, safe-area violations & element collisions |
 | `check_design.py` | 8 post-render visual metrics: focal point, thumbnail readability, whitespace, alignment, scale, contrast, color, balance |
-| `check_motion.py` | Motion determinism and duration contract |
+| `check_gamut.py` | Real LittleCMS ICC profile parsing, CMYK soft-proofing & out-of-gamut mask |
+| `check_motion.py` | Motion determinism & duration contract |
 
 ```bash
 python scripts/ai_export.py docs/samples/slop-good/clean-poster.html --outdir export             # SVG + PDF (default dom-v2)
 python scripts/ai_export.py docs/samples/slop-good/clean-poster.html --outdir export --ai --pptx # Editable AI / PPTX
 ```
 
-See [docs/setup.md](docs/setup.md) for configuration keys (precedence: env > `config.json` > auto-detect > defaults) and [docs/scripts.md](docs/scripts.md) for the full 140-script index.
+See [docs/README.md](docs/README.md) and [docs/setup.md](docs/setup.md) for documentation and configuration keys (precedence: env > `config.json` > auto-detect > defaults), and [docs/scripts.md](docs/scripts.md) for the full 139-script index.
 
 ---
 
@@ -267,11 +357,11 @@ See [docs/setup.md](docs/setup.md) for configuration keys (precedence: env > `co
 - Component & visual references: [you-want/han-design](https://github.com/you-want/han-design) · [shuimo-design/shuimo-ui](https://github.com/shuimo-design/shuimo-ui) · [sebyx07/cybercore-css](https://github.com/sebyx07/cybercore-css) · [xvhuan/frostglass](https://github.com/xvhuan/frostglass) · [lumpenspace/puxel](https://github.com/lumpenspace/puxel) · [nolly-studio/cult-ui](https://github.com/nolly-studio/cult-ui) · [zhui-team/zhui](https://github.com/zhui-team/zhui) · [keinan21/gameboy-css-framework](https://github.com/keinan21/gameboy-css-framework) · [joangeldelarosa/pxlkit](https://github.com/joangeldelarosa/pxlkit) · [cjlaserna/y2k-ui-lib](https://github.com/cjlaserna/y2k-ui-lib) · [facebook/astryx](https://github.com/facebook/astryx) · [knadh/oat](https://github.com/knadh/oat) · [JassinAlSafe/NothingCN](https://github.com/JassinAlSafe/NothingCN) · [nregret/Neumorphism-UI](https://github.com/nregret/Neumorphism-UI) · [mrturck/neumorphic-react](https://github.com/mrturck/neumorphic-react) · [mianbeishiwole/Liquid-Glass-Vue](https://github.com/mianbeishiwole/Liquid-Glass-Vue) · [magicuidesign/magicui](https://github.com/magicuidesign/magicui) · [uiverse-io/galaxy](https://github.com/uiverse-io/galaxy)
 
 ### Bundled Runtimes & Open Assets
-- [shader-effects-inc/shaders](https://github.com/shader-effects-inc/shaders) (MIT, directly bundled in `vendor/shaders/`) · [Apache ECharts](https://github.com/apache/echarts) · [GSAP](https://github.com/greensock/GSAP) · [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) · [Tabler Icons](https://github.com/tabler/tabler-icons) (MIT) · [Open Doodles](https://www.opendoodles.com/) (CC0) · [Pexels](https://www.pexels.com/) · [Pixabay](https://pixabay.com/) · [OpenStreetMap](https://www.openstreetmap.org/) (ODbL)
+- [shader-effects-inc/shaders](https://github.com/shader-effects-inc/shaders) (MIT, bundled in `vendor/shaders/`) · [Three.js](https://threejs.org/) (MIT, 0.187.0 bundled in `vendor/three/`) · [Apache ECharts](https://github.com/apache/echarts) · [GSAP](https://github.com/greensock/GSAP) · [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) · [Tabler Icons](https://github.com/tabler/tabler-icons) (MIT) · [Open Doodles](https://www.opendoodles.com/) (CC0) · [Pexels](https://www.pexels.com/) · [Pixabay](https://pixabay.com/) · [OpenStreetMap](https://www.openstreetmap.org/) (ODbL)
 
-### Open-Source & Free-for-Commercial Fonts (49 Families)
+### Open-Source & Free-for-Commercial Fonts (47 Families)
 - **CJK (29)**: ZCOOL QingKe HuangYou · Ma Shan Zheng · Fusion Pixel 12px · Noto Sans CJK / Noto Serif CJK · Smiley Sans · LXGW WenKai · ZCOOL KuaiLe · MiSans · Alibaba PuHuiTi 3.0 · HarmonyOS Sans SC · Cheese Oolong Song · Chill Zhuo Kai · YaoYuanTi · NanoTikBazHei · FanMei Hei/Ming · EqHi Sans · Insomnia FangSong · YShi New Hei · Black Sugar Plum · LiYu ShouShu · Taobao Maicai · Alimama ShuHei / FangYuan VF / DongFangDaKai / Agile VF / DaoLi · DingTalk JinBu · Douyin MeiHao
-- **Latin (20)**: Great Vibes · Playfair Display · Syne · Cherry Bomb One · Bungee · Press Start 2P · Pacifico · Lobster · Baloo 2 · Luckiest Guy · Roboto Flex · Shantell Sans · EB Garamond · Rozha One · Sigmar · Chewy · Ranchers · Frijole · Trochut · Miss Fajardose
+- **Latin (18)**: Great Vibes · Cherry Bomb One · Bungee · Press Start 2P · Pacifico · Lobster · Baloo 2 · Luckiest Guy · Roboto Flex · Shantell Sans · EB Garamond · Rozha One · Sigmar · Chewy · Ranchers · Frijole · Trochut · Miss Fajardose
 
 ---
 

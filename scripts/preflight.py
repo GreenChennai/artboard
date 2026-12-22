@@ -41,10 +41,12 @@ def main() -> int:
     # 只有 -h/--help 这一个参数:本预检不带选项,但 `--help` 必须能秒回用法,
     # 不能再被当成"跑一遍完整预检"(README 承诺"权威参数 = 各脚本 --help")。
     ap = argparse.ArgumentParser(
-        description="artboard 任务预检:渲染环境一次查清(人类可读清单 + 单行 JSON)",
+        description="artboard 任务预检:渲染环境一次查清并确保 Artboard Studio 桌面快捷方式(人类可读清单 + 单行 JSON)",
         formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--version", action="version", version="artboard preflight")
-    ap.parse_args()
+    ap.add_argument("--no-shortcut", action="store_true",
+                    help="跳过在桌面自动创建 Artboard Studio 快捷方式")
+    cli_args = ap.parse_args()
     results: list[dict] = []
 
     def add(name: str, level: str, detail: str, hint: str = "") -> None:
@@ -140,7 +142,7 @@ def main() -> int:
             for f in e.get("files", []))]
         add("字体库", "PASS" if loaded else "WARN",
             f"{len(loaded)} 款在位" + (f",缺 {len(missing)} 款: {', '.join(missing)}" if missing else ""),
-            "缺的跑 scripts/fetch_font.py <目录名> 按需下载" if missing else
+            "缺的跑 scripts/fetch_font.py --all 一键补齐（或 <目录名> 按需下载）" if missing else
             ("渲染将回退系统字体" if not loaded else ""))
     else:
         add("字体库", "WARN", "fonts/ 目录不存在", "静态海报仍可用系统字体渲染")
@@ -209,6 +211,12 @@ def main() -> int:
         f"{len(packs)} 套: {', '.join(packs)}" if packs else "assets/illustrations/ 为空",
         "" if packs else "人物/吉祥物插画兜底不可用")
 
+    # 8. Artboard Studio 桌面快捷方式（便于用户一键双击拉起工作台）
+    skip_sc = cli_args.no_shortcut or os.environ.get("ARTBOARD_SKIP_SHORTCUT", "").strip().lower() in ("1", "true", "yes")
+    if not skip_sc:
+        sc_ok, sc_detail, sc_hint = _ensure_studio_desktop_shortcut(SKILL_DIR)
+        add("Artboard Studio 桌面快捷方式", "PASS" if sc_ok else "WARN", sc_detail, sc_hint)
+
     emit(results)
     fatal = [r for r in results if r["level"] == "FATAL"]
     warns = [r for r in results if r["level"] == "WARN"]
@@ -253,6 +261,67 @@ def main() -> int:
         print("  结论: 环境全就绪,可直接开工。")
     print("═" * 62)
     return 1 if fatal else 0
+
+
+def _ensure_studio_desktop_shortcut(skill_dir: str) -> tuple[bool, str, str]:
+    """Ensure a clickable 'Artboard Studio' desktop shortcut exists (idempotent across Win/macOS/Linux)."""
+    import subprocess
+    home = os.path.expanduser("~")
+    desktop = os.path.join(home, "Desktop")
+    if sys.platform == "win32" and not os.path.isdir(desktop):
+        # Fallback to OneDrive Desktop on Windows if standard Desktop is redirected
+        od = os.path.join(home, "OneDrive", "Desktop")
+        if os.path.isdir(od):
+            desktop = od
+    if not os.path.isdir(desktop):
+        return False, "未找到桌面目录", "可手动启动 tools/studio-tray/artboard-studio-tray.exe 或 tools/studio/studio_server.py --open"
+
+    tray_exe = os.path.join(skill_dir, "tools", "studio-tray", "artboard-studio-tray.exe")
+    studio_py = os.path.join(skill_dir, "tools", "studio", "studio_server.py")
+
+    try:
+        if sys.platform == "win32":
+            lnk_path = os.path.join(desktop, "Artboard Studio.lnk")
+            if os.path.isfile(tray_exe):
+                target = tray_exe
+                arguments = ""
+            else:
+                py_exe = sys.executable
+                pyw_exe = os.path.join(os.path.dirname(py_exe), "pythonw.exe")
+                target = pyw_exe if os.path.isfile(pyw_exe) else py_exe
+                arguments = f'"{studio_py}" --open'
+            ps = (
+                "$ws = New-Object -ComObject WScript.Shell; "
+                f"$sc = $ws.CreateShortcut('{lnk_path.replace(chr(39), chr(39)*2)}'); "
+                f"$sc.TargetPath = '{target.replace(chr(39), chr(39)*2)}'; "
+                f"$sc.Arguments = '{arguments.replace(chr(39), chr(39)*2)}'; "
+                f"$sc.WorkingDirectory = '{skill_dir.replace(chr(39), chr(39)*2)}'; "
+                "$sc.Description = 'Artboard Studio 工作台'; "
+                "$sc.Save()"
+            )
+            r = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, timeout=15)
+            if r.returncode == 0 and os.path.isfile(lnk_path):
+                return True, f"已就绪 ({lnk_path})", ""
+            return False, "创建 Windows 快捷方式失败", "可手动双击 tools/studio-tray/artboard-studio-tray.exe 启动"
+        if sys.platform == "darwin":
+            cmd_path = os.path.join(desktop, "Artboard Studio.command")
+            content = f'#!/bin/bash\ncd "{skill_dir}"\n"{sys.executable}" "{studio_py}" --open\n'
+            with open(cmd_path, "w", encoding="utf-8") as fh:
+                fh.write(content)
+            os.chmod(cmd_path, 0o755)
+            return True, f"已就绪 ({cmd_path})", ""
+        desk_path = os.path.join(desktop, "Artboard Studio.desktop")
+        content = (
+            "[Desktop Entry]\nType=Application\nName=Artboard Studio\n"
+            f'Exec="{sys.executable}" "{studio_py}" --open\n'
+            f"Path={skill_dir}\nTerminal=false\n"
+        )
+        with open(desk_path, "w", encoding="utf-8") as fh:
+            fh.write(content)
+        os.chmod(desk_path, 0o755)
+        return True, f"已就绪 ({desk_path})", ""
+    except Exception as exc:  # noqa: BLE001
+        return False, f"创建异常 ({type(exc).__name__})", "可手动启动 tools/studio/studio_server.py --open"
 
 
 if __name__ == "__main__":

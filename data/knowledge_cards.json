@@ -220,14 +220,14 @@
       "aliases": ["二次元", "同人", "谷子", "吧唧", "徽章", "镭射票", "票根", "色纸", "拍立得", "亚克力", "立牌", "挂件", "饭圈", "手幅", "应援", "生贺", "二游", "漫展", "痛卡", "盲盒", "联名周边", "acg", "doujin", "fandom", "merch", "badge", "ticket", "standee"],
       "cluster": "acg-craft",
       "soul": [
-        "严格遵循『5层 Z 轴纵深三明治』而非平淡极简白板：Z0 氛围底图（低饱和暗夜/暖炭/奶油柔雾 + 12-22% 淡化主图底纹 + 对角渐隐半调网点）→ Z1 结构外框（实色/6站全息虹彩箔/蕾丝扇贝带）+ 三栏编辑部刊头页脚或垫后巨型衬线背景字 → Z2 实体周边与容器（真亚克力立牌底座+45°玻璃高光、星形/圆形吧唧、扇贝贴纸、社交UI卡、镭射票、CD盒，配彩色硬偏移或柔弥散投影）→ Z3 破框主体 + V9 风格化主标（10大异质原型，绝不千篇一律粉绿贴纸）→ Z4 跨层统一前景（三阶四角凹星芒、流星速度线、前后穿插轨道流光）。",
-        "色彩与字体铁律：用『色相深墨』彻底替代死黑 #000000（暖粉底用暖可可棕 #5A3B2E、暗甜系用暖炭浓缩 #2E2625、潮酷波普用深靛紫 #4B3F8A、暗夜全息用纯白）；暖色盘注入 10% 冷色反差描边防甜腻；英文连笔花体严禁全大写；副标题绝不复制主标贴纸层，必须改用高对比胶囊徽标（• TAG •）或宽字距极简编辑部体。"
+        "CSS/SVG 原生光场与 5 层纵深骨架：用多径向深靛/可可光场 + 淡出坐标网 + conic-gradient 极光束 + 对角渐隐半调点阵建立立体空间，辅以切角八边形棱镜框（4px 虹彩描边 + 三角玻璃高光切面）、四向 2px 奶油描边模切贴纸（Q版/道具联动）与前后穿插星轨；立体晶莹主标既可用原生 CSS 两层光学法（逐字微倾 + 顶光径向高光斑叠 6 站冷暖互补晶莹渐变 + 3 阶色相硬挤出 3D），也可精准调用 title_forge.py --engine v9。",
+        "高密度信息的明暗极性节奏与微排版：信息丰富时切忌全篇闷在低对比暗透明框里——用深色高饱和主视觉场 × 暖奶油/浅色相切角信息卡（顶部 5px 彩条 + 角部半调点阵 + -webkit-text-stroke 巨型空心序号水印）× 深色鎏金 VIP 焦点卡 × 真实半圆打孔虚线撕口票根二维码区（大号斜向箭头 + 醒目扫码字 + 等宽 URL）拉开阅读节奏；配 5px 虹彩顶条、顶部坐标刊头、竖排侧边微字与电光黄/鎏金切角胶囊，全程以色相深墨取代死黑 #000000。"
       ],
-      "palette_hint": "先用 scripts/acg_color.py --derive-system 从角色/主题 1-3 色自动推导出完整 12 槽 OKLCH 和谐色盘（含色相墨、10% 冷暖反差描边、4 角色对比度契约与 6 站全息渐进色带）。",
+      "palette_hint": "深靛紫/暖可可底搭配暖奶油/微色相卡片 + 虹彩多站渐变（如白→冰青→薰衣草→樱粉→鎏金与暖金→蜜桃→洋红→紫罗兰互补双线）+ 高饱和电光黄/青/粉局部点睛；可用 scripts/acg_color.py --derive-system 或原生 CSS 多站渐变直出。",
       "fonts_pref": {
         "display_zh": ["ZCOOLKuaiLe-Regular.ttf", "AlimamaShuHeiTi-Bold.ttf", "SmileySans-Oblique.ttf"],
-        "body_zh": ["MiSans-Regular.ttf", "NotoSansSC-VF.ttf"],
-        "accent_en": ["PlayfairDisplay-VF.ttf", "GreatVibes-Regular.ttf", "Syne-VF.ttf", "CherryBombOne-Regular.ttf"]
+        "body_zh": ["MiSans-Regular.ttf", "NotoSansSC-VF.ttf", "NotoSerifSC-VF.ttf"],
+        "accent_en": ["Bungee-Regular.ttf", "RobotoFlex-VF.ttf", "EBGaramond-VF.ttf", "GreatVibes-Regular.ttf", "CherryBombOne-Regular.ttf"]
       },
       "recommended_tools": ["poster_craft", "title_forge", "acg_color", "gradient_engine"],
       "avoid": [
@@ -239,14 +239,14 @@
       "aliases": ["波普", "潮流海报", "y2k", "糖果", "甜酷", "快闪", "周边展示", "企划", "视觉陈列", "杂志拼贴", "lookbook", "pop-rock", "street-idol", "kawaii", "editorial-pop"],
       "cluster": "acg-craft",
       "soul": [
-        "高反差街头 × 编辑部张力：把表现力极强的波普/镀铬/霓虹/切纸主标与锋利宽字距高对比衬线（Playfair Display / Syne）和微排版信息带碰撞，搭配对角撞色半调网点与主体前后夹心构图（背景巨字 → 破框主体 → 前景主标与收藏卡）。",
-        "多轮廓节奏与材质叙事：每张展示板混搭 3–4 种异形轮廓（宽条票券、竖幅书签、星形/圆形徽章、社交UI卡或透明CD盒），用统一光源的 45° 玻璃反光和色相硬偏移投影建立商业级实物质感。"
+        "高反差街头 × 编辑部精密张力：把表现力极强的立体晶莹/波普/镀铬主标与锋利编辑部衬线/几何粗体（EB Garamond / Roboto Flex / Bungee）、5px 虹彩顶条、竖排微字、坐标刊头与切角胶囊标碰撞，搭配对角半调微点阵、切角棱镜框与明暗交替信息卡（带巨型空心序号水印与打孔撕口票根）。",
+        "多轮廓节奏与材质叙事：每张展示板混搭 3–4 种异形轮廓（八边形棱镜框、切角票券、星形/圆形徽章、四向奶油描边模切贴纸或透明亚克力载体），用统一光源的 45° 玻璃反光和色相硬偏移投影建立商业级实物质感。"
       ],
-      "palette_hint": "用 acg_color.py --derive-system --mode pop_rock|sweet_editorial|nocturnal_holo|airy_craft 自动生成色相锚点、10% 反差色与零灰带 OKLCH 多站渐变。",
+      "palette_hint": "用原生多站晶莹渐变或 acg_color.py --derive-system --mode pop_rock|sweet_editorial|nocturnal_holo|airy_craft 生成色相锚点、明暗反差卡片与电光点缀色。",
       "fonts_pref": {
         "display_zh": ["DouyinSansBold.ttf", "AlimamaShuHeiTi-Bold.ttf", "ZCOOLKuaiLe-Regular.ttf"],
-        "body_zh": ["MiSans-Regular.ttf", "NotoSansSC-VF.ttf"],
-        "accent_en": ["Bungee-Regular.ttf", "Syne-VF.ttf", "PlayfairDisplay-VF.ttf", "GreatVibes-Regular.ttf"]
+        "body_zh": ["MiSans-Regular.ttf", "NotoSansSC-VF.ttf", "NotoSerifSC-VF.ttf"],
+        "accent_en": ["Bungee-Regular.ttf", "RobotoFlex-VF.ttf", "EBGaramond-VF.ttf", "GreatVibes-Regular.ttf"]
       },
       "recommended_tools": ["poster_craft", "title_forge", "acg_color", "gradient_engine"],
       "avoid": [

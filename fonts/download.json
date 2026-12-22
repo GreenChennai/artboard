@@ -473,27 +473,6 @@
     "category": "英文点缀·优雅花体",
     "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/greatvibes/GreatVibes-Regular.ttf"
   },
-  "english-playfair-display": {
-    "in_repo": true,
-    "files": [
-      "PlayfairDisplay-VF.ttf",
-      "PlayfairDisplay-Italic-VF.ttf"
-    ],
-    "license": "SIL OFL 1.1",
-    "role": "英文高对比时尚编辑部衬线（含真斜体）",
-    "category": "英文点缀·高对比衬线",
-    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf"
-  },
-  "english-syne": {
-    "in_repo": true,
-    "files": [
-      "Syne-VF.ttf"
-    ],
-    "license": "SIL OFL 1.1",
-    "role": "英文Y2K宽体未来金属展示体",
-    "category": "英文点缀·Y2K宽体展示",
-    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/syne/Syne%5Bwght%5D.ttf"
-  },
   "english-cherry-bomb-one": {
     "in_repo": true,
     "files": [

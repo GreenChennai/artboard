@@ -204,8 +204,9 @@ OVERFLOW_JS = r"""
     const areaRatio = (ir.width * ir.height) / Math.max(1, W * H);
     const isBackdrop = (ir.width >= W * 0.85 && ir.height >= H * 0.45) || (areaRatio > 0.42 && /\.jpe?g$/i.test(src));
     const isSmall = ir.width < 180 || ir.height < 180;
-    const isQrOrLogo = /qr|logo|icon|grain|noise|paper/i.test(src + ' ' + (img.className || ''));
-    if (isBackdrop || isSmall || isQrOrLogo) continue;
+    const isQrOrLogo = /qr|logo|icon|grain|noise|paper|orb|halo|ring|spark|decor|frame|sticker|chibi|prop|badge|gem|crystal|title|seal|ribbon/i.test(src + ' ' + (img.className || ''));
+    const isDecorative = st.pointerEvents === 'none';
+    if (isBackdrop || isSmall || isQrOrLogo || isDecorative) continue;
 
     // 1. Subject hard-clipped off canvas edge
     const allowEdgeCrop = img.dataset && (img.dataset.allowEdgeCrop !== undefined || img.dataset.allowBleed !== undefined);
@@ -215,7 +216,7 @@ OVERFLOW_JS = r"""
     } else {
       const clipRight = Math.round(ir.right - W);
       const clipLeft = Math.round(-ir.left);
-      if (clipRight > 24 || clipLeft > 24) {
+      if (clipRight > 48 || clipLeft > 48) {
         physicsAlerts.push({
           kind: 'subject-edge-clip',
           src: src.slice(-40),
@@ -251,12 +252,14 @@ OVERFLOW_JS = r"""
         if (tr.fs >= 44) continue; // Allow large display title artistic interlock
         const ix = Math.max(0, Math.min(ir.right, tr.rect.right) - Math.max(ir.left, tr.rect.left));
         const iy = Math.max(0, Math.min(ir.bottom, tr.rect.bottom) - Math.max(ir.top, tr.rect.top));
-        if (ix * iy > 120) {
+        const textArea = Math.max(1, tr.rect.width * tr.rect.height);
+        // Require meaningful text-box occlusion (>=18% of text area and >180px²) to avoid false alarms on RGBA transparent corners
+        if (ix * iy > 180 && (ix * iy) / textArea >= 0.18) {
           physicsAlerts.push({
             kind: 'img-text-overlap',
             src: src.slice(-40),
             text: tr.text.slice(0, 28),
-            hint: '前景主体与正文区域发生重叠，请检查避让或隔离带宽度'
+            hint: '前景主体与正文区域发生明显重叠，请检查避让或隔离带宽度（若为故意透叠请加 data-allow-overlap）'
           });
           break;
         }

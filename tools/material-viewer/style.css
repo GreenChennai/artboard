@@ -1,35 +1,34 @@
-/* Artboard Studio V2.3.1 R7 — Material Viewer unified 1:1 with Studio tokens.css.
-   Both standalone and ?embed=1 modes share the exact same light/dark tokens. */
+/* Artboard Studio V2.3.2 — Material Viewer unified 1:1 with Magpie / AXD-Tool-Hub tokens. */
 :root {
   color-scheme: light;
-  --bg: #F7F7F8;
-  --surface: #FFFFFF;
-  --surface-2: #F1F1F3;
-  --surface-3: #E6E6EB;
-  --border: rgba(0, 0, 0, 0.10);
-  --border-strong: rgba(0, 0, 0, 0.22);
-  --text: #141416;
-  --text-2: #33333A;
-  --muted: #5A5A64;
-  --accent: #3B6CF6;
-  --accent-strong: #2F5FE0;
-  --accent-text: #2A52CC;
-  --accent-ink: #FFFFFF;
-  --accent-soft: rgba(59, 108, 246, 0.12);
-  --accent-rgb: 59, 108, 246;
-  --gemini: linear-gradient(135deg, #3B6CF6 0%, #8B5CF6 55%, #EC4899 100%);
-  --gemini-soft: linear-gradient(135deg, rgba(59,108,246,.14), rgba(139,92,246,.13), rgba(236,72,153,.11));
-  --ok: #116A2E;
-  --warn: #8A4F00;
-  --danger: #B42318;
-  --ok-soft: rgba(17, 106, 46, 0.11);
-  --danger-soft: rgba(180, 35, 24, 0.10);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.09);
-  --shadow-lg: 0 24px 70px rgba(0, 0, 0, 0.20);
-  --radius: 14px;
-  --sans: "Microsoft YaHei UI", "Segoe UI Variable", "Segoe UI", "PingFang SC", system-ui, sans-serif;
-  --mono: "Cascadia Mono", "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  --bg: #f4f4f6;
+  --surface: #ffffff;
+  --surface-2: #fafafa;
+  --surface-3: #f0f0f4;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --text: #18181b;
+  --text-2: #52525b;
+  --muted: #71717a;
+  --accent: #4f46e5;
+  --accent-strong: #4338ca;
+  --accent-text: #3730a3;
+  --accent-ink: #ffffff;
+  --accent-soft: #eef2ff;
+  --accent-rgb: 79, 70, 229;
+  --gemini: #4f46e5;
+  --gemini-soft: #eef2ff;
+  --ok: #189a58;
+  --warn: #b45309;
+  --danger: #d64545;
+  --ok-soft: #eaf8f0;
+  --danger-soft: #fdeeee;
+  --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.05);
+  --shadow-md: 0 8px 24px rgba(24, 24, 27, 0.08);
+  --shadow-lg: 0 20px 56px rgba(24, 24, 27, 0.18);
+  --radius: 12px;
+  --sans: "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+  --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
   --display: var(--sans);
   /* legacy aliases kept for JS-generated class names */
   --bg-elev: var(--surface);
@@ -40,65 +39,67 @@
   --line-strong: var(--border-strong);
   --text-soft: var(--text-2);
   --muted-2: var(--muted);
-  /* stage overlay tokens — light: bright neutral photo studio */
-  --stage-bg: #ECEEF2;
-  --stage-border: rgba(0, 0, 0, 0.10);
-  --stage-ink: #141416;
-  --stage-ink-soft: #3A3A42;
-  --stage-ink-muted: rgba(20, 20, 22, 0.62);
-  --stage-glass: rgba(255, 255, 255, 0.74);
-  --stage-glass-border: rgba(0, 0, 0, 0.10);
-  --stage-vignette: radial-gradient(110% 76% at 50% 48%, transparent 58%, rgba(70, 74, 82, .07) 86%, rgba(70, 74, 82, .14) 100%);
-  --stage-tint: rgba(0, 0, 0, 0.035);
-  --tint-1: rgba(0, 0, 0, 0.025);
-  --tint-2: rgba(0, 0, 0, 0.05);
-  --tint-3: rgba(0, 0, 0, 0.08);
-  --checker-a: #E9E9ED;
-  --checker-b: #F7F7F9;
+  /* stage overlay tokens — light: clean neutral photo studio */
+  --stage-bg: #eef0f4;
+  --stage-border: #e4e4e7;
+  --stage-ink: #18181b;
+  --stage-ink-soft: #52525b;
+  --stage-ink-muted: rgba(24, 24, 27, 0.62);
+  --stage-glass: rgba(255, 255, 255, 0.84);
+  --stage-glass-border: #e4e4e7;
+  --stage-vignette: radial-gradient(110% 76% at 50% 48%, transparent 62%, rgba(24, 24, 27, .05) 90%, rgba(24, 24, 27, .09) 100%);
+  --stage-tint: rgba(24, 24, 27, 0.03);
+  --tint-1: rgba(24, 24, 27, 0.025);
+  --tint-2: rgba(24, 24, 27, 0.05);
+  --tint-3: rgba(24, 24, 27, 0.08);
+  --checker-a: #e9e9ed;
+  --checker-b: #f7f7f9;
 }
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #151517;
-  --surface: #1E1E22;
-  --surface-2: #26262B;
-  --surface-3: #303037;
-  --border: rgba(255, 255, 255, 0.12);
-  --border-strong: rgba(255, 255, 255, 0.26);
-  --text: #F4F4F6;
-  --text-2: #D2D2D9;
-  --muted: #A2A2AD;
-  --accent: #8FAEFF;
-  --accent-strong: #8FAEFF;
-  --accent-text: #A6BCFF;
-  --accent-ink: #10142A;
-  --accent-soft: rgba(143, 174, 255, 0.16);
-  --accent-rgb: 143, 174, 255;
-  --gemini-soft: linear-gradient(135deg, rgba(79,125,243,.24), rgba(139,92,246,.24), rgba(236,72,153,.18));
-  --ok: #6FDD9A;
-  --warn: #F5BC5C;
-  --danger: #FF8C8C;
-  --ok-soft: rgba(104, 219, 150, 0.15);
-  --danger-soft: rgba(255, 133, 133, 0.16);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.38);
-  --shadow-lg: 0 24px 70px rgba(0, 0, 0, 0.55);
-  /* stage overlay tokens — dark: pure neutral graphite, zero navy */
-  --stage-bg: #17171B;
-  --stage-border: rgba(255, 255, 255, 0.10);
-  --stage-ink: #F4F4F6;
-  --stage-ink-soft: rgba(244, 244, 246, 0.82);
-  --stage-ink-muted: rgba(244, 244, 246, 0.46);
-  --stage-glass: rgba(30, 30, 34, 0.74);
-  --stage-glass-border: rgba(255, 255, 255, 0.12);
-  --stage-vignette: radial-gradient(110% 76% at 50% 48%, transparent 46%, rgba(0, 0, 0, .14) 80%, rgba(0, 0, 0, .28) 100%);
+  --bg: #1a1a1e;
+  --surface: #232327;
+  --surface-2: #2a2a30;
+  --surface-3: #303038;
+  --border: #323239;
+  --border-strong: #44444e;
+  --text: #f1f1f4;
+  --text-2: #b4b4bd;
+  --muted: #8a8a93;
+  --accent: #6366f1;
+  --accent-strong: #818cf8;
+  --accent-text: #a5b4fc;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(99, 102, 241, 0.16);
+  --accent-rgb: 99, 102, 241;
+  --gemini: #6366f1;
+  --gemini-soft: rgba(99, 102, 241, 0.16);
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --ok-soft: rgba(52, 211, 153, 0.14);
+  --danger-soft: rgba(248, 113, 113, 0.14);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 20px 56px rgba(0, 0, 0, 0.6);
+  /* stage overlay tokens — dark: neutral Magpie graphite */
+  --stage-bg: #1a1a1e;
+  --stage-border: #323239;
+  --stage-ink: #f1f1f4;
+  --stage-ink-soft: #b4b4bd;
+  --stage-ink-muted: rgba(241, 241, 244, 0.5);
+  --stage-glass: rgba(35, 35, 39, 0.84);
+  --stage-glass-border: #323239;
+  --stage-vignette: radial-gradient(110% 76% at 50% 48%, transparent 50%, rgba(0, 0, 0, .14) 82%, rgba(0, 0, 0, .26) 100%);
   --stage-tint: rgba(255, 255, 255, 0.03);
   --tint-1: rgba(255, 255, 255, 0.035);
   --tint-2: rgba(255, 255, 255, 0.065);
   --tint-3: rgba(255, 255, 255, 0.10);
-  --checker-a: #26262B;
-  --checker-b: #1E1E22;
+  --checker-a: #26262b;
+  --checker-b: #1e1e22;
 }
+.stage-grain { display: none !important; }
 
 * { box-sizing: border-box; }
 html, body { height: 100%; }

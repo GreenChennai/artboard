@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Copy, GitCompareArrows, X } from 'lucide-react';
 import { api, errorMessage } from '../../api';
 import type { Notify, ProjectFileEntry, ProjectSummary, VisualAnnotation } from '../../types';
-import { annotationMatchesFile, createAnnotationPayload, getAnnotationShape } from '../../lib/annotations';
+import { annotationMatchesFile, annotationNote, createAnnotationPayload, getAnnotationShape, kindLabel } from '../../lib/annotations';
 import { artifactForFile } from '../../lib/gallery';
 import { LightboxStage } from './LightboxStage';
 import { LightboxPanel } from './LightboxPanel';
@@ -12,18 +12,21 @@ interface Props {
   project: ProjectSummary;
   files: ProjectFileEntry[];
   initialRelPath: string;
+  initialTool?: AnnTool;
   revision: number | null;
   onClose: () => void;
   onNotify: Notify;
 }
 
-export const Lightbox: React.FC<Props> = ({ project, files, initialRelPath, revision, onClose, onNotify }) => {
+export const Lightbox: React.FC<Props> = ({
+  project, files, initialRelPath, initialTool = 'off', revision, onClose, onNotify,
+}) => {
   const [activeRel, setActiveRel] = useState(initialRelPath);
   const [annotations, setAnnotations] = useState<VisualAnnotation[]>([]);
   const [loadingAnns, setLoadingAnns] = useState(true);
   const [panelError, setPanelError] = useState<string | null>(null);
   const [zoomMode, setZoomMode] = useState<'fit' | 'actual'>('fit');
-  const [tool, setTool] = useState<AnnTool>('off');
+  const [tool, setTool] = useState<AnnTool>(initialTool);
   const [draft, setDraft] = useState<AnnDraft>(null);
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
@@ -189,6 +192,51 @@ export const Lightbox: React.FC<Props> = ({ project, files, initialRelPath, revi
     }
   };
 
+  const handleCopyForAi = async () => {
+    if (!file) return;
+    const pending = currentAnns.filter((a) => a.status !== 'resolved');
+    if (pending.length === 0) {
+      onNotify('当前图片暂无待改批注，请先点标或框选添加批注', 'warn');
+      return;
+    }
+    const lines = [
+      `请根据以下 Artboard Studio 视觉批注修改项目「${project.name}」（文件：${file.rel_path}）：`,
+      '',
+      ...pending.map((a, idx) => {
+        const shape = getAnnotationShape(a);
+        const loc = shape.pin
+          ? `点位 (${(shape.pin.x * 100).toFixed(1)}%, ${(shape.pin.y * 100).toFixed(1)}%)`
+          : shape.box
+            ? `区域 [${(shape.box.x * 100).toFixed(1)}%, ${(shape.box.y * 100).toFixed(1)}% · 宽 ${(shape.box.w * 100).toFixed(1)}% × 高 ${(shape.box.h * 100).toFixed(1)}%]`
+            : shape.move
+              ? `位移 (${(shape.move.fromX * 100).toFixed(1)}%, ${(shape.move.fromY * 100).toFixed(1)}%) → (${(shape.move.toX * 100).toFixed(1)}%, ${(shape.move.toY * 100).toFixed(1)}%)`
+              : '全图';
+        return `${idx + 1}. [${kindLabel(a.kind)} · ${loc}] ${annotationNote(a) || '（无文字说明）'}`;
+      }),
+      '',
+      '（批注已同步写入 review/annotations.json，可直接读取并按批注修改后核销。）',
+    ];
+    const text = lines.join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      onNotify(`已复制 ${pending.length} 条批注修改指令，可直接粘贴给 AI`, 'success');
+    } catch {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        onNotify(`已复制 ${pending.length} 条批注修改指令，可直接粘贴给 AI`, 'success');
+      } catch {
+        onNotify('复制失败，请检查剪贴板权限', 'danger');
+      }
+    }
+  };
+
   const toggleCompare = () => {
     if (compareRel) { setCompareRel(''); return; }
     const other = files.find((f) => f.rel_path !== file?.rel_path);
@@ -305,6 +353,7 @@ export const Lightbox: React.FC<Props> = ({ project, files, initialRelPath, revi
             onToggleResolved={handleToggleResolved}
             onDelete={handleDelete}
             onReconcile={handleReconcile}
+            onCopyForAi={handleCopyForAi}
             saving={saving}
             error={panelError}
           />

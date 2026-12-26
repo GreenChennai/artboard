@@ -66,9 +66,27 @@ export const api = {
       jsonInit('POST', payload),
     )).data,
 
+  selectHtml: async (entry_html: string) =>
+    (await requestJson<{ ok: boolean; entry_html: string; index_url: string; canvas: { width: number; height: number } }>(
+      '/api/studio/select_html',
+      jsonInit('POST', { entry_html }),
+    )).data,
+
   setProjectCover: async (project_id: string, rel_path: string) =>
     (await requestJson<{ ok: boolean; project_id: string; user_cover_rel_path: string }>(
       '/api/projects/cover',
+      jsonInit('POST', { project_id, rel_path }),
+    )).data,
+
+  deleteProject: async (project_id: string) =>
+    (await requestJson<{ ok: boolean; project_id: string; name?: string; mode?: string; error?: string; detail?: string }>(
+      '/api/projects/delete',
+      jsonInit('POST', { project_id }),
+    )).data,
+
+  deleteProjectFile: async (project_id: string, rel_path: string) =>
+    (await requestJson<{ ok: boolean; project_id: string; rel_path: string; mode?: string; error?: string; detail?: string }>(
+      '/api/projects/delete_file',
       jsonInit('POST', { project_id, rel_path }),
     )).data,
 
@@ -142,14 +160,51 @@ export const api = {
       jsonInit('POST', { url }),
     )).data,
 
-  openTrayDrag: async (url: string, art: import('./types').ProjectArtifact) =>
-    (await requestJson<{ ok: boolean; fallback?: string; path?: string; message?: string; error?: string }>(
-      '/api/export/tray-drag',
-      jsonInit('POST', { url, project_id: art.project_id, artifact_id: art.artifact_id, revision: art.render_revision, format: art.format }),
+  approveArtifact: async (payload: { project_id?: string; url?: string; rel_path?: string }) =>
+    (await requestJson<{ ok: boolean; artifact?: import('./types').ProjectArtifact; error?: string; detail?: string }>(
+      '/api/artifacts/approve',
+      jsonInit('POST', payload),
     )).data,
 
-  getWeChatArticles: async () =>
-    (await requestJson<{ ok: boolean; count: number; articles: WeChatArticle[] }>('/api/wechat-oa/articles')).data,
+  openTrayDrag: async (url: string, art?: import('./types').ProjectArtifact, projectId?: string, autoApprove = true) =>
+    (await requestJson<{ ok: boolean; fallback?: string; path?: string; message?: string; error?: string }>(
+      '/api/export/tray-drag',
+      jsonInit('POST', {
+        url,
+        project_id: art?.project_id || projectId || '',
+        artifact_id: art?.artifact_id || '',
+        revision: art?.render_revision ?? 0,
+        format: art?.format || '',
+        auto_approve: autoApprove,
+      }),
+    )).data,
+
+  getMaterialHdrs: async () =>
+    (await requestJson<{ ok: boolean; dir?: string; items: Array<{ id: string; name: string; filename: string; size_bytes: number; mtime: number; url: string }> }>(
+      '/api/material/hdrs',
+    )).data,
+
+  uploadMaterialHdr: async (file: File) => {
+    const res = await fetch('/api/material/hdrs/upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream', 'X-Filename': encodeURIComponent(file.name) },
+      body: file,
+    });
+    const data = await res.json().catch(() => ({ ok: false, error: `HTTP_${res.status}` }));
+    if (!res.ok || !data.ok) throw new Error(data.detail || data.error || `上传失败 (HTTP ${res.status})`);
+    return data as { ok: boolean; item: { id: string; name: string; filename: string; size_bytes: number; mtime: number; url: string } };
+  },
+
+  deleteMaterialHdr: async (filename: string) =>
+    (await requestJson<{ ok: boolean; deleted?: string; error?: string }>(
+      `/api/material/hdrs/${encodeURIComponent(filename)}`,
+      { method: 'DELETE' },
+    )).data,
+
+  getWeChatArticles: async (includeAll = false) =>
+    (await requestJson<{ ok: boolean; count: number; articles: WeChatArticle[]; include_all?: boolean }>(
+      `/api/wechat-oa/articles${includeAll ? '?all=1' : ''}`,
+    )).data,
 
   inspectWeChatHtml: async (html: string) =>
     (await requestJson<{ ok: boolean; warnings?: string[] }>(
@@ -157,12 +212,31 @@ export const api = {
       jsonInit('POST', { html }),
     )).data,
 
+  exportWeChatLongImage: async (payload: { html: string; base_url?: string; width: number; title?: string }) => {
+    const res = await fetch('/api/wechat-oa/export-long-image', jsonInit('POST', payload));
+    if (!res.ok) {
+      let msg = `导出长图失败 (HTTP ${res.status})`;
+      try { const j = await res.json(); msg = j.detail || j.error || msg; } catch { /* ignore */ }
+      throw new Error(msg);
+    }
+    return await res.blob();
+  },
+
   getReviewStatus: async () => (await requestJson<ReviewStatus>('/api/review/status')).data,
   getSettings: async () => (await requestJson<SettingsPayload>('/api/settings')).data,
-  saveSettings: async (values: Record<string, string | number | boolean>, clearKeys: string[] = []) =>
+  saveSettings: async (values: Record<string, string | number | boolean | string[]>, clearKeys: string[] = []) =>
     (await requestJson<SettingsPayload>(
       '/api/settings',
       jsonInit('POST', { values, clear_keys: clearKeys }),
+    )).data,
+  installTool: async (tool: 'kiln' | 'ffmpeg' | 'arachne', force = false) =>
+    (await requestJson<{ ok: boolean; job?: { tool: string; status: string; message: string; log?: string[] }; detail?: string; error?: string }>(
+      '/api/settings/install-tool',
+      jsonInit('POST', { tool, force }),
+    )).data,
+  getToolInstallStatus: async (tool?: string) =>
+    (await requestJson<{ ok: boolean; job?: { tool: string; status: string; message: string; log?: string[] }; jobs?: Record<string, { tool: string; status: string; message: string; log?: string[] }> }>(
+      `/api/settings/install-tool${tool ? `?tool=${encodeURIComponent(tool)}` : ''}`,
     )).data,
   detectSettings: async () =>
     (await requestJson<SettingsDetectResponse>('/api/settings/detect', jsonInit('POST', {}))).data,

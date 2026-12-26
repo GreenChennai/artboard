@@ -1,10 +1,10 @@
 ---
 name: artboard
 description: Use when the user asks for a finished poster, banner, KV, cover, infographic or motion graphic, or says 做海报、出图、改稿、照图复刻、小红书封面、公众号图文、二次元周边、镭射票、吧唧、饭圈手幅、纯SVG笔触画、3D材质预览、展览、印刷、易拉宝、名片、PPT 页面、矢量工程文件、批量换尺寸、抠图融版、地图、营销 H5、动态海报、口播卡、片头转场、GIF、MP4、审片、逐帧返修。Not for application UI or general video editing.
-version: 2.3.1
+version: 2.3.2
 ---
 
-# Artboard 2.3.1 — 艺术总监级视觉创作引擎（统一 Studio 桌面工作台 × 宝石光学与排版工艺 × 双轨精修）
+# Artboard 2.3.2 — 艺术总监级视觉创作引擎（统一 Studio 桌面工作台 × 宝石光学与排版工艺 × 双轨精修）
 
 > **核心信条**：你的目标不是交出一张“零报错但平庸像模板”的安全稿，而是用真实文字、本地专业字体与确定性工艺工具，做出**第一眼就能让人停下来多看三秒、兼具惊喜感与商业落地精度的艺术总监级成品**。
 >
@@ -81,6 +81,9 @@ python "<SKILL_DIR>/scripts/quick_render.py" --source "<proj>/src/index.html" --
 - **统一收口前端 `Artboard Studio V2.3.0` + Go 原生托盘**：推荐直接启动原生桌面托盘 `tools/studio-tray/artboard-studio-tray.exe`（或 `python "<SKILL_DIR>/tools/studio/studio_server.py" --root "<proj>" --open`），一站式集成六大工作区：**项目制 Miora 成品画廊（外层仅显成品、一键复制文件流直拖微信/企微/QQ）**、**轻编辑与图层树（挪位置/改文案/调图层顺序 + 点/框/位移目标视觉批注直写 `review/annotations.json`）**、**3D 材质台（支持谷子与商业海报/包装盒/礼盒/自立袋/瓶贴）**、**动画审片台**、**微信公众号一键复制（直贴 mp.weixin.qq.com）**、**Artboard 全局设置与 Hub 连通状态**。
 - **首次安装 / 环境缺失时必须一次配齐**：若检测缺失依赖、Kiln 引擎或开源字体，依次执行 `python -m pip install -r requirements.txt`、`python "<SKILL_DIR>/scripts/setup_kiln.py"`（部署 Kiln v0.17.0）、`python "<SKILL_DIR>/scripts/fetch_font.py" --all`（下齐全部 47 款开源字体）、`python "<SKILL_DIR>/scripts/configure.py" detect` 与 `python "<SKILL_DIR>/scripts/preflight.py"`（预检并自动在桌面创建 **Artboard Studio** 快捷方式）。
 - **通用商业视觉与特效工具组（海报 / KV / 封面 / 电商 / 社媒 / 二次元通用）**：`scripts/acg_color.py`（`--derive-system` OKLCH 12 槽色相墨和谐配色推导）、`scripts/gradient_engine.py`（`--shader gem_*` 欧泊极光晶/切割蓝宝石/熔融红宝石等零白雾宝石渐变）、`scripts/title_forge.py`（`--engine v9 --layout mini_poster` 10 大异质小海报花体与切割水晶标题）、`scripts/character_stage.py`（人物/主体大胆破框截断 `popout --crop-mode thigh|waist`、定向逆光 `rim_light`、多画风辅图 `variants`、45° 宝石画框 `gem_frame`）、`scripts/poster_craft.py`（光斑焦散底图 `--bokeh` + 渐隐半调/外框刊头/曲字印章 `stamp_seal`/色盘条码带 `rich_ribbon_bar`/四层花框 `ornate_frame`/物理周边与卡片）、`scripts/material_assets.py`（纸纹/亚麻/拉丝金属/焦散）、`scripts/typo_shaper.py`（fontTools 精准字宽）、`scripts/board_splitter.py`（拼板拆图与主色提取）、`scripts/vector_ornaments.py`（丝带/极光/HUD/票券/棋盘格）、`scripts/annotations.py`（读取/核销 Studio 视觉批注）。
+- **3D 视觉双轨路由铁律（Three.js 默认优先，特殊需求升级 Arachne 3D CLI）**：
+  - **默认首选内置离线 Three.js**：常规 3D 挤出字、玻璃/铬/黏土/水晶/展台主视觉、简单 `.glb/.gltf` 模型出图、与版式同轨的确定性视频（`window.__seek`）、谷子/包装材质预览，一律默认用 `scripts/three_studio.py`（零安装、秒出透明 PNG）与 `tools/material-viewer`。
+  - **特殊任务升级 Arachne 3D CLI**：仅当任务超出 Three.js 实时光栅能力——如**原生路径追踪写实渲染 + OIDN 降噪、从零网格建模与 UV 展开打包、多材质槽 / UDIM 分层 PBR 表面涂装与贴花、需与人工在 3D 工作台反复交接的 `.arcd` 可编辑工程、或 STEP/IGES 导出**——时，优先调用 `scripts/arachne_bridge.py`（先 `route` / `probe --brief`，再按 `inspect` → `material --if-revision` → `preview` / `run` 推进）。未安装时可引导用户在 Artboard Studio「设置 → 环境与路径」一键下载部署，或自动降级回 `three_studio.py` 不阻断交付。
 - **可选高配 AI 矢量引擎 OmniSVG（默认关闭）**：用户在 Artboard Studio「设置 → AI 矢量引擎」开启且探测就绪后，矢量图形 / 插画 / 图标**先走 `scripts/omnisvg_bridge.py route/generate`**（`route --task icon|ornament|illustration|text_to_svg|image_to_svg` 返回 `engine: "omnisvg"` 时调用 `generate --task text-to-svg --prompt "…" --out <svg_path>` 或 `image-to-svg --image <path>`）；未开启、未安装、未就绪或失败 / 超时自动无缝回退至 Artboard 原生 Agent + 知识库 + `scripts/vector_ornaments.py` 确定性 SVG 工具（`generate` 返回 `used_engine: "fallback_required"`，退出码 0）。详见 `references/vector-drawing.md` 与 `docs/setup.md`。
 - **核心 CLI 自解释契约**：`compose.py`、`pixel.py`、`shader_fx.py`、`procedural_svg.py`、`check_design.py`、`check_overflow.py`、`check_slop.py`、`design_ledger.py`、`arachne_bridge.py`、`omnisvg_bridge.py`、`patch.py`、`check_gamut.py`、`typo_shaper.py`、`material_assets.py` 均支持 `--schema` / `--example` / `--brief`。
 

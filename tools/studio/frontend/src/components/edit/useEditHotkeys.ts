@@ -42,6 +42,8 @@ export function useEditHotkeys(opts: HotkeyOptions): void {
       if (e.code === 'Space') {
         if (!e.ctrlKey && !e.metaKey && !e.altKey) {
           e.preventDefault();
+          const active = document.activeElement as HTMLElement | null;
+          if (active && active.tagName === 'BUTTON') active.blur();
           if (!p.spaceHeld) p.setSpaceHeld(true);
         }
         return;

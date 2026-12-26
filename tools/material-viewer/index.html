@@ -1,11 +1,19 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <title>Artboard Material Lab · 3D 分层材质浏览器</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23151517'/%3E%3Cpath d='M32 9l5.6 17.4L55 32l-17.4 5.6L32 55l-5.6-17.4L9 32l17.4-5.6z' fill='%238FAEFF'/%3E%3C/svg%3E">
+  <script>
+    (function(){
+      try {
+        var t = new URLSearchParams(location.search).get('theme');
+        if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024' fill='none'%3E%3Crect x='24' y='24' width='976' height='976' rx='224' fill='%23FFFFFF' stroke='%23E2E8F0' stroke-width='16'/%3E%3Cg transform='translate(512 512) scale(0.96) translate(-530 -512)'%3E%3Ccircle cx='652' cy='336' r='167' fill='%2338BDF8'/%3E%3Crect x='204' y='307' width='386' height='409' rx='36' fill='%234F46E5'/%3E%3Cpolygon points='652,448 856,652 652,856 448,652' fill='%231E293B'/%3E%3Cpolygon points='508,535 718,625 627,656 590,748' fill='%2338BDF8'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/style.css">
   <script type="importmap">
     {

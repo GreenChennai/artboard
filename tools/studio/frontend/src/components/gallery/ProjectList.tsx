@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { AlertTriangle, FolderOpen, RefreshCw, Search, SlidersHorizontal, X } from 'lucide-react';
+import { AlertTriangle, Box, FolderOpen, Images, RefreshCw, Search, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import type { ProjectSummary, ScanDiagnostic } from '../../types';
 import { diagnosticLine } from '../../lib/gallery';
 import { ProjectCover } from './ProjectCover';
@@ -21,6 +21,9 @@ interface Props {
   activeRoot: string;
   activeProjectId?: string;
   onOpenProject: (proj: ProjectSummary) => void;
+  onOpenEdit?: (proj: ProjectSummary) => void;
+  onOpenMaterial?: (proj: ProjectSummary) => void;
+  onDeleteProject?: (proj: ProjectSummary) => void;
   onRetry: () => void;
   onSetCover: (projectId: string, relPath: string) => Promise<void>;
 }
@@ -46,7 +49,7 @@ function projectMediaTags(p: ProjectSummary): string[] {
 export const ProjectList: React.FC<Props> = ({
   projects, totalCount, loading, error, workspaceState, warnings, errors, ignored,
   query, onQueryChange, scope, onScopeChange, activeRoot, activeProjectId,
-  onOpenProject, onRetry, onSetCover,
+  onOpenProject, onOpenEdit, onOpenMaterial, onDeleteProject, onRetry, onSetCover,
 }) => {
   const [diagOpen, setDiagOpen] = useState(errors.length > 0);
   const [pickerProject, setPickerProject] = useState<ProjectSummary | null>(null);
@@ -212,7 +215,7 @@ export const ProjectList: React.FC<Props> = ({
             return (
               <article
                 key={proj.project_id || proj.id}
-                className="project-card"
+                className={`project-card ${isCurrent ? 'is-current' : ''}`}
                 tabIndex={0}
                 role="button"
                 aria-label={`打开项目 ${proj.name}`}
@@ -230,11 +233,61 @@ export const ProjectList: React.FC<Props> = ({
                   <div className="project-card-title" title={proj.name}>{proj.name}</div>
                   <div className="project-card-sub" title={proj.dir_name}>{proj.dir_name}</div>
                   <div className="project-card-tags">
-                    {isCurrent && <span className="badge accent">当前项目</span>}
-                    <span className="badge">{proj.scope === 'archive' ? '归档' : proj.scope === 'workspace' ? '工作区' : '当前'}</span>
-                    {proj.has_index_html && <span className="badge"><SlidersHorizontal size={11} /> 可轻编辑</span>}
-                    {proj.asset_count > 0 && <span className="badge">{proj.asset_count} 素材</span>}
+                    {isCurrent && <span className="badge accent">当前活跃</span>}
+                    {proj.scope === 'archive' && <span className="badge">归档</span>}
+                    {proj.has_index_html ? (
+                      <span className="badge tone-ok"><SlidersHorizontal size={11} /> 含源稿</span>
+                    ) : (
+                      <span className="badge">仅成品</span>
+                    )}
                     {proj.video_count > 0 && <span className="badge">{proj.video_count} 视频</span>}
+                  </div>
+                  <div
+                    className="project-card-actions"
+                    style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--border)' }}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-xs"
+                      style={{ flex: 1 }}
+                      onClick={() => onOpenProject(proj)}
+                      title="进入项目查看全部成品与批注"
+                    >
+                      <Images size={12} /> 查看成品 ({proj.final_count})
+                    </button>
+                    {proj.has_index_html && onOpenEdit && (
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-xs"
+                        onClick={() => onOpenEdit(proj)}
+                        title="选中该项目并直接进入轻编辑画布"
+                      >
+                        <SlidersHorizontal size={12} /> 轻编辑
+                      </button>
+                    )}
+                    {proj.final_count > 0 && onOpenMaterial && (
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-icon btn-xs"
+                        onClick={() => onOpenMaterial(proj)}
+                        title="送入 3D 材质台"
+                        aria-label={`3D 材质预览 ${proj.name}`}
+                      >
+                        <Box size={13} />
+                      </button>
+                    )}
+                    {onDeleteProject && (
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-icon btn-xs btn-danger-hover"
+                        onClick={() => onDeleteProject(proj)}
+                        title={`删除项目「${proj.name}」`}
+                        aria-label={`删除项目 ${proj.name}`}
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    )}
                   </div>
                 </div>
               </article>

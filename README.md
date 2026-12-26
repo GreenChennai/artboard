@@ -1,10 +1,14 @@
 <p align="center">
-  <img src="assets/readme/hero-banner.png" alt="artboard v2.3.1 · 平面视觉与动态排版工作室" width="100%">
+  <img src="assets/readme/hero-banner.png" alt="artboard v2.3.2 · 平面视觉与动态排版工作室" width="100%">
+</p>
+
+<p align="center">
+  <img src="assets/brand/artboard-logo.svg" alt="artboard logo" width="96">
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-ACL--1.0-1f2328" alt="License: ACL-1.0"></a>
-  <img src="https://img.shields.io/badge/version-2.3.1-d6402c" alt="version 2.3.1">
+  <img src="https://img.shields.io/badge/version-2.3.2-4f46e5" alt="version 2.3.2">
   <a href="https://github.com/GreenChennai/Kiln/releases"><img src="https://img.shields.io/badge/Kiln-v0.17.0-0088cc" alt="Kiln v0.17.0"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-1f2328" alt="python 3.10+">
 </p>
@@ -245,7 +249,7 @@ python scripts/export.py --source docs/samples/slop-good/clean-poster.html --out
 ## 架构与目录结构
 
 <p align="center">
-  <img src="assets/readme/architecture-overview.png" alt="artboard v2.3.1 架构与目录全景" width="100%">
+  <img src="assets/readme/architecture-overview.png" alt="artboard v2.3.2 架构与目录全景" width="100%">
 </p>
 
 ```text
@@ -286,12 +290,13 @@ artboard/
 |---|---|
 | 风格与设计体系 | 9 套主力风格分册（含二次元二创/谷子）+ 52 风格方向速查（[styles-catalog.md](references/styles-catalog.md)）、52 风格 × 12 氛围动态路由、DESIGN.md 规范与图片反推 |
 | 光学着色与艺术字 | OKLCH 12 槽色相深墨推导、6 款切割水晶/液态宝石着色器、8 色彩空间感知渐变、10 类小海报级花体/宝石标题原型 |
-| 视觉特效与工艺 | 视觉特效 43 式（[effects.md](references/effects.md)）、现代 CSS 双车道工艺（[modern-css-craft.md](references/modern-css-craft.md)）、WebGPU 11 款着色器、6 大程序化物理材质与离线 Three.js 3D 工作室 |
+| 视觉特效与工艺 | 视觉特效 43 式（[effects.md](references/effects.md)）、现代 CSS 双车道工艺（[modern-css-craft.md](references/modern-css-craft.md)）、WebGPU 11 款着色器、6 大程序化物理材质、离线 Three.js 3D 工作室（支持 HDR 天空盒导入与 GIF/MP4 录制）与 Arachne 3D CLI 兜底桥接 |
+| Artboard Studio v2.3.2 | 单卡片原生桌面托盘 + 网页一体化工作台：多工作区画廊、项目/单图二次确认删除、视觉批注回传 AI、多工程文件与多画板轻编辑、公众号长图分段拼接导出与缩放预览、Kiln / FFmpeg / Arachne 一键安装 |
 | 物料与规格 | 40+ 规格：社媒图文、商业海报、二次元周边/谷子、电商、A4/三折页/易拉宝印刷、PPT 与 H5（[material-catalog.md](references/material-catalog.md)） |
 | 字体库 | 47 款开源中英文字体族（[fonts/README.md](fonts/README.md)），支持 `fetch_font.py --all` 一键下齐与真字重防伪粗体 |
 | 动效与审片 | 纯代码逐帧确定性成片、程序化拟音与响度母带、`Artboard Studio` 与 `tools/review-station` 逐帧审片台 |
 | 矢量工程 | SVG / PDF / EPS / AI（默认 `dom-v2` 保留 CID 中文真文本）/ PPTX，支持逆向导入 HTML 与纯 SVG 笔触绘图 |
-| 公众号与地图 | 公众号 1600×478 零缝隙双封面/正文排版与 320px 机检；城市地图、路网、区位图与 3D 地图动画 |
+| 公众号与地图 | 公众号 1600×478 零缝隙双封面/正文排版、长图断点拼接预览与 320px 机检；城市地图、路网、区位图与 3D 地图动画 |
 
 ---
 

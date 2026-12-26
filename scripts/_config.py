@@ -62,7 +62,7 @@ ENV_MAP = {
     "omnisvg_endpoint": "ARTBOARD_OMNISVG_ENDPOINT",
 }
 FIELDS = {
-    'studio_dir': ('工作目录', 'dir'), 'kiln_cli_exe': ('Kiln', 'file'),
+    'studio_dir': ('工作目录', 'dir'), 'extra_workspaces': ('附加工作区目录', 'dir_list'), 'kiln_cli_exe': ('Kiln', 'file'),
     'ffmpeg': ('FFmpeg', 'file'), 'chromium': ('浏览器', 'file'),
     'arachne_cli': ('Arachne 3D CLI', 'file'),
     'vision_mode': ('视觉模式', 'mode'), 'vqa_path': ('本地 VQA', 'dir'), 'ocr_path': ('本地 OCR', 'dir'),
@@ -82,7 +82,7 @@ FIELDS = {
 OMNISVG_FIELDS = ('omnisvg_enabled', 'omnisvg_mode', 'omnisvg_repo_dir', 'omnisvg_weight_path',
                   'omnisvg_python', 'omnisvg_model_size', 'omnisvg_endpoint')
 DEFAULTS = {'vision_mode': 'auto', 'bridge_port': 0, 'bridge_token_ttl': 900,
-            'proxy_enabled': False, 'mcp_enabled': False,
+            'proxy_enabled': False, 'mcp_enabled': False, 'extra_workspaces': [],
             'omnisvg_enabled': False, 'omnisvg_mode': 'local', 'omnisvg_model_size': '4B'}
 _cache = _bad_config = _cache_path = None
 
@@ -185,6 +185,24 @@ def parse_updates(text: str) -> dict:
             if not str(v).isdecimal() or len(str(v)) > 6 or not lo <= int(v) <= hi:
                 raise ValueError(f'{k} 应为 {lo} 至 {hi} 的整数')
             v = int(v)
+        elif kind == 'dir_list':
+            if not isinstance(v, list):
+                raise ValueError(f'{k} 应为目录路径列表')
+            cleaned, seen_dirs = [], set()
+            for item in v:
+                if not isinstance(item, str) or '\x00' in item or '\n' in item or '\r' in item:
+                    raise ValueError(f'{k} 包含非法路径')
+                s = item.strip()
+                if not s:
+                    continue
+                p = Path(s).expanduser()
+                if not p.is_absolute() or not p.is_dir():
+                    raise ValueError(f'{k} 包含不存在的目录: {s}')
+                norm = os.path.normcase(str(p.resolve()))
+                if norm not in seen_dirs:
+                    seen_dirs.add(norm)
+                    cleaned.append(str(p))
+            v = cleaned
         elif not isinstance(v, str) or '\x00' in v or '\n' in v or '\r' in v:
             raise ValueError(f'{k} 需要单行文本')
         elif kind == 'mode' and v not in ('auto', 'local'):

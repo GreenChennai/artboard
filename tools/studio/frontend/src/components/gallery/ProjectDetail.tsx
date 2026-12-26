@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft, Box, ChevronDown, ChevronUp, Copy, Download, FileCode2, Images, LayoutGrid,
-  Move, PanelRight, Send, SlidersHorizontal, Film, ShieldCheck,
+  MessageSquarePlus, PanelRight, Send, SlidersHorizontal, Film, ShieldCheck, Trash2,
 } from 'lucide-react';
 import type { ProjectFileEntry, ProjectSummary, VisualAnnotation } from '../../types';
 import { artifactForFile, fileSize, groupFinals, verificationLabel } from '../../lib/gallery';
@@ -12,13 +12,16 @@ interface Props {
   annotations: VisualAnnotation[];
   onBack: () => void;
   onOpenLightbox: (file: ProjectFileEntry) => void;
+  onOpenAnnotate: (file: ProjectFileEntry) => void;
   onOpenEdit: (project: ProjectSummary) => void;
   onOpenMaterial: (project: ProjectSummary, imageUrl?: string) => void;
   onOpenWeChat: (project: ProjectSummary) => void;
   onOpenReview: (project: ProjectSummary) => void;
   onDesignateCover: () => void;
   onCopyFile: (file: ProjectFileEntry) => void;
-  onTrayDrag: (file: ProjectFileEntry) => void;
+  onApproveFile?: (file: ProjectFileEntry) => void;
+  onDeleteFile?: (file: ProjectFileEntry) => void;
+  onDeleteProject?: (project: ProjectSummary) => void;
 }
 
 const Stat: React.FC<{ label: string; value: number }> = ({ label, value }) => (
@@ -26,8 +29,8 @@ const Stat: React.FC<{ label: string; value: number }> = ({ label, value }) => (
 );
 
 export const ProjectDetail: React.FC<Props> = ({
-  project, annotations, onBack, onOpenLightbox, onOpenEdit, onOpenMaterial, onOpenWeChat,
-  onOpenReview, onDesignateCover, onCopyFile, onTrayDrag,
+  project, annotations, onBack, onOpenLightbox, onOpenAnnotate, onOpenEdit, onOpenMaterial, onOpenWeChat,
+  onOpenReview, onDesignateCover, onCopyFile, onApproveFile, onDeleteFile, onDeleteProject,
 }) => {
   const [layout, setLayout] = useState<'grouped' | 'masonry'>('grouped');
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -49,6 +52,11 @@ export const ProjectDetail: React.FC<Props> = ({
     return map;
   }, [annotations, project]);
   const drawerCount = project.assets.length + project.engineering.length + project.videos.length;
+  const totalOpenAnns = useMemo(
+    () => annotations.filter((a) => a.status !== 'resolved').length,
+    [annotations],
+  );
+  const firstAnnotatable = project.cover || project.finals[0] || project.assets[0] || null;
 
   const renderCard = (item: ProjectFileEntry, masonry = false) => {
     const art = artifactForFile(project, item);
@@ -72,30 +80,40 @@ export const ProjectDetail: React.FC<Props> = ({
             </span>
           )}
         </button>
-        <div className="quick-tools">
-          <button title="灯箱批注" onClick={() => onOpenLightbox(item)}><Images size={17}/></button>
-          <button title="轻编辑项目主稿" disabled={!project.has_index_html} onClick={() => onOpenEdit(project)}><SlidersHorizontal size={17}/></button>
-          <button title="3D 材质" onClick={() => onOpenMaterial(project,item.url)}><Box size={17}/></button>
-          <button title="托盘直拖" onClick={() => onTrayDrag(item)}><Move size={17}/></button>
-        </div>
         <div className="deliver-body">
-          <div className="deliver-name" title={item.rel_path}>{item.name}</div>
-          <div className="deliver-meta">
-            {art?.width && art?.height ? `${art.width}×${art.height} · ` : ''}{fileSize(item.size_bytes)}
+          <div className="deliver-head-row">
+            <div className="deliver-info">
+              <div className="deliver-name" title={item.rel_path}>{item.name}</div>
+              <div className="deliver-meta">
+                {art?.width && art?.height ? `${art.width}×${art.height} · ` : ''}{fileSize(item.size_bytes)}
+              </div>
+            </div>
+            <div className="deliver-actions-tools">
+              <button type="button" className="deliver-sq-btn" onClick={() => onOpenMaterial(project, item.url)} title="送入 3D 材质台" aria-label={`3D 材质预览 ${item.name}`}>
+                <Box size={15} />
+              </button>
+              <a className="deliver-sq-btn" href={item.url} download={item.name} title="下载原图" aria-label={`下载 ${item.name}`}>
+                <Download size={15} />
+              </a>
+              {onDeleteFile && (
+                <button type="button" className="deliver-sq-btn danger-hover" onClick={() => onDeleteFile(item)} title={`删除图片「${item.name}」`} aria-label={`删除 ${item.name}`}>
+                  <Trash2 size={15} />
+                </button>
+              )}
+            </div>
           </div>
           <div className="deliver-actions">
-            <button type="button" className="btn btn-secondary btn-xs" onClick={() => onOpenMaterial(project, item.url)} title="送入 3D 材质台">
-              <Box size={12} /> 3D
+            <button type="button" className="btn btn-soft btn-xs" onClick={() => onOpenAnnotate(item)} title="打开视觉批注，圈选不满意位置并生成 AI 修改说明">
+              <MessageSquarePlus size={14} /> {annCount > 0 ? `批注 (${annCount})` : '批注'}
             </button>
-            <button type="button" className="btn btn-secondary btn-xs" onClick={() => onCopyFile(item)} title="复制真实文件到剪贴板">
-              <Copy size={12} /> 复制
+            <button type="button" className="btn btn-secondary btn-xs" onClick={() => onCopyFile(item)} title="复制真实文件到剪贴板 (Ctrl+V)">
+              <Copy size={14} /> 复制
             </button>
-            <button type="button" className="btn btn-secondary btn-xs" onClick={() => onTrayDrag(item)} title="唤起托盘拖出浮窗">
-              <Move size={12} /> 拖出
-            </button>
-            <a className="btn btn-ghost btn-icon btn-xs" href={item.url} download={item.name} title="下载原图" aria-label={`下载 ${item.name}`}>
-              <Download size={13} />
-            </a>
+            {onApproveFile && (!art || !['approved', 'quality_pass'].includes(art.verification_status)) && (
+              <button type="button" className="btn btn-secondary btn-xs" onClick={() => onApproveFile(item)} title="一键校验 SHA-256 并登记为已验收成品">
+                <ShieldCheck size={14} /> 校验登记
+              </button>
+            )}
           </div>
         </div>
       </article>
@@ -141,11 +159,23 @@ export const ProjectDetail: React.FC<Props> = ({
             <option value="">全部校验状态</option>{Array.from(new Set(project.finals.map(check))).map(v => <option key={v} value={v}>{verificationLabel(v)}</option>)}
           </select>
           <span className="toolbar-spacer" />
+          {firstAnnotatable && (
+            <button
+              type="button"
+              className="btn btn-soft btn-sm"
+              onClick={() => onOpenAnnotate(firstAnnotatable)}
+              data-testid="project-annotate-btn"
+              title="在成品上点标、框选或拖拽位移，直接记录给 AI 的修改意见"
+            >
+              <MessageSquarePlus size={13} /> 视觉批注{totalOpenAnns > 0 ? ` · ${totalOpenAnns}` : ''}
+            </button>
+          )}
           {project.has_index_html && (
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => onOpenEdit(project)}>
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => onOpenEdit(project)}>
               <SlidersHorizontal size={13} /> 轻编辑与图层
             </button>
           )}
+          <span className="detail-divider" aria-hidden="true" />
           <button type="button" className="btn btn-secondary btn-sm" onClick={() => onOpenMaterial(project, project.cover?.url)}>
             <Box size={13} /> 3D 材质台
           </button>
@@ -159,7 +189,12 @@ export const ProjectDetail: React.FC<Props> = ({
               <Send size={13} /> 公众号复制
             </button>
           )}
-          <button type="button" className="btn btn-secondary btn-sm" onClick={onDesignateCover}>指定封面</button>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={onDesignateCover}>指定封面</button>
+          {onDeleteProject && (
+            <button type="button" className="btn btn-ghost btn-sm btn-danger-hover" onClick={() => onDeleteProject(project)} title="删除当前整个项目">
+              <Trash2 size={13} /> 删除项目
+            </button>
+          )}
         </div>
       </div>
       {!finals.length && project.finals.length ? <div className="empty-inline">没有符合筛选条件的成品</div> : project.finals.length === 0 ? (
@@ -207,10 +242,23 @@ export const ProjectDetail: React.FC<Props> = ({
               ) : (
                 <div className="asset-grid">
                   {project.assets.map((a) => (
-                    <button key={a.rel_path} type="button" className="asset-tile" onClick={() => onOpenLightbox(a)} title={a.rel_path}>
-                      <img src={a.url} alt={a.name} loading="lazy" />
-                      <span>{a.name}</span>
-                    </button>
+                    <div key={a.rel_path} className="asset-tile-wrap">
+                      <button type="button" className="asset-tile" onClick={() => onOpenLightbox(a)} title={a.rel_path}>
+                        <img src={a.url} alt={a.name} loading="lazy" />
+                        <span>{a.name}</span>
+                      </button>
+                      {onDeleteFile && (
+                        <button
+                          type="button"
+                          className="asset-del-btn"
+                          onClick={(e) => { e.stopPropagation(); onDeleteFile(a); }}
+                          title={`删除素材「${a.name}」`}
+                          aria-label={`删除素材 ${a.name}`}
+                        >
+                          <Trash2 size={12} />
+                        </button>
+                      )}
+                    </div>
                   ))}
                 </div>
               )}

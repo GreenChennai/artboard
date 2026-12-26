@@ -106,14 +106,42 @@ export const EditStage: React.FC<Props> = ({
     setHoverUid(controller.findLayerAtPoint(point.x, point.y)?.uid ?? null);
   }, [zoom, pan, effectiveTool, controller, tick, overBoard, panning]);
 
+  const beginPan = (e: React.PointerEvent<HTMLDivElement>) => {
+    panRef.current = { startClientX: e.clientX, startClientY: e.clientY, originX: pan.x, originY: pan.y };
+    setPanning(true);
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+    e.preventDefault();
+  };
+
+  const onStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('.edit-text-editor')) return;
+    if (effectiveTool === 'hand' || e.button === 1) {
+      beginPan(e);
+    }
+  };
+
+  const onStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const pr = panRef.current;
+    if (!pr) return;
+    onPanChange({
+      x: pr.originX + (e.clientX - pr.startClientX),
+      y: pr.originY + (e.clientY - pr.startClientY),
+    });
+  };
+
+  const onStagePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!panRef.current) return;
+    panRef.current = null;
+    setPanning(false);
+    try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+  };
+
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('.edit-text-editor')) return;
     e.currentTarget.focus({ preventScroll: true });
-    if (effectiveTool === 'hand') {
-      panRef.current = { startClientX: e.clientX, startClientY: e.clientY, originX: pan.x, originY: pan.y };
-      setPanning(true);
-      e.currentTarget.setPointerCapture(e.pointerId);
-      e.preventDefault();
+    if (effectiveTool === 'hand' || e.button === 1) {
+      beginPan(e);
+      e.stopPropagation();
       return;
     }
     if (effectiveTool === 'zoom') {
@@ -231,7 +259,17 @@ export const EditStage: React.FC<Props> = ({
   const stageClass = `edit-stage-viewport tool-${effectiveTool} ${spaceHeld ? 'is-space-pan' : ''} ${panning ? 'is-panning' : ''} ${altHeld ? 'is-alt' : ''}`;
 
   return (
-    <div className={stageClass} ref={stageViewportRef} data-testid="edit-stage" data-tool={effectiveTool}>
+    <div
+      className={stageClass}
+      ref={stageViewportRef}
+      data-testid="edit-stage"
+      data-tool={effectiveTool}
+      onPointerDown={onStagePointerDown}
+      onPointerMove={onStagePointerMove}
+      onPointerUp={onStagePointerUp}
+      onPointerCancel={onStagePointerUp}
+      onAuxClick={(e) => { if (e.button === 1) e.preventDefault(); }}
+    >
       <CanvasRulers viewport={stageViewportRef} zoom={zoom} pan={pan} width={canvasW} height={canvasH} />
       <div className="canvas-pan-layer" data-testid="canvas-pan-layer" style={{ transform: `translate(${pan.x}px, ${pan.y}px)` }}>
         <div

@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Box, Download, Eye, EyeOff, Maximize2, Minimize2, Orbit, RefreshCw, RotateCcw, Save, Sparkles, Zap,
+  Box, Download, Eye, EyeOff, Film, Maximize2, Minimize2, Orbit, RotateCcw, Save, Sparkles, Square, Sun, Trash2, Upload, Video, Zap,
 } from 'lucide-react';
+import { api, errorMessage } from '../api';
 import type { Notify, ProjectSummary, StudioInfo, ThemeMode } from '../types';
 
 interface Props {
@@ -44,6 +45,19 @@ const MaterialSession: React.FC<Props> = ({
   const [effects, setEffects] = useState(true);
   const [orbit, setOrbit] = useState(true);
   const [sweep, setSweep] = useState(false);
+  const [recordState, setRecordState] = useState<'idle' | 'recording' | 'converting'>('idle');
+  const [recordFormat, setRecordFormat] = useState<'mp4' | 'gif'>('mp4');
+  const [recordDuration, setRecordDuration] = useState<3 | 5 | 8>(5);
+  const [recordMessage, setRecordMessage] = useState('');
+  const [hdrList, setHdrList] = useState<Array<{ id: string; name: string; filename: string; size_bytes: number; mtime: number; url: string }>>([]);
+  const [activeHdrUrl, setActiveHdrUrl] = useState<string>(() => {
+    try { return localStorage.getItem('artboard_material_hdr_url') || ''; } catch { return ''; }
+  });
+  const [showHdrBg, setShowHdrBg] = useState<boolean>(() => {
+    try { return localStorage.getItem('artboard_material_hdr_bg') === '1'; } catch { return false; }
+  });
+  const [hdrBusy, setHdrBusy] = useState(false);
+  const hdrInputRef = useRef<HTMLInputElement>(null);
   const finals = [...(activeProject?.finals || [])];
   const cover = activeProject?.cover;
   if (cover && !finals.some(f => f.url === cover.url)) finals.unshift(cover);
@@ -56,7 +70,7 @@ const MaterialSession: React.FC<Props> = ({
   const revision = artifact?.render_revision ?? info?.revision ?? 0;
   const previewUrl = selected?.url || cover?.url || finals[0]?.url || '';
   const [frameSrc] = useState(() => {
-    const q = new URLSearchParams({ embed: '1', carrier, project_id: projectId });
+    const q = new URLSearchParams({ embed: '1', theme, carrier, project_id: projectId });
     if (image) {
       q.set('image', image);
       q.set('artifact_id', artifactId);
@@ -73,7 +87,34 @@ const MaterialSession: React.FC<Props> = ({
     const onMsg = (ev: MessageEvent) => {
       if (!iframeRef.current || ev.origin !== location.origin || ev.source !== iframeRef.current.contentWindow) return;
       const msg = ev.data;
-      if (!msg || !Number.isSafeInteger(msg.request_seq) || msg.request_seq !== seq.current) return;
+      if (!msg) return;
+      if (msg.type === 'material:recordState') {
+        const st = String(msg.state || msg.status || 'idle');
+        if (st === 'recording' || st === 'converting') {
+          setRecordState(st);
+          setRecordMessage(String(msg.message || (st === 'recording' ? '正在录制 3D 画布…' : '正在转码封装…')));
+        } else {
+          setRecordState('idle');
+          setRecordMessage('');
+          if (st === 'done') {
+            onToast(String(msg.message || '录制完成，已自动下载'), 'success');
+          } else if (st === 'error') {
+            onToast(`录制失败：${String(msg.error || msg.message || '未知错误')}`, 'danger');
+          }
+        }
+        return;
+      }
+      if (msg.type === 'material:hdrState') {
+        const st = String(msg.status || '');
+        if (st === 'error') {
+          setHdrBusy(false);
+          onToast(`HDR 天空盒载入失败：${String(msg.message || '未知错误')}`, 'danger');
+        } else if (st === 'ready') {
+          setHdrBusy(false);
+        }
+        return;
+      }
+      if (!Number.isSafeInteger(msg.request_seq) || msg.request_seq !== seq.current) return;
       if (msg.type === 'material:error') {
         setReady(false);
         setStatus('载入失败');
@@ -93,9 +134,33 @@ const MaterialSession: React.FC<Props> = ({
     return () => window.removeEventListener('message', onMsg);
   }, [onToast, projectId]);
 
+  const loadHdrs = useCallback(async () => {
+    try {
+      const res = await api.getMaterialHdrs();
+      setHdrList(res.items || []);
+    } catch {
+      // 忽略本地 HDR 列表拉取失败
+    }
+  }, []);
+
+  useEffect(() => { void loadHdrs(); }, [loadHdrs]);
+
   useEffect(() => {
     if (loaded) post({ type: 'studio:setTheme', theme });
   }, [theme, loaded, post]);
+
+  useEffect(() => {
+    if (!loaded) return;
+    if (!activeHdrUrl) return;
+    const match = hdrList.find(h => h.url === activeHdrUrl);
+    if (hdrList.length > 0 && !match) {
+      setActiveHdrUrl('');
+      try { localStorage.removeItem('artboard_material_hdr_url'); } catch { /* ignore */ }
+      return;
+    }
+    post({ type: 'studio:setHdr', url: activeHdrUrl, name: match?.name || '', showBackground: showHdrBg });
+  }, [loaded, activeHdrUrl, hdrList, showHdrBg, post]);
+
   useEffect(() => { onActiveWorkChange(title); }, [title, onActiveWorkChange]);
 
   const changeImage = (url: string) => {
@@ -104,7 +169,6 @@ const MaterialSession: React.FC<Props> = ({
     setImage(url);
     const file = finals.find(f => f.url === url);
     if (!file) {
-      setLoaded(false);
       post({ type: 'studio:loadImage', image: '', title: '', carrier, project_id: projectId, demo: String(++seq.current) });
       return;
     }
@@ -139,6 +203,61 @@ const MaterialSession: React.FC<Props> = ({
   const exportPng = () => post({ type: 'studio:exportPng' });
   const resetView = () => post({ type: 'studio:resetView' });
   const savePreset = () => post({ type: 'studio:savePreset' });
+  const startRecord = (fmt: 'mp4' | 'gif') => {
+    if (recordState !== 'idle') return;
+    setRecordFormat(fmt);
+    setRecordState('recording');
+    setRecordMessage(`正在录制 ${recordDuration} 秒 ${fmt.toUpperCase()}…`);
+    post({ type: 'studio:startRecord', format: fmt, duration: recordDuration, fps: fmt === 'gif' ? 20 : 30 });
+  };
+  const stopRecord = () => {
+    if (recordState !== 'recording') return;
+    post({ type: 'studio:stopRecord' });
+  };
+  const selectHdr = (url: string, name = '') => {
+    setActiveHdrUrl(url);
+    try {
+      if (url) localStorage.setItem('artboard_material_hdr_url', url);
+      else localStorage.removeItem('artboard_material_hdr_url');
+    } catch { /* ignore */ }
+    if (loaded) {
+      setHdrBusy(Boolean(url));
+      post({ type: 'studio:setHdr', url, name, showBackground: showHdrBg });
+    }
+  };
+  const toggleHdrBg = () => {
+    const next = !showHdrBg;
+    setShowHdrBg(next);
+    try { localStorage.setItem('artboard_material_hdr_bg', next ? '1' : '0'); } catch { /* ignore */ }
+    if (loaded) post({ type: 'studio:setHdrBackground', show: next });
+  };
+  const handleUploadHdr = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setHdrBusy(true);
+    try {
+      const res = await api.uploadMaterialHdr(file);
+      await loadHdrs();
+      if (res.item?.url) {
+        selectHdr(res.item.url, res.item.name);
+      }
+      onToast(`已导入并保存 HDR 天空盒：${res.item?.name || file.name}`, 'success');
+    } catch (err) {
+      setHdrBusy(false);
+      onToast(`导入 HDR 失败：${errorMessage(err)}`, 'danger');
+    }
+  };
+  const handleDeleteHdr = async (filename: string, url: string) => {
+    try {
+      await api.deleteMaterialHdr(filename);
+      if (activeHdrUrl === url) selectHdr('');
+      await loadHdrs();
+      onToast('已删除本地 HDR 天空盒', 'info');
+    } catch (err) {
+      onToast(`删除 HDR 失败：${errorMessage(err)}`, 'danger');
+    }
+  };
   const triggerAcgQuickAction = () => {
     const act = ACG_QUICK_ACTIONS[carrier];
     if (!act) return;
@@ -247,6 +366,118 @@ const MaterialSession: React.FC<Props> = ({
               <RotateCcw size={14} /> <span>复位视角</span>
             </button>
           </div>
+        </section>
+
+        <section className="ms-section" data-testid="material-record-section">
+          <div className="ms-label">录制动效（GIF / MP4）</div>
+          <div className="segmented segmented-compact" role="group" aria-label="录制时长">
+            {([3, 5, 8] as const).map((sec) => (
+              <button
+                key={sec}
+                type="button"
+                disabled={!loaded || recordState !== 'idle'}
+                className={`segmented-btn ${recordDuration === sec ? 'active' : ''}`}
+                onClick={() => setRecordDuration(sec)}
+              >
+                {sec} 秒
+              </button>
+            ))}
+          </div>
+          {recordState === 'idle' ? (
+            <div className="ms-action-grid" style={{ marginTop: 8 }}>
+              <button type="button" disabled={!loaded} className="btn btn-primary btn-xs ms-action" onClick={() => startRecord('mp4')} data-testid="material-record-mp4">
+                <Video size={14} /> <span>录制 MP4</span>
+              </button>
+              <button type="button" disabled={!loaded} className="btn btn-secondary btn-xs ms-action" onClick={() => startRecord('gif')} data-testid="material-record-gif">
+                <Film size={14} /> <span>录制 GIF</span>
+              </button>
+            </div>
+          ) : (
+            <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div className="embed-status ms-status" role="status">
+                <span className="status-dot warn" />
+                <span>{recordMessage || (recordState === 'converting' ? `正在转码 ${recordFormat.toUpperCase()}…` : '录制中…')}</span>
+              </div>
+              {recordState === 'recording' && (
+                <button type="button" className="btn btn-secondary btn-xs btn-danger" onClick={stopRecord} data-testid="material-record-stop">
+                  <Square size={13} /> <span>提前停止并导出</span>
+                </button>
+              )}
+            </div>
+          )}
+        </section>
+
+        <section className="ms-section" data-testid="material-hdr-section">
+          <div className="ms-label" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span>环境光 · HDR 天空盒</span>
+            <button
+              type="button"
+              className="btn btn-ghost btn-xs"
+              disabled={hdrBusy}
+              onClick={() => hdrInputRef.current?.click()}
+              data-testid="material-hdr-upload"
+              title="导入本地 .hdr 文件并永久保存到 Artboard 本地库"
+            >
+              <Upload size={12} /> 导入 .hdr
+            </button>
+            <input
+              ref={hdrInputRef}
+              type="file"
+              accept=".hdr,.pic"
+              style={{ display: 'none' }}
+              onChange={handleUploadHdr}
+            />
+          </div>
+          <div className="carrier-chips ms-carrier-list" role="group" aria-label="HDR 环境光列表">
+            <button
+              type="button"
+              disabled={!loaded || hdrBusy}
+              className={`carrier-chip ms-carrier ${!activeHdrUrl ? 'active' : ''}`}
+              onClick={() => selectHdr('')}
+              data-testid="material-hdr-default"
+            >
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><Sun size={12} /> 内置棚拍环境</span>
+              <span className="ms-carrier-check" aria-hidden="true">{!activeHdrUrl ? '●' : ''}</span>
+            </button>
+            {hdrList.map((item) => (
+              <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                <button
+                  type="button"
+                  disabled={!loaded || hdrBusy}
+                  className={`carrier-chip ms-carrier ${activeHdrUrl === item.url ? 'active' : ''}`}
+                  style={{ flex: 1, minWidth: 0 }}
+                  onClick={() => selectHdr(item.url, item.name)}
+                  title={`${item.filename}（${(item.size_bytes / 1024 / 1024).toFixed(1)} MB）`}
+                >
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.name}</span>
+                  <span className="ms-carrier-check" aria-hidden="true">{activeHdrUrl === item.url ? '●' : ''}</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-xs"
+                  style={{ padding: '4px 6px', flexShrink: 0 }}
+                  title="从本地库删除此 HDR"
+                  onClick={() => void handleDeleteHdr(item.filename, item.url)}
+                >
+                  <Trash2 size={12} />
+                </button>
+              </div>
+            ))}
+          </div>
+          {activeHdrUrl && (
+            <button
+              type="button"
+              disabled={!loaded}
+              className={`btn btn-secondary btn-xs ms-acg-action ${showHdrBg ? 'is-active' : ''}`}
+              style={{ marginTop: 6 }}
+              onClick={toggleHdrBg}
+              data-testid="material-hdr-bg-toggle"
+              title="控制是否把 HDR 全景图作为 3D 舞台背景显示"
+            >
+              {showHdrBg ? <Eye size={13} /> : <EyeOff size={13} />}
+              <span>{showHdrBg ? '显示 HDR 全景背景：开' : '显示 HDR 全景背景：关'}</span>
+            </button>
+          )}
         </section>
 
         <details className="ms-details" data-testid="material-details">

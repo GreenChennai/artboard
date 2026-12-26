@@ -11,10 +11,8 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"time"
-	"unsafe"
 )
 
 func detectRepoRoot() string {
@@ -58,8 +56,6 @@ func activateExistingTray(trayPort int) error {
 }
 
 func main() {
-	runtime.LockOSThread()
-
 	studioPortFlag := flag.Int("studio-port", 8890, "desired Studio HTTP port (negotiates a free port if occupied)")
 	trayPortFlag := flag.Int("tray-port", 8891, "tray control HTTP port")
 	workspaceFlag := flag.String("workspace", "", "isolated Studio workspace root (default: configured workspace)")
@@ -99,7 +95,7 @@ func main() {
 	}
 	expected := defaultExpectedIdentity(workspace, buildID)
 
-	mutexName := fmt.Sprintf(`Local\ArtboardStudioTray_v231_%d`, *trayPortFlag)
+	mutexName := fmt.Sprintf(`Local\ArtboardStudioTray_v232_%d`, *trayPortFlag)
 	mutexHandle, duplicate, merr := acquireSingleInstanceMutex(mutexName)
 	if merr != nil {
 		fmt.Fprintf(os.Stderr, "single-instance mutex failed: %v\n", merr)
@@ -142,24 +138,6 @@ func main() {
 		Launcher:      &execStudioLauncher{RepoRoot: repoRoot, ExtraArgs: extraArgs, DragToken: dragToken},
 	})
 
-	initDpiAwareness()
-	if err := initGdiplus(); err != nil {
-		app.addError("ui", "GDIPLUS_INIT_FAILED", err.Error())
-	}
-
-	hInst, _, _ := procGetModuleHandleW.Call(0)
-	trayHwnd := createTrayWindow(hInst)
-	if trayHwnd == 0 {
-		app.addError("ui", "TRAY_WINDOW_CREATE_FAILED", "CreateWindowExW returned 0")
-		cleanupProcessResources()
-		os.Exit(4)
-	}
-	app.mu.Lock()
-	app.trayHwnd = trayHwnd
-	app.mu.Unlock()
-	createMiniWindow(hInst)
-	addTrayIcon(trayHwnd)
-
 	ln, lerr := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", *trayPortFlag))
 	if lerr != nil {
 		fmt.Fprintf(os.Stderr, "cannot listen on tray port %d: %v\n", *trayPortFlag, lerr)
@@ -168,26 +146,29 @@ func main() {
 		os.Exit(5)
 	}
 	deps := ControlDeps{
-		ShutdownToken: shutdownToken, DragToken: dragToken,
+		ShutdownToken: shutdownToken,
+		DragToken:     dragToken,
 		App:           app,
 		PID:           os.Getpid(),
-		ShowWindow:    showMiniWindow,
-		RefreshUI:     refreshMiniWindow,
+		ShowWindow: func(v *ValidatedFile) (bool, string) {
+			if v != nil {
+				app.setCurrent(v)
+			}
+			ok := showDesktopWindow()
+			if ok {
+				return true, "desktop window displayed"
+			}
+			return false, "desktop window unavailable"
+		},
+		RefreshUI:     refreshDesktopWindow,
 		CopyClipboard: copyFileToClipboard,
 		Activate: func() int {
 			n := app.bumpActivation()
-			bringMiniToFront()
+			go openStudioFromTray()
 			return n
 		},
-		Shutdown: app.Shutdown,
-		RequestQuit: func() {
-			app.mu.Lock()
-			hwnd := app.trayHwnd
-			app.mu.Unlock()
-			if hwnd != 0 {
-				procPostMessageW.Call(hwnd, WM_CLOSE, 0, 0)
-			}
-		},
+		Shutdown:    app.Shutdown,
+		RequestQuit: quitDesktopApp,
 	}
 	srv := &http.Server{
 		Handler:           newControlMux(deps),
@@ -205,20 +186,17 @@ func main() {
 
 	go func() {
 		snap := app.studio.EnsureStudio(context.Background())
-		if snap.Mode == "failed" {
+		if snap.Port > 0 {
+			openURLOrPath(fmt.Sprintf("http://127.0.0.1:%d/", snap.Port))
+		} else if snap.Mode == "failed" {
 			app.addError("studio", snap.ErrorCode, snap.Error)
+			showDesktopWindow()
 		}
+		refreshDesktopWindow()
 	}()
 
-	msg := new(MSG)
-	for {
-		ret, _, _ := procGetMessageW.Call(uintptr(unsafe.Pointer(msg)), 0, 0, 0)
-		if int32(ret) <= 0 {
-			break
-		}
-		procTranslateMessage.Call(uintptr(unsafe.Pointer(msg)))
-		procDispatchMessageW.Call(uintptr(unsafe.Pointer(msg)))
-		runtime.KeepAlive(msg)
+	if err := runDesktopWails(workspace); err != nil {
+		app.addError("ui", "WAILS_RUN_ERROR", err.Error())
 	}
 
 	app.Shutdown()
@@ -229,8 +207,6 @@ func cleanupProcessResources() {
 	app.mu.Lock()
 	srv := app.server
 	ln := app.listener
-	mini := app.miniHwnd
-	tray := app.trayHwnd
 	mutex := app.mutexHandle
 	app.mu.Unlock()
 	if srv != nil {
@@ -239,14 +215,5 @@ func cleanupProcessResources() {
 	if ln != nil {
 		_ = ln.Close()
 	}
-	if tray != 0 {
-		removeTrayIcon(tray)
-	}
-	if mini != 0 {
-		procDestroyWindow.Call(mini)
-	}
-	disposeThumbnail()
-	deleteUIFonts()
-	shutdownGdiplus()
 	closeHandle(mutex)
 }

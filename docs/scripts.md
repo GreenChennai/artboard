@@ -1,9 +1,9 @@
 # artboard 脚本总表(生成物)
 
-> 由 `scripts/gen_script_index.py` 生成 @ 2026-12-23;**不要手改**。
+> 由 `scripts/gen_script_index.py` 生成 @ 2026-12-26;**不要手改**。
 > 权威参数 = 各脚本 `--help`;少数无 argparse 的脚本(junction/preflight/export_local 等)打印模块说明与用法;分册末尾「本册用到的脚本」是就近索引。
 
-## 脚本(103个)
+## 脚本(104个)
 
 | 脚本 | 用途(=docstring 首行) | 被哪些文档提到 |
 |---|---|---|
@@ -13,7 +13,7 @@
 | ai_export.py | 矢量批量交付：默认 SVG + PDF，重复 --source 生成多画板 AI。 | README.md、docs/scripts.md、references/depth-3d.md、references/export.md、references/formats/ppt.md、references/print-production.md… |
 | ai_fidelity.py | PNG ↔ 可编辑 AI/PDF 相似度门禁。 | docs/glossary.md、docs/scripts.md、references/export.md、references/vector-export.md |
 | annotations.py | Artboard Agent Visual Annotations CLI & shared protocol (V2.3.1). | SKILL.md、docs/scripts.md |
-| arachne_bridge.py | Arachne 3D 进程外 CLI 桥接器（Artboard ACL-1.0 / Arachne GPL-3.0-only）。 | SKILL.md、docs/scripts.md、references/3d-arachne-bridge.md |
+| arachne_bridge.py | Arachne 3D 进程外 CLI 桥接器（Artboard ACL-1.0 / Arachne GPL-3.0-only）。 | SKILL.md、docs/scripts.md、references/3d-arachne-bridge.md、references/depth-3d.md |
 | asset_hunt.py | artboard 全自动素材搜索(asset_hunt):一条命令 = 开页→搜词→筛→下→去重→关页→JSON 报告。 | docs/glossary.md、docs/scripts.md、references/materials.md |
 | beat_sheet.py | artboard 卡点表:BPM → 帧网格(模式 V · 视频动效件;细则见 references/video-motion.md §五)。 | docs/glossary.md、docs/scripts.md、references/review-loop.md、references/video-motion.md |
 | board_splitter.py | Artboard Showcase Board Splitter & Visual Analyzer (V2.3.1 / V1). | SKILL.md、docs/scripts.md、references/acg-case-playbook.md、references/acg-decorative-design-system.md |
@@ -89,7 +89,8 @@
 | render_video_seek.py | 确定性帧级 Seek 视频渲染器:HTML 动效 → MP4/WebM/GIF/序列帧(从精确第 0 帧起,同输入同输出)。 | docs/scripts.md、references/depth-3d.md、references/video-motion.md |
 | roi_shader.py | artboard V2.2.3 多 ROI 像素着色器与照片后期合成器（单行 JSON stdout，失败退出码 1）。 | README.md、docs/scripts.md、references/compositing-and-tactile-craft.md、references/effects.md、references/replicate.md |
 | scaffold.py | artboard 项目脚手架:在 artboard-studio/ 下生成海报项目(src/ + export/)。 | README.md、docs/glossary.md、docs/scripts.md、references/depth-3d.md、references/export.md、references/formats/a4p.md… |
-| setup_ffmpeg.py | artboard 环境部署:一键下载部署 FFmpeg(Windows)。 | docs/scripts.md、docs/setup.md |
+| setup_arachne.py | Artboard 环境部署：一键下载部署 Arachne 3D CLI（独立进程外工具，GPL-3.0-only）。 | docs/scripts.md、references/3d-arachne-bridge.md |
+| setup_ffmpeg.py | artboard 环境部署:一键下载部署 FFmpeg + FFprobe(Windows)。 | docs/scripts.md、docs/setup.md |
 | setup_kiln.py | Kiln 引擎一键部署(v1.9.0 起,WPI 已退役)。 | README.md、SKILL.md、docs/gzh-guide.md、docs/scripts.md、docs/setup.md、references/formats/gzh-cover.md |
 | sfx_synth.py | 程序化拟音合成器:纯 numpy + stdlib wave,消费 window.EV 打点或单个预设 → 48kHz 16-bit WAV。 | README.md、docs/scripts.md、references/video-motion.md |
 | shader_fx.py | Artboard's offline helper for the official upstream WebGPU shader bundle. | SKILL.md、docs/scripts.md、references/shader-fx.md |
@@ -120,7 +121,7 @@
 | _collision_layout.py | Artboard V2.3.1 (R15) — Real-Alpha SDF, Per-Glyph & Multi-Candidate Collision En | docs/scripts.md、references/acg-case-playbook.md、references/acg-decorative-design-system.md |
 | _config.py | 共享配置：环境覆盖只读，损坏的原文件不允许被写回。 | docs/scripts.md |
 | _delivery.py | 工程参数、离线产物解码和正文核验。验证失败不修改目标。 | docs/scripts.md |
-| _download.py | artboard 共享下载器:带超时、带重试、带进度、临时文件必清理。 | docs/scripts.md |
+| _download.py | artboard 共享下载器:带超时、低速熔断、多镜像兜底、带重试、带进度、临时文件必清理。 | docs/scripts.md |
 | _evidence_schema.py | Artboard V2.3.1 (R15) — Strict Evidence, Provenance & Measurement Semantics | docs/scripts.md、references/acg-case-playbook.md、references/acg-decorative-design-system.md |
 | _gem_shader.py | Artboard V2.5.1 — True Cut-Crystal & Liquid-Gemstone Optical Shader Engine. | docs/scripts.md、references/acg-decorative-design-system.md |
 | _gzh_assets.py | 公众号封面 · 素材层(v1.27):AI 生图插画/图案 → 自动抠图 → 按版式落位 → 内联。 | docs/scripts.md |

@@ -32,43 +32,43 @@
 
 /* ── material lab: 210px left sidebar + full-height iframe stage/panel ── */
 .embed-page.material-page {
-  display: grid; grid-template-columns: 210px minmax(0, 1fr);
+  display: grid; grid-template-columns: 252px minmax(0, 1fr);
   height: 100%; max-width: none; margin: 0; min-width: 0;
 }
 .material-sidebar {
-  width: 210px; min-width: 0; height: 100%; overflow-y: auto; overflow-x: hidden;
-  display: flex; flex-direction: column; gap: 10px; padding: 10px 10px 14px;
+  width: 252px; min-width: 0; height: 100%; overflow-y: auto; overflow-x: hidden;
+  display: flex; flex-direction: column; gap: 12px; padding: 12px 12px 16px;
   background: var(--surface); border-right: 1px solid var(--border);
 }
-.ms-section { display: flex; flex-direction: column; gap: 6px; padding-bottom: 9px; border-bottom: 1px solid var(--border); }
+.ms-section { display: flex; flex-direction: column; gap: 7px; padding-bottom: 11px; border-bottom: 1px solid var(--border); }
 .ms-section:last-of-type { border-bottom: 0; padding-bottom: 2px; }
-.ms-label { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; line-height: 1.4; }
-.ms-label-gap { margin-top: 4px; }
-.ms-select { width: 100%; height: 34px; font-size: 14px; padding: 0 8px; }
-.ms-preview { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ms-label { font-size: 14px; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; line-height: 1.4; }
+.ms-label-gap { margin-top: 5px; }
+.ms-select { width: 100%; height: 38px; font-size: 15px; padding: 0 10px; }
+.ms-preview { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .ms-thumb {
-  width: 46px; height: 46px; flex: none; object-fit: contain; padding: 3px; border-radius: 7px;
+  width: 54px; height: 54px; flex: none; object-fit: contain; padding: 4px; border-radius: 8px;
   background: var(--surface-2); border: 1px solid var(--border);
 }
 .ms-thumb-empty { display: grid; place-items: center; color: var(--muted); }
-.ms-preview-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.ms-preview-meta strong { font-size: 13px; font-weight: 600; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ms-status { font-size: 12px; gap: 5px; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ms-carrier-list { display: flex; flex-direction: column; gap: 4px; }
+.ms-preview-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ms-preview-meta strong { font-size: 15px; font-weight: 600; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ms-status { font-size: 13.5px; gap: 6px; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ms-carrier-list { display: flex; flex-direction: column; gap: 5px; }
 .carrier-chip.ms-carrier {
-  width: 100%; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border);
-  background: var(--surface); color: var(--text-2); font-size: 14px; text-align: left;
+  width: 100%; height: 38px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text-2); font-size: 15px; text-align: left;
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
   transition: background .15s ease, border-color .15s ease, color .15s ease;
 }
 .carrier-chip.ms-carrier:hover:not(:disabled) { border-color: var(--border-strong); color: var(--text); background: var(--surface-2); }
 .carrier-chip.ms-carrier.active { background: var(--accent-soft); border-color: var(--accent); color: var(--text); font-weight: 600; }
-.ms-carrier-check { font-size: 12px; color: var(--accent-text); flex: none; min-width: 8px; text-align: right; }
-.ms-acg-action { width: 100%; height: 32px !important; justify-content: center; gap: 5px; font-size: 14px; margin-top: 2px; }
-.ms-action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.ms-carrier-check { font-size: 13.5px; color: var(--accent-text); flex: none; min-width: 10px; text-align: right; }
+.ms-acg-action { width: 100%; height: 38px !important; justify-content: center; gap: 6px; font-size: 15px; margin-top: 3px; }
+.ms-action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .ms-action {
-  height: 32px; padding: 0 4px; font-size: 14px; font-weight: 600; justify-content: center; gap: 4px;
-  border-radius: 8px; min-width: 0; white-space: nowrap;
+  height: 38px; padding: 0 6px; font-size: 15px; font-weight: 600; justify-content: center; gap: 5px;
+  border-radius: 9px; min-width: 0; white-space: nowrap;
 }
 .ms-action svg { flex: none; }
 .ms-action.is-active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
@@ -89,41 +89,108 @@
 .material-stage { position: relative; min-width: 0; min-height: 0; height: 100%; background: var(--bg); }
 .material-stage .material-embed { width: 100%; height: 100%; border: 0; display: block; }
 
-/* ── WeChat bridge: no big title, split panes start directly under topbar ── */
-.wechat-page { height: 100%; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+/* ── WeChat bridge: full-bleed structured studio layout with zoom/pan preview ── */
+.wechat-page {
+  height: 100%; display: flex; flex-direction: column; min-width: 0; min-height: 0;
+  background: var(--bg);
+}
 .wechat-layout {
-  display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 14px;
-  align-items: stretch; min-width: 0; flex: 1 1 auto; min-height: 0;
+  display: grid; grid-template-columns: 370px minmax(0, 1fr); gap: 0;
+  align-items: stretch; min-width: 0; flex: 1 1 auto; min-height: 0; height: 100%;
 }
-.wechat-sidebar { padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow-y: auto; }
-.wechat-sidebar-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.wechat-sidebar-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-.wechat-custom { font-family: var(--font-mono); font-size: 13px; min-height: 110px; }
-.wechat-article-list { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.wechat-sidebar {
+  display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0;
+  padding: 16px 14px; background: var(--surface); border-right: 1px solid var(--border);
+  border-radius: 0; border-top: 0; border-left: 0; border-bottom: 0; box-shadow: none;
+  overflow: hidden;
+}
+.wechat-sidebar-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding-bottom: 10px; border-bottom: 1px solid var(--border);
+}
+.wechat-sidebar-title-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.wechat-sidebar-actions { display: flex; gap: 6px; flex: none; }
+.wechat-filter-row { display: flex; align-items: center; gap: 8px; }
+.wechat-filter-row .segmented { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+.wechat-custom {
+  font-family: var(--font-mono); font-size: 12.5px; min-height: 120px; max-height: 200px;
+  resize: vertical; flex: none;
+}
+.wechat-article-list {
+  display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1 1 auto;
+  overflow-y: auto; padding-right: 2px;
+}
 .wechat-article-item {
-  display: flex; flex-direction: column; gap: 3px; padding: 10px 11px; text-align: left;
-  border: 1px solid transparent; border-radius: 8px; min-width: 0;
+  display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; text-align: left;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+  min-width: 0; transition: border-color .14s ease, background .14s ease, box-shadow .14s ease;
 }
-.wechat-article-item:hover { background: var(--surface-2); }
-.wechat-article-item.active { background: var(--gemini-soft); border-color: var(--accent); }
-.wechat-article-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wechat-article-meta { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wechat-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
-.wechat-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; min-height: 42px; flex: none; }
+.wechat-article-item:hover { background: var(--surface-2); border-color: var(--border-strong); }
+.wechat-article-item.active {
+  background: var(--accent-soft); border-color: var(--accent);
+  box-shadow: 0 1px 4px rgba(79, 70, 229, 0.12);
+}
+.wechat-article-title {
+  font-size: 13.5px; font-weight: 600; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.wechat-article-meta {
+  font-size: 12px; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.wechat-main {
+  min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--bg);
+}
+.wechat-toolbar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 8px 14px; min-height: 50px; flex: none;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+}
+.wechat-toolbar-group { display: inline-flex; align-items: center; gap: 4px; }
+.wechat-toolbar-sep { width: 1px; height: 20px; background: var(--border); margin: 0 4px; flex: none; }
+.wechat-zoom-pill {
+  min-width: 54px; text-align: center; font-family: var(--font-mono); font-size: 12.5px;
+  font-weight: 600; padding: 0 8px; height: 30px; border-radius: 7px;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+}
+.wechat-zoom-pill:hover { border-color: var(--border-strong); }
 .wechat-preview-stage {
-  display: flex; justify-content: center; padding: 12px; background: var(--surface-2);
-  border: 1px solid var(--border); border-radius: 12px; min-height: 0; overflow-y: auto; flex: 1 1 auto;
+  position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden;
+  display: grid; place-items: center; user-select: none;
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
+  background-size: 20px 20px;
+  cursor: grab;
+}
+.wechat-preview-stage.is-panning { cursor: grabbing; }
+.wechat-pan-layer {
+  position: relative; transform-origin: center center; will-change: transform;
+  display: flex; align-items: center; justify-content: center;
 }
 .wechat-device {
-  flex: 0 1 auto; max-width: 100%; min-width: 0; background: var(--surface); border: 1px solid var(--border);
-  border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-md); align-self: flex-start;
+  position: relative; flex: none; background: var(--surface);
+  border: 1px solid var(--border-strong); border-radius: 16px; overflow: hidden;
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.14), 0 2px 8px rgba(15, 23, 42, 0.06);
 }
 .wechat-device-bar {
-  height: 36px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  font-size: 13px; color: var(--muted); border-bottom: 1px solid var(--border); background: var(--surface);
+  height: 38px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 12.5px; font-weight: 600; color: var(--text-2);
+  border-bottom: 1px solid var(--border); background: var(--surface);
+  cursor: grab;
 }
 .wechat-device-bar span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wechat-preview-frame { width: 100%; height: calc(100vh - 186px); min-height: 480px; border: 0; display: block; background: #fff; }
+.wechat-frame-wrap { position: relative; width: 100%; background: #fff; }
+.wechat-preview-frame { width: 100%; height: calc(100vh - 168px); min-height: 520px; max-height: 820px; border: 0; display: block; background: #fff; }
+.wechat-pan-shield {
+  position: absolute; inset: 0; z-index: 10; background: transparent; cursor: grab;
+}
+.wechat-preview-stage.is-panning .wechat-pan-shield { cursor: grabbing; }
+.wechat-stage-hint {
+  position: absolute; right: 14px; bottom: 12px; z-index: 15;
+  padding: 5px 10px; border-radius: 999px; font-size: 12px; color: var(--muted);
+  background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+  pointer-events: none;
+}
 
 /* ── diagnostics / settings ── */
 .diagnostics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; margin-bottom: 14px; }

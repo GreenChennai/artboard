@@ -39,7 +39,6 @@ func newDeliveryTestEnv(t *testing.T) *deliveryTestEnv {
 		validator:  &IdentityValidator{WorkspaceRoot: ws},
 		shutdownCh: make(chan struct{}),
 		startedAt:  time.Now(),
-		uiScale:    1,
 	}
 	env := &deliveryTestEnv{
 		t:          t,

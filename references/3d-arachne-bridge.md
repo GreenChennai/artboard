@@ -15,16 +15,33 @@
 - 回执解析只读取 stdout 的 JSON 结构（`pngs` / `exrs` / `arcd` / `revision` / `error`），不依赖其内部实现细节。
 - 未安装 Arachne 时 Artboard 全链路仍可用，桥接器返回 `ARACHNE_NOT_INSTALLED`（退出码 2），绝不静默失败或自动下载。
 
-## 二、分工
+## 二、3D 路由铁律与分工（默认 Three.js，特殊需求优先 Arachne）
+
+Artboard 的 3D 生产严格执行**两级路由**（可直接用 `python scripts/arachne_bridge.py route --task "<需求>" --brief` 判定）：
+
+| 需求类型 | 推荐引擎 | 原因与典型场景 |
+| :--- | :--- | :--- |
+| 常规 3D 主视觉、3D 挤出字、透明玻璃/液态铬/黏土/棱镜/展台、普通 `.glb` 模型出图、视频逐帧 `window.__seek` 嵌入、谷子/包装实时预览 | **默认：`scripts/three_studio.py`（内置离线 Three.js）** | 零外部安装、启动极快、直接输出透明底 RGBA PNG 或离线 HTML，满足 80%+ 商业海报/KV/动效 3D 需求 |
+| 原生路径追踪写实渲染 + OIDN 降噪、原生网格建模与 UV 展开打包、多材质槽 / UDIM 分层 PBR 涂装与曲面贴花、人机可反复交接的 `.arcd` 分层工程（含乐观锁修订与单步撤销）、STEP/IGES 导出、多材质变体对比图 | **优先升级：`scripts/arachne_bridge.py`（Arachne 3D CLI）** | Three.js 实时光栅难以达成电影级路径追踪、可编辑分层 PBR 贴图与非破坏式多槽工程；Arachne 通过 Rust CLI 确定性读写 `.arcd` 工程 |
+| 仅需标题厚度/投影/透视卡片/遮挡纵深 | **纯 CSS/SVG 伪 3D（`references/depth-3d.md` Track B）** | 零引擎依赖、文字可编辑、矢量交付友好 |
 
 | 阶段 | 负责方 | 产物 |
 | :--- | :--- | :--- |
 | 版式、字体、平面合成、海报/封面/长图 | Artboard（HTML → `quick_render.py` / `export.py`） | 2D 成品 PNG/JPG/PDF/SVG |
-| 原生 3D 材质建模、材质参数调整、多材质对比渲染 | Arachne CLI（`studio run` / `material set` / `view --compare-materials`） | `pngs[]`、`exrs[]`、`arcd` 工程、`revision` |
-| 桥接、参数校验、回执归一化、降级与错误透传 | `scripts/arachne_bridge.py` | 单行 JSON 回执 |
-| 轻量 3D 兜底 | `scripts/three_studio.py`、`tools/material-viewer/`、`references/depth-3d.md` | 离线透明底 3D PNG / Web 材质预览 |
+| 轻量/常规真 3D 与视频同轨 3D | Artboard 内置 `scripts/three_studio.py`、`tools/material-viewer/` | 离线透明底 RGBA PNG / 离线 HTML |
+| 高阶 3D 建模、分层 PBR 涂装、路径追踪渲染、多材质对比 | Arachne CLI（`studio run` / `material inspect` / `material set` / `material preview` / `view --compare-materials`） | `pngs[]`、`exrs[]`、`arcd` 工程、`revision` |
+| 一键部署与桥接 | `scripts/setup_arachne.py` + `scripts/arachne_bridge.py` | 本地 `~/artboard-tools/arachne/` + 单行 JSON 回执 |
 
-原则：Arachne 负责它擅长的 3D 材质工程（`.arcd`），Artboard 负责把其输出的 PNG/EXR 贴入平面版式并完成最终交付；两边通过文件与 CLI 回执交接，不共享进程内状态。
+原则：能用内置 Three.js 稳定解决的绝不额外拉起外部 3D 工具；一旦命中路径追踪、分层 PBR 涂装、UV/建模或 `.arcd` 人机协同精修等 Three.js 无法满足的需求，优先切到 Arachne CLI，并在完成后将输出的 PNG/EXR 贴入 Artboard 版式统一交付。
+
+## 二·附、Artboard × 3D 实战工艺经验（避坑清单）
+
+1. **光源方向锁死一致**：3D 渲染件（无论 Three.js 还是 Arachne）的主光方位角必须与 2D 海报的 `drop-shadow` / 环境光斑方向一致（常见左上 35°–45° 主光 + 右下投影），禁止 3D 物体左亮右暗但 2D 投影往左飘。
+2. **接触阴影与落地感**：透明底 3D 渲染件贴入平面版式时，必须在底座处补一层**近距离高浓度接触影（ambient occlusion）+ 远距离柔散投影**，彻底消除“悬浮贴纸感”。
+3. **曝光与色域衔接**：Arachne 路径追踪或 Three.js ACES Filmic 出图高光动态范围宽，贴入浅色奶油/白底版式时注意检查半透明边缘（Alpha premultiply），避免灰边；贴入暗底版式时可给 3D 边缘加一层同色系微弱外发光或轮廓光融底。
+4. **先 `inspect` 再 `material set`**：操作 `.arcd` 工程前务必先跑 `arachne_bridge.py inspect` 读取 `editability` 与最新 `revision`，修改必带 `--if-revision`；收到退出码 `4`（`REVISION_CONFLICT`）说明设计师在工作台刚改过，必须重新 `inspect` 核对后再写，绝不盲目覆盖。
+5. **多通道抽检防翻车**：复杂 PBR 涂装改色或贴花后，先用 `arachne_bridge.py preview --all-slots --channel all --size 256` 导出通道预览图检查接缝与粗糙度/金属度通道是否被误改，确认无误再跑高采样终版路径追踪出图。
+6. **一键部署与手动兜底**：可在 **Artboard Studio → 设置 → 环境与路径** 点击「Arachne 3D CLI 一键下载」，或命令行运行 `python scripts/setup_arachne.py`（自动走 GitHub 加速镜像兜底）；未安装时自动回退至 `scripts/three_studio.py`，绝不阻塞交付。
 
 ## 三、探测与降级
 

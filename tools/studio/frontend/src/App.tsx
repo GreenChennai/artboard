@@ -14,7 +14,8 @@ import { SettingsView, type SettingsHandle } from './components/SettingsView';
 export default function App() {
   const [theme, setTheme] = useState<ThemeMode>(() => {
     const saved = localStorage.getItem('artboard_studio_theme');
-    return saved === 'dark' ? 'dark' : 'light';
+    if (saved === 'dark' || saved === 'light') return saved;
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   });
   const [tab, setTab] = useState<StudioTab>('gallery');
   const [info, setInfo] = useState<StudioInfo | null>(null);
@@ -39,9 +40,9 @@ export default function App() {
   useEffect(() => {
     const dialog = palette.current;
     if (!cmdOpen || !dialog) return;
-    dialog.showModal();
+    if (!dialog.open) dialog.showModal();
     setCursor(0);
-    return () => dialog.close();
+    return () => { if (dialog.open) dialog.close(); };
   }, [cmdOpen]);
   useEffect(() => {
     const forward = (ev: MessageEvent) => {
@@ -288,8 +289,8 @@ export default function App() {
       if (!art || !['quality_pass','approved'].includes(art.verification_status)) continue;
       items.push({id:`export:${art.artifact_id}`, label:`导出原件 · ${f.name}`, hint:art.format, run:() => {
         const a = document.createElement('a'); a.href = f.url; a.download = f.name; a.click();
-      }}, {id:`drag:${art.artifact_id}`, label:`托盘拖拽 · ${f.name}`, hint:art.format, run:() => {
-        api.openTrayDrag(f.url,art).then(r => notify(r.message || r.error || (r.ok ? '托盘已打开' : '托盘未就绪'),r.ok ? 'success':'danger')).catch(e => notify(errorMessage(e),'danger'));
+      }}, {id:`copy:${art.artifact_id}`, label:`复制文件到剪贴板 · ${f.name}`, hint:art.format, run:() => {
+        api.copyToClipboard(f.url).then(r => notify(r.ok ? `已复制「${f.name}」到剪贴板` : (r.error || '复制失败'), r.ok ? 'success':'danger')).catch(e => notify(errorMessage(e),'danger'));
       }});
     }
     const q = cmdQuery.toLowerCase().replace(/\s/g,'');
@@ -325,7 +326,7 @@ export default function App() {
         onOpenCommand={() => { setCmdOpen(true); setCmdQuery(''); }}
       />
       <div className="studio-main">
-        <main className={`studio-content ${tab === 'edit' ? 'is-edit' : ''} ${tab === 'review' || tab === 'material' ? 'is-embed' : ''} ${tab === 'gallery' ? 'is-gallery' : ''}`} ref={scrollRef}>
+        <main className={`studio-content ${tab === 'edit' ? 'is-edit' : ''} ${tab === 'review' || tab === 'material' || tab === 'wechat' ? 'is-embed' : ''} ${tab === 'gallery' ? 'is-gallery' : ''}`} ref={scrollRef}>
           {tab === 'gallery' && (
             <GalleryView
               key={galleryKey}
@@ -348,12 +349,15 @@ export default function App() {
               onSetCover={handleSetCover}
               onNotify={notify}
               onActiveWorkChange={setActiveWork}
+              onRefreshProjects={() => { refreshProjects().catch(() => {}); }}
             />
           )}
           {tab === 'edit' && (
             <MicroEditView
               ref={editRef}
               info={info}
+              projects={projects}
+              onSelectProject={(pid) => { handleTopbarProject(pid).catch(() => {}); }}
               onRefreshInfo={refreshInfo}
               onToast={notify}
               onActiveWorkChange={setActiveWork}
@@ -408,6 +412,7 @@ export default function App() {
             e.preventDefault(); commandItems[cursor]?.run(); setCmdOpen(false);
           }
         }}>
+          <div className="cmd-modal-inner">
             <input
               autoFocus
               className="input cmd-input"
@@ -427,6 +432,7 @@ export default function App() {
               {commandItems.length === 0 && <div className="empty-inline">没有匹配的命令</div>}
             </div>
             <footer>↑ ↓ 选择　 Enter 执行　 Esc 关闭</footer>
+          </div>
         </dialog>
       )}
       <ToastHost toasts={toasts} onDismiss={dismissToast} />

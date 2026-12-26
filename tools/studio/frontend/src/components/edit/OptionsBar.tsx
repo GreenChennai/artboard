@@ -3,10 +3,25 @@ import { Eye, EyeOff, Layers, Minus, PanelRight, Plus, Redo2, Save, Undo2 } from
 import type { LayerInfo } from '../../lib/layers';
 import { NumField } from './NumField';
 
+export interface DetectedArtboard {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 interface Props {
   selectedLayer: LayerInfo | null;
   selectedCount: number;
   rect: { x: number; y: number; width: number; height: number } | null;
+  htmlFiles?: Array<{ rel_path: string; name: string }>;
+  activeHtml?: string;
+  onSelectHtml?: (relPath: string) => void;
+  artboards?: DetectedArtboard[];
+  activeArtboardId?: string;
+  onSelectArtboard?: (boardId: string) => void;
   zoom: number;
   autoFit: boolean;
   canUndo: boolean;
@@ -31,7 +46,9 @@ interface Props {
 const PRESETS = [25, 50, 100, 150, 200];
 
 export const OptionsBar: React.FC<Props> = ({
-  selectedLayer, selectedCount, rect, zoom, autoFit, canUndo, canRedo, saving, cleanMode, mobilePanel,
+  selectedLayer, selectedCount, rect, htmlFiles = [], activeHtml = '', onSelectHtml,
+  artboards = [], activeArtboardId = 'all', onSelectArtboard,
+  zoom, autoFit, canUndo, canRedo, saving, cleanMode, mobilePanel,
   onMoveTo, onSize, onZoomFit, onZoomActual, onZoomStep, onZoomSet, onUndo, onRedo, onSave, onSaveRender,
   onToggleClean, onOpenDrawer,
 }) => {
@@ -65,6 +82,42 @@ export const OptionsBar: React.FC<Props> = ({
           <Layers size={15} /> 图层
         </button>
       </div>
+
+      {htmlFiles.length > 1 && onSelectHtml && (
+        <>
+          <select
+            className="select-input opt-file-select"
+            aria-label="切换工程文件"
+            title="切换当前项目内的 HTML 工程文件"
+            value={activeHtml}
+            onChange={(e) => onSelectHtml(e.target.value)}
+          >
+            {htmlFiles.map((f) => (
+              <option key={f.rel_path} value={f.rel_path}>{f.rel_path}</option>
+            ))}
+          </select>
+          <span className="opt-sep" />
+        </>
+      )}
+      {artboards.length > 1 && onSelectArtboard && (
+        <>
+          <select
+            className="select-input opt-board-select"
+            aria-label="切换画板"
+            title="定位到文档内的指定画板"
+            value={activeArtboardId}
+            onChange={(e) => onSelectArtboard(e.target.value)}
+          >
+            <option value="all">全部画板 ({artboards.length})</option>
+            {artboards.map((b, idx) => (
+              <option key={b.id} value={b.id}>
+                画板 {idx + 1} · {b.label} ({Math.round(b.width)}×{Math.round(b.height)})
+              </option>
+            ))}
+          </select>
+          <span className="opt-sep" />
+        </>
+      )}
 
       <span className="opt-name" data-testid="selected-name" title={name}>
         <span className="opt-name-text">{name}</span>

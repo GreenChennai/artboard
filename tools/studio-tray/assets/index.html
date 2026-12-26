@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Artboard Studio</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <div class="shell">
+    <!-- 顶部无边框拖拽标题栏 -->
+    <header class="titlebar">
+      <div class="brand">
+        <img class="brand-logo" src="/logo.svg" alt="Artboard" />
+        <span class="brand-name">Artboard</span>
+        <span class="brand-ver" id="brand-ver">v2.3.2</span>
+      </div>
+      <div class="tb-right">
+        <div class="theme-mini" id="theme-toggle" title="切换外观主题">
+          <button type="button" data-theme-val="system" class="on">自动</button>
+          <button type="button" data-theme-val="light">浅</button>
+          <button type="button" data-theme-val="dark">深</button>
+        </div>
+        <div class="wincap" id="wincap">
+          <button type="button" data-cap="min" title="最小化" aria-label="最小化">
+            <svg viewBox="0 0 12 12"><line x1="2" y1="6" x2="10" y2="6"/></svg>
+          </button>
+          <button type="button" data-cap="close" class="cap-close" title="隐藏到托盘" aria-label="隐藏到托盘">
+            <svg viewBox="0 0 12 12"><line x1="2.5" y1="2.5" x2="9.5" y2="9.5"/><line x1="9.5" y1="2.5" x2="2.5" y2="9.5"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 单卡片主内容区：服务控制 + 运行监控合一 -->
+    <main class="main">
+      <div class="card unified-card">
+        <!-- 服务状态 -->
+        <div class="svc-top">
+          <span class="status accent" id="studio-pill">
+            <span class="sym">◌</span>
+            <span id="studio-pill-txt">正在检测…</span>
+          </span>
+          <span class="port-chip mono" id="studio-port-badge">端口待分配</span>
+        </div>
+        <div class="svc-ws" id="studio-ws-path">工作区加载中…</div>
+
+        <!-- 服务启停重启 -->
+        <div class="svc-ctrl-row">
+          <button type="button" class="btn soft" id="btn-start">启动服务</button>
+          <button type="button" class="btn soft" id="btn-stop">停止服务</button>
+          <button type="button" class="btn soft" id="btn-restart">重启服务</button>
+        </div>
+
+        <!-- 快捷入口 -->
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="btn-open-studio">打开网页版</button>
+          <button type="button" class="btn soft" id="btn-open-ws">工作区目录</button>
+        </div>
+
+        <div class="card-divider"></div>
+
+        <!-- 运行监控 -->
+        <div class="card-head">
+          <span class="card-title">运行监控</span>
+          <button type="button" class="btn ghost xs" id="btn-refresh-diag">刷新</button>
+        </div>
+        <div class="kv-list" id="diag-kv"></div>
+
+        <details class="log-details" id="log-details">
+          <summary>
+            <span>最近日志</span>
+            <span class="log-badge" id="log-count">正常</span>
+          </summary>
+          <pre class="err-box mono" id="diag-errors">暂无错误记录（所有服务正常）</pre>
+        </details>
+
+        <div class="btn-row footer-row">
+          <button type="button" class="btn ghost" id="btn-hide">藏回托盘</button>
+          <button type="button" class="btn danger" id="btn-quit-app">完全退出</button>
+        </div>
+      </div>
+    </main>
+
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -15,8 +15,9 @@
 
 | 需求 / 约束 | 选轨道 | 入口 | 交付物 |
 |---|---|---|---|
-| 真实玻璃折射、铬/金属环境反射、3D 挤出字、外部 `.glb/.gltf` 模型、自定义 Three.js 场景 | **Track A · 真 3D** | `scripts/three_studio.py render` | 透明底 / 指定底色 **RGBA PNG**,作为位图层叠进海报或 `<img>` |
-| 3D 场景要跟版式同轨逐帧确定性导出视频 | **Track A · 真 3D** | `scripts/three_studio.py embed` + `scripts/render_video_seek.py` | 项目内离线 HTML(`src/vendor/three/` + `artboard-clock.js`)→ MP4/WebM/GIF/序列帧 |
+| 真实玻璃折射、铬/金属环境反射、3D 挤出字、外部 `.glb/.gltf` 模型、自定义 Three.js 场景（**真 3D 默认首选**） | **Track A · 真 3D（Three.js）** | `scripts/three_studio.py render` | 透明底 / 指定底色 **RGBA PNG**,作为位图层叠进海报或 `<img>` |
+| 3D 场景要跟版式同轨逐帧确定性导出视频 | **Track A · 真 3D（Three.js）** | `scripts/three_studio.py embed` + `scripts/render_video_seek.py` | 项目内离线 HTML(`src/vendor/three/` + `artboard-clock.js`)→ MP4/WebM/GIF/序列帧 |
+| Three.js 无法满足的高阶需求：路径追踪写实渲染 + OIDN 降噪、原生网格建模/UV 展开、多材质槽/UDIM 分层 PBR 涂装、`.arcd` 人机协同工程、STEP/IGES 导出 | **Track A+ · 高阶 3D（Arachne CLI）** | `scripts/arachne_bridge.py`（见 `references/3d-arachne-bridge.md`） | 路径追踪 PNG/EXR + 可编辑 `.arcd` 工程（未安装可一键部署或降级 Track A） |
 | 只要标题厚度/投影/分层、透视卡片、前后遮挡,且要 HTML/CSS 可编辑、零依赖、矢量降级友好 | **Track B · CSS 伪 3D** | `text-shadow` / 伪元素分层 / `perspective+transform` / `clip-path` | 纯 CSS/SVG,位图双道导出 |
 | 轻量等距块/立方/图标立体 | **Track B · CSS/SVG 伪 3D** | 手法 4 / 内联 SVG | 纯 CSS 或内联 SVG,≈0 依赖 |
 

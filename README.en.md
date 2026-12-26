@@ -1,10 +1,14 @@
 <p align="center">
-  <img src="assets/readme/hero-banner.png" alt="artboard v2.3.1 · Graphic Design & Motion Studio" width="100%">
+  <img src="assets/readme/hero-banner.png" alt="artboard v2.3.2 · Graphic Design & Motion Studio" width="100%">
+</p>
+
+<p align="center">
+  <img src="assets/brand/artboard-logo.svg" alt="artboard logo" width="96">
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-ACL--1.0-1f2328" alt="License: ACL-1.0"></a>
-  <img src="https://img.shields.io/badge/version-2.3.1-d6402c" alt="version 2.3.1">
+  <img src="https://img.shields.io/badge/version-2.3.2-4f46e5" alt="version 2.3.2">
   <a href="https://github.com/GreenChennai/Kiln/releases"><img src="https://img.shields.io/badge/Kiln-v0.17.0-0088cc" alt="Kiln v0.17.0"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-1f2328" alt="python 3.10+">
 </p>
@@ -237,7 +241,7 @@ Once installed, describe what you need in natural language (e.g., "Design a holo
 ## Architecture & Directory Layout
 
 <p align="center">
-  <img src="assets/readme/architecture-overview.png" alt="artboard v2.3.1 Architecture and Directory Overview" width="100%">
+  <img src="assets/readme/architecture-overview.png" alt="artboard v2.3.2 Architecture and Directory Overview" width="100%">
 </p>
 
 ```text

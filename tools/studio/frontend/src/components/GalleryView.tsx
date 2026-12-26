@@ -7,6 +7,8 @@ import { ProjectList } from './gallery/ProjectList';
 import { ProjectDetail } from './gallery/ProjectDetail';
 import { Lightbox } from './gallery/Lightbox';
 import { CoverPicker } from './gallery/CoverPicker';
+import { ConfirmDialog } from './common/ConfirmDialog';
+import type { AnnTool } from './gallery/lightboxTypes';
 
 interface Props {
   projects: ProjectSummary[];
@@ -28,19 +30,27 @@ interface Props {
   onSetCover: (projectId: string, relPath: string) => Promise<void>;
   onNotify: Notify;
   onActiveWorkChange: (name: string) => void;
+  onRefreshProjects?: () => void;
 }
 
 export const GalleryView: React.FC<Props> = ({
   projects, loading, error, workspaceState, warnings, errors, ignored, activeRoot, info,
   scrollRef, onRetryProjects, onSelectProject, onOpenEdit, onOpenMaterial, onOpenWeChat,
-  onOpenReview, onSetCover, onNotify, onActiveWorkChange,
+  onOpenReview, onSetCover, onNotify, onActiveWorkChange, onRefreshProjects,
 }) => {
   const [query, setQuery] = useState('');
   const [scope, setScope] = useState<'all' | 'workspace' | 'archive'>('all');
   const [openedProjectId, setOpenedProjectId] = useState<string | null>(null);
   const [annotations, setAnnotations] = useState<VisualAnnotation[]>([]);
   const [lightboxRel, setLightboxRel] = useState<string | null>(null);
+  const [lightboxTool, setLightboxTool] = useState<AnnTool>('off');
   const [coverTarget, setCoverTarget] = useState<ProjectSummary | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<
+    | { kind: 'project'; project: ProjectSummary }
+    | { kind: 'file'; project: ProjectSummary; file: ProjectFileEntry }
+    | null
+  >(null);
+  const [deleting, setDeleting] = useState(false);
   const savedScroll = useRef(0);
   const pendingScroll = useRef<number | null>(null);
   const activeProjectId = info?.project_id || undefined;
@@ -127,14 +137,78 @@ export const GalleryView: React.FC<Props> = ({
     }
   };
 
-  const trayDrag = async (file: ProjectFileEntry) => {
+  const approveFile = async (file: ProjectFileEntry) => {
+    if (!openedProject) return;
     try {
-      const art = openedProject?.artifacts?.find(a => a.rel_path === file.rel_path);
-      if (!art || !['approved', 'quality_pass'].includes(art.verification_status)) return onNotify('请先校验并登记这份成品', 'info');
-      const res = await api.openTrayDrag(file.url, art);
-      onNotify(res.message || res.error || (res.ok ? `已唤起托盘：${file.name}` : '托盘未就绪'), res.ok ? 'success' : 'danger');
+      const res = await api.approveArtifact({
+        project_id: openedProject.project_id,
+        url: file.url,
+        rel_path: file.rel_path,
+      });
+      if (res.ok) {
+        onNotify(`已校验并登记「${file.name}」，现在可直接复制或交付`, 'success');
+        onRefreshProjects?.();
+      } else {
+        const rawErr = res.detail || res.error || '未知错误';
+        onNotify(
+          rawErr.includes('UNKNOWN_ENDPOINT')
+            ? '后端服务仍为旧进程，请重启桌面端 Artboard Studio 后再试'
+            : `校验登记失败：${rawErr}`,
+          'danger',
+        );
+      }
     } catch (err) {
-      onNotify(errorMessage(err, '拖出失败'), 'danger');
+      const msg = errorMessage(err, '校验登记失败');
+      onNotify(
+        msg.includes('UNKNOWN_ENDPOINT')
+          ? '后端服务仍为旧进程，请重启桌面端 Artboard Studio 后再试'
+          : msg,
+        'danger',
+      );
+    }
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget || deleting) return;
+    setDeleting(true);
+    try {
+      if (deleteTarget.kind === 'project') {
+        const proj = deleteTarget.project;
+        const res = await api.deleteProject(proj.project_id);
+        if (res.ok) {
+          if (openedProjectId === proj.project_id) {
+            setOpenedProjectId(null);
+            setLightboxRel(null);
+            onActiveWorkChange('未选择作品');
+          }
+          onNotify(
+            `已删除项目「${proj.name}」${res.mode === 'recycle_bin' ? '（已移入回收站）' : ''}`,
+            'success',
+          );
+          setDeleteTarget(null);
+          onRefreshProjects?.();
+        } else {
+          onNotify(`删除项目失败：${res.detail || res.error || '未知错误'}`, 'danger');
+        }
+      } else {
+        const { project, file } = deleteTarget;
+        const res = await api.deleteProjectFile(project.project_id, file.rel_path);
+        if (res.ok) {
+          if (lightboxRel === file.rel_path) setLightboxRel(null);
+          onNotify(
+            `已删除图片「${file.name}」${res.mode === 'recycle_bin' ? '（已移入回收站）' : ''}`,
+            'success',
+          );
+          setDeleteTarget(null);
+          onRefreshProjects?.();
+        } else {
+          onNotify(`删除图片失败：${res.detail || res.error || '未知错误'}`, 'danger');
+        }
+      }
+    } catch (err) {
+      onNotify(errorMessage(err, '删除失败'), 'danger');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -151,27 +225,50 @@ export const GalleryView: React.FC<Props> = ({
     }
   }, [lightboxOpen, lightboxRel, openedProject, allProjectFiles, onActiveWorkChange]);
 
+  const confirmModal = deleteTarget ? (
+    <ConfirmDialog
+      title={deleteTarget.kind === 'project' ? '删除整个项目？' : '删除这张图片？'}
+      targetName={deleteTarget.kind === 'project' ? deleteTarget.project.name : deleteTarget.file.name}
+      targetSub={deleteTarget.kind === 'project' ? deleteTarget.project.root_path : `${deleteTarget.project.name} / ${deleteTarget.file.rel_path}`}
+      description={
+        deleteTarget.kind === 'project'
+          ? '将把该项目文件夹（包含全部成品、素材与工程源码）移入系统回收站，移除后画廊列表会立即更新。'
+          : '将把这张图片移入系统回收站（不影响项目内其他成品与工程源码）。'
+      }
+      confirmLabel={deleteTarget.kind === 'project' ? '确认删除项目' : '确认删除图片'}
+      busy={deleting}
+      onCancel={() => setDeleteTarget(null)}
+      onConfirm={() => { confirmDelete().catch(() => {}); }}
+    />
+  ) : null;
+
   if (!openedProject) {
     return (
-      <ProjectList
-        projects={projects}
-        totalCount={projects.length}
-        loading={loading}
-        error={error}
-        workspaceState={workspaceState}
-        warnings={warnings}
-        errors={errors}
-        ignored={ignored}
-        query={query}
-        onQueryChange={setQuery}
-        scope={scope}
-        onScopeChange={setScope}
-        activeRoot={activeRoot}
-        activeProjectId={activeProjectId}
-        onOpenProject={handleOpenProject}
-        onRetry={onRetryProjects}
-        onSetCover={onSetCover}
-      />
+      <>
+        <ProjectList
+          projects={projects}
+          totalCount={projects.length}
+          loading={loading}
+          error={error}
+          workspaceState={workspaceState}
+          warnings={warnings}
+          errors={errors}
+          ignored={ignored}
+          query={query}
+          onQueryChange={setQuery}
+          scope={scope}
+          onScopeChange={setScope}
+          activeRoot={activeRoot}
+          activeProjectId={activeProjectId}
+          onOpenProject={handleOpenProject}
+          onOpenEdit={(p) => { onOpenEdit(p).catch((err) => onNotify(errorMessage(err), 'danger')); }}
+          onOpenMaterial={(p) => { onOpenMaterial(p, p.cover?.url).catch((err) => onNotify(errorMessage(err), 'danger')); }}
+          onDeleteProject={(p) => setDeleteTarget({ kind: 'project', project: p })}
+          onRetry={onRetryProjects}
+          onSetCover={onSetCover}
+        />
+        {confirmModal}
+      </>
     );
   }
 
@@ -182,6 +279,12 @@ export const GalleryView: React.FC<Props> = ({
         annotations={annotations}
         onBack={handleBack}
         onOpenLightbox={(file) => {
+          setLightboxTool('off');
+          setLightboxRel(file.rel_path);
+          onActiveWorkChange(file.name);
+        }}
+        onOpenAnnotate={(file) => {
+          setLightboxTool('box');
           setLightboxRel(file.rel_path);
           onActiveWorkChange(file.name);
         }}
@@ -191,16 +294,21 @@ export const GalleryView: React.FC<Props> = ({
         onOpenReview={(p) => { onOpenReview(p).catch((err) => onNotify(errorMessage(err), 'danger')); }}
         onDesignateCover={() => setCoverTarget(openedProject)}
         onCopyFile={copyFile}
-        onTrayDrag={trayDrag}
+        onApproveFile={approveFile}
+        onDeleteFile={(file) => setDeleteTarget({ kind: 'file', project: openedProject, file })}
+        onDeleteProject={(proj) => setDeleteTarget({ kind: 'project', project: proj })}
       />
       {lightboxRel && (
         <Lightbox
           project={openedProject}
           files={allProjectFiles}
           initialRelPath={lightboxRel}
+          initialTool={lightboxTool}
           revision={info?.revision ?? null}
           onClose={() => {
             setLightboxRel(null);
+            setLightboxTool('off');
+            loadAnnotations(openedProject.project_id).catch(() => {});
             onActiveWorkChange(openedProject.name);
           }}
           onNotify={onNotify}
@@ -209,6 +317,7 @@ export const GalleryView: React.FC<Props> = ({
       {coverTarget && (
         <CoverPicker project={coverTarget} onClose={() => setCoverTarget(null)} onSetCover={onSetCover} />
       )}
+      {confirmModal}
     </>
   );
 };

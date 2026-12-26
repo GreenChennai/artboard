@@ -1,6 +1,6 @@
 [project]
 name = "artboard-mcp"
-version = "2.3.1"
+version = "2.3.2"
 description = "Artboard 本机 stdio：授权素材、构图、审阅与导出"
 requires-python = ">=3.10"
 dependencies = ["Pillow>=9.0"]

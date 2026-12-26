@@ -1,6 +1,6 @@
 {
   "_comment": "generated, do not edit — 由 scripts/gen_script_index.py 重建",
-  "generated_at": "2026-12-23",
+  "generated_at": "2026-12-26",
   "scripts": [
     {
       "name": "_artifact_registry.py",
@@ -53,7 +53,7 @@
       "name": "_download.py",
       "group": "内部/维护",
       "internal": true,
-      "purpose": "artboard 共享下载器:带超时、带重试、带进度、临时文件必清理。",
+      "purpose": "artboard 共享下载器:带超时、低速熔断、多镜像兜底、带重试、带进度、临时文件必清理。",
       "used_by": [
         "docs/scripts.md"
       ]
@@ -359,7 +359,8 @@
       "used_by": [
         "SKILL.md",
         "docs/scripts.md",
-        "references/3d-arachne-bridge.md"
+        "references/3d-arachne-bridge.md",
+        "references/depth-3d.md"
       ]
     },
     {
@@ -1473,10 +1474,20 @@
       ]
     },
     {
+      "name": "setup_arachne.py",
+      "group": "脚本",
+      "internal": false,
+      "purpose": "Artboard 环境部署：一键下载部署 Arachne 3D CLI（独立进程外工具，GPL-3.0-only）。",
+      "used_by": [
+        "docs/scripts.md",
+        "references/3d-arachne-bridge.md"
+      ]
+    },
+    {
       "name": "setup_ffmpeg.py",
       "group": "脚本",
       "internal": false,
-      "purpose": "artboard 环境部署:一键下载部署 FFmpeg(Windows)。",
+      "purpose": "artboard 环境部署:一键下载部署 FFmpeg + FFprobe(Windows)。",
       "used_by": [
         "docs/scripts.md",
         "docs/setup.md"

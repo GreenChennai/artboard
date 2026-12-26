@@ -21,7 +21,6 @@ func TestControlHealthEndpointExposesHandshakeLifecycle(t *testing.T) {
 		expected:            defaultExpectedIdentity(`C:\work\隔离 工作区`, "build-test-xyz"),
 		receipts:            newReceiptStore(),
 		startedAt:           stamp,
-		uiScale:             1,
 		shutdownCh:          make(chan struct{}),
 	}
 	mgr := &StudioManager{

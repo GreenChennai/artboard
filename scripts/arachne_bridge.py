@@ -54,6 +54,19 @@ SCHEMA = {
             "output": {"ok": "bool", "available": "bool", "path": "str", "source": "str",
                        "version": "str", "fallback": "bool", "fallbackTools": "list[str]"},
         },
+        "route": {
+            "usage": "route --task <desc> [--needs-path-trace] [--needs-uv-paint] [--needs-modeling] [--needs-multi-slot] [--needs-cad-export] [--brief]",
+            "output": {"ok": "bool", "engine": "three_studio|arachne", "reason": "str",
+                       "arachneAvailable": "bool", "installCmd": "str", "fallbackEngine": "str"},
+        },
+        "inspect": {
+            "usage": "inspect --project <id_or_arcd> [--layer <name>] [--timeout 60] [--dry-run] [--brief]",
+            "output": {"ok": "bool", "revision": "int|null", "slots": "list", "layers": "list", "receipt": "dict|null"},
+        },
+        "preview": {
+            "usage": "preview --project <id_or_arcd> [--all-slots] [--channel all|color|roughness|metallic|normal] [--size 512] --output <dir> [--timeout 120] [--dry-run] [--brief]",
+            "output": {"ok": "bool", "output": "str", "pngs": "list", "receipt": "dict|null"},
+        },
         "run": {
             "usage": "run --spec <json_or_file> [--out-dir assets/3d] [--timeout 180] [--dry-run] [--brief]",
             "args": {"--spec": "JSON 字符串或 JSON 文件路径（必填）", "--out-dir": "输出目录，默认 assets/3d",
@@ -404,6 +417,161 @@ def cmd_compare(args, brief_flag: bool) -> int:
     return 0
 
 
+ARACHNE_ESCALATION_KEYWORDS = (
+    "路径追踪", "path trace", "path-trace", "pathtrace", "oidn", "降噪",
+    "udim", "uv 展开", "uv展开", "uv unwrap", "uv 打包",
+    "pbr 涂装", "表面涂装", "分层涂装", "曲面贴花", "decal",
+    "多材质槽", "multi-slot", "多纹理集", "arcd", ".arcd",
+    "网格建模", "mesh modeling", "step", "iges", "工业建模", "cad",
+    "多材质对比", "compare-materials",
+)
+
+
+def cmd_route(args) -> int:
+    d = _discover()
+    task = str(args.task or "").strip()
+    low = task.lower()
+    reasons: list[str] = []
+    if args.needs_path_trace:
+        reasons.append("需要原生路径追踪 / OIDN 降噪")
+    if args.needs_uv_paint:
+        reasons.append("需要 UV / UDIM 分层 PBR 表面涂装或曲面贴花")
+    if args.needs_modeling:
+        reasons.append("需要原生 3D 网格建模")
+    if args.needs_multi_slot:
+        reasons.append("需要多材质槽 / .arcd 可编辑工程协作")
+    if args.needs_cad_export:
+        reasons.append("需要 STEP / IGES 工程格式导出")
+    if not reasons and task:
+        matched = [kw for kw in ARACHNE_ESCALATION_KEYWORDS if kw in low]
+        if matched:
+            reasons.append(f"命中高阶 3D 需求特征（{', '.join(matched[:3])}）")
+
+    needs_arachne = bool(reasons)
+    if not needs_arachne:
+        contract.emit_json({
+            "ok": True,
+            "cmd": "route",
+            "engine": "three_studio",
+            "reason": "常规 3D 渲染/材质预览/视频同轨默认优先使用 Artboard 内置离线 Three.js（three_studio.py）",
+            "arachneAvailable": d["available"],
+            "fallbackEngine": "three_studio",
+            "installCmd": "python scripts/setup_arachne.py",
+        })
+        return 0
+
+    if d["available"]:
+        contract.emit_json({
+            "ok": True,
+            "cmd": "route",
+            "engine": "arachne",
+            "reason": "；".join(reasons) + "（超出内置 Three.js 实时光栅能力，优先升级 Arachne 3D CLI）",
+            "arachneAvailable": True,
+            "path": d["path"],
+            "fallbackEngine": "three_studio",
+            "installCmd": "python scripts/setup_arachne.py",
+        })
+        return 0
+
+    contract.emit_json({
+        "ok": True,
+        "cmd": "route",
+        "engine": "three_studio",
+        "preferredEngine": "arachne",
+        "reason": "；".join(reasons) + "（建议升级 Arachne 3D CLI，但本机尚未安装；已自动降级回 three_studio.py）",
+        "arachneAvailable": False,
+        "fallback": True,
+        "fallbackEngine": "three_studio",
+        "installCmd": "python scripts/setup_arachne.py",
+        "hint": "可在 Artboard Studio「设置 → 环境与路径」点击「Arachne 3D CLI 一键下载」，或运行 python scripts/setup_arachne.py",
+    })
+    return 0
+
+
+def cmd_inspect(args, brief_flag: bool) -> int:
+    d = _discover()
+    if not d["available"]:
+        return _not_installed("inspect")
+    command = [d["path"], "material", "inspect", "--project", args.project, "--json"]
+    if args.layer:
+        command.extend(["--layer", args.layer])
+    if brief_flag:
+        command.append("--brief")
+    if args.dry_run:
+        contract.emit_json({"ok": True, "cmd": "inspect", "dryRun": True, "installed": True,
+                            "available": True, "command": command})
+        return 0
+    rc, stdout, stderr, exc = _run_cli(command, args.timeout)
+    receipt = _parse_receipt(stdout)
+    if exc == "TIMEOUT":
+        contract.emit_json({"ok": False, "cmd": "inspect", "error": "ARACHNE_TIMEOUT",
+                            "timeout": args.timeout, "stderr": _tail(stderr)})
+        return 124
+    if exc == "ARACHNE_NOT_INSTALLED":
+        return _not_installed("inspect")
+    if rc != 0:
+        return _command_error("inspect", rc, receipt, stdout, stderr)
+    if _receipt_error(receipt):
+        return _command_error("inspect", 1, receipt, stdout, stderr)
+    contract.emit_json({
+        "ok": True,
+        "cmd": "inspect",
+        "returncode": 0,
+        "available": True,
+        "revision": _pick(receipt, "revision", "rev", default=None),
+        "slots": _pick(receipt, "slots", "material_slots", default=[]),
+        "layers": _pick(receipt, "layers", default=[]),
+        "receipt": receipt or None,
+    })
+    return 0
+
+
+def cmd_preview(args, brief_flag: bool) -> int:
+    d = _discover()
+    if not d["available"]:
+        return _not_installed("preview")
+    command = [d["path"], "material", "preview", "--project", args.project]
+    if args.all_slots:
+        command.append("--all-slots")
+    if args.channel:
+        command.extend(["--channel", args.channel])
+    if args.size:
+        command.extend(["--size", str(args.size)])
+    if args.output:
+        command.extend(["--output", args.output])
+    if brief_flag:
+        command.append("--brief")
+    if args.dry_run:
+        contract.emit_json({"ok": True, "cmd": "preview", "dryRun": True, "installed": True,
+                            "available": True, "command": command, "output": args.output})
+        return 0
+    rc, stdout, stderr, exc = _run_cli(command, args.timeout)
+    receipt = _parse_receipt(stdout)
+    if exc == "TIMEOUT":
+        contract.emit_json({"ok": False, "cmd": "preview", "error": "ARACHNE_TIMEOUT",
+                            "timeout": args.timeout, "stderr": _tail(stderr)})
+        return 124
+    if exc == "ARACHNE_NOT_INSTALLED":
+        return _not_installed("preview")
+    if rc != 0:
+        return _command_error("preview", rc, receipt, stdout, stderr)
+    if _receipt_error(receipt):
+        return _command_error("preview", 1, receipt, stdout, stderr)
+    pngs = _pick(receipt, "pngs", "png", "images", "files", default=[])
+    if not isinstance(pngs, list):
+        pngs = [pngs] if pngs else []
+    contract.emit_json({
+        "ok": True,
+        "cmd": "preview",
+        "returncode": 0,
+        "available": True,
+        "output": args.output,
+        "pngs": pngs,
+        "receipt": receipt or None,
+    })
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="arachne_bridge.py",
@@ -411,6 +579,29 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="cmd", required=True)
     sp = sub.add_parser("probe", help="探测本机 arachne 可执行文件/来源/版本")
     sp.add_argument("--brief", action="store_true", help="紧凑 JSON 输出")
+    sroute = sub.add_parser("route", help="判定 3D 路由：默认 three_studio，特殊需求升级 arachne")
+    sroute.add_argument("--task", default="", help="3D 需求描述")
+    sroute.add_argument("--needs-path-trace", action="store_true", help="需要路径追踪 / OIDN 降噪")
+    sroute.add_argument("--needs-uv-paint", action="store_true", help="需要 UV/UDIM 分层 PBR 涂装或贴花")
+    sroute.add_argument("--needs-modeling", action="store_true", help="需要原生网格建模")
+    sroute.add_argument("--needs-multi-slot", action="store_true", help="需要多材质槽 / .arcd 人机协同工程")
+    sroute.add_argument("--needs-cad-export", action="store_true", help="需要 STEP/IGES 导出")
+    sroute.add_argument("--brief", action="store_true", help="紧凑 JSON 输出")
+    si = sub.add_parser("inspect", help="arachne material inspect 封装（读取图层可编辑性与最新 revision）")
+    si.add_argument("--project", required=True, help=".arcd 工程路径或工程 ID")
+    si.add_argument("--layer", default="", help="可选图层名称")
+    si.add_argument("--timeout", type=int, default=60, help="超时秒数（默认 60）")
+    si.add_argument("--dry-run", action="store_true", help="只打印计划命令")
+    si.add_argument("--brief", action="store_true", help="紧凑输出")
+    spv = sub.add_parser("preview", help="arachne material preview 封装（导出多槽/多通道预览图）")
+    spv.add_argument("--project", required=True, help=".arcd 工程路径或工程 ID")
+    spv.add_argument("--all-slots", action="store_true", help="导出全部材质槽")
+    spv.add_argument("--channel", default="all", help="通道：all/color/roughness/metallic/normal")
+    spv.add_argument("--size", type=int, default=512, help="预览图尺寸（默认 512）")
+    spv.add_argument("--output", required=True, help="输出目录或前缀")
+    spv.add_argument("--timeout", type=int, default=120, help="超时秒数（默认 120）")
+    spv.add_argument("--dry-run", action="store_true", help="只打印计划命令")
+    spv.add_argument("--brief", action="store_true", help="紧凑输出")
     sr = sub.add_parser("run", help="arachne studio run 封装")
     sr.add_argument("--spec", required=True, help="JSON 字符串或 JSON 文件路径")
     sr.add_argument("--out-dir", default="assets/3d", help="输出目录（默认 assets/3d）")
@@ -453,6 +644,12 @@ def main(argv=None) -> int:
     args = parser.parse_args(rest)
     if args.cmd == "probe":
         return cmd_probe()
+    if args.cmd == "route":
+        return cmd_route(args)
+    if args.cmd == "inspect":
+        return cmd_inspect(args, brief_flag)
+    if args.cmd == "preview":
+        return cmd_preview(args, brief_flag)
     if args.cmd == "run":
         return cmd_run(args, brief_flag)
     if args.cmd == "material":

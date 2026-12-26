@@ -268,11 +268,22 @@ def _ensure_studio_desktop_shortcut(skill_dir: str) -> tuple[bool, str, str]:
     import subprocess
     home = os.path.expanduser("~")
     desktop = os.path.join(home, "Desktop")
-    if sys.platform == "win32" and not os.path.isdir(desktop):
-        # Fallback to OneDrive Desktop on Windows if standard Desktop is redirected
-        od = os.path.join(home, "OneDrive", "Desktop")
-        if os.path.isdir(od):
-            desktop = od
+    if sys.platform == "win32":
+        # Prefer Windows Shell Desktop path (handles OneDrive & custom folder redirection)
+        try:
+            r_desk = subprocess.run(
+                ["powershell", "-NoProfile", "-Command", "[Environment]::GetFolderPath('Desktop')"],
+                capture_output=True, text=True, timeout=8,
+            )
+            shell_desk = (r_desk.stdout or "").strip()
+            if shell_desk and os.path.isdir(shell_desk):
+                desktop = shell_desk
+        except Exception:  # noqa: BLE001
+            pass
+        if not os.path.isdir(desktop):
+            od = os.path.join(home, "OneDrive", "Desktop")
+            if os.path.isdir(od):
+                desktop = od
     if not os.path.isdir(desktop):
         return False, "未找到桌面目录", "可手动启动 tools/studio-tray/artboard-studio-tray.exe 或 tools/studio/studio_server.py --open"
 
@@ -290,12 +301,18 @@ def _ensure_studio_desktop_shortcut(skill_dir: str) -> tuple[bool, str, str]:
                 pyw_exe = os.path.join(os.path.dirname(py_exe), "pythonw.exe")
                 target = pyw_exe if os.path.isfile(pyw_exe) else py_exe
                 arguments = f'"{studio_py}" --open'
+            icon_ico = os.path.join(skill_dir, "assets", "brand", "artboard-logo.ico")
+            icon_line = (
+                f"$sc.IconLocation = '{icon_ico.replace(chr(39), chr(39)*2)},0'; "
+                if os.path.isfile(icon_ico) else ""
+            )
             ps = (
                 "$ws = New-Object -ComObject WScript.Shell; "
                 f"$sc = $ws.CreateShortcut('{lnk_path.replace(chr(39), chr(39)*2)}'); "
                 f"$sc.TargetPath = '{target.replace(chr(39), chr(39)*2)}'; "
                 f"$sc.Arguments = '{arguments.replace(chr(39), chr(39)*2)}'; "
                 f"$sc.WorkingDirectory = '{skill_dir.replace(chr(39), chr(39)*2)}'; "
+                f"{icon_line}"
                 "$sc.Description = 'Artboard Studio 工作台'; "
                 "$sc.Save()"
             )

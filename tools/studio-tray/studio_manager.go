@@ -566,14 +566,22 @@ func (l *execStudioLauncher) Start(ctx context.Context, port int, workspaceRoot,
 		return nil, fmt.Errorf("studio_server.py not found: %w", err)
 	}
 	python := l.Python
+	var pyPrefix []string
 	if python == "" {
 		if env := os.Getenv("ARTBOARD_TRAY_PYTHON"); env != "" {
 			python = env
+		} else if p, err := exec.LookPath("python"); err == nil {
+			python = p
+		} else if p, err := exec.LookPath("py"); err == nil {
+			python = p
+			pyPrefix = []string{"-3"}
+		} else if p, err := exec.LookPath("python3"); err == nil {
+			python = p
 		} else {
 			python = "python"
 		}
 	}
-	args := []string{script, "--port", strconv.Itoa(port), "--no-open", "--workspace", workspaceRoot}
+	args := append(pyPrefix, script, "--port", strconv.Itoa(port), "--no-open", "--workspace", workspaceRoot)
 	args = append(args, l.ExtraArgs...)
 	cmd := exec.Command(python, args...)
 	cmd.Dir = repoRoot

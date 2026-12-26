@@ -1,3 +1,13 @@
+## [2.3.2] - 2026-12-26
+
+- **全新品牌视觉与桌面/网页图标体系**：正式定稿「方案 A4（无画板角标）」矢量品牌标识（白底圆角卡片 + 靛蓝渐变折叠 A 翼 + 底部青色锐角），同步替换 `assets/brand/` 全套 SVG/PNG/多尺寸 ICO、Windows 桌面托盘可执行文件图标（`rsrc_windows_amd64.syso`）与快捷方式图标、网页端顶栏 Logo 与 Favicon，并在中英文 README 展示。
+- **Artboard Studio 桌面端与网页版全面重构**：
+  - **Wails v3 原生桌面托盘（`tools/studio-tray/`）**：精简为单卡片合一视图（服务启停/重启 + 工作区快捷打开 + 实时运行监控与日志），自适应高度无滚动条，保留后台剪贴板文件无缝对接。
+  - **画廊与项目/单图管理**：重构打开/选中与成品核验登记交互流，修复 `UNKNOWN_ENDPOINT` 问题，恢复并优化区域框选审片批注 UI；新增「单个项目」与「项目内单张图片」删除按钮（支持画廊卡片、详情顶栏、成品交付 34×34 方形工具组与资产抽屉），配备统一样式二次确认弹窗并默认移入 Windows 回收站。
+  - **轻编辑台与默认比例**：支持多工程 HTML 与多画板兼容切换、全视口缩放与空格+鼠标拖拽平移，按 125% 舒适视觉比例重构全局 UI 尺寸。
+  - **公众号专栏升级**：精准识别真实公众号长图文，支持全屏预览与鼠标滚轮缩放/拖拽，内置超长图断点拼接导出。
+  - **3D 材质台与 Arachne 3D CLI 双轨协同**：统一 3D 材质台主题并优化渲染性能，新增自定义本地 HDR 天空盒导入/切换与 GIF/MP4 录制导出；完善「默认 Three.js、复杂场景自动回退 Arachne 3D CLI」策略，并在设置页提供多工作区目录配置与 Kiln / FFmpeg / Arachne 3D CLI 一键下载安装（`scripts/setup_arachne.py` + `scripts/_download.py`）。
+
 ## [2.3.1] - 2026-12-23
 
 - **首次完整安装链路与桌面工作台快捷方式**：`scripts/fetch_font.py` 新增 `--all` 参数，支持一键补齐全部 47 款开源中英文字体（永久移除 `Syne` 与 `Playfair Display` 两款表现欠佳的英文字体）；`scripts/preflight.py` 环境预检自动在用户桌面创建 **Artboard Studio** 快捷方式（Windows `.lnk` / macOS `.command` / Linux `.desktop`，可用 `--no-shortcut` 或 `ARTBOARD_SKIP_SHORTCUT=1` 跳过）；`docs/setup.md`、`SKILL.md` 与 `README.md` 同步提供可复制的 AI Agent 首次完整初始化指令（运行库 + Kiln v0.17.0 + 全量字体 + 桌面快捷方式）。

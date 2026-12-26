@@ -1,6 +1,6 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import {
-  AlertTriangle, CheckCircle2, ClipboardPaste, Copy, Cpu, Eye, EyeOff, FileUp, FolderOpen, Globe,
+  AlertTriangle, CheckCircle2, ClipboardPaste, Copy, Cpu, Download, Eye, FileUp, FolderOpen, FolderPlus,
   HardDrive, KeyRound, Plus, RefreshCw, Save, SearchCheck, Shield, Sparkles, Trash2, Type,
   UploadCloud, Wifi, XCircle,
 } from 'lucide-react';
@@ -288,9 +288,16 @@ function PathRow({
   );
 }
 
+interface ToolInstallJobState {
+  status: string;
+  message: string;
+}
+
 interface PathsSectionProps {
   schema: SettingField[];
   values: Record<string, string | number | boolean>;
+  extraWorkspaces: string[];
+  toolJobs: Record<string, ToolInstallJobState>;
   runtime: Record<string, SettingRuntime>;
   validations: Record<string, PathValidation | null>;
   validationBusy: Record<string, boolean>;
@@ -302,18 +309,29 @@ interface PathsSectionProps {
   onBlur: (key: PathKey) => void;
   onValidate: (key: PathKey) => void;
   onBrowse: (key: PathKey) => void;
+  onAddWorkspace: () => void;
+  onRemoveWorkspace: (dir: string) => void;
+  onInstallTool: (tool: 'kiln' | 'ffmpeg' | 'arachne', force: boolean) => void;
 }
 
 function PathsSection({
-  schema, values, runtime, validations, validationBusy, pendingKeys, detecting, detection,
-  onDetectApply, onChange, onBlur, onValidate, onBrowse,
+  schema, values, extraWorkspaces, toolJobs, runtime, validations, validationBusy, pendingKeys, detecting, detection,
+  onDetectApply, onChange, onBlur, onValidate, onBrowse, onAddWorkspace, onRemoveWorkspace, onInstallTool,
 }: PathsSectionProps) {
   const fields = PATH_FIELDS.map((key) => schema.find((f) => f.key === key)).filter(Boolean) as SettingField[];
   const kilnRt = runtime.kiln_cli_exe;
   const ffRt = runtime.ffmpeg;
+  const arachneRt = runtime.arachne_cli;
   const wsRt = runtime.studio_dir;
+  const kilnJob = toolJobs.kiln;
+  const ffJob = toolJobs.ffmpeg;
+  const arachneJob = toolJobs.arachne;
+  const kilnBusy = kilnJob?.status === 'running';
+  const ffBusy = ffJob?.status === 'running';
+  const arachneBusy = arachneJob?.status === 'running';
   return (
-    <section className="card settings-card paths-card" data-testid="settings-paths-section">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }} data-testid="settings-paths-section">
+    <section className="card settings-card paths-card">
       <div className="settings-card-head">
         <HardDrive size={16} />
         <h2>核心路径重定向</h2>
@@ -326,23 +344,64 @@ function PathsSection({
       </p>
       <div className="paths-quick-strip" aria-label="当前运行时摘要">
         <div className="quick-stat">
-          <span className="quick-stat-label">Kiln 引擎</span>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <span className="quick-stat-label">Kiln 引擎</span>
+            <button
+              type="button"
+              className="btn btn-secondary btn-xs"
+              disabled={kilnBusy}
+              onClick={() => onInstallTool('kiln', Boolean(kilnRt?.available))}
+              data-testid="install-kiln-btn"
+            >
+              <Download size={13} /> {kilnBusy ? '安装中…' : (kilnRt?.available ? '一键更新' : '一键下载')}
+            </button>
+          </div>
           <strong>{kilnRt?.version ? `SemVer ${kilnRt.version}` : (kilnRt?.available ? '已发现，版本未知' : '未就绪')}</strong>
           <span className={`badge ${kilnRt?.meets_baseline ? 'tone-ok' : kilnRt?.available ? 'tone-warn' : ''}`}>
-            {kilnRt?.meets_baseline ? '≥ 0.16.0 基线' : kilnRt?.available ? '低于基线 / 未知' : '待配置'}
+            {kilnBusy ? (kilnJob?.message || '正在下载…') : kilnRt?.meets_baseline ? '≥ 0.16.0 基线' : kilnRt?.available ? '低于基线 / 未知' : '待配置'}
           </span>
         </div>
         <div className="quick-stat">
-          <span className="quick-stat-label">FFmpeg 工具链</span>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <span className="quick-stat-label">FFmpeg 工具链</span>
+            <button
+              type="button"
+              className="btn btn-secondary btn-xs"
+              disabled={ffBusy}
+              onClick={() => onInstallTool('ffmpeg', Boolean(ffRt?.available))}
+              data-testid="install-ffmpeg-btn"
+            >
+              <Download size={13} /> {ffBusy ? '安装中…' : (ffRt?.available ? '重新下载' : '一键下载')}
+            </button>
+          </div>
           <strong>{ffRt?.version || '未就绪'}</strong>
           <span className={`badge ${ffRt?.ffprobe_ok ? 'tone-ok' : ffRt?.available ? 'tone-warn' : ''}`}>
-            {ffRt?.ffprobe_ok ? 'FFprobe 就绪' : ffRt?.available ? 'FFprobe 缺失' : '待配置'}
+            {ffBusy ? (ffJob?.message || '正在下载…') : ffRt?.ffprobe_ok ? 'FFprobe 就绪' : ffRt?.available ? 'FFprobe 缺失' : '待配置'}
           </span>
         </div>
         <div className="quick-stat">
-          <span className="quick-stat-label">工作目录</span>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <span className="quick-stat-label">Arachne 3D CLI</span>
+            <button
+              type="button"
+              className="btn btn-secondary btn-xs"
+              disabled={arachneBusy}
+              onClick={() => onInstallTool('arachne', Boolean(arachneRt?.available))}
+              data-testid="install-arachne-btn"
+              title="从 GitHub Releases 自动下载并部署 Arachne 3D CLI（支持加速镜像兜底）"
+            >
+              <Download size={13} /> {arachneBusy ? '安装中…' : (arachneRt?.available ? '一键更新' : '一键下载')}
+            </button>
+          </div>
+          <strong>{arachneRt?.version || (arachneRt?.available ? '已安装' : '未安装（可选）')}</strong>
+          <span className={`badge ${arachneRt?.available ? 'tone-ok' : ''}`}>
+            {arachneBusy ? (arachneJob?.message || '正在下载…') : arachneRt?.available ? '高阶 3D 就绪' : '默认走 Three.js'}
+          </span>
+        </div>
+        <div className="quick-stat">
+          <span className="quick-stat-label">主工作目录</span>
           <strong className="quick-stat-path" title={wsRt?.path || ''}>{wsRt?.available ? (wsRt.path || '已解析') : '默认工作区'}</strong>
-          <span className={`badge ${wsRt?.available ? 'tone-ok' : ''}`}>{SOURCE_LABEL[wsRt?.source || 'missing'] || '未检测到'}</span>
+          <span className={`badge ${wsRt?.available ? 'tone-ok' : ''}`}>{SOURCE_LABEL[wsRt?.source || 'missing'] || '未检测到'} · 附加 {extraWorkspaces.length} 个</span>
         </div>
       </div>
       <div className="path-list">
@@ -371,6 +430,38 @@ function PathsSection({
         })}
       </div>
     </section>
+
+    <section className="card settings-card" data-testid="settings-extra-workspaces">
+      <div className="settings-card-head">
+        <FolderPlus size={16} />
+        <h2>多工作区文件夹（附加扫描目录）</h2>
+        <span className="toolbar-spacer" />
+        <button type="button" className="btn btn-primary btn-xs" onClick={onAddWorkspace} data-testid="add-workspace-btn">
+          <Plus size={14} /> 添加工作区文件夹
+        </button>
+      </div>
+      <p className="settings-lead">
+        除主工作目录外，可将其他项目盘或客户素材目录加入此处；画廊与公众号文稿列表会自动联合扫描全部工作区。
+      </p>
+      {extraWorkspaces.length === 0 ? (
+        <div className="empty-inline">暂未添加附加工作区，当前仅扫描主工作目录。点击右上角「添加工作区文件夹」即可扩展。</div>
+      ) : (
+        <div className="path-list">
+          {extraWorkspaces.map((dir) => (
+            <div key={dir} className="path-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                <FolderOpen size={15} />
+                <code style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={dir}>{dir}</code>
+              </div>
+              <button type="button" className="btn btn-secondary btn-xs btn-danger" onClick={() => onRemoveWorkspace(dir)}>
+                <Trash2 size={13} /> 移除
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+    </div>
   );
 }
 
@@ -960,6 +1051,8 @@ const normPathKey = (value: string): string => String(value || '').trim().replac
 export const SettingsView = forwardRef<SettingsHandle, Props>(({ info, onRefreshInfo, onNotify }, ref) => {
   const [schema, setSchema] = useState<SettingField[]>([]);
   const [values, setValues] = useState<Record<string, string | number | boolean>>({});
+  const [extraWorkspaces, setExtraWorkspaces] = useState<string[]>([]);
+  const [toolJobs, setToolJobs] = useState<Record<string, ToolInstallJobState>>({});
   const [runtime, setRuntime] = useState<Record<string, SettingRuntime>>({});
   const [validations, setValidations] = useState<Record<string, PathValidation | null>>({});
   const [validationBusy, setValidationBusy] = useState<Record<string, boolean>>({});
@@ -990,7 +1083,14 @@ export const SettingsView = forwardRef<SettingsHandle, Props>(({ info, onRefresh
 
   const applySettingsPayload = (payload: SettingsPayload, resetClear = true) => {
     setSchema([...(payload.schema || []), ...(payload.vector_ai?.fields || [])]);
-    setValues(payload.values || {});
+    const rawValues = payload.values || {};
+    const scalarValues: Record<string, string | number | boolean> = {};
+    for (const [k, v] of Object.entries(rawValues)) {
+      if (!Array.isArray(v)) scalarValues[k] = v;
+    }
+    setValues(scalarValues);
+    const rawExtra = rawValues.extra_workspaces;
+    setExtraWorkspaces(Array.isArray(rawExtra) ? rawExtra.map(String).filter(Boolean) : []);
     setRuntime(payload.runtime || {});
     setConfigPath(payload.config_path || '');
     setProbe(payload.omnisvg || payload.vector_ai?.omnisvg || null);
@@ -1021,8 +1121,9 @@ export const SettingsView = forwardRef<SettingsHandle, Props>(({ info, onRefresh
     if (saving) return;
     setSaving(true);
     try {
-      const payloadValues: Record<string, string | number | boolean> = {};
+      const payloadValues: Record<string, string | number | boolean | string[]> = {};
       for (const f of schema) {
+        if (f.key === 'extra_workspaces') continue;
         if (f.kind === 'secret') {
           const typed = String(values[f.key] ?? '');
           if (typed) payloadValues[f.key] = typed;
@@ -1030,6 +1131,7 @@ export const SettingsView = forwardRef<SettingsHandle, Props>(({ info, onRefresh
           payloadValues[f.key] = values[f.key] ?? '';
         }
       }
+      payloadValues.extra_workspaces = extraWorkspaces;
       const res = await api.saveSettings(payloadValues, Array.from(clearKeys));
       if (res.ok) {
         applySettingsPayload(res);
@@ -1127,6 +1229,79 @@ export const SettingsView = forwardRef<SettingsHandle, Props>(({ info, onRefresh
     if (!rec) return;
     handleChange(key, rec);
     validatePath(key, rec).catch(() => {});
+  };
+
+  const saveExtraWorkspaces = async (nextList: string[], msg: string) => {
+    try {
+      const res = await api.saveSettings({ extra_workspaces: nextList }, []);
+      if (res.ok) {
+        applySettingsPayload(res, false);
+        onNotify(msg, 'success');
+        await onRefreshInfo().catch(() => {});
+      } else {
+        onNotify(`保存工作区失败：${res.error || '未知错误'}`, 'danger');
+      }
+    } catch (err) {
+      onNotify(errorText(err, '保存工作区失败'), 'danger');
+    }
+  };
+
+  const addExtraWorkspace = async () => {
+    try {
+      const res = await api.browseSettingPath('dir', '选择附加工作区文件夹');
+      if (!res.ok || res.cancelled || !res.path) return;
+      const target = res.path.trim();
+      if (!target) return;
+      if (extraWorkspaces.some((d) => normPathKey(d) === normPathKey(target))) {
+        onNotify('该文件夹已在附加工作区列表中', 'info');
+        return;
+      }
+      await saveExtraWorkspaces([...extraWorkspaces, target], `已添加附加工作区：${target}`);
+    } catch (err) {
+      onNotify(errorText(err, '无法打开文件夹选择器'), 'warn');
+    }
+  };
+
+  const removeExtraWorkspace = async (dir: string) => {
+    const nextList = extraWorkspaces.filter((d) => d !== dir);
+    await saveExtraWorkspaces(nextList, `已移除附加工作区：${dir}`);
+  };
+
+  const triggerInstallTool = async (tool: 'kiln' | 'ffmpeg' | 'arachne', force: boolean) => {
+    const label = tool === 'kiln' ? 'Kiln 引擎' : tool === 'ffmpeg' ? 'FFmpeg 工具链' : 'Arachne 3D CLI';
+    setToolJobs((prev) => ({ ...prev, [tool]: { status: 'running', message: `正在启动 ${label} 安装…` } }));
+    try {
+      const res = await api.installTool(tool, force);
+      if (!res.ok) {
+        setToolJobs((prev) => ({ ...prev, [tool]: { status: 'error', message: res.detail || res.error || '启动失败' } }));
+        onNotify(`${label}启动失败：${res.detail || res.error || '未知错误'}`, 'danger');
+        return;
+      }
+      onNotify(`已开始后台下载/更新 ${label}，完成后将自动刷新`, 'info');
+      const poll = async () => {
+        try {
+          const st = await api.getToolInstallStatus(tool);
+          const job = st.job;
+          if (!job) return;
+          setToolJobs((prev) => ({ ...prev, [tool]: { status: job.status, message: job.message } }));
+          if (job.status === 'running') {
+            window.setTimeout(() => { poll().catch(() => {}); }, 2000);
+          } else if (job.status === 'ok' || job.status === 'done') {
+            onNotify(`${label}已就绪！`, 'success');
+            await loadAll().catch(() => {});
+            await onRefreshInfo().catch(() => {});
+          } else if (job.status === 'error') {
+            onNotify(`${label}安装失败：${job.message}`, 'danger');
+          }
+        } catch {
+          // 忽略单次轮询网络波动
+        }
+      };
+      window.setTimeout(() => { poll().catch(() => {}); }, 1500);
+    } catch (err) {
+      setToolJobs((prev) => ({ ...prev, [tool]: { status: 'error', message: errorText(err, '安装失败') } }));
+      onNotify(errorText(err, `${label}下载失败`), 'danger');
+    }
   };
 
   const runDetect = async () => {
@@ -1314,6 +1489,8 @@ export const SettingsView = forwardRef<SettingsHandle, Props>(({ info, onRefresh
           <PathsSection
             schema={schema}
             values={values}
+            extraWorkspaces={extraWorkspaces}
+            toolJobs={toolJobs}
             runtime={runtime}
             validations={validations}
             validationBusy={validationBusy}
@@ -1325,6 +1502,9 @@ export const SettingsView = forwardRef<SettingsHandle, Props>(({ info, onRefresh
             onBlur={handlePathBlur}
             onValidate={(key) => { validatePath(key).catch(() => {}); }}
             onBrowse={(key) => { browsePath(key).catch(() => {}); }}
+            onAddWorkspace={() => { addExtraWorkspace().catch(() => {}); }}
+            onRemoveWorkspace={(dir) => { removeExtraWorkspace(dir).catch(() => {}); }}
+            onInstallTool={(tool, force) => { triggerInstallTool(tool, force).catch(() => {}); }}
           />
         )}
       </div>

@@ -67,6 +67,7 @@ export interface ProjectSummary {
   engineering_count: number;
   video_count: number;
   has_index_html: boolean;
+  html_files?: Array<{ rel_path: string; name: string; url: string; size_bytes: number }>;
   has_layers_json: boolean;
   has_gzh_html: boolean;
   mtime: number;
@@ -140,6 +141,7 @@ export interface StudioInfo {
   project_id?: string;
   has_index_html: boolean;
   index_url: string | null;
+  html_files?: Array<{ rel_path: string; name: string; url: string; size_bytes: number }>;
   canvas: { width: number; height: number };
   revision: number | null;
   revision_error?: string;
@@ -264,10 +266,10 @@ export interface SettingField {
   key: string;
   label: string;
   group: string;
-  kind: 'text' | 'secret' | 'bool' | 'number' | 'select';
+  kind: 'text' | 'secret' | 'bool' | 'number' | 'select' | 'dir_list';
   field_type?: string;
   hint: string;
-  value: string | number | boolean;
+  value: string | number | boolean | string[];
   has_value?: boolean;
   configured?: boolean;
   source?: string;
@@ -315,7 +317,7 @@ export interface SettingsPayload {
   ok: boolean;
   error?: string;
   config_path: string;
-  values: Record<string, string | number | boolean>;
+  values: Record<string, string | number | boolean | string[]>;
   schema: SettingField[];
   runtime?: Record<string, SettingRuntime>;
   baseline?: string;

@@ -1,14 +1,14 @@
-# Artboard Studio Native Windows Tray (`artboard-studio-tray.exe`)
+# Artboard Studio Desktop Companion (`artboard-studio-tray.exe`)
 
-纯 Go + Win32 原生 API 编写的轻量级 Windows 托盘与迷你速览助手（零 Python 桌面依赖，单文件 ~3 MB）。
+基于 **Go + Wails v3 + WebView2**（沿用 `AXD-Tool-Hub` 同款 Magpie 风格嵌入式前端）编写的 Artboard Studio Windows 托盘与悬浮交付窗口（单文件约 13 MB，保留全部 `:8891` 本地控制协议与 Windows 原生 `CF_HDROP` 剪贴板 / OLE `DoDragDrop` 拖拽能力）。
 
 ## 核心能力
-- **系统托盘常驻**：双击图标一键打开 Artboard Studio 主工作台，右键可唤起迷你速览窗、一键复制最新成品、检测全链路连通状态（Studio / MCP / 浏览器扩展 `asset-bridge`）、重启后端服务。
-- **迷你速览与快捷导出窗**：置顶小窗接收 Studio 的「拖出/快捷导出」请求，直接调用 Win32 `CF_HDROP` 写入系统剪贴板，切到微信 / 企业微信 / QQ / 文件夹 `Ctrl+V` 即发原图。
-- **自动闭环管理**：启动时自动探测并托管 `tools/studio/studio_server.py`（隐藏控制台窗口），退出托盘时自动清理。
+- **即点即显**：双击桌面快捷方式或托盘图标立即显示 Magpie 风格悬浮窗（支持浅色/深色/跟随系统主题），关闭窗口时最小化到系统托盘常驻。
+- **速览与交付**：展示当前选中成品缩略图与交付路径，支持「一键复制成品（`CF_HDROP`）」切到微信 / 企微 / QQ / 文件夹 `Ctrl+V` 直接发原图，或直接按住缩略图拖拽触发 Windows 原生 OLE 文件拖出。
+- **服务诊断与自动托管**：启动时自动探测/拉起并校验 `tools/studio/studio_server.py`（v2.3.2 握手协议，自动回退 `python` / `py -3` / `python3`），实时查看 Studio 状态与重启/打开本地 Web 工作台。
 
 ## 编译方式
 ```powershell
 cd tools/studio-tray
-go build -ldflags="-H=windowsgui -s -w" -o artboard-studio-tray.exe .
+go build -trimpath -ldflags="-H=windowsgui -s -w" -o artboard-studio-tray.exe .
 ```

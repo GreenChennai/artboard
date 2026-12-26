@@ -437,7 +437,15 @@ def main(argv=None):
         print("  (非官方发行资产且未给 --sha256，将在门禁 1 记录实际指纹)")
     try:
         from _download import download
-        download(args.from_url, staging)
+        download(
+            args.from_url,
+            staging,
+            label="Kiln",
+            manual_hint=(
+                f"或手动下载 Kiln-noGUI-CLI.exe 后执行: python scripts/setup_kiln.py --exe <该文件路径>\n"
+                "  · 离线/下载受阻兜底: 未装 Kiln 时 Artboard 仍可通过 Playwright(scripts/export_fallback.py) 导出静态 PNG/JPG/PDF"
+            ),
+        )
     except Exception as exc:  # noqa: BLE001
         print(f"[X] 下载失败: {exc}")
         return 1

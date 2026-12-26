@@ -1,6 +1,7 @@
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
-import { Layers, X } from 'lucide-react';
-import type { Notify, StudioInfo } from '../types';
+import { Layers, SlidersHorizontal, X } from 'lucide-react';
+import { api, errorMessage } from '../api';
+import type { Notify, ProjectSummary, StudioInfo } from '../types';
 import { EditController } from '../lib/editController';
 import type { LayerInfo } from '../lib/layers';
 import { clamp } from '../lib/transform';
@@ -9,7 +10,7 @@ import { LayerPanel } from './edit/LayerPanel';
 import { InspectorPanel } from './edit/InspectorPanel';
 import { ConflictBanner } from './edit/ConflictBanner';
 import { ToolStrip, type EditTool } from './edit/ToolStrip';
-import { OptionsBar } from './edit/OptionsBar';
+import { OptionsBar, type DetectedArtboard } from './edit/OptionsBar';
 import { useEditActions } from './edit/useEditActions';
 import { useEditHotkeys } from './edit/useEditHotkeys';
 
@@ -19,6 +20,8 @@ export interface MicroEditHandle {
 
 interface Props {
   info: StudioInfo | null;
+  projects?: ProjectSummary[];
+  onSelectProject?: (projectId: string) => void;
   onRefreshInfo: () => Promise<void>;
   onToast: Notify;
   onActiveWorkChange: (name: string) => void;
@@ -28,7 +31,7 @@ interface Props {
 type MobilePanel = 'none' | 'layers' | 'inspector';
 
 export const MicroEditView = forwardRef<MicroEditHandle, Props>(({
-  info, onRefreshInfo, onToast, onActiveWorkChange, onSaveStatusChange,
+  info, projects = [], onSelectProject, onRefreshInfo, onToast, onActiveWorkChange, onSaveStatusChange,
 }, ref) => {
   const [tick, setTick] = useState(0);
   const toastRef = useRef(onToast);
@@ -51,6 +54,9 @@ export const MicroEditView = forwardRef<MicroEditHandle, Props>(({
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [cleanMode, setCleanMode] = useState(false);
   const [dockRatio, setDockRatio] = useState(0.46);
+  const [docSize, setDocSize] = useState<{ width: number; height: number } | null>(null);
+  const [artboards, setArtboards] = useState<DetectedArtboard[]>([]);
+  const [activeArtboardId, setActiveArtboardId] = useState<string>('all');
   const textEditorRef = useRef<TextEditorState | null>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const stageViewportRef = useRef<HTMLDivElement>(null);
@@ -60,8 +66,14 @@ export const MicroEditView = forwardRef<MicroEditHandle, Props>(({
   const panStateRef = useRef(pan);
   panStateRef.current = pan;
 
-  const canvasW = info?.canvas?.width || 1080;
-  const canvasH = info?.canvas?.height || 1440;
+  const canvasW = docSize?.width || info?.canvas?.width || 1080;
+  const canvasH = docSize?.height || info?.canvas?.height || 1440;
+
+  useEffect(() => {
+    setDocSize(null);
+    setArtboards([]);
+    setActiveArtboardId('all');
+  }, [info?.project_id, info?.entry_html]);
 
   const setTextEditorState = (next: TextEditorState | null) => {
     textEditorRef.current = next;
@@ -93,9 +105,9 @@ export const MicroEditView = forwardRef<MicroEditHandle, Props>(({
   const computeFit = useCallback(() => {
     const el = stageViewportRef.current;
     if (!el) return;
-    const availW = Math.max(260, el.clientWidth - 64);
-    const availH = Math.max(240, el.clientHeight - 64);
-    const next = clamp(Math.min(availW / canvasW, availH / canvasH, 1), 0.15, 1.5);
+    const availW = Math.max(260, el.clientWidth - 36);
+    const availH = Math.max(240, el.clientHeight - 36);
+    const next = clamp(Math.min(availW / canvasW, availH / canvasH, 1.6), 0.15, 1.6);
     setZoom(Math.round(next * 100) / 100);
   }, [canvasW, canvasH]);
 
@@ -179,6 +191,101 @@ export const MicroEditView = forwardRef<MicroEditHandle, Props>(({
   const primary = selectedLayers[0] || null;
   const primaryRect = tick >= 0 && primary && selectedLayers.length === 1 ? ctrl.getRect(primary.uid) : null;
 
+  const detectDocBoards = (doc: Document, win: Window) => {
+    const selectors = '[data-artboard], [data-board], .artboard, .slide, .page, .board, .poster, .canvas-board, .frame';
+    let nodes = Array.from(doc.querySelectorAll(selectors)).filter((el) => {
+      const parentMatch = el.parentElement?.closest(selectors);
+      if (parentMatch) return false;
+      const r = el.getBoundingClientRect();
+      return r.width >= 200 && r.height >= 200;
+    });
+    if (nodes.length < 2 && doc.body) {
+      const direct = Array.from(doc.body.children).filter((el) => {
+        if (['SCRIPT', 'STYLE', 'LINK', 'META'].includes(el.tagName)) return false;
+        const r = el.getBoundingClientRect();
+        return r.width >= 200 && r.height >= 200;
+      });
+      if (direct.length >= 2) {
+        nodes = direct;
+      } else if (direct.length === 1) {
+        const nested = Array.from(direct[0].children).filter((el) => {
+          if (['SCRIPT', 'STYLE', 'LINK', 'META'].includes(el.tagName)) return false;
+          const r = el.getBoundingClientRect();
+          return r.width >= 200 && r.height >= 200;
+        });
+        if (nested.length >= 2) nodes = nested;
+      }
+    }
+    const sx = win.scrollX || 0;
+    const sy = win.scrollY || 0;
+    const boards: DetectedArtboard[] = nodes.map((el, idx) => {
+      const r = el.getBoundingClientRect();
+      const rawLabel = el.getAttribute('data-artboard') || el.getAttribute('data-board') || el.getAttribute('data-title') || el.getAttribute('aria-label') || el.id || '';
+      return {
+        id: `board-${idx}`,
+        label: rawLabel.trim() || `区域 ${idx + 1}`,
+        x: Math.max(0, r.left + sx),
+        y: Math.max(0, r.top + sy),
+        width: r.width,
+        height: r.height,
+      };
+    });
+    const fullW = Math.max(
+      info?.canvas?.width || 0,
+      doc.documentElement?.scrollWidth || 0,
+      doc.body?.scrollWidth || 0,
+      ...boards.map((b) => Math.ceil(b.x + b.width + 24)),
+    );
+    const fullH = Math.max(
+      info?.canvas?.height || 0,
+      doc.documentElement?.scrollHeight || 0,
+      doc.body?.scrollHeight || 0,
+      ...boards.map((b) => Math.ceil(b.y + b.height + 24)),
+    );
+    setArtboards(boards);
+    setActiveArtboardId('all');
+    if (fullW >= 200 && fullH >= 200) {
+      setDocSize({ width: fullW, height: fullH });
+    }
+  };
+
+  const handleSelectArtboard = useCallback((boardId: string) => {
+    setActiveArtboardId(boardId);
+    if (boardId === 'all') {
+      zoomFit();
+      return;
+    }
+    const board = artboards.find((b) => b.id === boardId);
+    const vp = stageViewportRef.current;
+    if (!board || !vp) return;
+    const availW = Math.max(240, vp.clientWidth - 48);
+    const availH = Math.max(220, vp.clientHeight - 48);
+    const nextZoom = clamp(Math.round(Math.min(availW / board.width, availH / board.height, 2.0) * 100) / 100, 0.15, 2.5);
+    const boardCx = board.x + board.width / 2;
+    const boardCy = board.y + board.height / 2;
+    setAutoFit(false);
+    setZoom(nextZoom);
+    setPan({
+      x: (canvasW / 2 - boardCx) * nextZoom,
+      y: (canvasH / 2 - boardCy) * nextZoom,
+    });
+  }, [artboards, canvasW, canvasH, zoomFit]);
+
+  const handleSelectHtml = useCallback(async (relPath: string) => {
+    try {
+      await api.selectHtml(relPath);
+      setTextEditorState(null);
+      setDocSize(null);
+      setArtboards([]);
+      setActiveArtboardId('all');
+      await onRefreshInfo();
+      setReloadKey((v) => v + 1);
+      setAutoFit(true);
+    } catch (err) {
+      onToast(errorMessage(err, '切换工程文件失败'), 'danger');
+    }
+  }, [onRefreshInfo, onToast]);
+
   const handleIframeLoad = () => {
     const doc = iframeRef.current?.contentDocument;
     const win = iframeRef.current?.contentWindow;
@@ -187,6 +294,7 @@ export const MicroEditView = forwardRef<MicroEditHandle, Props>(({
       return;
     }
     setTextEditorState(null);
+    detectDocBoards(doc, win);
     ctrl.attach(doc, win);
     setTick((v) => v + 1);
   };
@@ -231,12 +339,29 @@ export const MicroEditView = forwardRef<MicroEditHandle, Props>(({
   };
 
   if (!info?.has_index_html || !info.index_url) {
+    const editableProjects = projects.filter((p) => p.has_index_html);
     return (
       <div className="page edit-page is-empty" data-testid="edit-view">
-        <div className="state-panel">
+        <div className="state-panel" style={{ maxWidth: 560 }}>
           <div className="state-icon"><Layers size={24} /></div>
-          <h2>当前项目没有可编辑的 HTML 源稿</h2>
-          <p>请使用顶栏项目选择器切换到包含 src/index.html 的项目，或返回成品画廊。</p>
+          <h2>当前项目「{info?.project_name || '未选择'}」没有 HTML 源稿</h2>
+          <p>轻编辑需要项目包含 <code>src/index.html</code>。可直接点击下方可编辑项目立即切换：</p>
+          {editableProjects.length > 0 && onSelectProject ? (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginTop: 12 }}>
+              {editableProjects.slice(0, 8).map((p) => (
+                <button
+                  key={p.project_id}
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => onSelectProject(p.project_id)}
+                >
+                  <SlidersHorizontal size={13} /> {p.name}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="muted-sm" style={{ marginTop: 8 }}>当前工作区暂未扫描到含 HTML 源稿的项目。</p>
+          )}
         </div>
       </div>
     );
@@ -272,6 +397,12 @@ export const MicroEditView = forwardRef<MicroEditHandle, Props>(({
               selectedLayer={primary}
               selectedCount={selectedLayers.length}
               rect={primaryRect}
+              htmlFiles={info.html_files || []}
+              activeHtml={info.entry_html || ''}
+              onSelectHtml={handleSelectHtml}
+              artboards={artboards}
+              activeArtboardId={activeArtboardId}
+              onSelectArtboard={handleSelectArtboard}
               zoom={zoom}
               autoFit={autoFit}
               canUndo={ctrl.canUndo()}

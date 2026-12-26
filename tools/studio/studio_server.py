@@ -160,6 +160,56 @@ def _safe_under(base: Path, rel: str) -> Path | None:
     return scan_mod.safe_under(base, rel)
 
 
+def _delete_path_safe(target: Path) -> str:
+    """优先将文件或目录移入 Windows 回收站，不可用时回退为直接删除。"""
+    import shutil
+    import stat
+
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            from ctypes import wintypes
+
+            class SHFILEOPSTRUCTW(ctypes.Structure):
+                _fields_ = [
+                    ("hwnd", wintypes.HWND),
+                    ("wFunc", wintypes.UINT),
+                    ("pFrom", wintypes.LPCWSTR),
+                    ("pTo", wintypes.LPCWSTR),
+                    ("fFlags", ctypes.c_uint16),
+                    ("fAnyOperationsAborted", wintypes.BOOL),
+                    ("hNameMappings", ctypes.c_void_p),
+                    ("lpszProgressTitle", wintypes.LPCWSTR),
+                ]
+
+            op = SHFILEOPSTRUCTW()
+            op.hwnd = None
+            op.wFunc = 3  # FO_DELETE
+            op.pFrom = str(target) + "\0\0"
+            op.pTo = None
+            # FOF_SILENT(0x04) | FOF_NOCONFIRMATION(0x10) | FOF_ALLOWUNDO(0x40) | FOF_NOERRORUI(0x0400)
+            op.fFlags = 0x0454
+            rc = ctypes.windll.shell32.SHFileOperationW(ctypes.byref(op))
+            if rc == 0 and not op.fAnyOperationsAborted and not target.exists():
+                return "recycle_bin"
+        except Exception:
+            pass
+
+    def _on_rm_error(func, path, _exc_info):
+        try:
+            os.chmod(path, stat.S_IWRITE)
+            func(path)
+        except Exception:
+            raise
+
+    if target.is_dir():
+        shutil.rmtree(target, onerror=_on_rm_error)
+    elif target.exists():
+        os.chmod(target, stat.S_IWRITE)
+        target.unlink()
+    return "permanent"
+
+
 def _run_py_json(script_name: str, args: list[str], cwd: Path, timeout: int = 90) -> tuple[int, dict[str, Any]]:
     script = SCRIPTS_DIR / script_name
     if not script.is_file():
@@ -204,7 +254,17 @@ def _run_py_json(script_name: str, args: list[str], cwd: Path, timeout: int = 90
     return proc.returncode, data
 
 
-def _detect_canvas_size(root: Path) -> tuple[int, int]:
+def _detect_canvas_size(root: Path, html_p: Path | None = None) -> tuple[int, int]:
+    target = html_p if (html_p is not None and html_p.is_file()) else (root / "src" / "index.html")
+    if target.is_file():
+        txt = target.read_text(encoding="utf-8", errors="ignore")
+        mw = re.search(r"width\s*:\s*(\d{3,4})px", txt)
+        mh = re.search(r"height\s*:\s*(\d{3,4})px", txt)
+        if mw and mh:
+            return int(mw.group(1)), int(mh.group(1))
+        mvb = re.search(r'viewBox\s*=\s*["\']\s*0\s+0\s+(\d{2,4})\s+(\d{2,4})', txt)
+        if mvb:
+            return int(mvb.group(1)), int(mvb.group(2))
     st = _read_json(root / "artboard_state.json", {})
     if isinstance(st, dict) and st.get("w") and st.get("h"):
         return int(st["w"]), int(st["h"])
@@ -212,13 +272,6 @@ def _detect_canvas_size(root: Path) -> tuple[int, int]:
     if isinstance(pj, dict):
         if pj.get("width") and pj.get("height"):
             return int(pj["width"]), int(pj["height"])
-    html_p = root / "src" / "index.html"
-    if html_p.is_file():
-        txt = html_p.read_text(encoding="utf-8", errors="ignore")
-        mw = re.search(r"width\s*:\s*(\d{3,4})px", txt)
-        mh = re.search(r"height\s*:\s*(\d{3,4})px", txt)
-        if mw and mh:
-            return int(mw.group(1)), int(mh.group(1))
     return 1080, 1440
 
 
@@ -481,6 +534,7 @@ class StudioState:
         _apply_config_env_override()
         self.root = root.resolve()
         self.workspace_dir = workspace_dir.resolve() if (workspace_dir and workspace_dir.is_dir()) else None
+        self.extra_workspaces: list[Path] = _load_extra_workspaces()
         self.archive_dir = archive_dir.resolve() if (archive_dir and archive_dir.is_dir()) else None
         self.port = port
         self.tray_port = TRAY_PORT
@@ -497,6 +551,8 @@ class StudioState:
         self._recovered_roots: set[str] = set()
         self.recovery_reports: list[dict[str, Any]] = []
         self._recovery_lock = threading.Lock()
+        self.tool_install_jobs: dict[str, dict[str, Any]] = {}
+        self._install_lock = threading.Lock()
         self.tool_caps: dict[str, Any] = scan_mod.probe_tools()
         ffmpeg = self.tool_caps.get("ffmpeg", {})
         if ffmpeg.get("ready"):
@@ -566,7 +622,10 @@ class StudioState:
 
     def scan_workspace(self) -> dict[str, Any]:
         with self.scan_lock:
-            result = scan_mod.scan_workspace(self.root, self.workspace_dir, self.archive_dir, index=self.index)
+            result = scan_mod.scan_workspace(
+                self.root, self.workspace_dir, self.archive_dir,
+                extra_workspaces=self.extra_workspaces, index=self.index,
+            )
         roots: dict[str, Path] = {}
         for proj in result.get("projects") or []:
             pid = proj.get("project_id")
@@ -637,7 +696,20 @@ class StudioState:
 
     @property
     def html_path(self) -> Path:
-        return self.root / "src" / "index.html"
+        sel = str(getattr(self, "active_html_rel", "") or "").strip().replace("\\", "/")
+        if sel:
+            cand = _safe_under(self.root, sel)
+            if cand and cand.is_file():
+                return cand
+        default_p = self.root / "src" / "index.html"
+        if default_p.is_file():
+            return default_p
+        found = scan_mod.discover_editable_htmls(self.root)
+        if found:
+            cand = _safe_under(self.root, found[0]["rel_path"])
+            if cand and cand.is_file():
+                return cand
+        return default_p
 
     def resolve_local_url(self, url_path: str) -> Path | None:
         clean = urllib.parse.urlparse(url_path).path
@@ -645,43 +717,194 @@ class StudioState:
             return _safe_under(self.root, clean[len("/project/"):])
         if clean.startswith("/workspace/") and self.workspace_dir:
             return _safe_under(self.workspace_dir, clean[len("/workspace/"):])
+        if clean.startswith("/workspace-extra/"):
+            rest = clean[len("/workspace-extra/"):]
+            idx_str, _, sub = rest.partition("/")
+            if idx_str.isdigit() and sub:
+                idx = int(idx_str)
+                if 0 <= idx < len(self.extra_workspaces):
+                    return _safe_under(self.extra_workspaces[idx], sub)
         if clean.startswith("/archive/") and self.archive_dir:
             return _safe_under(self.archive_dir, clean[len("/archive/"):])
         return None
+
+
+def _approve_artifact(state: StudioState, body: dict[str, Any]) -> tuple[dict, int]:
+    """一键校验并登记成品文件（写入/更新 artifacts.json 与 project.json 的 project_id）。"""
+    pid = str(body.get("project_id") or "").strip()
+    url = str(body.get("url") or "").strip()
+    rel_path = str(body.get("rel_path") or "").strip()
+    projects = state.scan_workspace()["projects"]
+    project = next((p for p in projects if p["project_id"] == pid), None) if pid else None
+    target: Path | None = None
+    if url and url.startswith("/") and not url.startswith("//"):
+        target = state.resolve_local_url(url)
+    if project and target is None and rel_path:
+        cand = (Path(project["root_path"]).resolve() / rel_path).resolve()
+        if cand.is_file():
+            target = cand
+    if not project and target and target.is_file():
+        for p in projects:
+            rp = Path(p["root_path"]).resolve()
+            try:
+                target.resolve().relative_to(rp)
+                project = p
+                pid = p["project_id"]
+                break
+            except ValueError:
+                continue
+    if not project or not target or not target.is_file():
+        return {"ok": False, "error": "FILE_NOT_FOUND", "detail": "未找到可登记的目标文件"}, 404
+    root = Path(project["root_path"]).resolve()
+    try:
+        target.resolve().relative_to(root)
+    except ValueError:
+        return {"ok": False, "error": "OUTSIDE_PROJECT", "detail": "文件不在当前项目目录内"}, 403
+    meta = patch_mod.read_project_meta(root)
+    rev = int(meta.get("revision", 0) or 0)
+    if not registry.has_own_project_id(root):
+        meta_path = root / "project.json"
+        meta_obj = dict(meta) if isinstance(meta, dict) else {}
+        meta_obj["project_id"] = registry.project_id_for(root)
+        meta_obj.setdefault("revision", rev)
+        _atomic_write_json(meta_path, meta_obj)
+    entry = registry.upsert_artifact(
+        root,
+        target,
+        role="final",
+        purpose="hero",
+        verification_status="approved",
+        source_revision=rev,
+        render_revision=rev,
+        registry_path=str(root / registry.REGISTRY_FILENAME),
+    )
+    return {"ok": True, "artifact": entry}, 200
+
+
+def _hdr_storage_dir() -> Path:
+    d = Path.home() / ".artboard" / "hdr_skyboxes"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def _list_material_hdrs() -> dict[str, Any]:
+    base = _hdr_storage_dir()
+    items: list[dict[str, Any]] = []
+    for p in sorted(base.iterdir(), key=lambda x: x.stat().st_mtime if x.is_file() else 0, reverse=True):
+        if not p.is_file() or p.suffix.lower() not in (".hdr", ".pic"):
+            continue
+        st = p.stat()
+        items.append({
+            "id": p.name,
+            "name": p.stem,
+            "filename": p.name,
+            "size_bytes": st.st_size,
+            "mtime": int(st.st_mtime),
+            "url": f"/api/material/hdrs/{urllib.parse.quote(p.name)}",
+        })
+    return {"ok": True, "dir": str(base), "items": items}
+
+
+def _save_material_hdr(filename: str, raw: bytes) -> tuple[dict[str, Any], int]:
+    if not raw or len(raw) > 80 * 1024 * 1024:
+        return {"ok": False, "error": "INVALID_SIZE", "detail": "HDR 文件为空或超过 80MB"}, 400
+    head = raw[:32]
+    if not (head.startswith(b"#?RADIANCE") or head.startswith(b"#?RGBE")):
+        return {"ok": False, "error": "INVALID_HDR", "detail": "文件头不是标准 Radiance HDR (.hdr) 格式"}, 400
+    safe_name = re.sub(r"[^\w\-.\u4e00-\u9fff]+", "_", Path(filename or "skybox.hdr").name).strip("_")
+    if not safe_name.lower().endswith((".hdr", ".pic")):
+        safe_name = Path(safe_name).stem + ".hdr"
+    base = _hdr_storage_dir()
+    dest = (base / safe_name).resolve()
+    if dest.parent != base.resolve():
+        return {"ok": False, "error": "INVALID_FILENAME"}, 400
+    dest.write_bytes(raw)
+    st = dest.stat()
+    return {
+        "ok": True,
+        "item": {
+            "id": dest.name,
+            "name": dest.stem,
+            "filename": dest.name,
+            "size_bytes": st.st_size,
+            "mtime": int(st.st_mtime),
+            "url": f"/api/material/hdrs/{urllib.parse.quote(dest.name)}",
+        },
+    }, 200
+
+
+def _delete_material_hdr(filename: str) -> tuple[dict[str, Any], int]:
+    name = urllib.parse.unquote(str(filename or "")).strip()
+    if not name or "/" in name or "\\" in name or ".." in name:
+        return {"ok": False, "error": "INVALID_FILENAME"}, 400
+    base = _hdr_storage_dir()
+    target = (base / name).resolve()
+    if target.parent != base.resolve() or not target.is_file():
+        return {"ok": False, "error": "NOT_FOUND"}, 404
+    target.unlink()
+    return {"ok": True, "deleted": name}, 200
 
 
 def _tray_drag(state: StudioState, body: dict[str, Any]) -> tuple[dict, int]:
     if not state.drag_token:
         return {"ok": False, "error": "TRAY_NOT_OWNER"}, 503
     url = str(body.get("url") or "")
-    pid, aid, rev = body.get("project_id"), body.get("artifact_id"), body.get("revision")
-    if not pid or not aid or type(rev) is not int or not url.startswith("/") or url.startswith("//"):
+    pid = body.get("project_id")
+    aid = body.get("artifact_id")
+    rev = body.get("revision")
+    auto_approve = bool(body.get("auto_approve"))
+    if not url.startswith("/") or url.startswith("//"):
         return {"ok": False, "error": "INVALID_IDENTITY"}, 400
     target = state.resolve_local_url(url)
-    project = next((p for p in state.scan_workspace()["projects"] if p["project_id"] == pid), None)
+    project = next((p for p in state.scan_workspace()["projects"] if p["project_id"] == pid), None) if pid else None
     if not project or not target or not target.is_file():
         return {"ok": False, "error": "FILE_NOT_FOUND"}, 404
     root = Path(project["root_path"]).resolve()
-    try:
-        entry = registry.get_artifact(aid, project_dir=root)
-    except registry.RegistryError:
-        return {"ok": False, "error": "REGISTRY_INVALID"}, 409
     meta = patch_mod.read_project_meta(root)
-    if entry is None and not (root / registry.REGISTRY_FILENAME).exists():
-        entry = next((e for e in scan_mod._artifact_meta_map(meta).values() if e.get("artifact_id") == aid), None)
-    if (not registry.is_trusted_entry(entry) or entry.get("project_id") != pid
-            or scan_mod.resolve_project_rel(root, entry.get("rel_path", ""))[0] != target
+    entry = None
+    if aid:
+        try:
+            entry = registry.get_artifact(aid, project_dir=root)
+        except registry.RegistryError:
+            return {"ok": False, "error": "REGISTRY_INVALID"}, 409
+        if entry is None and not (root / registry.REGISTRY_FILENAME).exists():
+            entry = next((e for e in scan_mod._artifact_meta_map(meta).values() if e.get("artifact_id") == aid), None)
+    needs_approve = (
+        not entry
+        or not registry.is_trusted_entry(entry)
+        or entry.get("project_id") != pid
+        or scan_mod.resolve_project_rel(root, entry.get("rel_path", ""))[0] != target
+        or entry.get("render_revision") != meta.get("revision", 0)
+        or entry.get("source_revision") != meta.get("revision", 0)
+        or entry.get("format") != registry.format_of(target)
+    )
+    if needs_approve and auto_approve:
+        appr, status = _approve_artifact(state, {"project_id": pid, "url": url})
+        if status != 200 or not appr.get("ok"):
+            return appr, status
+        entry = appr["artifact"]
+        aid = entry["artifact_id"]
+        rev = entry["render_revision"]
+        meta = patch_mod.read_project_meta(root)
+    elif (not pid or not aid or type(rev) is not int or needs_approve
             or entry.get("render_revision") != rev or entry.get("source_revision") != rev
             or meta.get("revision", 0) != rev
-            or entry.get("format") != str(body.get("format") or "").upper()
-            or entry.get("format") != registry.format_of(target)):
+            or entry.get("format") != str(body.get("format") or "").upper()):
         return {"ok": False, "error": "ARTIFACT_MISMATCH"}, 409
     digest = hashlib.sha256()
     with target.open("rb") as stream:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     if digest.hexdigest() != entry.get("sha256"):
-        return {"ok": False, "error": "ARTIFACT_CHANGED"}, 409
+        if auto_approve:
+            appr, status = _approve_artifact(state, {"project_id": pid, "url": url})
+            if status != 200 or not appr.get("ok"):
+                return appr, status
+            entry = appr["artifact"]
+            aid = entry["artifact_id"]
+            rev = entry["render_revision"]
+        else:
+            return {"ok": False, "error": "ARTIFACT_CHANGED"}, 409
     identity = dict(file_path=str(target), project_id=pid, artifact_id=aid, revision=rev, format=entry["format"])
     conn = http.client.HTTPConnection(LOOPBACK, state.tray_port, timeout=3)
     try:
@@ -754,7 +977,8 @@ def build_handshake(state: StudioState) -> dict[str, Any]:
 SETTINGS_BASELINE = "0.16.0"
 SETTINGS_PATH_KEYS = ("studio_dir", "kiln_cli_exe", "ffmpeg", "chromium", "arachne_cli")
 SETTINGS_META: dict[str, tuple[str, str, str, str]] = {
-    "studio_dir": ("工作区目录", "paths", "text", "默认存放全部设计项目的根目录"),
+    "studio_dir": ("主工作区目录", "paths", "text", "默认存放设计项目的根目录"),
+    "extra_workspaces": ("附加工作区目录", "paths", "dir_list", "额外扫描的设计项目文件夹，可添加多个"),
     "kiln_cli_exe": ("Kiln 引擎路径", "paths", "text", "Kiln CLI 可执行文件；保存前实时校验 SemVer 与 0.16.0 基线"),
     "ffmpeg": ("FFmpeg 路径", "paths", "text", "FFmpeg 可执行文件；同时检查同目录 FFprobe"),
     "chromium": ("浏览器路径", "paths", "text", "Edge / Chrome / Chromium 可执行文件（留空自动探测）"),
@@ -785,7 +1009,7 @@ _VECTOR_AI_SELECT_OPTIONS = {
     "omnisvg_mode": ["local", "endpoint"],
     "omnisvg_model_size": ["4B", "8B"],
 }
-_UI_KIND = {"text": "text", "dir": "text", "file": "text", "mode": "select",
+_UI_KIND = {"text": "text", "dir": "text", "dir_list": "dir_list", "file": "text", "mode": "select",
             "omnisvg_mode": "select", "omnisvg_size": "select", "url": "text",
             "bool": "bool", "int": "number", "secret": "secret"}
 _OMNISVG_STATUS_MESSAGES = {
@@ -2220,7 +2444,67 @@ def _inspect_wechat_html(content: str, title_fallback: str = "未命名图文") 
     }
 
 
-def _scan_wechat_articles(root: Path, workspace_dir: Path | None = None) -> list[dict[str, Any]]:
+def _load_extra_workspaces() -> list[Path]:
+    out: list[Path] = []
+    seen: set[str] = set()
+    try:
+        raw = cfg_mod.read_config().get("extra_workspaces") or []
+    except Exception:
+        raw = []
+    if isinstance(raw, list):
+        for item in raw:
+            if not isinstance(item, str) or not item.strip():
+                continue
+            try:
+                p = Path(item.strip()).expanduser().resolve()
+                if p.is_dir():
+                    norm = os.path.normcase(str(p))
+                    if norm not in seen:
+                        seen.add(norm)
+                        out.append(p)
+            except OSError:
+                continue
+    return out
+
+
+_WECHAT_NAME_RE = re.compile(r"(wechat|gzh|mp_|公众号|推文|wechat[_-]?oa|article)", re.I)
+_FIXED_CANVAS_RE = re.compile(
+    r"(width\s*:\s*(?:1080|1200|1242|1440|1920|2560|3840)px|data-artboard-canvas|reveal\.js|class=[\"'][^\"']*\bslide\b|class=[\"'][^\"']*\bposter\b)",
+    re.I,
+)
+_WECHAT_MARKER_RE = re.compile(
+    r"(mp\.weixin\.qq\.com|rich_media_content|id=[\"']js_content[\"']|data-artboard-type=[\"']wechat|data-wechat|max-width\s*:\s*677px|wx_fmt=)",
+    re.I,
+)
+
+
+def _is_wechat_article_html(path: Path, content: str, info: dict[str, Any]) -> bool:
+    """严格识别真正的公众号文稿，排除固定画布海报、PPT、工具前端页等非公众号 HTML。"""
+    low_parts = [part.lower() for part in path.parts]
+    if any(p in ("dist", "material-viewer", "review", "templates", "frontend") for p in low_parts):
+        return False
+    name_hit = bool(_WECHAT_NAME_RE.search(path.name) or _WECHAT_NAME_RE.search(path.parent.name))
+    marker_hit = bool(_WECHAT_MARKER_RE.search(content))
+    if name_hit or marker_hit:
+        return True
+    # 排除固定画布海报 / 幻灯片 / src/index.html 工程画布
+    if path.name.lower() == "index.html" and path.parent.name.lower() == "src":
+        return False
+    if _FIXED_CANVAS_RE.search(content):
+        return False
+    # 无显式标记时，仅当存在典型长文排版结构（足够正文 + 段落/section 且无 script 交互页）才识别
+    char_count = int(info.get("char_count") or 0)
+    has_flow = bool(re.search(r"<(section|article|p)\b", content, re.I))
+    has_script_app = bool(re.search(r"<script\b[^>]*\b(type=[\"']module|src=)", content, re.I))
+    return char_count >= 160 and has_flow and not has_script_app
+
+
+def _scan_wechat_articles(
+    root: Path,
+    workspace_dir: Path | None = None,
+    extra_workspaces: list[Path] | None = None,
+    include_all: bool = False,
+) -> list[dict[str, Any]]:
     articles: list[dict[str, Any]] = []
     seen_abs: set[str] = set()
 
@@ -2244,11 +2528,14 @@ def _scan_wechat_articles(root: Path, workspace_dir: Path | None = None) -> list
                 content = p.read_text(encoding="utf-8", errors="ignore")
             except Exception:
                 continue
+            info = _inspect_wechat_html(content, p.stem)
+            is_wechat = _is_wechat_article_html(p, content, info)
+            if not include_all and not is_wechat:
+                continue
             rel = p.relative_to(base).as_posix()
             parent_rel = p.parent.relative_to(base).as_posix()
             base_url = f"/{mount_prefix}/" if parent_rel in ("", ".") else f"/{mount_prefix}/{urllib.parse.quote(parent_rel)}/"
-            info = _inspect_wechat_html(content, p.stem)
-            proj_name = rel.split("/")[0] if (mount_prefix == "workspace" and "/" in rel) else base.name
+            proj_name = rel.split("/")[0] if (mount_prefix.startswith("workspace") and "/" in rel) else base.name
             articles.append({
                 "id": f"{mount_prefix}:{rel}",
                 "title": info["title"],
@@ -2256,6 +2543,7 @@ def _scan_wechat_articles(root: Path, workspace_dir: Path | None = None) -> list
                 "scope": scope_label,
                 "rel_path": rel,
                 "base_url": base_url,
+                "is_wechat": is_wechat,
                 "img_count": info["img_count"],
                 "local_images": info["local_images"],
                 "warnings": info["warnings"],
@@ -2268,7 +2556,229 @@ def _scan_wechat_articles(root: Path, workspace_dir: Path | None = None) -> list
     scan_base(root, "project", "active")
     if workspace_dir and workspace_dir.is_dir():
         scan_base(workspace_dir, "workspace", "workspace")
+    for idx_ew, ew in enumerate(extra_workspaces or []):
+        if ew and ew.is_dir():
+            scan_base(ew, f"workspace-extra/{idx_ew}", "workspace")
     return articles
+
+
+def _render_wechat_long_image(html: str, base_url: str, width: int, port: int) -> bytes:
+    """将超长公众号图文按安全断点分段截图并无损拼接为完整长图 PNG，突破浏览器单张截图高度上限。"""
+    import io
+    from PIL import Image
+    from playwright.sync_api import sync_playwright
+
+    width = max(320, min(900, int(width or 375)))
+    dpr = 2
+    max_slice_css_h = 4400  # 2x DPR = 8800px，远低于 Chromium 16384px 纹理上限
+    base_tag = ""
+    if base_url:
+        full_base = base_url if base_url.startswith(("http://", "https://")) else f"http://{LOOPBACK}:{port}{base_url}"
+        base_tag = f'<base href="{full_base}">'
+    doc_html = (
+        "<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'>"
+        + base_tag
+        + "<style>html,body{margin:0;padding:0;background:#fff;color:#18181b;"
+        + "font-family:'PingFang SC','Microsoft YaHei UI',system-ui,sans-serif;"
+        + "line-height:1.75;word-break:break-word;}img{max-width:100%!important;height:auto!important;display:block;}"
+        + ".wx-export-wrap{padding:20px 16px 32px;box-sizing:border-box;width:100%;}</style></head>"
+        + f"<body><div class='wx-export-wrap'>{html}</div></body></html>"
+    )
+
+    with sync_playwright() as p:
+        launch_kwargs: dict[str, Any] = {"headless": True}
+        browser_path = str(cfg_mod.cfg("chromium") or "").strip()
+        if browser_path and Path(browser_path).is_file():
+            launch_kwargs["executable_path"] = browser_path
+        try:
+            browser = p.chromium.launch(**launch_kwargs)
+        except Exception:
+            browser = p.chromium.launch(headless=True)
+        try:
+            ctx = browser.new_context(viewport={"width": width, "height": 1200}, device_scale_factor=dpr)
+            page = ctx.new_page()
+            page.set_content(doc_html, wait_until="networkidle", timeout=30000)
+            page.evaluate("""async () => {
+                if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch {} }
+                const imgs = Array.from(document.images || []);
+                await Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(r => {
+                    img.onload = r; img.onerror = r; setTimeout(r, 4000);
+                })));
+            }""")
+            # 计算安全断点列表（优先在块级元素边界切分，避免文字/图片被腰斩）
+            breaks: list[int] = page.evaluate("""(maxSlice) => {
+                const totalH = Math.max(100, Math.ceil(Math.max(
+                    document.documentElement.scrollHeight,
+                    document.body.scrollHeight
+                )));
+                if (totalH <= maxSlice) return [0, totalH];
+                const els = Array.from(document.querySelectorAll('section, p, h1, h2, h3, h4, img, figure, blockquote, pre, table, ul, ol, hr, .wx-export-wrap > div'));
+                const edges = new Set([0, totalH]);
+                for (const el of els) {
+                    const r = el.getBoundingClientRect();
+                    if (r.height > 2) {
+                        const top = Math.max(0, Math.floor(r.top + window.scrollY));
+                        const bot = Math.min(totalH, Math.ceil(r.bottom + window.scrollY));
+                        edges.add(top);
+                        edges.add(bot);
+                    }
+                }
+                const sorted = Array.from(edges).sort((a, b) => a - b);
+                const cuts = [0];
+                let cur = 0;
+                while (cur < totalH) {
+                    const target = cur + maxSlice;
+                    if (target >= totalH) { cuts.push(totalH); break; }
+                    let best = -1;
+                    for (let i = sorted.length - 1; i >= 0; i--) {
+                        const y = sorted[i];
+                        if (y <= target && y > cur + Math.floor(maxSlice * 0.45)) {
+                            best = y; break;
+                        }
+                    }
+                    const nextY = best > cur ? best : target;
+                    cuts.push(nextY);
+                    cur = nextY;
+                }
+                return cuts;
+            }""", max_slice_css_h)
+
+            slices: list[Image.Image] = []
+            for i in range(len(breaks) - 1):
+                y0 = int(breaks[i])
+                y1 = int(breaks[i + 1])
+                sh = max(1, y1 - y0)
+                page.set_viewport_size({"width": width, "height": min(sh, max_slice_css_h)})
+                page.evaluate(f"window.scrollTo(0, {y0})")
+                raw_png = page.screenshot(type="png", clip={"x": 0, "y": 0, "width": width, "height": sh})
+                slices.append(Image.open(io.BytesIO(raw_png)).convert("RGBA"))
+            ctx.close()
+        finally:
+            browser.close()
+
+    if len(slices) == 1:
+        buf = io.BytesIO()
+        slices[0].save(buf, format="PNG", optimize=True)
+        return buf.getvalue()
+    out_w = max(im.width for im in slices)
+    out_h = sum(im.height for im in slices)
+    canvas = Image.new("RGBA", (out_w, out_h), (255, 255, 255, 255))
+    offset_y = 0
+    for im in slices:
+        canvas.paste(im, (0, offset_y))
+        offset_y += im.height
+    buf = io.BytesIO()
+    canvas.save(buf, format="PNG", optimize=True)
+    return buf.getvalue()
+
+
+def _start_tool_install(state: StudioState, tool: str, force: bool = False) -> dict[str, Any]:
+    tool_key = str(tool or "").strip().lower()
+    script_map = {
+        "kiln": "setup_kiln.py",
+        "ffmpeg": "setup_ffmpeg.py",
+        "arachne": "setup_arachne.py",
+    }
+    if tool_key not in script_map:
+        return {"ok": False, "error": "UNSUPPORTED_TOOL", "detail": "仅支持 kiln、ffmpeg 或 arachne 一键下载更新"}
+    script_name = script_map[tool_key]
+    script_path = REPO_ROOT / "scripts" / script_name
+    if not script_path.is_file():
+        return {"ok": False, "error": "SCRIPT_MISSING", "detail": f"未找到安装脚本 {script_name}"}
+    with state._install_lock:
+        existing = state.tool_install_jobs.get(tool_key)
+        if existing and existing.get("status") == "running":
+            return {"ok": True, "job": dict(existing)}
+        job = {
+            "tool": tool_key,
+            "status": "running",
+            "started_at": int(time.time()),
+            "finished_at": 0,
+            "message": f"正在下载/更新 {tool_key.upper()}…",
+            "log": [],
+        }
+        state.tool_install_jobs[tool_key] = job
+
+    def runner() -> None:
+        cmd = [sys.executable, str(script_path)]
+        if force:
+            cmd.append("--force")
+        creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
+        lines: list[str] = []
+        try:
+            proc = subprocess.Popen(
+                cmd, cwd=str(REPO_ROOT), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                text=True, encoding="utf-8", errors="replace", creationflags=creationflags,
+            )
+            assert proc.stdout is not None
+            for line in proc.stdout:
+                s = line.rstrip()
+                if s:
+                    lines.append(s)
+                    if len(lines) > 80:
+                        lines = lines[-80:]
+                    with state._install_lock:
+                        job["log"] = list(lines)
+                        job["message"] = s[:140]
+            rc = proc.wait(timeout=300)
+            _clear_probe_caches()
+            _refresh_state_tool_caps(state)
+            with state._install_lock:
+                job["finished_at"] = int(time.time())
+                if rc == 0:
+                    job["status"] = "ok"
+                    job["message"] = f"{tool_key.upper()} 安装/更新完成"
+                else:
+                    job["status"] = "error"
+                    job["message"] = (lines[-1] if lines else f"安装退出码 {rc}")[:180]
+        except Exception as exc:  # noqa: BLE001
+            with state._install_lock:
+                job["finished_at"] = int(time.time())
+                job["status"] = "error"
+                job["message"] = f"执行异常: {type(exc).__name__}: {exc}"
+
+    threading.Thread(target=runner, daemon=True).start()
+    return {"ok": True, "job": dict(job)}
+
+
+def _convert_material_recording(state: StudioState, webm_bytes: bytes, fmt: str, fps: int = 15) -> tuple[bytes, str, str]:
+    import tempfile
+    fmt = "gif" if str(fmt).lower() == "gif" else "mp4"
+    ffmpeg_info = state.tool_caps.get("ffmpeg") or {}
+    ff_path = str(ffmpeg_info.get("path") or cfg_mod.cfg("ffmpeg") or "").strip()
+    if not ff_path or not Path(ff_path).is_file():
+        _refresh_state_tool_caps(state)
+        ff_path = str((state.tool_caps.get("ffmpeg") or {}).get("path") or "").strip()
+    if not ff_path:
+        raise RuntimeError("FFMPEG_MISSING")
+    creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
+    with tempfile.TemporaryDirectory(prefix="artboard-rec-") as td:
+        in_path = Path(td) / "input.webm"
+        out_path = Path(td) / f"output.{fmt}"
+        in_path.write_bytes(webm_bytes)
+        if fmt == "mp4":
+            cmd = [
+                ff_path, "-y", "-i", str(in_path),
+                "-c:v", "libx264", "-preset", "fast", "-crf", "20",
+                "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+                "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2",
+                str(out_path),
+            ]
+            mime = "video/mp4"
+        else:
+            fps_clamped = max(8, min(24, int(fps or 15)))
+            vf = (
+                f"fps={fps_clamped},scale=720:-1:flags=lanczos,"
+                "split[s0][s1];[s0]palettegen=max_colors=128:stats_mode=diff[p];"
+                "[s1][p]paletteuse=dither=bayer:bayer_scale=3"
+            )
+            cmd = [ff_path, "-y", "-i", str(in_path), "-vf", vf, str(out_path)]
+            mime = "image/gif"
+        proc = subprocess.run(cmd, capture_output=True, timeout=180, creationflags=creationflags)
+        if proc.returncode != 0 or not out_path.is_file():
+            err_txt = (proc.stderr or b"").decode("utf-8", errors="replace")[-300:]
+            raise RuntimeError(f"FFMPEG_FAILED: {err_txt}")
+        return out_path.read_bytes(), mime, fmt
 
 
 def make_handler(state: StudioState):
@@ -2764,6 +3274,12 @@ def make_handler(state: StudioState):
                 res, status = _delete_font_payload(path[len("/api/fonts/"):].strip("/"))
                 self._send_json(res, status)
                 return
+            if path.startswith("/api/material/hdrs/"):
+                if not self._require_local_request():
+                    return
+                res, status = _delete_material_hdr(path[len("/api/material/hdrs/"):].strip("/"))
+                self._send_json(res, status)
+                return
             body = self._read_body_json()
             if path.startswith("/api/annotations/") and path not in ("/api/annotations/upsert", "/api/annotations/reconcile"):
                 self._handle_annotation_patch_or_delete("DELETE", path, body, qs)
@@ -2822,16 +3338,40 @@ def make_handler(state: StudioState):
                 })
                 return
 
+            if path == "/api/material/hdrs":
+                self._send_json(_list_material_hdrs())
+                return
+
+            if path.startswith("/api/material/hdrs/"):
+                name = urllib.parse.unquote(path[len("/api/material/hdrs/"):].strip("/"))
+                if not name or "/" in name or "\\" in name or ".." in name:
+                    self._send_json({"ok": False, "error": "INVALID_FILENAME"}, 400)
+                    return
+                base = _hdr_storage_dir()
+                target = (base / name).resolve()
+                if target.parent != base.resolve() or not target.is_file():
+                    self._send_json({"ok": False, "error": "NOT_FOUND"}, 404)
+                    return
+                self._send_bytes(target.read_bytes(), "application/octet-stream")
+                return
+
             if path == "/api/events":
                 self._handle_sse()
                 return
 
             if path == "/api/info":
-                w, h = _detect_canvas_size(state.root)
+                html_files = scan_mod.discover_editable_htmls(state.root)
+                active_html = state.html_path
+                has_html = active_html.is_file()
+                try:
+                    active_rel = active_html.relative_to(state.root).as_posix() if has_html else ""
+                except ValueError:
+                    active_rel = ""
+                w, h = _detect_canvas_size(state.root, active_html if has_html else None)
                 patch_st: dict[str, Any] | None = None
                 patch_err = ""
                 try:
-                    patch_st = patch_mod.get_state(state.root)
+                    patch_st = patch_mod.get_state(state.root, active_rel) if has_html else None
                 except Exception as exc:  # noqa: BLE001 — 读取失败不回落为 0
                     patch_err = f"{type(exc).__name__}: {exc}"
                     state.record_error("patch", "PATCH_STATE_READ_FAILED", patch_err)
@@ -2843,13 +3383,14 @@ def make_handler(state: StudioState):
                     "root": str(state.root),
                     "project_name": state.root.name,
                     "project_id": active_pid,
-                    "has_index_html": state.html_path.is_file(),
-                    "index_url": "/project/src/index.html" if state.html_path.is_file() else None,
+                    "has_index_html": has_html,
+                    "index_url": f"/project/{urllib.parse.quote(active_rel)}" if has_html else None,
+                    "html_files": html_files,
                     "canvas": {"width": w, "height": h},
                     "revision": patch_st.get("revision") if patch_st else None,
                     "revision_error": patch_err,
                     "source_digest": (patch_st or {}).get("source_digest", ""),
-                    "entry_html": (patch_st or {}).get("entry_html", ""),
+                    "entry_html": (patch_st or {}).get("entry_html", active_rel) or active_rel,
                     "checkpoints": (patch_st or {}).get("snapshots", []),
                     "snapshots": (patch_st or {}).get("snapshots", []),
                     "history": (patch_st or {}).get("history", []),
@@ -2939,8 +3480,22 @@ def make_handler(state: StudioState):
                 return
 
             if path == "/api/wechat-oa/articles":
-                articles = _scan_wechat_articles(state.root, state.workspace_dir)
-                self._send_json({"ok": True, "count": len(articles), "articles": articles})
+                inc_all = (qs.get("all") or [""])[0].strip().lower() in ("1", "true", "yes")
+                articles = _scan_wechat_articles(
+                    state.root, state.workspace_dir,
+                    extra_workspaces=state.extra_workspaces, include_all=inc_all,
+                )
+                self._send_json({"ok": True, "count": len(articles), "articles": articles, "include_all": inc_all})
+                return
+
+            if path == "/api/settings/install-tool":
+                tool_q = (qs.get("tool") or [""])[0].strip().lower()
+                with state._install_lock:
+                    if tool_q:
+                        job = dict(state.tool_install_jobs.get(tool_q) or {"tool": tool_q, "status": "idle"})
+                        self._send_json({"ok": True, "job": job})
+                    else:
+                        self._send_json({"ok": True, "jobs": {k: dict(v) for k, v in state.tool_install_jobs.items()}})
                 return
 
             if path == "/api/review/status":
@@ -3063,6 +3618,14 @@ def make_handler(state: StudioState):
                 self._send_json({"ok": False, "error": "FORBIDDEN"}, 403)
                 return
 
+            if path.startswith("/workspace-extra/"):
+                target = state.resolve_local_url(path)
+                if target:
+                    self._send_file(target)
+                    return
+                self._send_json({"ok": False, "error": "FORBIDDEN"}, 403)
+                return
+
             if path.startswith("/archive/") and state.archive_dir:
                 target = _safe_under(state.archive_dir, path[len("/archive/"):])
                 if target:
@@ -3138,13 +3701,44 @@ def make_handler(state: StudioState):
         def _do_post(self) -> None:
             parsed = urllib.parse.urlparse(self.path)
             path = parsed.path
-            if (path in ("/api/shutdown", "/api/settings", "/api/export/tray-drag")
+            if (path in ("/api/shutdown", "/api/settings", "/api/export/tray-drag", "/api/artifacts/approve")
                     or path.startswith("/api/settings/") or path.startswith("/api/fonts")
-                    or path.startswith("/api/omnisvg")):
+                    or path.startswith("/api/material/hdrs") or path.startswith("/api/omnisvg")):
                 if not self._require_local_request():
                     return
             if path == "/api/fonts/upload":
                 self._handle_font_upload()
+                return
+            if path == "/api/material/hdrs/upload":
+                length = int(self.headers.get("Content-Length") or "0")
+                if length <= 0 or length > 80 * 1024 * 1024:
+                    self._send_json({"ok": False, "error": "INVALID_SIZE", "detail": "HDR 文件为空或超过 80MB"}, 400)
+                    return
+                raw_hdr = self.rfile.read(length)
+                fname = urllib.parse.unquote(self.headers.get("X-Filename") or "skybox.hdr")
+                res, status = _save_material_hdr(fname, raw_hdr)
+                self._send_json(res, status)
+                return
+            if path == "/api/material/convert-recording":
+                qs = urllib.parse.parse_qs(parsed.query)
+                fmt = (qs.get("format") or ["mp4"])[0].strip().lower()
+                fps_raw = (qs.get("fps") or ["15"])[0].strip()
+                fps_val = int(fps_raw) if fps_raw.isdigit() else 15
+                length = int(self.headers.get("Content-Length") or "0")
+                if length <= 0 or length > 120 * 1024 * 1024:
+                    self._send_json({"ok": False, "error": "INVALID_SIZE", "detail": "录屏数据为空或超过 120MB"}, 400)
+                    return
+                raw_webm = self.rfile.read(length)
+                try:
+                    out_bytes, mime, ext = _convert_material_recording(state, raw_webm, fmt, fps_val)
+                    fname = f"artboard-3d-{int(time.time())}.{ext}"
+                    self._send_bytes(out_bytes, mime, {"Content-Disposition": f'attachment; filename="{fname}"'})
+                except RuntimeError as exc:
+                    code = str(exc)
+                    if code == "FFMPEG_MISSING":
+                        self._send_json({"ok": False, "error": "FFMPEG_MISSING", "detail": "未检测到 FFmpeg，请前往「设置 → 环境与路径」一键下载 FFmpeg"}, 400)
+                    else:
+                        self._send_json({"ok": False, "error": "CONVERT_FAILED", "detail": code[:280]}, 500)
                 return
             body = self._read_body_json()
             if path == "/api/shutdown":
@@ -3181,6 +3775,7 @@ def make_handler(state: StudioState):
                     return
                 with state.lock:
                     state.root = candidate
+                    state.active_html_rel = ""
                     state.sync_review_root(candidate)
                 state.broker.publish({"type": "project_switched", "project": candidate.name, "root": str(candidate)})
                 self._send_json({
@@ -3189,6 +3784,28 @@ def make_handler(state: StudioState):
                     "project_name": candidate.name,
                     "project_id": scan_mod.lookup_project_id_for_dir(candidate, state.index),
                     "review_station_url": state.review_station_url,
+                })
+                return
+
+            if path == "/api/studio/select_html":
+                rel = str(body.get("entry_html") or "").strip().replace("\\", "/")
+                if not rel:
+                    self._send_json({"ok": False, "error": "MISSING_ENTRY_HTML"}, 400)
+                    return
+                target = _safe_under(state.root, rel)
+                if not target or not target.is_file() or target.suffix.lower() not in (".html", ".htm"):
+                    self._send_json({"ok": False, "error": "HTML_NOT_FOUND", "entry_html": rel}, 404)
+                    return
+                norm_rel = target.relative_to(state.root).as_posix()
+                with state.lock:
+                    state.active_html_rel = norm_rel
+                w, h = _detect_canvas_size(state.root, target)
+                state.broker.publish({"type": "html_switched", "entry_html": norm_rel})
+                self._send_json({
+                    "ok": True,
+                    "entry_html": norm_rel,
+                    "index_url": f"/project/{urllib.parse.quote(norm_rel)}",
+                    "canvas": {"width": w, "height": h},
                 })
                 return
 
@@ -3218,11 +3835,96 @@ def make_handler(state: StudioState):
                 self._send_json({"ok": True, "project_id": project_id, "user_cover_rel_path": rel_norm})
                 return
 
+            if path == "/api/projects/delete":
+                project_id = str(body.get("project_id") or "").strip()
+                if not project_id:
+                    self._send_json({"ok": False, "error": "MISSING_PROJECT_ID"}, 400)
+                    return
+                with state.lock:
+                    root = state.resolve_project_root(project_id)
+                if root is None or not root.is_dir():
+                    self._send_json({"ok": False, "error": "PROJECT_NOT_FOUND"}, 404)
+                    return
+                resolved = root.resolve()
+                allowed_bases = [
+                    b.resolve()
+                    for b in (state.workspace_dir, state.archive_dir, DEFAULT_STUDIO_WORKSPACE, *getattr(state, "extra_workspace_dirs", []))
+                    if b and Path(b).is_dir()
+                ]
+                is_strict_child = any(resolved != b and b in resolved.parents for b in allowed_bases)
+                if not is_strict_child:
+                    self._send_json({"ok": False, "error": "DELETE_PATH_NOT_ALLOWED"}, 403)
+                    return
+                try:
+                    mode = _delete_path_safe(resolved)
+                except Exception as exc:
+                    self._send_json({"ok": False, "error": "DELETE_FAILED", "detail": str(exc)}, 500)
+                    return
+                with state.lock:
+                    state.project_roots.pop(project_id, None)
+                    try:
+                        cur_root = state.root.resolve()
+                        if cur_root == resolved or resolved in cur_root.parents:
+                            state.root = state.workspace_dir
+                            state.active_html_rel = ""
+                    except Exception:
+                        pass
+                state.broker.publish({"type": "project_deleted", "project_id": project_id, "name": resolved.name})
+                self._send_json({"ok": True, "project_id": project_id, "name": resolved.name, "mode": mode})
+                return
+
+            if path == "/api/projects/delete_file":
+                project_id = str(body.get("project_id") or "").strip()
+                rel_path = str(body.get("rel_path") or "").strip()
+                if not project_id or not rel_path:
+                    self._send_json({"ok": False, "error": "MISSING_PARAMS"}, 400)
+                    return
+                with state.lock:
+                    root = state.resolve_project_root(project_id)
+                if root is None or not root.is_dir():
+                    self._send_json({"ok": False, "error": "PROJECT_NOT_FOUND"}, 404)
+                    return
+                target, err = scan_mod.resolve_project_rel(root, rel_path)
+                if target is None or not target.is_file():
+                    self._send_json({"ok": False, "error": err or "FILE_NOT_FOUND"}, 403 if err == "PATH_NOT_ALLOWED" else 404)
+                    return
+                rel_norm = scan_mod.normalize_rel(rel_path) or rel_path.replace("\\", "/")
+                try:
+                    mode = _delete_path_safe(target.resolve())
+                except Exception as exc:
+                    self._send_json({"ok": False, "error": "DELETE_FAILED", "detail": str(exc)}, 500)
+                    return
+                # Clean up user cover if it referenced the deleted file
+                try:
+                    if state.index.get_user_cover(project_id) == rel_norm:
+                        state.index.set_user_cover(project_id, "")
+                except Exception:
+                    pass
+                state.broker.publish({"type": "file_deleted", "project_id": project_id, "rel_path": rel_norm})
+                self._send_json({"ok": True, "project_id": project_id, "rel_path": rel_norm, "mode": mode})
+                return
+
             if path == "/api/wechat-oa/inspect":
                 raw_html = str(body.get("html") or "")
                 title_fb = str(body.get("title") or "自定义图文")
                 info = _inspect_wechat_html(raw_html, title_fb)
                 self._send_json({"ok": True, **info})
+                return
+
+            if path == "/api/wechat-oa/export-long-image":
+                raw_html = str(body.get("html") or "")
+                base_url = str(body.get("base_url") or "")
+                width = int(body.get("width") or 375)
+                title_raw = re.sub(r"[\\/:*?\"<>|\s]+", "_", str(body.get("title") or "wechat-preview")).strip("_")[:48] or "wechat-preview"
+                try:
+                    png_bytes = _render_wechat_long_image(raw_html, base_url, width, state.port)
+                    fname_ascii = f"wechat-preview-{width}px-{int(time.time())}.png"
+                    fname_utf8 = urllib.parse.quote(f"{title_raw}-{width}px.png")
+                    self._send_bytes(png_bytes, "image/png", {
+                        "Content-Disposition": f"attachment; filename=\"{fname_ascii}\"; filename*=UTF-8''{fname_utf8}",
+                    })
+                except Exception as exc:  # noqa: BLE001
+                    self._send_json({"ok": False, "error": "EXPORT_LONG_IMAGE_FAILED", "detail": f"{type(exc).__name__}: {exc}"}, 500)
                 return
 
             if path == "/api/export/clipboard":
@@ -3241,6 +3943,11 @@ def make_handler(state: StudioState):
                     return
                 ok, msg = _copy_file_to_windows_clipboard(target)
                 self._send_json({"ok": ok, "path": msg if ok else "", "error": "" if ok else msg}, 200 if ok else 500)
+                return
+
+            if path == "/api/artifacts/approve":
+                res, status = _approve_artifact(state, body)
+                self._send_json(res, status)
                 return
 
             if path == "/api/export/tray-drag":
@@ -3271,7 +3978,14 @@ def make_handler(state: StudioState):
                         ).strip()
                         if new_studio and Path(new_studio).is_dir():
                             state.workspace_dir = Path(new_studio).resolve()
+                    if "extra_workspaces" in values:
+                        state.extra_workspaces = _load_extra_workspaces()
                     _refresh_state_tool_caps(state)
+                self._send_json(res, 200 if res.get("ok") else 400)
+                return
+
+            if path == "/api/settings/install-tool":
+                res = _start_tool_install(state, str(body.get("tool") or ""), bool(body.get("force")))
                 self._send_json(res, 200 if res.get("ok") else 400)
                 return
 

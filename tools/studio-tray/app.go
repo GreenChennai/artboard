@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/http"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -24,20 +25,14 @@ type AppState struct {
 	studio              *StudioManager
 	current             *ValidatedFile
 
-	// UI-owned fields (mostly touched on the UI thread, guarded for readers)
-	trayHwnd      uintptr
-	miniHwnd      uintptr
-	dragCardHwnd  uintptr
-	uiScale       float64
-	fontTitle     uintptr
-	fontBody      uintptr
-	fontSmall     uintptr
-	thumbImage    uintptr
-	thumbPath     string
-	thumbW        int
-	thumbH        int
-	gdiplusToken  uintptr
-	trayIconAdded bool
+	// Desktop shell callbacks (wired by desktop_wails_windows.go)
+	showWinFn    func() bool
+	hideWinFn    func()
+	refreshWinFn func()
+	resizeWinFn  func(height int)
+	quitAppFn    func()
+	dragging     atomic.Bool
+	quitting     atomic.Bool
 
 	activationCount int
 	startedAt       time.Time
@@ -54,7 +49,6 @@ var app = &AppState{
 	receipts:   newReceiptStore(),
 	shutdownCh: make(chan struct{}),
 	startedAt:  time.Now(),
-	uiScale:    1.0,
 }
 
 func (a *AppState) addError(scope, code, message string) {

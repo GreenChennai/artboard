@@ -408,7 +408,7 @@ function initScene() {
       canvas: dom.canvas,
       antialias: true,
       alpha: false,
-      preserveDrawingBuffer: true,
+      preserveDrawingBuffer: false,
       powerPreference: 'high-performance',
     });
   } catch (err) {
@@ -417,13 +417,15 @@ function initScene() {
     state.fallback2d = true;
     return false;
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   // 统一色彩管理：输入贴图 sRGB → 线性工作空间 → ACESFilmic → sRGB 输出。
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = false;
-  renderer.setClearColor(0x17171b, 1);
+  const initTheme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+  state.theme = initTheme;
+  renderer.setClearColor(initTheme === 'dark' ? 0x1a1a1e : 0xeef0f4, 1);
   // R7: every material / pseudo texture gets the GPU's max anisotropy.
   const maxAniso = renderer.capabilities ? renderer.capabilities.getMaxAnisotropy() : 1;
   setParallaxMaxAnisotropy(maxAniso);
@@ -434,7 +436,9 @@ function initScene() {
 
   const room = new RoomEnvironment();
   pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(room, 0.035).texture;
+  const defaultEnvRT = pmrem.fromScene(room, 0.035);
+  window.__abDefaultEnvTex = defaultEnvRT.texture;
+  scene.environment = defaultEnvRT.texture;
   scene.environmentIntensity = 1.0;
   room.dispose();
   pmrem.dispose();
@@ -2705,7 +2709,8 @@ window.addEventListener('message', async (ev) => {
   const type = String(msg.type || '');
   if (!['init', 'set_theme', 'studio:setTheme', 'set_source', 'studio:loadImage', 'set_carrier',
     'studio:setCarrier', 'set_fit_mode', 'set_fit', 'studio:set_fit', 'set_effects', 'studio:set_effects',
-    'studio:exportPng', 'studio:resetView', 'studio:setOrbit', 'studio:setSweep', 'studio:savePreset'].includes(type)) return;
+    'studio:exportPng', 'studio:resetView', 'studio:setOrbit', 'studio:setSweep', 'studio:savePreset',
+    'studio:startRecord', 'studio:stopRecord', 'studio:setHdr', 'studio:setHdrBackground'].includes(type)) return;
   state.lastHostOrigin = ev.origin;
   const p = (msg.payload && typeof msg.payload === 'object') ? msg.payload : msg;
   const seqInfo = acceptedSeq(msg);
@@ -2783,6 +2788,22 @@ window.addEventListener('message', async (ev) => {
     if (type === 'studio:exportPng') {
       dom.btnSnapshot?.click();
       postToHost('state', reqSeq, { summary: 'export-png' });
+      return;
+    }
+    if (type === 'studio:startRecord') {
+      startMaterialRecording({ format: p.format || 'mp4', duration: Number(p.duration || 5), fps: Number(p.fps || 30) });
+      return;
+    }
+    if (type === 'studio:stopRecord') {
+      stopMaterialRecording();
+      return;
+    }
+    if (type === 'studio:setHdr') {
+      applyCustomHdr({ url: String(p.url || ''), name: String(p.name || ''), showBackground: Boolean(p.showBackground), intensity: p.intensity }).catch(() => {});
+      return;
+    }
+    if (type === 'studio:setHdrBackground') {
+      setHdrBackgroundVisible(Boolean(p.showBackground));
       return;
     }
     if (type === 'studio:savePreset') {
@@ -4735,9 +4756,265 @@ function updatePointLight(time) {
   SHARED_UNIFORMS.uPointColor.value.set(env.pointColor);
 }
 
+let _activeRecorder = null;
+let _recordTimer = null;
+let _recordChunks = [];
+let _recordFormat = 'mp4';
+let _recordFps = 30;
+
+function notifyRecordState(payload) {
+  if (window.parent && window.parent !== window) {
+    try {
+      window.parent.postMessage({ type: 'material:recordState', ...payload }, state.lastHostOrigin || location.origin);
+    } catch {}
+  }
+}
+
+function stopMaterialRecording() {
+  if (_recordTimer) { clearTimeout(_recordTimer); _recordTimer = null; }
+  if (_activeRecorder && _activeRecorder.state !== 'inactive') {
+    try { _activeRecorder.stop(); } catch {}
+  }
+}
+
+function startMaterialRecording(opts) {
+  if (_activeRecorder && _activeRecorder.state !== 'inactive') return;
+  if (!dom.canvas || typeof dom.canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+    notifyRecordState({ status: 'error', error: '当前浏览器不支持 Canvas 录屏（MediaRecorder）' });
+    return;
+  }
+  _recordFormat = opts.format === 'gif' ? 'gif' : 'mp4';
+  _recordFps = _recordFormat === 'gif' ? Math.min(20, Math.max(10, opts.fps || 15)) : Math.min(60, Math.max(15, opts.fps || 30));
+  const durationSec = Math.min(20, Math.max(2, opts.duration || 5));
+  _recordChunks = [];
+  try {
+    const stream = dom.canvas.captureStream(_recordFps);
+    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+      ? 'video/webm;codecs=vp9'
+      : (MediaRecorder.isTypeSupported('video/webm;codecs=vp8') ? 'video/webm;codecs=vp8' : 'video/webm');
+    const mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 });
+    _activeRecorder = mr;
+    state.recording = true;
+    mr.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) _recordChunks.push(ev.data); };
+    mr.onstop = async () => {
+      state.recording = false;
+      _activeRecorder = null;
+      if (_recordTimer) { clearTimeout(_recordTimer); _recordTimer = null; }
+      const blob = new Blob(_recordChunks, { type: mime });
+      _recordChunks = [];
+      if (!blob.size) {
+        notifyRecordState({ status: 'error', error: '录屏数据为空' });
+        return;
+      }
+      notifyRecordState({ status: 'converting', format: _recordFormat });
+      try {
+        const resp = await fetch(`/api/material/convert-recording?format=${encodeURIComponent(_recordFormat)}&fps=${_recordFps}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'video/webm' },
+          body: blob,
+        });
+        if (!resp.ok) {
+          let msg = `转码失败 (HTTP ${resp.status})`;
+          try { const j = await resp.json(); msg = j.detail || j.error || msg; } catch {}
+          notifyRecordState({ status: 'error', error: msg });
+          return;
+        }
+        const outBlob = await resp.blob();
+        const url = URL.createObjectURL(outBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `artboard-3d-${state.carrier || 'scene'}-${Date.now()}.${_recordFormat}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        notifyRecordState({ status: 'done', format: _recordFormat });
+      } catch (err) {
+        notifyRecordState({ status: 'error', error: String(err && err.message ? err.message : err) });
+      }
+    };
+    mr.start(200);
+    notifyRecordState({ status: 'recording', format: _recordFormat, duration: durationSec });
+    _recordTimer = setTimeout(() => stopMaterialRecording(), durationSec * 1000);
+  } catch (err) {
+    state.recording = false;
+    _activeRecorder = null;
+    notifyRecordState({ status: 'error', error: String(err && err.message ? err.message : err) });
+  }
+}
+
+// ── Custom HDR Skybox (Radiance .hdr / RGBE pure-JS loader) ──────────────────
+let _customHdrEnvRT = null;
+let _customHdrRawTex = null;
+let _customHdrShowBg = false;
+
+function notifyHdrState(payload) {
+  if (window.parent && window.parent !== window) {
+    try {
+      window.parent.postMessage({ type: 'material:hdrState', ...payload }, state.lastHostOrigin || location.origin);
+    } catch {}
+  }
+}
+
+function parseRadianceHDR(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let pos = 0;
+  const readLine = () => {
+    let line = '';
+    while (pos < bytes.length) {
+      const ch = bytes[pos++];
+      if (ch === 10) break;
+      if (ch !== 13) line += String.fromCharCode(ch);
+    }
+    return line;
+  };
+  const magic = readLine();
+  if (!magic.startsWith('#?RADIANCE') && !magic.startsWith('#?RGBE')) {
+    throw new Error('不是有效的 Radiance HDR (.hdr) 文件');
+  }
+  while (pos < bytes.length) {
+    const line = readLine();
+    if (line.trim() === '') break;
+  }
+  const resLine = readLine().trim();
+  const match = resLine.match(/([+-])Y\s+(\d+)\s+([+-])X\s+(\d+)/);
+  if (!match) throw new Error('无法解析 HDR 分辨率头：' + resLine);
+  const flipY = match[1] === '-';
+  const height = parseInt(match[2], 10);
+  const width = parseInt(match[4], 10);
+  if (!width || !height || width > 16384 || height > 8192) {
+    throw new Error(`HDR 分辨率异常: ${width}x${height}`);
+  }
+  const floatData = new Float32Array(width * height * 4);
+  const scanline = new Uint8Array(width * 4);
+  for (let y = 0; y < height; y++) {
+    const isNewRLE = (
+      width >= 8 && width <= 0x7fff && pos + 4 <= bytes.length &&
+      bytes[pos] === 2 && bytes[pos + 1] === 2 && (bytes[pos + 2] & 0x80) === 0 &&
+      ((bytes[pos + 2] << 8) | bytes[pos + 3]) === width
+    );
+    if (isNewRLE) {
+      pos += 4;
+      for (let ch = 0; ch < 4; ch++) {
+        let ptr = ch * width;
+        const end = ptr + width;
+        while (ptr < end && pos < bytes.length) {
+          const count = bytes[pos++];
+          if (count > 128) {
+            const run = count - 128;
+            const val = bytes[pos++];
+            for (let k = 0; k < run && ptr < end; k++) scanline[ptr++] = val;
+          } else {
+            for (let k = 0; k < count && ptr < end && pos < bytes.length; k++) {
+              scanline[ptr++] = bytes[pos++];
+            }
+          }
+        }
+      }
+      const outRow = flipY ? (height - 1 - y) : y;
+      const rowOff = outRow * width * 4;
+      for (let x = 0; x < width; x++) {
+        const e = scanline[3 * width + x];
+        const idx = rowOff + x * 4;
+        if (e > 0) {
+          const f = Math.pow(2.0, e - 128 - 8);
+          floatData[idx] = scanline[x] * f;
+          floatData[idx + 1] = scanline[width + x] * f;
+          floatData[idx + 2] = scanline[2 * width + x] * f;
+        }
+        floatData[idx + 3] = 1.0;
+      }
+    } else {
+      const outRow = flipY ? (height - 1 - y) : y;
+      const rowOff = outRow * width * 4;
+      for (let x = 0; x < width && pos + 4 <= bytes.length; x++) {
+        const r = bytes[pos++];
+        const g = bytes[pos++];
+        const b = bytes[pos++];
+        const e = bytes[pos++];
+        const idx = rowOff + x * 4;
+        if (e > 0) {
+          const f = Math.pow(2.0, e - 128 - 8);
+          floatData[idx] = r * f;
+          floatData[idx + 1] = g * f;
+          floatData[idx + 2] = b * f;
+        }
+        floatData[idx + 3] = 1.0;
+      }
+    }
+  }
+  const tex = new THREE.DataTexture(floatData, width, height, THREE.RGBAFormat, THREE.FloatType);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.LinearSRGBColorSpace;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function setHdrBackgroundVisible(show) {
+  _customHdrShowBg = Boolean(show);
+  if (!scene) return;
+  if (_customHdrShowBg && _customHdrRawTex) {
+    scene.background = _customHdrRawTex;
+    if (backdrop) backdrop.visible = false;
+  } else {
+    scene.background = null;
+    if (backdrop) backdrop.visible = true;
+  }
+  if (renderer && camera) renderer.render(scene, camera);
+}
+
+async function applyCustomHdr({ url, name, showBackground, intensity }) {
+  if (!scene || !renderer) return;
+  if (!url) {
+    if (_customHdrEnvRT) { _customHdrEnvRT.dispose(); _customHdrEnvRT = null; }
+    if (_customHdrRawTex) { _customHdrRawTex.dispose(); _customHdrRawTex = null; }
+    if (window.__abDefaultEnvTex) scene.environment = window.__abDefaultEnvTex;
+    scene.environmentIntensity = 1.0;
+    setHdrBackgroundVisible(false);
+    notifyHdrState({ status: 'ready', url: '', name: '内置棚拍光' });
+    return;
+  }
+  notifyHdrState({ status: 'loading', url, name });
+  try {
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error(`加载 HDR 失败 (HTTP ${resp.status})`);
+    const buf = await resp.arrayBuffer();
+    const rawTex = parseRadianceHDR(buf);
+    const gen = new THREE.PMREMGenerator(renderer);
+    gen.compileEquirectangularShader();
+    const envRT = gen.fromEquirectangular(rawTex);
+    gen.dispose();
+    if (_customHdrEnvRT) _customHdrEnvRT.dispose();
+    if (_customHdrRawTex) _customHdrRawTex.dispose();
+    _customHdrEnvRT = envRT;
+    _customHdrRawTex = rawTex;
+    scene.environment = envRT.texture;
+    if (typeof intensity === 'number' && Number.isFinite(intensity)) {
+      scene.environmentIntensity = clamp(intensity, 0.2, 3.0);
+    }
+    setHdrBackgroundVisible(showBackground);
+    notifyHdrState({ status: 'ready', url, name });
+  } catch (err) {
+    notifyHdrState({ status: 'error', url, name, error: String(err && err.message ? err.message : err) });
+  }
+}
+
+let _lastIdleRender = 0;
 function animate() {
   requestAnimationFrame(animate);
+  if (document.hidden && !state.recording) {
+    lastFrameTime = 0;
+    return;
+  }
   const now = performance.now();
+  const activeMotion = state.autoOrbit || state.sweep || state.recording || state.carrier === 'quicksand_block' || state.pointerDragging;
+  if (!activeMotion && _lastIdleRender && (now - _lastIdleRender) < 50) {
+    return;
+  }
+  _lastIdleRender = now;
   const dt = lastFrameTime ? Math.min((now - lastFrameTime) / 1000, 0.05) : 0.016;
   lastFrameTime = now;
   elapsedTime += dt;

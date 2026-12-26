@@ -22,7 +22,7 @@ import (
 )
 
 const (
-	ProductVersion = "2.3.0"
+	ProductVersion = "2.3.2"
 	APIProtocol    = "studio-v2"
 	TrayProtocol   = "tray-v2"
 

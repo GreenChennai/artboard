@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Artboard Studio V2.3.1 —— 剪枝扫描、稳定项目身份、成品注册、封面选择与缩略图缓存。
+"""Artboard Studio V2.3.2 —— 剪枝扫描、稳定项目身份、成品注册、封面选择与缩略图缓存。
 
 遵循 `artifact_identity_v1.md`：
   - 扫描使用 os.walk(topdown=True, followlinks=False)，进入目录前剪枝隐藏目录、
@@ -23,7 +23,7 @@ import urllib.parse
 from pathlib import Path
 from typing import Any
 
-PRODUCT_VERSION = "2.3.1"
+PRODUCT_VERSION = "2.3.2"
 API_PROTOCOL = "studio-v2"
 TRAY_PROTOCOL = "tray-v2"
 
@@ -740,7 +740,8 @@ def classify_project_dir(
     assets: list[dict[str, Any]] = []
     engineering: list[dict[str, Any]] = []
     videos: list[dict[str, Any]] = []
-    has_index_html = (proj_dir / "src" / "index.html").is_file()
+    html_files = discover_editable_htmls(proj_dir)
+    has_index_html = len(html_files) > 0
     has_layers_json = (proj_dir / "layers.json").is_file()
     has_gzh_html = False
     try:
@@ -917,6 +918,7 @@ def classify_project_dir(
         "engineering_count": len(engineering),
         "video_count": len(videos),
         "has_index_html": has_index_html,
+        "html_files": html_files,
         "has_layers_json": has_layers_json,
         "has_gzh_html": has_gzh_html or has_index_html,
         "mtime": latest_mtime,
@@ -927,6 +929,57 @@ def classify_project_dir(
         "artifacts": artifacts,
         "warnings": warnings,
     }
+
+
+_HTML_SKIP_DIRS = {
+    "node_modules", "dist", ".git", "__pycache__", "review", "exports",
+    "output", "out", "backups", "_archive", "wechat", "gzh", ".artboard",
+}
+
+
+def discover_editable_htmls(proj_dir: Path, max_depth: int = 3) -> list[dict[str, Any]]:
+    """Discover all editable HTML engineering files in a project (multi-file compatible)."""
+    found: list[dict[str, Any]] = []
+    if not proj_dir.is_dir():
+        return found
+    base_depth = len(proj_dir.parts)
+    for dirpath, dirnames, filenames in os.walk(proj_dir):
+        cur = Path(dirpath)
+        depth = len(cur.parts) - base_depth
+        dirnames[:] = [d for d in sorted(dirnames) if d.lower() not in _HTML_SKIP_DIRS and not d.startswith(".")]
+        if depth >= max_depth:
+            dirnames[:] = []
+        for fn in sorted(filenames):
+            low = fn.lower()
+            if not low.endswith((".html", ".htm")):
+                continue
+            if any(tok in low for tok in ("gzh", "wechat", "review.html", "viewer.html")):
+                continue
+            full = cur / fn
+            try:
+                rel = full.relative_to(proj_dir).as_posix()
+                size = int(full.stat().st_size)
+            except OSError:
+                continue
+            found.append({
+                "rel_path": rel,
+                "name": fn,
+                "url": f"/project/{urllib.parse.quote(rel)}",
+                "size_bytes": size,
+            })
+
+    def _rank(item: dict[str, Any]) -> tuple[int, str]:
+        rel = item["rel_path"].lower()
+        if rel == "src/index.html":
+            return (0, rel)
+        if rel == "index.html":
+            return (1, rel)
+        if rel.startswith("src/"):
+            return (2, rel)
+        return (3, rel)
+
+    found.sort(key=_rank)
+    return found
 
 
 # ── 工作区结构化扫描 ───────────────────────────────────────────────
@@ -942,6 +995,7 @@ def scan_workspace(
     workspace_dir: Path | str | None = None,
     archive_dir: Path | str | None = None,
     *,
+    extra_workspaces: list[Path | str] | None = None,
     index: StudioIndex | None = None,
 ) -> dict[str, Any]:
     """扫描 active root + workspace + archive，返回契约第 4 节结构。绝不因单目录异常中断。"""
@@ -1123,6 +1177,8 @@ def scan_workspace(
                 })
 
     scan_children(workspace_dir, "workspace", "workspace")
+    for idx_ew, ew in enumerate(extra_workspaces or []):
+        scan_children(ew, f"workspace-extra/{idx_ew}", "workspace")
     scan_children(archive_dir, "archive", "archive")
 
     projects.sort(key=lambda x: (
